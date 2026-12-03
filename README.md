@@ -143,7 +143,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 | Piece | What it does | Why it exists |
 |---|---|---|
 | **Touchstone vault + hook** *(existing, used unmodified as a library)* | Measures each trade against a reference price, charges bad execution to the agent's bond, records breaches | The referee: an outside measurement nobody types in |
-| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run; every swap on the public pool is checked live by our watchdog (from deviation 001's restart), and over its full history by the pre-registered evaluation E1 |
+| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run; every swap on the public pool is checked live by our watchdog, and over its full history by the pre-registered evaluation E1 |
 | **WarrantRegistry** | WarrantCore reading Touchstone's measurements | Turns measurements into a licence |
 | **WarrantResolver** | Makes `name.warrantine.eth` return the licence, computed on lookup | A name anyone can check, with no record to edit |
 | **Allocator** | Deposits only into agents with an active licence; anyone can recall from a quarantined one | Capital follows the licence |
@@ -175,7 +175,7 @@ Once it's running:
 | WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
 | WarrantResolver (ENS) | 🟦 |
 | Price mirror | ✅ (and the keeper that refreshes the hook's reference) |
-| Curator agents (Ethereum) | 🟨 `kestrel` built, paused for a published harness fix ([deviation 001](audits/deviations/001.json)); `magpie` 🟦 |
+| Curator agents (Ethereum) | 🟨 `kestrel` running since [deviation 001](audits/deviations/001.json); every ask logged, no move needed yet, so no curator transaction; `magpie` 🟦 |
 | Allocator (Ethereum) | 🟦 |
 | Swap venue, fund and scheduled checks (Hedera) | 🟦 |
 | Curator and allocator agents (Hedera) | 🟦 |
@@ -187,7 +187,7 @@ Once it's running:
 - **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
 - **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
 - **Some pieces are ours, and we disclose them** (full list in [DISCLOSURE.md](DISCLOSURE.md)). The relayer that mirrors the mainnet price to Sepolia and refreshes the hook's reference; the mock tokens of the Sepolia pair, which we mint; and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
-- **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade. Later changes are published as numbered deviation records, each anchored on Sepolia the same way before the changed agents run live; the agents refuse to start otherwise, and any test run of draft code is listed in the record ([`audits/deviations/`](audits/deviations/); 001: anchor pending). 001 fixes the harness, corrects the prompt's statement of the limits, adds two ask-pacing parameters, and changes no warrant parameter.
+- **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade. Later changes are published as numbered deviation records, each anchored on Sepolia the same way before the changed agents run live; the agents refuse to start otherwise, and any test run of draft code is listed in the record ([`audits/deviations/`](audits/deviations/)). 001 is anchored in Sepolia block 12,266,021. 001 fixes the harness, corrects the prompt's statement of the limits, adds two ask-pacing parameters, and changes no warrant parameter.
 - **Evaluation figures are computed off-chain** from public logs and chain data; the contracts do not enforce them.
 - **Hedera names point, they do not compute.** A Hedera agent's ENS name points to its licence on Hedera; the licence is computed there, not by the ENS resolver. No status crosses between the two networks.
 - **ENS itself** keeps its own root powers over `.eth`; giving up our powers over the names does not remove those.

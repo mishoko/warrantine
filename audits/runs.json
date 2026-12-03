@@ -1305,5 +1305,81 @@
   "block": 12266016,
   "gasUsed": 142427,
   "refTickAfter": 202417
+ },
+ {
+  "utc": "2026-12-03T23:39:17Z",
+  "chain": "sepolia",
+  "purpose": "keeper refreshRef",
+  "tx": "0x9ffab911172d7c81db8d4432a8bb889536954a3b2232c06cabf4f355c8c55844",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x72ef34fbf99f4dae3a3e933bc5623fef57f2e0a0",
+  "function": "refreshRef",
+  "gasLimit": 684850,
+  "block": 12266021,
+  "gasUsed": 160598
+ },
+ {
+  "utc": "2026-12-03T23:39:25Z",
+  "chain": "sepolia",
+  "purpose": "anchor of audits/deviations/001.json (calldata = its sha256)",
+  "tx": "0xf2d7e9366e517cec0323be7d287857fb0d6e7bb0b2c3061584f2d0e733b041c6",
+  "block": "12266021",
+  "sha256": "f9c467c5c430d04fb7cca3508b08292b7bb225bc06e69251fa6f84454102da43",
+  "signer": "DEPLOYER"
+ },
+ {
+  "utc": "2026-12-03T23:39:27Z",
+  "chain": "sepolia",
+  "purpose": "keeper poke",
+  "tx": "0xc854e15b08587875e8918f5f110d0cfce2c545a952a2c48a9dbb3d07dee4545e",
+  "status": "pending",
+  "signer": "RELAYER",
+  "to": "0x731ad0fca264f784c812d91580be4c747f54f1b9",
+  "function": "poke",
+  "gasLimit": 2000000
+ },
+ {
+  "utc": "2026-12-03T23:39:40Z",
+  "chain": "sepolia",
+  "purpose": "keeper refreshRef",
+  "tx": "0x55f2dac0d1f04bf361c9cd08c814fb662857d9739436b956e7db2b9521781de3",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x72ef34fbf99f4dae3a3e933bc5623fef57f2e0a0",
+  "function": "refreshRef",
+  "gasLimit": 600000,
+  "block": 12266023,
+  "gasUsed": 62069
+ },
+ {
+  "utc": "2026-12-03T23:39:52Z",
+  "chain": "sepolia",
+  "purpose": "keeper poke",
+  "tx": "0x1a2dacb260111087ccf6337f31369f17a87ba7d857149bf44ba89579d7521f5a",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x731ad0fca264f784c812d91580be4c747f54f1b9",
+  "function": "poke",
+  "gasLimit": 2000000,
+  "block": 12266024,
+  "gasUsed": 328313
+ },
+ {
+  "utc": "2026-12-03T23:40:06Z",
+  "chain": "sepolia",
+  "purpose": "mirror swap",
+  "tx": "0x0c33bac05e9ef2852b5e80d69e73254eadb9d286ac6a212390ed07499ea70dec",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x5c79950039a5ee6551dd430078f8735504dc83c3",
+  "function": "swap",
+  "gasLimit": 400000,
+  "mainnetBlock": 26552965,
+  "targetTick": 202428,
+  "refTickBefore": 202417,
+  "block": 12266025,
+  "gasUsed": 142465,
+  "refTickAfter": 202428
  }
 ]
