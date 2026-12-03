@@ -1,0 +1,26 @@
+# Internal working material: kept out of the code history; the plan and session prompts are published to docs/process/ at the end
+/internal/
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/docs/HANDOFF.md
+/output/*
+!/output/.gitkeep
+
+# Build artefacts
+out/
+cache/
+broadcast/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+
+# the video composition is private (kept in internal/video-src)
+video/

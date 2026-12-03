@@ -1,0 +1,202 @@
+# Warrantine
+
+**A licence for AI agents that manage money.**
+
+AI agents compete for your money. Warrantine is their licence: computed from what they did, anyone can pull it on proof of a breach, and not even the owner can undo it.
+
+*A licence, not a warranty: it tells you an agent kept the rules it signed up to. It does not tell you the agent will make you money.*
+
+> **Status:** in development. Every component below carries a status. See [Status](#status).
+
+---
+
+## The problem
+
+You hand an AI agent some money to manage. Today, what you get is its owner's word: a pitch, a dashboard, maybe a backtest.
+
+Three things go wrong with that:
+
+1. **The record is written by the people selling the agent.** You can't tell an honest record from a curated one.
+2. **Only the owner can switch the agent off.** The person who profits from it is the one deciding whether it misbehaved.
+3. **Nobody can vouch for an LLM.** The same prompt can make a different decision tomorrow. Even an honest owner can't promise what the agent will do next.
+
+## The idea
+
+Give every agent a **licence** (we call it a *warrant*) that works like this:
+
+| | |
+|---|---|
+| **Computed, not written** | The licence status is calculated from on-chain measurements of what the agent actually did, at the moment you look it up. There is no record for anyone to edit. |
+| **Anyone can pull it, on proof** | If the agent breaks the rules it signed up to, anyone can quarantine it. If there is no breach, the call simply fails. |
+| **Permanent** | A quarantine can't be reversed. There is no admin key, ours included. |
+| **Respected by capital** | Money is only allocated to agents with an active licence. Money sitting with a quarantined agent can be recalled by anyone. |
+
+## One licence, two referees
+
+A licence is only as good as the thing that measures the agent. Warrantine runs the **same licence rule** on two networks, each with a different referee. They show two ways to answer "did this agent keep its rules?":
+
+| | **Ethereum** (Sepolia) | **Hedera** (testnet) |
+|---|---|---|
+| What the agent does | Provides Uniswap v4 liquidity on ETH/USDC | Trades HBAR/USD within a mandate |
+| Who measures it | **Touchstone**, a Uniswap v4 hook that charges bad execution to the agent's bond | **The fund contract**, which values the agent at Pyth prices |
+| What breaks the licence | Too much bond burned, too long out of range, or the vault leaving normal mode | Losses past its mandate floor, or a missed heartbeat |
+| Who keeps watch | Anyone can trigger a check; we run a watcher | **The contract schedules its own checks**, with no keeper |
+| Where the price comes from | Mainnet Uniswap v4, mirrored to testnet by our relayer | Pyth's HBAR/USD feed |
+
+Every agent, on either network, has an **ENS name** under `warrantine.eth` and an **ERC-8004 identity**. On the dashboard, every agent is one card, whichever network it lives on.
+
+## Examples
+
+**1. A healthy agent.** `kestrel.warrantine.eth` provides ETH/USDC liquidity on Ethereum. You look it up:
+
+```
+kestrel.warrantine.eth                    computed at block 12,4xx,xxx (example values)
+  warrant            ACTIVE
+  warrant.breaches   0 / 3
+  warrant.bond       0.82 / 0.50 minimum
+  warrant.bondBurned 0.03 / 0.20 maximum
+  warrant.refAge     14 blocks
+```
+
+Someone tries to quarantine it anyway. The transaction fails: *no breach holds*. The licence stands.
+
+**2. An agent that breaks its mandate.** `heron` manages 50 test dollars on Hedera with a mandate of "lose no more than 5% from the peak" (example values). It buys HBAR, and HBAR falls 7%. Here is what follows, with no keeper involved:
+
+```
+ HBAR −7% (Pyth) ─► the fund's own scheduled check runs
+                     └─► heron is 7% below its peak: breach recorded
+                          └─► quarantine ─► heron's capital returns to the fund
+                                        └─► ERC-8004 shows heron's validation as 0
+                                        └─► the allocator can no longer fund heron
+```
+
+**3. The owner changes their mind.** The owner of a quarantined agent tries to restore it. There is no function for that, so the attempt fails, and the quarantine stands.
+
+## How it works
+
+### The life of a licence
+```
+ owner: registers the agent (ERC-8004) and commits its rules (policy hash)
+          │
+          ▼
+ bind ── only with the exact rules the owner committed ──► ACTIVE
+          │
+          │   the referee measures every action
+          ▼
+ a breach is provable on-chain? ── no ──► quarantine fails, licence stands
+          │ yes
+          ▼
+ anyone: quarantine ──► QUARANTINED (permanent)
+                         ├─► ERC-8004 validation = 0
+                         ├─► no new capital
+                         └─► anyone can recall the agent's capital
+```
+
+### Licence states
+```
+ UNBOUND ──bind──► ACTIVE ◄───────────────┐
+                     │                    │ top-up / fresh price
+                     ├─► LAPSED  (bond below minimum)
+                     ├─► STALE   (price too old to measure)
+                     │
+                     └─ breach proven ─► QUARANTINED   (permanent)
+
+ VOID: the binding itself is wrong (wallet or vault mismatch)
+```
+
+### Ethereum: measured by a Uniswap v4 hook
+```
+ mainnet Uniswap v4 ETH/USDC ──(our relayer)──► testnet reference pool
+                                                     │ price
+ Claude agent (kestrel) ──decides──► Touchstone vault (v4 hook) ◄┘
+                                       │ charges bad execution to the bond,
+                                       │ records out-of-range time
+                                       ▼
+ kestrel.warrantine.eth ──► resolver ──► licence computed on lookup
+```
+
+### Hedera: a licence that watches itself
+```
+ Pyth HBAR/USD ──► swap venue (fills at the Pyth price)
+                        ▲
+ Claude agents ×3 ──────┘ trade within their mandates
+                        │
+ fund contract ── gives capital only to ACTIVE agents
+   ▲     │
+   │     └── at a fixed interval, its own scheduled check: value each agent,
+   │         record breaches and missed heartbeats, recall quarantined capital
+   │
+ allocator agent (Claude) ── chooses how to split new capital among ACTIVE agents
+```
+
+## What each piece is for
+
+**Shared**
+| Piece | What it does | Why it exists |
+|---|---|---|
+| **WarrantCore** | Binds an agent to its committed rules, computes its status, and lets anyone quarantine on proof | One licence rule, used on both networks |
+| **ERC-8004 identity + validation** | Gives each agent a standard on-chain ID; records a single "0" when it is quarantined | Any app that reads ERC-8004 sees the verdict without knowing about Warrantine |
+| **`warrant-check`** (CLI + agent skill) | Answers "is this agent licensed, under which rule, since which block?" for either network | So other agents and apps can check a licence before handing over money |
+| **Dashboard** | One card per agent: licence, capital, latest decision. Includes a "try to quarantine" button | See the whole fleet at a glance, and test the rule yourself |
+
+**Ethereum (Sepolia)**
+| Piece | What it does | Why it exists |
+|---|---|---|
+| **Touchstone vault + hook** *(existing, used unmodified as a library)* | Measures each trade against a reference price, charges bad execution to the agent's bond, records breaches | The referee: an outside measurement nobody types in |
+| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run |
+| **WarrantRegistry** | WarrantCore reading Touchstone's measurements | Turns measurements into a licence |
+| **WarrantResolver** | Makes `name.warrantine.eth` return the licence, computed on lookup | A name anyone can check, with no record to edit |
+| **Allocator** | Deposits only into agents with an active licence; anyone can recall from a quarantined one | Capital follows the licence |
+| **Curator agents ×2** | Claude agents managing Uniswap v4 liquidity | The agents being licensed |
+
+**Hedera (testnet)**
+| Piece | What it does | Why it exists |
+|---|---|---|
+| **Swap venue** | Swaps test dollars for testnet HBAR at the Pyth HBAR/USD price | A venue where the price comes from Pyth, not from us |
+| **Fund + scheduled checks** | Holds the capital, gives it only to licensed agents, and checks every agent on its own schedule through the Hedera Schedule Service | A licence that keeps watch even when nobody else does |
+| **Allocator agent** | A Claude agent, its prompt fixed in advance, that splits new capital among licensed agents. The contract refuses anything else | Capital decisions by an agent, within limits set by the rule |
+| **Curator agents ×3** | Claude agents trading within their mandates | The agents being licensed |
+
+## What you'll see
+
+Once it's running:
+- **A card for every agent:** its name, licence status, capital, last decision, and the reason the agent gave for it.
+- **A "try to quarantine" button** that fails with the reason on a healthy agent.
+- **On Hedera,** a countdown to the next self-check, and a count of checks run so far, read from chain events.
+- **Every transaction** listed with its hash.
+- **If an agent breaks its rules,** its quarantine and the capital moving out. If none does, we'll say so: we don't stage breaches.
+
+## Status
+
+`🟦 planned` · `🟨 built and tested` · `✅ running on testnet, with transaction hashes`
+
+| Component | Status |
+|---|---|
+| WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
+| WarrantResolver (ENS) | 🟦 |
+| Price mirror | 🟦 |
+| Curator agents (Ethereum) | 🟦 |
+| Allocator (Ethereum) | 🟦 |
+| Swap venue, fund and scheduled checks (Hedera) | 🟦 |
+| Curator and allocator agents (Hedera) | 🟦 |
+| `warrant-check` | 🟦 |
+| Dashboard | 🟦 |
+
+## What this does not claim
+
+- **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
+- **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
+- **Two pieces are ours, and we disclose them.** The relayer that mirrors the mainnet price to Sepolia, and the liquidity of the Hedera swap venue (whose prices come from Pyth).
+- **Observed time only.** Ethereum measurements count time someone actually checked. On Hedera, the scheduled checks run while the contract's fee balance lasts, and anyone can run a check at any time.
+- **The agents' stated reasons are logs,** not proof of how a model reasoned.
+- **The ERC-8004 registries** are upgradeable by their maintainers.
+
+## Built on
+
+- **Touchstone:** (used a as a feed) an existing Uniswap v4 hook vault, used unmodified as a pinned library.
+- **Uniswap v4**, **ENS**, **ERC-8004**, **Hedera Schedule Service** and **Pyth**.
+- **Claude**, which runs the agents.
+
+## Licence
+
+MIT

@@ -1,0 +1,6 @@
+[submodule "lib/touchstone"]
+	path = lib/touchstone
+	url = https://github.com/mishoko/touchstone
+[submodule "lib/touchstone-reagent"]
+	path = lib/touchstone-reagent
+	url = https://github.com/mishoko/touchstone-reagent
