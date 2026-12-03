@@ -1,0 +1,4 @@
+{"type":"object","additionalProperties":false,"required":["weights","why"],
+ "properties":{"weights":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["agentId","bps"],
+   "properties":{"agentId":{"type":"integer","minimum":0},"bps":{"type":"integer","minimum":0,"maximum":10000}}}},
+  "why":{"type":"string","maxLength":400}}}

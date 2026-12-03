@@ -1,0 +1,3 @@
+{"type":"object","additionalProperties":false,"required":["action","lo","hi","why"],
+ "properties":{"action":{"type":"string","enum":["noop","setPositions"]},
+  "lo":{"type":"integer"},"hi":{"type":"integer"},"why":{"type":"string","maxLength":400}}}
