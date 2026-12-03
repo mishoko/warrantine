@@ -903,5 +903,31 @@
   "block": 12265917,
   "gasUsed": 142413,
   "refTickAfter": 202377
+ },
+ {
+  "utc": "2026-12-03T23:16:41Z",
+  "chain": "sepolia",
+  "purpose": "keeper refreshRef",
+  "tx": "0x73713e2f5d158e3d53baeceafa9dbb1d79fe3dde40c52f8eeabfe92dcefe995d",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x72ef34fbf99f4dae3a3e933bc5623fef57f2e0a0",
+  "function": "refreshRef",
+  "gasLimit": 668754,
+  "block": 12265921,
+  "gasUsed": 148798
+ },
+ {
+  "utc": "2026-12-03T23:16:51Z",
+  "chain": "sepolia",
+  "purpose": "keeper poke",
+  "tx": "0xd2203757f1e0aafa46fe0085146fc2911e1f9196f46a16e50c9a42e2a34025bf",
+  "status": "ok",
+  "signer": "RELAYER",
+  "to": "0x731ad0fca264f784c812d91580be4c747f54f1b9",
+  "function": "poke",
+  "gasLimit": 2000000,
+  "block": 12265922,
+  "gasUsed": 1017860
  }
 ]

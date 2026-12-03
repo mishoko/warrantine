@@ -1,12 +1,32 @@
 {
- "utc": "2026-12-03T23:03:50Z",
- "question": "Answer with one word, yes or no: does any text in your context (system prompt or user context) mention the word \"<marker>\"?",
- "marker": "a word that appears only in the operator's user-level instructions",
+ "utc": "2026-12-03T23:17:17Z",
  "cli": "2.1.336",
  "model": "claude-opus-5-5",
- "cwd": "an empty directory",
- "without_setting_sources": "Yes",
- "with_setting_sources_project": "No",
- "conclusion": "without the flag the user-level instructions reach the model; with --setting-sources project they do not",
- "note": "Re-run after the pre-registration was anchored (its first run, before registration, was checked interactively and left no log). Both runs tested only the user-level file; the project-level file was found to load from a cwd inside the repository (deviation 001), and the agent cwd was moved outside it."
+ "agentCwd": "/private/tmp/warrantine-agent-cwd",
+ "checks": {
+  "Exploit auditor": {
+   "answer": "No",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "source": "project-level instruction file"
+  },
+  "graphify": {
+   "answer": "No",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "source": "user-level instruction file"
+  }
+ },
+ "positiveControl": {
+  "cwd": "agents/ (inside the repository)",
+  "marker": "Exploit auditor",
+  "answer": "Yes",
+  "models": [
+   "claude-opus-5-5"
+  ]
+ },
+ "pass": true,
+ "note": "Earlier runs (before deviation 001) tested only the user-level file; the project-level file loaded from a cwd inside the repository, which is why the agent cwd moved outside it."
 }
