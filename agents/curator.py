@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A Sepolia curator (spec §5): a Claude model, asked only when something changed, managing one Touchstone vault
+"""A Sepolia curator: a Claude model, asked only when something changed, managing one Touchstone vault
 through its CuratorBundler. Every ask and every outcome is logged and published.
 
   python3 agents/curator.py run NAME [--dry] [--once] [--force-ask]

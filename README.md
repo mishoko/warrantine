@@ -117,7 +117,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 
 ### Hedera: a licence that watches itself
 ```
- Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price, minus a fixed 1% spread)
+ Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price, with a fixed 1% spread against the trader)
                         ▲
  Claude agents ×3 ──────┘ trade within their mandates
                         │
@@ -143,7 +143,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 | Piece | What it does | Why it exists |
 |---|---|---|
 | **Touchstone vault + hook** *(existing, used unmodified as a library)* | Measures each trade against a reference price, charges bad execution to the agent's bond, records breaches | The referee: an outside measurement nobody types in |
-| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run |
+| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run; any other swap on the public pool is detected and reported |
 | **WarrantRegistry** | WarrantCore reading Touchstone's measurements | Turns measurements into a licence |
 | **WarrantResolver** | Makes `name.warrantine.eth` return the licence, computed on lookup | A name anyone can check, with no record to edit |
 | **Allocator** | Deposits only into agents with an active licence; anyone can recall from a quarantined one | Capital follows the licence |
@@ -152,9 +152,9 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 **Hedera (testnet)**
 | Piece | What it does | Why it exists |
 |---|---|---|
-| **Swap venue** | Swaps test dollars for testnet HBAR at the Chainlink HBAR/USD price | A venue where the price comes from Chainlink, not from us or the agent |
+| **Swap venue** | Swaps test dollars for testnet HBAR at the Chainlink HBAR/USD price, with a fixed spread against the trader | A venue where the price comes from Chainlink, not from us or the agent |
 | **Fund + scheduled checks** | Holds the capital, gives it only to licensed agents, and checks every agent on its own schedule through the Hedera Schedule Service | A licence that keeps watch even when nobody else does |
-| **Allocator agent** | A Claude agent, its prompt fixed in advance, that splits new capital among licensed agents. The contract refuses anything else | Capital decisions by an agent, within limits set by the rule |
+| **Allocator agent** | A Claude agent (model `claude-opus-5-5`; prompt hash in the pre-registration) that splits new capital among licensed agents. The contract refuses anything else | Capital decisions by an agent, within limits set by the rule |
 | **Curator agents ×3** | Claude agents trading within their mandates | The agents being licensed |
 
 ## What you'll see
@@ -175,7 +175,7 @@ Once it's running:
 | WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
 | WarrantResolver (ENS) | 🟦 |
 | Price mirror | ✅ (and the keeper that refreshes the hook's reference) |
-| Curator agents (Ethereum) | ✅ `kestrel` running; `magpie` 🟦 |
+| Curator agents (Ethereum) | 🟨 `kestrel` built, paused for a published harness fix ([deviation 001](audits/deviations/001.json)); `magpie` 🟦 |
 | Allocator (Ethereum) | 🟦 |
 | Swap venue, fund and scheduled checks (Hedera) | 🟦 |
 | Curator and allocator agents (Hedera) | 🟦 |
@@ -187,7 +187,8 @@ Once it's running:
 - **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
 - **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
 - **Some pieces are ours, and we disclose them** (full list in [DISCLOSURE.md](DISCLOSURE.md)). The relayer that mirrors the mainnet price to Sepolia and refreshes the hook's reference; the mock tokens of the Sepolia pair, which we mint; and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
-- **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade.
+- **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade. Later changes are published as numbered deviation records, each anchored the same way ([`audits/deviations/`](audits/deviations/); 001 fixes the harness and the prompt's wording and changes no warrant parameter).
+- **Evaluation figures are computed off-chain** from public logs and chain data; the contracts do not enforce them.
 - **Hedera names point, they do not compute.** A Hedera agent's ENS name points to its licence on Hedera; the licence is computed there, not by the ENS resolver. No status crosses between the two networks.
 - **ENS itself** keeps its own root powers over `.eth`; giving up our powers over the names does not remove those.
 - **Observed time only.** Ethereum measurements count time someone actually checked. On Hedera, the scheduled checks run while the contract's fee balance lasts, and anyone can run a check at any time.
@@ -209,7 +210,7 @@ forge test
 python3 agents/mirror.py --selftest && python3 agents/curator.py --selftest
 sha256sum audits/preregistration.json   # equals the calldata of the anchor transaction
 ```
-RPC URLs go in `.env` (see `.env.example`); every on-chain action is in `audits/runs.json`, and the read-only G0 checks are in `script/spike/`.
+RPC URLs go in `.env` (see `.env.example`); every on-chain action is in `audits/runs.json`. The G0 results are in `audits/g0/`; the checks that needed a script or a fork are in `script/spike/` (and the mirror's price read in `agents/mirror.py`); the others were single read calls, recorded there with their results.
 
 ## Licence
 

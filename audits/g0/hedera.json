@@ -82,7 +82,7 @@
       "getProof": "eth_getProof unsupported: Hashio returns -32601 'Unsupported JSON-RPC method' (directly and via the fork)",
       "system_contracts": "0x16b and 0x167 have code 0xfe via Hashio; on the fork hasScheduleCapacity and scheduleCall revert 'EVM error InvalidFEOpcode'"
     },
-    "notes": "anvil killed after the probe. §9.2 split holds: a 296 fork is usable for 8004 (and Chainlink, which is a plain contract); HSS 0x16b (and HTS 0x167) must be vm.etch-mocked on the fork, real behaviour proven only by labelled live runs. No storage proofs on 296."
+    "notes": "anvil killed after the probe. the planned test split holds: a 296 fork is usable for 8004 (and Chainlink, which is a plain contract); HSS 0x16b (and HTS 0x167) must be vm.etch-mocked on the fork, real behaviour proven only by labelled live runs. No storage proofs on 296."
   },
   "traps": [
     "PYTH-DEAD-296: Pyth on Hedera testnet/mainnet (0xA2aa...5729, v1.4.3) was not upgraded at the 2026-08-26 Pyth Core upgrade and is on Pyth's 'no longer supported' list; current payloads revert InvalidWormholeVaa() 0x2acbe915. Stored HBAR/USD is from 2026-08-23.",

@@ -1,0 +1,44 @@
+fork block 12265269
+== 0. before any response (live request, on the fork)
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331144 [1.796e9] 
+summary(tag ''): 0 0 
+== 1. validator responds 0, tag warrant:v1, responseHash h1
+status 0x1 gas 111614
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0xdc33e37eb0995f9d46e96e35109c865031b17caf5cb67f5b52e3775e7fc00d65 "warrant:v1" 1796331170 [1.796e9] 
+summary(tag ''): 1 0 
+summary(tag warrant:v1): 1 0 
+== 2. second response overwrites: 0, tag warrant:v1-overwrite, responseHash h2 (a 100 is never posted)
+status 0x1 gas 57634
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x69713ff2789090c23329c0c0e9d9e692c5cb5b371532851e913670242a7d4ce8 "warrant:v1-overwrite" 1796331230 [1.796e9] 
+summary(tag ''): 1 0 
+== 3. a bare response (0, zero hash, empty tag) reads EXACTLY like no response, except lastUpdate
+status 0x1 gas 46338
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331290 [1.796e9] 
+summary(tag ''): 1 0 
+== 3b. a non-validator cannot respond
+REVERT: Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: not validator, data: "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000
+== 4. non-owner/non-operator cannot file a request for agent 11552
+REVERT: Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: Not authorized, data: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000
+   deployer (a non-owner key of ours) too:
+REVERT: Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: Not authorized, data: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000
+   positive control: the owner files the same hash
+status 0x1 gas 174995
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331293 [1.796e9] 
+   operator path: owner setApprovalForAll(op), op files a fresh hash
+status 0x1 gas 51065
+status 0x1 gas 179065
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331294 [1.796e9] 
+== 5. squatting: attacker registers its own agent and files OUR next requestHash first
+status 0x1 gas 115364
+   attacker owns 14 agent(s)
+   attacker agentId 11553
+status 0x1 gas 192107
+   our owner files the squatted hash:
+REVERT: Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: exists, data: "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000
+   the squatted entry reads:
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11553 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331295 [1.796e9] 
+   salt + retry:
+status 0x1 gas 175067
+0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A 11552 [1.155e4] 0 0x0000000000000000000000000000000000000000000000000000000000000000 "" 1796331296 [1.796e9] 
+== 6. getValidationStatus on an unknown hash
+Error: server returned an error response: error code 3: execution reverted: unknown, data:

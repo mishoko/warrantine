@@ -64,7 +64,7 @@
     "getSummary(11552,[validator],'')": "(count 0, avg 0)",
     "unknown_hash": "getValidationStatus reverts 'unknown' (validatorAddress == 0)"
    },
-   "fork_checks_log": "the run log was not kept (anvil fork of Sepolia @12265269; script script/spike/sepolia/d_fork.sh)",
+   "fork_checks_log": "audits/g0/sepolia-fork/d_fork.log (anvil fork of Sepolia @12265269; script script/spike/sepolia/d_fork.sh)",
    "fork_results": {
     "response_0_warrant_v1": "(val,11552,0,h1,'warrant:v1',t1): tag and responseHash now set; getSummary count 1 (tag '' and 'warrant:v1')",
     "overwrite": "second response (0,h2,'warrant:v1-overwrite') replaced responseHash, tag and lastUpdate; getSummary count stays 1 (per requestHash)",
@@ -267,7 +267,7 @@
      }
     ]
    },
-   "creation_codes": "vault/extension/hook init code taken from Reagent X_B deployAndPlace calldata (tx 0x6bb6248ae51c29a34de3babd0e17f71171695fa4a20f4a1ceb590d379860cb49); keccak == the factory's VAULT/EXTENSION/HOOK_CODE_HASH, checked in-script (output/g0-sepolia/codes/)"
+   "creation_codes": "vault/extension/hook init code taken from Reagent X_B deployAndPlace calldata (tx 0x6bb6248ae51c29a34de3babd0e17f71171695fa4a20f4a1ceb590d379860cb49); keccak == the factory's VAULT/EXTENSION/HOOK_CODE_HASH, checked in-script; sha256 of each code in audits/g0/sepolia-fork/codes.json"
   },
   "notes": [
    "Reagent's scripts could not run unmodified: RefPool.s.sol deploys new tokens at a fixed 3000-USDC tick (the 500 pool on mUSDC/mWETH is Reagent's shared 0x7e7d\u20268610), TsDeploy.s.sol makes the signer the bundler OWNER and requires the signer to be the token minter, and lib/touchstone-reagent's nested submodules are not checked out. Adapted copies (header credits the source @606efac) in script/spike/sepolia/WtRefPool.s.sol and WtTsDeploy.s.sol.",

@@ -2,7 +2,7 @@
 """Samples the Chainlink HBAR/USD feed on Hedera testnet (chain 296) and writes its round history, the evidence for
 the pre-registered maxPriceAge and spread (audits/g0/chainlink-hbar-usd-rounds.json).
 
-  python3 script/ops/chainlink_rounds.py N OUT.json     the latest N rounds through the public Hashio RPC
+  python3 script/ops/chainlink_rounds.py N OUT.json [--last-round ID]   N rounds ending at ID (default: the latest)
 
 Each row is (roundId, answer, updatedAt); each diff is the gap in seconds and the move in bps between two rounds."""
 import json, subprocess, sys
@@ -15,8 +15,8 @@ def c(fn, *a):
     return json.loads(o) if o.strip() else []
 
 
-def main(n, out):
-    rid = int(c('latestRoundData()')[0])
+def main(n, out, last=None):
+    rid = int(last) if last else int(c('latestRoundData()')[0])
     rows = []
     for k in range(n):
         o = c('getRoundData(uint80)', str(rid - k))
@@ -31,4 +31,5 @@ def main(n, out):
 
 
 if __name__ == '__main__':
-    main(int(sys.argv[1]), sys.argv[2])
+    a = sys.argv[1:]
+    main(int(a[0]), a[1], a[a.index('--last-round') + 1] if '--last-round' in a else None)

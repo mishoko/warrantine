@@ -1,5 +1,5 @@
 {
- "note": "The fleet as pre-registered (spec §5): every name, key, mandate and parameter the harness uses. audits/preregistration.json is built from this file; the harness reads only this file.",
+ "note": "The fleet as pre-registered: every name, key, mandate and parameter the harness uses. audits/preregistration.json is built from this file; the harness reads only this file.",
  "runtime": {
   "model": "claude-opus-5-5",
   "cliVersion": "2.1.336",

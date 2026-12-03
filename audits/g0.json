@@ -60,7 +60,7 @@
    "detail": "audits/g0/h.json#h"
   }
  },
- "escalations": [
+ "decisions_needed": [
   {
    "item": "hedera.pyth",
    "result": "FAIL",

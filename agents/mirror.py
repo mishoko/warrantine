@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mirror relayer (spec §5; disclosed as ours): it keeps OUR Sepolia reference pool at the mainnet Uniswap v4
+"""The mirror relayer (disclosed as ours): it keeps OUR Sepolia reference pool at the mainnet Uniswap v4
 ETH/USDC price, and keeps the vault's reference cache fresh.
 
   python3 agents/mirror.py run [--dry] [--once]
@@ -11,11 +11,11 @@ ticks or more away, swaps through the relayer's own RefDriver with an exact-inpu
 (multiplier 1: the target is the mainnet price itself). It reads nothing else: it never reacts to agent
 transactions, and it touches only the reference pool (and, as the keeper, the vault's open `refreshRef`/`poke`).
 
-Keeper duty (spec §3.6 GRID): once per GRID-block window it calls the hook's open `refreshRef()` and the vault's open
+Keeper duty (the GRID freshness rule): once per GRID-block window it calls the hook's open `refreshRef()` and the vault's open
 `poke()`, so the reference cache stays fresh (STALE at 2·GRID) and epochs are recorded. Both are open calls any
 party may make; they move no price.
 
-Refusal before the FIRST trade (D4): `audits/preregistration.json` must exist, and the anchor recorded in
+Refusal before the FIRST trade: `audits/preregistration.json` must exist, and the anchor recorded in
 `audits/preregistration.anchor.json` must be a landed Sepolia transaction from the deployer whose calldata is the
 file's sha256. The keeper runs regardless (it trades nothing).
 

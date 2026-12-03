@@ -91,7 +91,7 @@
      "Expires": "Dec 3, 2027"
     },
     "not_shown": "the custom key 'warrant' (the profile lists standard keys only; ?tab=records has no effect in this app; the EXPLORE link could not be followed from the DOM)",
-    "screenshot": "output/g0-ens/app-profile.png (gitignored)"
+    "screenshot": "audits/g0/app-profile.png (and app-records.png)"
    }
   },
   "notes": [
@@ -157,7 +157,7 @@
    "Every holder must be revoked: the lock is per-account; isEmancipated() counts all root holders (max 15 per role).",
    "PermissionedResolver text roles are per KEY across all names (resource = keccak(key)), not per name; it has no direct text() getter (ENSIP-10 resolve() only). Prefer agent names served only by WarrantResolver (no setter) so setText has nothing to lock.",
    "revokeRoles on a token resource regenerates the ERC1155 tokenId (burn+mint, TokenRegenerated); readers must not cache the tokenId.",
-   "Claim wording holds: 'until <expiry>'; anyone can extend expiry via ETHRegistrar.renew, nobody can shorten it (CannotReduceExpiry). UR proxy admin and root/.eth governance stay outside (unchanged from DEPENDENCIES.md).",
+   "Claim wording holds: 'until <expiry>'; anyone can extend expiry via ETHRegistrar.renew, nobody can shorten it (CannotReduceExpiry). UR proxy admin and root/.eth governance stay outside.",
    "Fork tests used the latest Sepolia block at run time (block in forge_output line 1); setUp registers a fresh parent each run."
   ]
  },
@@ -169,7 +169,7 @@
   },
   "evidence": {
    "encoding": "ERC-7930 v1: Version 0x0001 | ChainType 0x0000 (eip155) | ChainReferenceLength | ChainReference (chainId big-endian, minimal bytes, no leading zeros) | AddressLength 0x14 | 20-byte address; lowercase hex with 0x (ERC-7930 'RECOMMENDED ... lower case'; ENSIP-25 example is lowercase).",
-   "sepolia_breakdown": "0001 0000 03 aa36a7 14 8004a818bfb912233c491871b3d84c89a494bd9e  (11155111 = 0xaa36a7, 3 bytes; matches spec \u00a73.4 exactly)",
+   "sepolia_breakdown": "0001 0000 03 aa36a7 14 8004a818bfb912233c491871b3d84c89a494bd9e  (11155111 = 0xaa36a7, 3 bytes; matches the planned encoding exactly)",
    "hedera_breakdown": "0001 0000 02 0128 14 8004a818bfb912233c491871b3d84c89a494bd9e  (296 = 0x0128, 2 bytes)",
    "self_check": "the same encoder reproduces ENSIP-25's mainnet example 0x000100000101148004a169fb4a3325136eb29fa0ceb6d2e539a432 and ERC-7930 Example 1 0x00010000010114d8da6bf26964af9d7eed9e03e53415d37aa96045",
    "registry_live": "0x8004A818BFB912233c491871b3d84c89A494BD9e getVersion()='2.0.0', name()='AgentIdentity' on chainId 11155111 and on 296 (testnet.hashio.io), cast call 2026-12-03",
@@ -183,7 +183,7 @@
    "The ERC-8004 IdentityRegistry has the SAME address on Sepolia and 296, so the chain reference is the only difference between the two keys; a client that ignores the chain would conflate them.",
    "Hedera has a CASA 'hedera' namespace (caip2/caip10/caip19) but NO caip350 profile (404), so eip155:296 (ChainType 0x0000) is the only defined ERC-7930 encoding for the 296 registry. Record this choice; it may change if a hedera CAIP-350 profile appears.",
    "ENSIP-25 leaves the agentId encoding and hex case unspecified; use decimal agentId and lowercase hex, as in its example.",
-   "Per spec \u00a73.4 the ENS name does not compute Hedera warrants; if the 296 key is served, it is a pointer 'linked by its owner', not computed from 296 state."
+   "By design the ENS name does not compute Hedera warrants; if the 296 key is served, it is a pointer 'linked by its owner', not computed from 296 state."
   ]
  },
  "traps": [

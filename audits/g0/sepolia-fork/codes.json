@@ -1,0 +1,21 @@
+{
+ "note": "keccak/sha of the creation codes used in G0 (f); the raw hex is reproducible from the pinned Touchstone build and the cited Reagent tx input",
+ "sha256_of_bytes": {
+  "vault.hex": {
+   "sha256": "38e235a4bcced7b87477e822ae43c92692d50a2d62cfaea191345064b2f08fbf",
+   "bytes": 24415
+  },
+  "hook.hex": {
+   "sha256": "2a0246ab11a6c17aa18f0021b2a2dad707a2df06c8cb0c02276581409ab726e1",
+   "bytes": 18185
+  },
+  "xb_input.hex": {
+   "sha256": "24f8c05740fe95469698c0f4286b2363cefe655e7b30e0a065a2f7355da80285",
+   "bytes": 63748
+  },
+  "extension.hex": {
+   "sha256": "c184bc6123cb0f35658a5e95b6f178036dc1a3b98d91c2d8d1caedff3ec755fe",
+   "bytes": 19303
+  }
+ }
+}

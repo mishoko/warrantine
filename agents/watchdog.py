@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The watchdog (spec §5): read-only; alerts, never restarts anything (a heavy job is never auto-restarted).
+"""The watchdog: read-only; alerts, never restarts anything (a heavy job is never auto-restarted).
 
   python3 agents/watchdog.py run [--once]
 

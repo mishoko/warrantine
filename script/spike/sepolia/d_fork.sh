@@ -4,7 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../../.."
 set -a; . ./.env; set +a
 PORT=8547; A=http://127.0.0.1:$PORT
-anvil --fork-url "$ETH_SEPOLIA_RPC_URL" --port $PORT --silent --chain-id 11155111 &
+anvil --fork-url "$ETH_SEPOLIA_RPC_URL" --fork-block-number 12265269 --port $PORT --silent --chain-id 11155111 &
 AP=$!; trap 'kill $AP' EXIT
 for i in $(seq 1 60); do cast chain-id --rpc-url $A >/dev/null 2>&1 && break; sleep 1; done
 echo "fork block $(cast block-number --rpc-url $A)"

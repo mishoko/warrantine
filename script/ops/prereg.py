@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds audits/preregistration.json (spec §5, D4, R3-D7) from the files the run will actually use, so every hash
+"""Builds audits/preregistration.json from the files the run will actually use, so every hash
 in it is the hash of a file in the repository.
 
   python3 script/ops/prereg.py --tier-a-end ISO --tier-b-rule TEXT --hedera-end ISO --max-price-age S [--write]

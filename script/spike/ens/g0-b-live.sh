@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # G0 spike (b): computed text through the ENSv2 Universal Resolver on a THROWAWAY name (never warrantine.eth).
-# Registers g0-test-<rand>.eth (ETHRegistrar, MockUSDC, as internal/tools/ens-register.sh), deploys a UserRegistry
+# Registers g0-test-<rand>.eth (ETHRegistrar, MockUSDC), deploys a UserRegistry
 # proxy via VerifiableFactory, attaches it, creates a roleBitmap=0 subname, sets G0ComputedResolver on it.
 # Every signed tx: deployer lock + record.py. Prints only public data. State: output/g0-ens/b-state.env
 # Usage: script/spike/ens/g0-b-live.sh [label]   (rehearsal: G0_DRY=1 G0_RPC=http://127.0.0.1:8546; nothing recorded)

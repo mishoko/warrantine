@@ -1,4 +1,4 @@
-"""Shared plumbing for Warrantine's off-chain agents (spec §5): environment, chain reads through `cast`, guarded sends
+"""Shared plumbing for Warrantine's off-chain agents: environment, chain reads through `cast`, guarded sends
 from encrypted keystores, the transaction record (`audits/runs.json`), JSONL logs and liveness files.
 
 Rules kept here so every agent obeys them:
@@ -7,7 +7,7 @@ Rules kept here so every agent obeys them:
 - every send is preceded by an `eth_call` dry run of the exact call (a revert sends nothing), carries an explicit gas
   limit (1.5 x the node's estimate, never below the chain's floor), is recorded as `pending` BEFORE the receipt wait
   (a landed transaction is never lost to a timeout), and is then updated from its receipt;
-- the record is written by script, never by hand (W-04).
+- the record is written by script, never by hand.
 """
 import json, os, subprocess, time, datetime as dt, pathlib, fcntl
 
