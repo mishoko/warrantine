@@ -63,8 +63,7 @@ def read_state(c, block=None):
         'referenceTick': ref,
         'referenceEthUsd': round(1e12 / (1.0001 ** ref), 2),
         'spotTick': wt.to_int(o[1]),
-        'range': {'lo': lo, 'hi': hi, 'referenceInside': lo <= ref < hi,
-                  'ticksToLowerEdge': ref - lo, 'ticksToUpperEdge': hi - 1 - ref},
+        'range': range_view(ref, lo, hi),
         'liquidity': lw & ((1 << 128) - 1),
         'idle': {'mUSDC': (idle & ((1 << 128) - 1)) / 1e6, 'mWETH': (idle >> 128) / 1e18},
         'nav0MWETH': (nav & ((1 << 128) - 1)) / 1e18, 'nav0Wei': nav & ((1 << 128) - 1),
@@ -82,10 +81,14 @@ def condition(st, p):
     return 'edge' if edge < p['widthTicks'] * p['edgePct'] / 100 else 'inside'
 
 
+def range_view(ref, lo, hi):
+    """The one formula for the reference against a range (read state and a just-set range alike)."""
+    return {'lo': lo, 'hi': hi, 'referenceInside': lo <= ref < hi, 'ticksToLowerEdge': ref - lo, 'ticksToUpperEdge': hi - 1 - ref}
+
+
 def condition_of(ref, lo, hi, p):
     """The condition of a range that is not read yet (the one a landed move just set)."""
-    return condition({'range': {'referenceInside': lo <= ref < hi, 'ticksToLowerEdge': ref - lo,
-                                'ticksToUpperEdge': hi - ref}}, p)
+    return condition({'range': range_view(ref, lo, hi)}, p)
 
 
 def trigger(st, mem, p, now=None):
@@ -247,11 +250,16 @@ def run(name, dry, once, force):
     bound = wt.check_binding()
     try:
         iso = isolation_check()
-    except wt.Refused as e:
-        iso = {'pass': False, 'error': str(e)[:200]}
+    except (Exception, wt.Refused) as e:  # a timeout or a missing binary too: the start is logged, never hidden
+        iso = {'pass': False, 'error': wt.redact(str(e))[:200]}
+    try:
+        cli = {'cli': cli_version(), 'cliBinary': claude_bin().replace(str(pathlib.Path.home()), '~')}
+    except (Exception, wt.Refused) as e:
+        cli = {'cliError': str(e)[:200]}
+        iso['pass'] = False
     wt.log(name, kind='start', dry=dry, boundTo=bound, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
            schemaSha256=hashlib.sha256(schema_text.encode()).hexdigest(), model=FLEET['runtime']['model'],
-           cli=cli_version(), cliBinary=claude_bin().replace(str(pathlib.Path.home()), '~'), cwd=str(AGENT_CWD), isolation=iso)
+           **cli, cwd=str(AGENT_CWD), isolation=iso)
     if not iso['pass']:
         wt.refuse('isolation check: an outside source reaches the model')
     while True:
@@ -395,6 +403,9 @@ def selftest():
     assert logged[0]['guardrail'] == 'ok' and logged[0]['completed'] is True, logged
     m3 = json.loads(f.read_text())
     assert m3['lastCondition'] == 'edge', m3   # the new range, 9 ticks above lo
+    for d in (199, 200, 201):  # one formula: a just-set range and the same range read back agree
+        lo_, hi_ = 200000, 202000
+        assert condition_of(hi_ - d, lo_, hi_, p) == condition({'range': range_view(hi_ - d, lo_, hi_)}, p)
     left = {**s, 'referenceTick': ref - 14, 'range': {'lo': ref - 9, 'hi': ref + 1991, 'referenceInside': False,
                                                        'ticksToLowerEdge': -5, 'ticksToUpperEdge': 2005}}
     assert 'outside' in (trigger(left, m3, p, m3['lastAskTs'] + 301) or ''), trigger(left, m3, p, m3['lastAskTs'] + 301)

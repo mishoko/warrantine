@@ -9,7 +9,8 @@ Every POLL seconds it checks, and alerts (output/agents/watchdog.jsonl, a macOS 
   completed decision for longer than `periodicHours` plus one hour;
 - balances: every key against its floor (Sepolia ETH; Hedera HBAR and the FundClock budget once deployed);
 - the E1 property, live: every swap on the reference pool is a recorded mirror swap (audits/runs.json), and each
-  mirror swap left the pool at its logged target;
+  mirror swap left the pool at its logged target; the mirror's mainnet read keeps advancing; keeper and mirror
+  errors in its log;
 - the reference cache: the vault's `refFresh` false (the keeper has stopped refreshing);
 - licence events: any change of a vault's latched or pending breaches, mode or bond (the first sample is logged).
 An alert notifies at most once per REPEAT seconds per subject; every occurrence is logged.
@@ -23,6 +24,7 @@ POLL, REPEAT = 60, 1800
 ALIVE_LIMIT = {'mirror': 180}
 CURATOR_LIMIT = 1500  # longer than one ask (300 s timeout) plus a receipt wait, and than the 4-ask start check
 OUTSIDE_NO_ASK = 600  # reference outside the range this long with no ask: alert (a breach latches after ~46 min)
+MAINNET_STALE = 300  # the mirror reads mainnet every 5 Sepolia blocks (~1 min); 5 min without a new block alerts
 STATE = wt.OUT / 'watchdog.state.json'  # cursors survive a restart, so no gap between runs goes unchecked
 FIRST_BLOCK = 12265813  # the pre-registration's anchor block: every reference-pool swap since is checked
 FLOORS_SEP = {'DEPLOYER': 0.05, 'RELAYER': 0.01, 'SEP_CURATOR1': 0.01, 'SEP_CURATOR2': 0.005}
@@ -111,25 +113,34 @@ def fidelity(prev):
     and each mirror swap left the pool at its logged target (refTickAfter == targetTick, within 1 tick of rounding)."""
     head = wt.block_number('sepolia') - 2
     frm = prev.get('from', FIRST_BLOCK)
-    logs = []
+    known = mirror_txs()
     while frm <= head:  # the RPC's free tier serves eth_getLogs over at most 10 blocks
         to = min(head, frm + 9)
-        logs += json.loads(wt.cast('sepolia', 'logs', '--json', '--from-block', str(frm), '--to-block', str(to),
-                                   '--address', mirror.REF_POOL, T_V3SWAP) or '[]')
-        frm = to + 1
-    prev['from'] = frm
-    for l in logs:
-        if l['transactionHash'].lower() not in mirror_txs():
-            sender = '0x' + l['topics'][1][-40:]
-            alert('mirror:foreign', f'a swap on the reference pool that is not a recorded mirror swap: '
-                  f'{l["transactionHash"]} (via {sender})')
+        logs = json.loads(wt.cast('sepolia', 'logs', '--json', '--from-block', str(frm), '--to-block', str(to),
+                                  '--address', mirror.REF_POOL, T_V3SWAP) or '[]')
+        for l in logs:
+            if l['transactionHash'].lower() not in known:
+                sender = '0x' + l['topics'][1][-40:]
+                alert('mirror:foreign', f'a swap on the reference pool that is not a recorded mirror swap: '
+                      f'{l["transactionHash"]} (via {sender})')
+        frm = prev['from'] = to + 1  # advance per chunk: a failed call resumes here, not from the start
     n = prev.get('lines', 0)  # 0 on the first run: every logged mirror swap is checked
     lines = (wt.OUT / 'mirror.jsonl').read_text().splitlines()
     for l in lines[n:]:
         e = json.loads(l)
         if e.get('action') == 'swap' and abs(e.get('refTickAfter', 0) - e['targetTick']) > 1:
             alert('mirror:fidelity', f'swap {e["tx"]} left the reference at {e.get("refTickAfter")}, target {e["targetTick"]}')
+        if e.get('kind') == 'keeper' and e.get('errors'):
+            alert('keeper:errors', f'keeper calls failed: {json.dumps(e["errors"])[:150]}')
+        if e.get('kind') in ('error', 'refused', 'keeper-error'):
+            alert(f'mirror:{e["kind"]}', str(e.get('why', ''))[:150])
+        if e.get('kind') == 'mirror' and e.get('mainnetBlock'):
+            if e['mainnetBlock'] != prev.get('mainnetBlock'):
+                prev['mainnetBlock'], prev['mainnetSeen'] = e['mainnetBlock'], utc_ts(e['utc'])
     prev['lines'] = len(lines)
+    # the mirror's mainnet read must advance (a frozen read would log 'none' while mainnet moves)
+    if prev.get('mainnetSeen') and time.time() - prev['mainnetSeen'] > MAINNET_STALE:
+        alert('mirror:mainnet-stale', f'the mirror\'s mainnet block has not advanced for {int((time.time() - prev["mainnetSeen"]) // 60)} min')
 
 
 def vaults(prev):

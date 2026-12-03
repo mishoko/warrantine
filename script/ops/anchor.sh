@@ -10,7 +10,7 @@ P=${1:-audits/preregistration.json}; A="${P%.json}.anchor.json"
 [ -f "$P" ] || { echo "no $P"; exit 1; }
 [ ! -f "$A" ] || { echo "already anchored: $A"; exit 1; }
 git diff --quiet HEAD -- "$P" && git ls-files --error-unmatch "$P" > /dev/null || { echo "$P must be committed first"; exit 1; }
-set -a; . ./.env; set +a
+ETH_SEPOLIA_RPC_URL=$(grep -E '^ETH_SEPOLIA_RPC_URL=' .env | cut -d= -f2- | tr -d "\"'")  # only the RPC URL: no key enters the environment
 H=$(shasum -a 256 "$P" | cut -d' ' -f1)
 ME=$(cast wallet address --keystore output/keys/DEPLOYER --password-file output/keys/.password)
 export ETH_RPC_URL="$ETH_SEPOLIA_RPC_URL"  # cast reads it from the environment: the URL never appears in the process list

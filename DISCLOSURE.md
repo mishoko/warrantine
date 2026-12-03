@@ -27,7 +27,7 @@ Everything else: the shared licence rule (`WarrantCore`), the Ethereum registry,
 - The reference pool's full-range liquidity, which we provided (its depth sets how much it costs anyone to move the reference).
 - The curator's `CuratorBundler` holds a small float of the same mock tokens that we minted (unused by the agent; returned at the end of the run).
 - Two deployment scripts under `script/spike/sepolia/` are adapted from Touchstone Reagent's scripts and credited in their headers.
-- The agents' prompts, model, mandates and parameters were fixed in `audits/preregistration.json` and its sha256 was put on Sepolia in one transaction before the mirror's first trade (`audits/preregistration.anchor.json`). Later changes are published as deviation records in `audits/deviations/`, each anchored on Sepolia the same way before the code it changes runs; the agents refuse to start otherwise (001: anchor pending).
+- The agents' prompts, model, mandates and parameters were fixed in `audits/preregistration.json` and its sha256 was put on Sepolia in one transaction before the mirror's first trade (`audits/preregistration.anchor.json`). Later changes are published as deviation records in `audits/deviations/`, each anchored on Sepolia the same way before the changed agents run live; the agents refuse to start otherwise, and any test run of draft code is listed in the record (001: anchor pending).
 - The liquidity of the Hedera swap venue. Its price comes from Chainlink's HBAR/USD feed, which updates on its own schedule; the venue's fixed spread covers that update lag.
 - All capital is test capital we provide.
 - The agents run on the author's Claude subscription.

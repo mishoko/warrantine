@@ -16,7 +16,8 @@
   "note": "Every kestrel ask from 2026-12-03T22:54:52Z to 23:05:13Z ran with the repository's instruction file in its context. All were noop; no curator transaction was sent. They stay in the published log, labelled as run before this deviation. The first log entry (22:24:22Z) is a dry rehearsal made before the pre-registration.",
   "mirror_and_keeper": "Unaffected (they never call the model). They run the pre-registered code until their restart after this record is anchored; the switch is the mirror log's next \"start\" entry, with boundTo \"001\" and a codeSha256 equal to mirror_code_sha256_after below.",
   "launcher": "Those asks also went through a terminal wrapper found first on PATH (it adds its own hook settings and a session id to the command, and passed the launching session's environment through), not the bare pre-registered command.",
-  "watchdog": "Read-only and never calls the model. The long-running watchdog runs its pre-registered code until the restart after this record is anchored. Three one-shot runs of draft watchdog code (read-only; 2026-12-03T23:07:20Z, 23:07:40Z, 23:20:47Z) are in its log; they sent nothing."
+  "watchdog": "Read-only and never calls the model. The long-running watchdog runs its pre-registered code until the restart after this record is anchored. Three one-shot runs of draft watchdog code (read-only; 2026-12-03T23:07:20Z, 23:07:40Z, 23:20:47Z) are in its log; they sent nothing.",
+  "dry_starts_before_preregistration": "Before the pre-registration was anchored, a dry start of the mirror (2026-12-03T22:21:19Z, the pre-registered code, nothing sent) and a first watchdog run (22:24:55Z, read-only, two alerts) are in their logs, alongside the kestrel rehearsal."
  },
  "changes": [
   {
@@ -63,7 +64,7 @@
   },
   {
    "finding": "after a move made while the range was outside, leaving the new range did not trigger an ask",
-   "change": "after a landed move the remembered condition is the new range's, so leaving it triggers an ask after the urgent gap",
+   "change": "after a landed move the remembered condition is the new range's, so leaving it triggers an ask after the urgent gap; the read state and a just-set range use one formula for the distance to an edge",
    "files": [
     "agents/curator.py"
    ]
@@ -116,7 +117,7 @@
   },
   {
    "finding": "placement at the range edge",
-   "change": "a proposed range must contain the live reference strictly (lo < reference < hi), and the prompt says so; the move lands spot on the reference tick (an exact port of TickMath.getSqrtPriceAtTick)",
+   "change": "a proposed range must contain the live reference strictly (lo < reference < hi), and the prompt says so; the move lands spot on the reference tick (an exact port of TickMath.getSqrtPriceAtTick); the same exact port changes the inverse (tick from price), so the mirror's logged target tick can differ by at most one tick at a boundary from what the earlier code logged (the mirror rule, its target price and its threshold are unchanged)",
    "files": [
     "agents/curator.py",
     "agents/wt.py",
@@ -139,7 +140,7 @@
   },
   {
    "finding": "watchdog blind spots",
-   "change": "it alerts when a curator is alive but not deciding (including when the reference is outside the range with no ask for 10 minutes), checks the E1 property live from the pre-registration's anchor block on (every reference-pool swap is a recorded mirror swap, each at its logged target), keeps its cursors across restarts, watches the bond, logs every alert occurrence, and keeps one failing check from stopping the others",
+   "change": "it alerts when a curator is alive but not deciding (including when the reference is outside the range with no ask for 10 minutes), checks the E1 property live from the pre-registration's anchor block on (every reference-pool swap is a recorded mirror swap, each at its logged target), keeps its cursors across restarts, watches the bond, logs every alert occurrence, and keeps one failing check from stopping the others. Its fidelity check replaces the pre-registered direct comparison of the reference with the inverted mainnet target by checks on the mirror's own log (each swap at its target; the mainnet read keeps advancing, alert after 5 minutes) and on the pool's swaps; it also alerts on keeper and mirror errors, and advances its log cursor per 10-block chunk",
    "files": [
     "agents/watchdog.py"
    ]
@@ -164,8 +165,8 @@
   "agents/fleet.json": "91168b9680951528b500905e60974e8e42184bdcd6dda601086236135e10ef41",
   "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
   "agents/mirror.py": "f8e69d46798e51cc21fe3743513acbf469302531ac1076908b26a45487871e34",
-  "agents/curator.py": "b1b607debc53c63639d489ac8cbbf7027be567b907e33e5710561cd74bc57270",
-  "agents/watchdog.py": "ca2f30bf02eed227df3d59f31dec7effa0b67b85790e68c41ba09b8792d34512",
+  "agents/curator.py": "a0da78abaa5eca01bfdc3c96d4fbe891b7a0d0129d1edf0ca61cb86c558e73ef",
+  "agents/watchdog.py": "b96320cc9bec15a31ff15c48280c39da1058564f2a3b32448798301532e72c3f",
   "agents/prompts/sepolia-curator.md": "cdce69a349cad543cce90bd991da0d69c40a27485ba1002c501933e2cea3fba6"
  },
  "mirror_code_sha256_after": "1fb723d5db1f3eecc6843f93323b2475701d67b2de19c3bb1c9c2ed53d1be63c",
