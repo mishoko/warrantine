@@ -4,33 +4,82 @@
   "model": "claude-opus-5-5",
   "cliVersion": "2.1.336",
   "command": "claude -p --model <model> --output-format json --json-schema <schema> --tools \"\" --strict-mcp-config --no-session-persistence --setting-sources project <prompt>",
-  "cwd": "an empty directory (output/agents/cwd), so no project instructions load; --setting-sources project keeps the user-level instructions out",
-  "env": {"DISABLE_AUTOUPDATER": "1"}
+  "cwd": "/private/tmp/warrantine-agent-cwd: empty, with no CLAUDE.md, CLAUDE.local.md, AGENTS.md or .claude in it or any parent (checked at every start); with --setting-sources project, no project or user instructions load",
+  "env": {
+   "DISABLE_AUTOUPDATER": "1"
+  }
  },
  "sepolia": {
   "params": {
-   "maxBreaches": 2, "maxBondBurnPct": 5, "minBondPct": 50, "maxChargePct": 0.5,
-   "widthTicks": 2000, "tickSpacing": 10, "cooldownBlocks": 14, "cureBlocks": 200, "cureMinutes": 46,
-   "triggerTicks": 20, "edgePct": 10, "periodicHours": 2
+   "maxBreaches": 2,
+   "maxBondBurnPct": 5,
+   "minBondPct": 50,
+   "maxChargePct": 0.5,
+   "widthTicks": 2000,
+   "tickSpacing": 10,
+   "cooldownBlocks": 14,
+   "cureBlocks": 200,
+   "cureMinutes": 46,
+   "triggerTicks": 20,
+   "edgePct": 10,
+   "periodicHours": 2,
+   "minAskGapMinutes": 15,
+   "urgentAskGapMinutes": 5
   },
   "curators": [
-   {"name": "kestrel", "key": "SEP_CURATOR1", "mandate": "Steady. Keep the position earning fees with as few moves as the conditions allow; re-centre when the price drifts toward an edge.",
-    "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9", "bundler": "0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446", "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0"},
-   {"name": "magpie", "key": "SEP_CURATOR2", "mandate": "Frugal. Act as rarely as possible; each move must be clearly worth its cost.",
-    "vault": null, "bundler": null, "hook": null}
+   {
+    "name": "kestrel",
+    "key": "SEP_CURATOR1",
+    "mandate": "Steady. Keep the position earning fees with as few moves as the conditions allow; re-centre when the price drifts toward an edge.",
+    "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
+    "bundler": "0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446",
+    "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0"
+   },
+   {
+    "name": "magpie",
+    "key": "SEP_CURATOR2",
+    "mandate": "Frugal. Act as rarely as possible; each move must be clearly worth its cost.",
+    "vault": null,
+    "bundler": null,
+    "hook": null
+   }
   ]
  },
  "hedera": {
   "params": {
-   "maxDrawdownPct": 8, "heartbeatHours": 6, "checkMinutes": 90, "maxNotionalUsd": 5, "minTradeIntervalMinutes": 30,
-   "spreadBps": 100, "bookUsd": 10, "perAgentCapUsd": 10, "feedDeviationPct": 0.5,
-   "triggerPct": 1, "periodicHours": 3, "allocatorPeriodicHours": 6
+   "maxDrawdownPct": 8,
+   "heartbeatHours": 6,
+   "checkMinutes": 90,
+   "maxNotionalUsd": 5,
+   "minTradeIntervalMinutes": 30,
+   "spreadBps": 100,
+   "bookUsd": 10,
+   "perAgentCapUsd": 10,
+   "feedDeviationPct": 0.5,
+   "triggerPct": 1,
+   "periodicHours": 3,
+   "allocatorPeriodicHours": 6
   },
   "curators": [
-   {"name": "heron", "key": "HED_CURATOR1", "mandate": "Trend. Hold HBAR while its price is rising and tUSD while it is falling."},
-   {"name": "plover", "key": "HED_CURATOR2", "mandate": "Contrarian. Buy modest dips in HBAR and sell modest rises."},
-   {"name": "wren", "key": "HED_CURATOR3", "mandate": "Cautious. Preserve the book's value; hold mostly tUSD and take small positions only."}
+   {
+    "name": "heron",
+    "key": "HED_CURATOR1",
+    "mandate": "Trend. Hold HBAR while its price is rising and tUSD while it is falling."
+   },
+   {
+    "name": "plover",
+    "key": "HED_CURATOR2",
+    "mandate": "Contrarian. Buy modest dips in HBAR and sell modest rises."
+   },
+   {
+    "name": "wren",
+    "key": "HED_CURATOR3",
+    "mandate": "Cautious. Preserve the book's value; hold mostly tUSD and take small positions only."
+   }
   ],
-  "allocator": {"name": "allocator", "key": "HED_ALLOCATOR"}
+  "allocator": {
+   "name": "allocator",
+   "key": "HED_ALLOCATOR"
+  }
  }
 }

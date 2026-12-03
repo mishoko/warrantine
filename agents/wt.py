@@ -39,6 +39,8 @@ def load_env():
         if not line or line.startswith('#') or '=' not in line:
             continue
         k, v = line.split('=', 1)
+        if k.strip().endswith('_PK') or '_PK_' in k:
+            continue  # keys never enter the environment: they live in keystores, and subprocesses inherit os.environ
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
@@ -90,8 +92,18 @@ def wallet(name):
     return ['--keystore', str(ks), '--password-file', str(pw)]
 
 
+_ADDR = {}
+
+
 def address(name):
-    return os.environ[f'{name}_ADDRESS'] if f'{name}_ADDRESS' in os.environ else run(['cast', 'wallet', 'address', *wallet(name)])
+    """The keystore's own address (the signer), checked against .env's `<name>_ADDRESS` when that is present."""
+    if name not in _ADDR:
+        a = run(['cast', 'wallet', 'address', *wallet(name)])
+        e = os.environ.get(f'{name}_ADDRESS')
+        if e and e.lower() != a.lower():
+            refuse(f'the {name} keystore address differs from .env')
+        _ADDR[name] = a
+    return _ADDR[name]
 
 
 # ------------------------------------------------------------------ the record
@@ -102,7 +114,9 @@ def _locked_update(fn):
         fcntl.flock(lk, fcntl.LOCK_EX)
         runs = json.loads(RUNS.read_text()) if RUNS.exists() else []
         fn(runs)
-        RUNS.write_text(json.dumps(runs, indent=1) + '\n')
+        tmp = RUNS.with_suffix('.json.tmp')
+        tmp.write_text(json.dumps(runs, indent=1) + '\n')
+        os.replace(tmp, RUNS)  # atomic: a reader never sees a truncated record
 
 
 def now_utc():
@@ -125,8 +139,12 @@ def record_update(tx, **fields):
 
 def receipt(chain, tx, tries=40, wait=4):
     for _ in range(tries):
-        r = subprocess.run(['cast', 'receipt', '--json', '--rpc-url', rpc(chain), tx], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout.strip():
+        try:
+            r = subprocess.run(['cast', 'receipt', '--async', '--json', '--rpc-url', rpc(chain), tx], capture_output=True,
+                               text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            r = None
+        if r is not None and r.returncode == 0 and r.stdout.strip().startswith('{'):
             return json.loads(r.stdout)
         time.sleep(wait)
     return None
@@ -177,21 +195,38 @@ def beat(agent, **state):
 
 # ------------------------------------------------------------------ Uniswap math
 
+_TM = [0xfffcb933bd6fad37aa2d162d1a594001, 0xfff97272373d413259a46990580e213a, 0xfff2e50f5f656932ef12357cf3c7fdcc,
+       0xffe5caca7e10e4e61c3624eaa0941cd0, 0xffcb9843d60f6159c9db58835c926644, 0xff973b41fa98c081472e6896dfb254c0,
+       0xff2ea16466c96a3843ec78b326b52861, 0xfe5dee046a99a2a811c461f1969c3053, 0xfcbe86c7900a88aedcffc83b479aa3a4,
+       0xf987a7253ac413176f2b074cf7815e54, 0xf3392b0822b70005940c7a398e4b70f3, 0xe7159475a2c29b7443b29c7fa6e889d9,
+       0xd097f3bdfd2022b8845ad8f792aa5825, 0xa9f746462d870fdf8a65dc1f90e061e5, 0x70d869a156d2a1b890bb3df62baf32f7,
+       0x31be135f97d08fd981231505542fcfa6, 0x9aa508b5b7a84e1c677de54f3e99bc9, 0x5d6af8dedb81196699c329225ee604,
+       0x2216e584f5fa1ea926041bedfe98, 0x48a170391f7dc42444e8fa2]
+
+
 def sqrt_at(tick):
-    from decimal import Decimal as D, getcontext
-    getcontext().prec = 80
-    return int((D('1.0001') ** int(tick)).sqrt() * (D(2) ** 96))
+    """Uniswap's TickMath.getSqrtPriceAtTick, bit for bit (so a moveTo lands spot exactly on `tick`)."""
+    a = abs(int(tick))
+    assert a <= 887272, tick
+    r = _TM[0] if a & 1 else 1 << 128
+    for i in range(1, 20):
+        if a & (1 << i):
+            r = (r * _TM[i]) >> 128
+    if tick > 0:
+        r = ((1 << 256) - 1) // r
+    return (r >> 32) + (1 if r % (1 << 32) else 0)
 
 
 def tick_at(sqrt_x96):
-    """floor(log_1.0001(price)), checked against sqrt_at so the result is exact at the boundary."""
-    import math
-    t = math.floor(math.log((sqrt_x96 / 2 ** 96) ** 2) / math.log(1.0001))
-    while sqrt_at(t + 1) <= sqrt_x96:
-        t += 1
-    while sqrt_at(t) > sqrt_x96:
-        t -= 1
-    return t
+    """TickMath.getTickAtSqrtPrice: the greatest tick whose sqrt price is <= sqrt_x96 (by bisection on sqrt_at)."""
+    lo, hi = -887272, 887272
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if sqrt_at(mid) <= sqrt_x96:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
 
 
 def to_int(x):

@@ -30,7 +30,7 @@ MAINNET_POOL_ID = '0x21c67e77068de97969ba93d4aab21826d33ca12bb9f565d8496e8fda8a8
 REF_POOL = '0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12'
 DRIVER = '0x5C79950039a5Ee6551dd430078F8735504Dc83C3'  # RefDriver, owner = RELAYER (immutable)
 HOOK = '0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0'
-VAULTS = ['0x731aD0fCA264f784C812d91580bE4c747f54F1b9']  # every Warrantine Sepolia vault the keeper serves
+OUR_DRIVERS = {'0x5c79950039a5ee6551dd430078f8735504dc83c3', '0x5575c2ac8519faedbd7d5387e7a133ca1020735f'}  # ours (G0's is the deployer's)
 DEPLOYER = '0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213'
 MIRROR_EVERY, THRESHOLD, MULTIPLIER, GRID = 5, 2, 1, 20
 IN_USDC, IN_WETH = 2_000_000 * 10**6, 1_000 * 10**18  # exact-input caps; the swap stops at the target price
@@ -95,11 +95,18 @@ def mirror_once(dry, gate):
     return wt.log('mirror', **entry, action='swap', tx=r['tx'], block=b, refTickAfter=after)
 
 
+def vaults():
+    """The vaults the keeper serves: every curator vault in agents/fleet.json (read each time, so a new vault is served
+    without a code change)."""
+    f = json.loads((wt.ROOT / 'agents' / 'fleet.json').read_text())
+    return [c['vault'] for c in f['sepolia']['curators'] if c.get('vault')]
+
+
 def keep_once(dry):
     out = []
     out.append(wt.send('sepolia', 'RELAYER', HOOK, 'refreshRef()', purpose='keeper refreshRef', dry=dry,
                        gas_floor=600_000))
-    for v in VAULTS:
+    for v in vaults():
         out.append(wt.send('sepolia', 'RELAYER', v, 'poke()', purpose='keeper poke', dry=dry, gas_floor=2_000_000))
     return wt.log('mirror', kind='keeper', dry=dry, txs=[r['tx'] for r in out if r])
 
@@ -114,7 +121,10 @@ def run(dry, once):
         try:
             b = wt.block_number('sepolia')
             if b // GRID != last_grid:
-                keep_once(dry)
+                try:
+                    keep_once(dry)  # isolated: a failing keeper call never stops the mirror
+                except Exception as e:
+                    wt.log('mirror', kind='keeper-error', why=wt.redact(str(e))[:300])
                 last_grid = b // GRID
             if b - last_m >= MIRROR_EVERY:
                 if not gate[0]:

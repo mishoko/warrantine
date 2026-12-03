@@ -30,7 +30,8 @@ def alert(subject, msg, **kv):
     _last[subject] = now
     wt.log('watchdog', kind='alert', subject=subject, msg=msg, **kv)
     print(f'ALERT {subject}: {msg}', flush=True)
-    subprocess.run(['osascript', '-e', f'display notification "{msg[:120]}" with title "Warrantine: {subject}"'],
+    safe = msg[:120].replace('"', "'").replace('\\', '/')
+    subprocess.run(['osascript', '-e', f'display notification "{safe}" with title "Warrantine: {subject}"'],
                    capture_output=True)
 
 
@@ -56,13 +57,33 @@ def balances():
             alert(f'balance:{k}', f'{k} has {bal:.4f} ETH, below {floor}')
 
 
+T_V3SWAP = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'
+
+
 def fidelity(prev):
-    t = mirror.mainnet_target()
-    _, cur = mirror.ref_slot0()
-    off = abs(t['targetTick'] - cur) >= mirror.THRESHOLD
-    if off and prev.get('off'):
-        alert('mirror:fidelity', f'reference {cur} vs mainnet target {t["targetTick"]} for 2 checks')
-    prev['off'] = off
+    """The E1 property, incrementally: every reference-pool swap since the last check came from one of our drivers,
+    and each mirror swap left the pool at its logged target (refTickAfter == targetTick, within 1 tick of rounding)."""
+    head = wt.block_number('sepolia') - 2
+    frm = prev.get('from', head - 20)
+    logs = []
+    while frm <= head:  # the RPC's free tier serves eth_getLogs over at most 10 blocks
+        to = min(head, frm + 9)
+        logs += json.loads(wt.cast('sepolia', 'logs', '--json', '--from-block', str(frm), '--to-block', str(to),
+                                   '--address', mirror.REF_POOL, T_V3SWAP) or '[]')
+        frm = to + 1
+    prev['from'] = frm
+    if True:
+        for l in logs:
+            sender = '0x' + l['topics'][1][-40:]
+            if sender.lower() not in mirror.OUR_DRIVERS:
+                alert('mirror:foreign', f'foreign swap on the reference pool by {sender} in tx {l["transactionHash"]}')
+    n = prev.get('lines', 0)
+    lines = (wt.OUT / 'mirror.jsonl').read_text().splitlines()
+    for l in lines[n:]:
+        e = json.loads(l)
+        if e.get('action') == 'swap' and abs(e.get('refTickAfter', 0) - e['targetTick']) > 1:
+            alert('mirror:fidelity', f'swap {e["tx"]} left the reference at {e.get("refTickAfter")}, target {e["targetTick"]}')
+    prev['lines'] = len(lines)
 
 
 def vaults(prev):
@@ -73,10 +94,10 @@ def vaults(prev):
         lic = st['licence']
         if not lic['referenceFresh']:
             alert(f'stale:{c["name"]}', f'{c["name"]}: reference cache not fresh (keeper stopped?)')
-        key = (lic['breachesLatched'], lic['breachesPending'], lic['vaultMode'])
+        key = (lic['breachesLatched'], lic['breachesPending'], lic['vaultMode'], lic['bondShares'])
         if c['name'] in prev and prev[c['name']] != key:
             wt.log('watchdog', kind='licence-event', who=c['name'], before=prev[c['name']], after=key, block=st['block'])
-            alert(f'licence:{c["name"]}', f'{c["name"]}: breaches/pending/mode {prev[c["name"]]} -> {key}')
+            alert(f'licence:{c["name"]}', f'{c["name"]}: breaches/pending/mode/bond {prev[c["name"]]} -> {key}')
         prev[c['name']] = key
 
 

@@ -64,8 +64,8 @@
   {
    "item": "hedera.pyth",
    "result": "FAIL",
-   "resolution": "owner ruling s1: Chainlink HBAR/USD on 296 replaces Pyth (spec \u00a714 row 9)"
+   "resolution": "Chainlink HBAR/USD on 296 replaces Pyth"
   }
  ],
- "parameters": "internal spec \u00a73.6 (fixed s1); sepolia from sepolia.json#g_inputs, hedera from hedera.json#parameter_inputs + owner rulings"
+ "parameters": "the parameter table, fixed before the first run; sepolia from sepolia.json#g_inputs, hedera from hedera.json#parameter_inputs and the author's choices"
 }

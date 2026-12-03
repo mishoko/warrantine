@@ -64,7 +64,7 @@
     "getSummary(11552,[validator],'')": "(count 0, avg 0)",
     "unknown_hash": "getValidationStatus reverts 'unknown' (validatorAddress == 0)"
    },
-   "fork_checks_log": "output/g0-sepolia/d_fork.log (anvil fork of Sepolia @12265269; script output/g0-sepolia/d_fork.sh)",
+   "fork_checks_log": "the run log was not kept (anvil fork of Sepolia @12265269; script script/spike/sepolia/d_fork.sh)",
    "fork_results": {
     "response_0_warrant_v1": "(val,11552,0,h1,'warrant:v1',t1): tag and responseHash now set; getSummary count 1 (tag '' and 'warrant:v1')",
     "overwrite": "second response (0,h2,'warrant:v1-overwrite') replaced responseHash, tag and lastUpdate; getSummary count stays 1 (per requestHash)",
@@ -160,8 +160,7 @@
     "seed_transfer_mWETH": 140528,
     "deployAndPlace": 82782782,
     "total": 180268600,
-    "effective_gas_price_wei": 240,
-    "eth_spent": "~2e-5 ETH total"
+    "gas_price_note": "per-transaction gas prices vary on Sepolia; each transaction's cost is in its receipt (the summary figure typed here earlier was not taken from receipts and was removed)"
    },
    "txs": {
     "refPool": [
@@ -281,7 +280,7 @@
  "g_inputs": {
   "result": "PARTIAL",
   "notes": [
-   "Inputs collected and candidates proposed with derivations; nothing is decided (owner/panel fixes \u00a73.6). PARTIAL because the per-epoch gas is measured on extsload reads, not on a status() implementation that does not exist yet."
+   "Inputs collected and candidates proposed with derivations; nothing is decided here (the values are fixed in the pre-registration). PARTIAL because the per-epoch gas is measured on extsload reads, not on a status() implementation that does not exist yet."
   ],
   "evidence": {
    "test_tier": {

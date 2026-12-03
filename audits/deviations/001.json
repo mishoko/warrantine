@@ -1,0 +1,130 @@
+{
+ "id": "deviation-001",
+ "utc": "2026-12-03T23:08:26Z",
+ "amends": {
+  "file": "audits/preregistration.json",
+  "sha256": "893898c0ebc77d3ae191c8f987aeeaada7d93d71107f11c18d86b3e194599757",
+  "anchor_tx": "0xad5570be4df8c1e4e3e6830108fbaabe332fd4431c4771ada4421a93dcc16e4e"
+ },
+ "summary": "A review of the live harness found that the curator's working directory sat inside the repository, so the CLI loaded the repository's own instruction file into every curator ask, contrary to the pre-registered runtime. The curator was stopped, the harness fixed, and this record published before it restarts.",
+ "what_ran_before_this_record": {
+  "curator_asks": 8,
+  "rehearsal_before_preregistration": 1,
+  "decisions": [
+   "noop"
+  ],
+  "transactions_sent_by_curators": 0,
+  "note": "Every kestrel ask from 2026-12-03T22:54:52Z to 23:05:13Z ran with the repository's instruction file in its context. All were noop; no curator transaction was sent. They stay in the published log, labelled as run before this deviation. The first log entry (22:24:22Z) is a dry rehearsal made before the pre-registration.",
+  "mirror_and_keeper": "unaffected (they never call the model); they ran the pre-registered code until this record."
+ },
+ "changes": [
+  {
+   "finding": "project instructions loaded",
+   "change": "the agent cwd moves to /private/tmp/warrantine-agent-cwd, outside any repository; each start refuses if any CLAUDE.md, CLAUDE.local.md, AGENTS.md or .claude is visible from it",
+   "files": [
+    "agents/curator.py",
+    "agents/fleet.json"
+   ]
+  },
+  {
+   "finding": "the prompt understated the breach and bond limits by one step",
+   "change": "the prompt now says the licence is lost when 2 breaches are recorded, or when the bond burned reaches 5% (the rule is >=); the bond floor sentence says the licence lapses below 50%",
+   "files": [
+    "agents/prompts/sepolia-curator.md"
+   ]
+  },
+  {
+   "finding": "level triggers re-asked every poll",
+   "change": "edge and outside triggers fire on a change of condition; a minimum gap of 15 minutes between asks (5 while the reference is outside the range); two new parameters minAskGapMinutes and urgentAskGapMinutes",
+   "files": [
+    "agents/curator.py",
+    "agents/fleet.json",
+    "agents/prompts/sepolia-curator.md"
+   ]
+  },
+  {
+   "finding": "a CLI update during the run would go unnoticed",
+   "change": "the CLI version is checked before every ask and logged in every entry; a mismatch skips the ask and logs it as offline",
+   "files": [
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "an ask could go unlogged after a send error",
+   "change": "every ask is logged whatever fails after it",
+   "files": [
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "unreadable reference",
+   "change": "no ask while the reference cannot be read",
+   "files": [
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "spot landed one tick below the reference",
+   "change": "exact port of TickMath.getSqrtPriceAtTick, so moveTo lands spot on the reference tick",
+   "files": [
+    "agents/wt.py"
+   ]
+  },
+  {
+   "finding": "record writes could collide",
+   "change": "every writer of audits/runs.json uses one locked, atomic writer",
+   "files": [
+    "agents/wt.py",
+    "script/ops/record.py"
+   ]
+  },
+  {
+   "finding": "a dropped transaction could hang an agent; keys reached subprocess environments",
+   "change": "receipts are polled without blocking; private keys are never loaded into the environment; the signer address is derived from its keystore",
+   "files": [
+    "agents/wt.py"
+   ]
+  },
+  {
+   "finding": "a failing keeper call stopped the mirror; the keeper's vault list was in code",
+   "change": "the keeper is isolated from the mirror step; it serves every curator vault listed in agents/fleet.json",
+   "files": [
+    "agents/mirror.py"
+   ]
+  },
+  {
+   "finding": "watchdog false alarms and blind spots",
+   "change": "it checks the E1 property (each mirror swap at its logged target; no foreign swaps), watches the bond, and quotes alerts safely",
+   "files": [
+    "agents/watchdog.py"
+   ]
+  }
+ ],
+ "files_sha256_before": {
+  "agents/fleet.json": "fb6f39e161e6922a2facd564cc8b4780c3df55acebb2a3115423207c3f925db5",
+  "agents/wt.py": "1bb6fe4099ba12be1fbda81fc3bda44f64de2e3c5ce763c54180e3d28ae205d9",
+  "agents/mirror.py": "4e072209be0c73dca5361260e31e03f5e62fd86dffef818928b574efc857f482",
+  "agents/curator.py": "5130fb2cdbc8a39d104059a909429409a1a6f57e057f070c3ba8992a6babec5b",
+  "agents/watchdog.py": "6db3b14b60ae6e7d9240f670de23ae349e8da9b7d9a8ceef34b7916f60068c18",
+  "agents/prompts/sepolia-curator.md": "6f95ba4b35d245301e19ae1d5d98f8079cdf06f672b193f5b20b0c357905e8ea"
+ },
+ "files_sha256_after": {
+  "agents/fleet.json": "751d97cae61cee04b5a66a38eb12f74b5ec85df6987eb2be50cba1e7f6a79cec",
+  "agents/wt.py": "037fd00206e8ef403eb38e3176cbf4b9afbbaaa7571faa87343ff36f485eb185",
+  "agents/mirror.py": "cfb7fabd653a7ebcfac1baf5e00249366d5fc7d5420ce3e866877e6a0eec8940",
+  "agents/curator.py": "d0a046ac0ba248bb723e74634fa440cb76a2c1c08d6dfedf8e2d3a5e44e30578",
+  "agents/watchdog.py": "05e548ed55e05a34c603ea49f9a56bfd1526a3b3ee3bf1825665ed071e9fddf8",
+  "agents/prompts/sepolia-curator.md": "9ce9eb41520fa791cc8d10d64e3abfefd3e84a744583187b5cfb5d8b52e9aeb0"
+ },
+ "mirror_code_sha256_after": "80147d7e9458c211cf01c0915d132624842d8a936070c260a5d50c8df61984a3",
+ "unchanged": {
+  "model": "claude-opus-5-5",
+  "cliVersion": "2.1.336",
+  "mandates": "unchanged",
+  "warrant_parameters": "unchanged",
+  "end_times": "unchanged",
+  "evaluations": "unchanged",
+  "mirror_rule": "unchanged (every 5 blocks, 2-tick threshold, multiplier 1)"
+ },
+ "announced_next": "Adding the second Sepolia vault (addresses in agents/fleet.json), the Hedera mode of the curator harness and agents/allocator.py change or add harness files; each is published as its own deviation record with file hashes before it runs. No pre-registered value changes with them."
+}

@@ -71,19 +71,51 @@ def read_state(c, block=None):
     }
 
 
-def trigger(st, mem, p):
+def condition(st, p):
+    """The position's condition: 'outside', 'edge' or 'inside' (the reference against the range)."""
+    if not st['range']['referenceInside']:
+        return 'outside'
+    edge = min(st['range']['ticksToLowerEdge'], st['range']['ticksToUpperEdge'])
+    return 'edge' if edge < p['widthTicks'] * p['edgePct'] / 100 else 'inside'
+
+
+def trigger(st, mem, p, now=None):
+    """Triggers fire on a CHANGE (the condition, or a reference move since the last ask), never on a level that
+    persists, and never sooner than the minimum gap after the last ask (shorter while the range is outside)."""
+    now = time.time() if now is None else now
     if mem.get('lastAskBlock') is None:
         return 'first ask'
-    if not st['range']['referenceInside']:
-        return 'reference outside the range'
-    edge = min(st['range']['ticksToLowerEdge'], st['range']['ticksToUpperEdge'])
-    if edge < p['widthTicks'] * p['edgePct'] / 100:
-        return f'reference {edge} ticks from an edge'
+    cond = condition(st, p)
+    gap = now - mem['lastAskTs']
+    if gap < 60 * (p['urgentAskGapMinutes'] if cond == 'outside' else p['minAskGapMinutes']):
+        return None
+    if cond != mem.get('lastCondition', 'inside') and cond != 'inside':
+        return f'reference {"outside the range" if cond == "outside" else "near an edge"}'
     if abs(st['referenceTick'] - mem['lastAskRef']) >= p['triggerTicks']:
         return f'reference moved {st["referenceTick"] - mem["lastAskRef"]} ticks since the last ask'
-    if time.time() - mem['lastAskTs'] >= p['periodicHours'] * 3600:
+    if gap >= p['periodicHours'] * 3600:
         return 'periodic check'
     return None
+
+
+AGENT_CWD = pathlib.Path('/private/tmp/warrantine-agent-cwd')
+INSTRUCTION_FILES = ('CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', '.claude')
+
+
+def clean_cwd():
+    """An empty directory with no instruction file in it or above it (the CLI reads CLAUDE.md from the cwd up to /)."""
+    AGENT_CWD.mkdir(parents=True, exist_ok=True)
+    if any(AGENT_CWD.iterdir()):
+        wt.refuse(f'{AGENT_CWD} is not empty')
+    for d in [AGENT_CWD, *AGENT_CWD.parents]:
+        for f in INSTRUCTION_FILES:
+            if (d / f).exists() and d != pathlib.Path.home():
+                wt.refuse(f'instruction file {d / f} is visible from the agent cwd')
+    return AGENT_CWD
+
+
+def cli_version():
+    return subprocess.run(['claude', '--version'], capture_output=True, text=True).stdout.split()[0]
 
 
 def fill(template, values):
@@ -95,8 +127,7 @@ def fill(template, values):
 
 
 def ask(prompt, schema_text):
-    cwd = wt.OUT / 'cwd'
-    cwd.mkdir(parents=True, exist_ok=True)
+    cwd = clean_cwd()
     rt = FLEET['runtime']
     cmd = ['claude', '-p', '--model', rt['model'], '--output-format', 'json', '--json-schema', schema_text,
            '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--setting-sources', 'project', prompt]
@@ -149,44 +180,23 @@ def run(name, dry, once, force):
     template, schema_text = PROMPT.read_text(), SCHEMA.read_text()
     statef = wt.OUT / f'{name}.state.json'
     mem = json.loads(statef.read_text()) if statef.exists() else {}
+    clean_cwd()
     wt.log(name, kind='start', dry=dry, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
            schemaSha256=hashlib.sha256(schema_text.encode()).hexdigest(), model=FLEET['runtime']['model'],
-           cli=subprocess.run(['claude', '--version'], capture_output=True, text=True).stdout.strip())
+           cli=cli_version(), cwd=str(AGENT_CWD))
     while True:
         try:
             st = read_state(c)
             why = 'forced' if force else trigger(st, mem, p)
             force = False
+            if why and not st['referenceReadable']:
+                wt.log(name, kind='skip', why='reference unreadable', block=st['block'])
+                why = None
+            if why and cli_version() != FLEET['runtime']['cliVersion']:
+                wt.log(name, kind='offline', why=f'CLI {cli_version()} is not the pre-registered {FLEET["runtime"]["cliVersion"]}')
+                why = None
             if why:
-                shown = {k: v for k, v in st.items() if k not in ('nav0Wei', 'liquidity')}
-                shown['trigger'] = why
-                prompt = fill(template, {'name': name, 'mandate': c['mandate'], **p, 'state_json': json.dumps(shown, indent=1)})
-                dec, meta = ask(prompt, schema_text)
-                mem.update(lastAskBlock=st['block'], lastAskRef=st['referenceTick'], lastAskTs=int(time.time()))
-                statef.write_text(json.dumps(mem))
-                entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'state': shown, 'decision': dec,
-                         'promptSha256': hashlib.sha256(prompt.encode()).hexdigest(), **meta}
-                ok, reason = check(dec, st, p) if dec is not None else (False, 'no structured output')
-                entry['guardrail'] = reason
-                if ok and dec['action'] == 'setPositions':
-                    live = read_state(c)  # the reference again, just before sending
-                    ok, reason = check(dec, live, p)
-                    entry['guardrail'] = reason
-                    if ok:
-                        maxc = live['nav0Wei'] * int(p['maxChargePct'] * 100) // 10_000
-                        try:
-                            r = wt.send('sepolia', c['key'], c['bundler'], SET_POS, str(dec['lo']), str(dec['hi']),
-                                        '(false,false,0)', str(wt.sqrt_at(live['referenceTick'])), str(maxc),
-                                        purpose=f'{name} setPositions', dry=dry, gas_floor=4_000_000,
-                                        extra={'range': [dec['lo'], dec['hi']], 'refTick': live['referenceTick']})
-                            entry.update(sent=not dry, tx=r and r['tx'], maxCharge=maxc)
-                        except wt.Refused as e:
-                            entry.update(sent=False, refusedBy='dry run or receipt', error=str(e)[:300])
-                            if 'recorded as pending' in str(e):
-                                wt.log(name, **entry)
-                                raise
-                e = wt.log(name, **entry)
-                print(json.dumps({k: e.get(k) for k in ('utc', 'trigger', 'decision', 'guardrail', 'tx', 'latencyS')}), flush=True)
+                ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry)
             wt.beat(name, block=st['block'], ref=st['referenceTick'], range=[st['range']['lo'], st['range']['hi']])
         except wt.Refused:
             raise
@@ -195,6 +205,46 @@ def run(name, dry, once, force):
         if once:
             return
         time.sleep(POLL)
+
+
+def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, send=None):
+    """One ask and its outcome. The entry is ALWAYS logged (finally), whatever fails after the ask."""
+    send = send or wt.send
+    shown = {k: v for k, v in st.items() if k not in ('nav0Wei', 'liquidity')}
+    shown['trigger'] = why
+    prompt = fill(template, {'name': name, 'mandate': c['mandate'], **p, 'state_json': json.dumps(shown, indent=1)})
+    entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'state': shown, 'cli': cli_version(),
+             'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}
+    try:
+        dec, meta = ask(prompt, schema_text)
+        entry.update(decision=dec, **meta)
+        mem.update(lastAskBlock=st['block'], lastAskRef=st['referenceTick'], lastAskTs=int(time.time()),
+                   lastCondition=condition(st, p))
+        statef.write_text(json.dumps(mem))
+        ok, reason = check(dec, st, p) if dec is not None else (False, 'no structured output')
+        entry['guardrail'] = reason
+        if ok and dec['action'] == 'setPositions':
+            live = read_state(c)  # the reference again, just before sending
+            ok, reason = check(dec, live, p)
+            entry['guardrail'] = reason
+            if ok:
+                maxc = live['nav0Wei'] * int(p['maxChargePct'] * 100) // 10_000
+                entry['maxCharge'] = maxc
+                try:
+                    r = send('sepolia', c['key'], c['bundler'], SET_POS, str(dec['lo']), str(dec['hi']),
+                             '(false,false,0)', str(wt.sqrt_at(live['referenceTick'])), str(maxc),
+                             purpose=f'{name} setPositions', dry=dry, gas_floor=4_000_000,
+                             extra={'range': [dec['lo'], dec['hi']], 'refTick': live['referenceTick']})
+                    entry.update(sent=not dry, tx=r and r['tx'])
+                except wt.Refused as e:
+                    entry.update(sent=False, refusedBy='dry run or receipt', error=str(e)[:300])
+                    if 'recorded as pending' in str(e):
+                        raise
+                except Exception as e:
+                    entry.update(sent=False, error=wt.redact(str(e))[:300])
+    finally:
+        e = wt.log(name, **entry)
+        print(json.dumps({k: e.get(k) for k in ('utc', 'trigger', 'decision', 'guardrail', 'tx', 'latencyS', 'error')}), flush=True)
 
 
 def selftest():
@@ -210,14 +260,39 @@ def selftest():
     assert check({**good, 'extra': 1}, st, p)[0] is False                         # schema
     assert check({**good, 'lo': True}, st, p)[0] is False                         # bool is not an int here
     assert check({'action': 'noop', 'lo': 0, 'hi': 0, 'why': 'x'}, st, p) == (True, 'noop')
-    mem = {'lastAskBlock': 1, 'lastAskRef': 202289, 'lastAskTs': time.time()}
+    now = time.time()
+    mem = {'lastAskBlock': 1, 'lastAskRef': 202289, 'lastAskTs': now - 3600, 'lastCondition': 'inside'}
     s = {'referenceTick': 202289, 'range': {'lo': 201290, 'hi': 203290, 'referenceInside': True,
                                             'ticksToLowerEdge': 999, 'ticksToUpperEdge': 1000}}
-    assert trigger(s, mem, p) is None
-    assert 'moved' in trigger({**s, 'referenceTick': 202309}, mem, p)
-    assert 'edge' in trigger({**s, 'range': {**s['range'], 'ticksToLowerEdge': 150}}, mem, p)
-    assert 'outside' in trigger({**s, 'range': {**s['range'], 'referenceInside': False}}, mem, p)
-    assert 'periodic' in trigger(s, {**mem, 'lastAskTs': time.time() - 7201}, p)
+    assert trigger(s, mem, p, now) is None
+    assert 'moved' in (trigger({**s, 'referenceTick': 202309}, mem, p, now) or '')
+    edge_s = {**s, 'range': {**s['range'], 'ticksToLowerEdge': 150}}
+    assert 'edge' in (trigger(edge_s, mem, p, now) or '')
+    assert trigger(edge_s, {**mem, 'lastCondition': 'edge'}, p, now) is None          # a persisting edge: no re-ask
+    out_s = {**s, 'range': {**s['range'], 'referenceInside': False}}
+    assert 'outside' in (trigger(out_s, mem, p, now) or '')
+    assert trigger(out_s, {**mem, 'lastCondition': 'outside'}, p, now) is None        # a persisting outside: no re-ask
+    assert trigger({**s, 'referenceTick': 202400}, {**mem, 'lastAskTs': now - 60}, p, now) is None  # min gap
+    assert 'periodic' in (trigger(s, {**mem, 'lastAskTs': now - 7201}, p, now) or '')
+    # an exception after the ask still logs the ask
+    import tempfile
+    logged = []
+    real_log, real_ask, real_read = wt.log, globals()['ask'], globals()['read_state']
+    try:
+        wt.log = lambda agent, **o: logged.append(o) or o
+        globals()['ask'] = lambda pr, sc: ({'action': 'setPositions', 'lo': 201290, 'hi': 203290, 'why': 'x'}, {'latencyS': 0})
+        live = {'block': 2, 'referenceTick': 202289, 'referenceReadable': True, 'nav0Wei': 10**18,
+                'range': {'lo': 201540, 'hi': 203540, 'referenceInside': True, 'ticksToLowerEdge': 1, 'ticksToUpperEdge': 1}}
+        globals()['read_state'] = lambda c: live
+
+        def boom(*a, **k):
+            raise RuntimeError('nonce too low')
+        f = pathlib.Path(tempfile.mkdtemp()) / 's.json'
+        ask_and_act({'mandate': 'm', 'key': 'K', 'bundler': '0x0'}, p, 'n', live, 'test', {}, f,
+                    PROMPT.read_text(), '{}', False, send=boom)
+    finally:
+        wt.log, globals()['ask'], globals()['read_state'] = real_log, real_ask, real_read
+    assert logged and logged[0]['sent'] is False and 'nonce' in logged[0]['error'], logged
     fill(PROMPT.read_text(), {'name': 'n', 'mandate': 'm', **p, 'state_json': '{}'})
     print('curator selftest OK')
 

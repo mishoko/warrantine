@@ -21,7 +21,12 @@ No contract, agent, app or test code existed before the boundary.
 Everything else: the shared licence rule (`WarrantCore`), the Ethereum registry, resolver and allocator, the Hedera fund, swap venue and scheduled checks, the price mirror, the agents, the dashboard, the `warrant-check` tool, the tests and the evaluations. Each component's status is in the README.
 
 ## Pieces we operate (disclosed, not hidden)
-- The relayer that mirrors the mainnet Uniswap v4 ETH/USDC price into the Sepolia reference pool.
+- The relayer that mirrors the mainnet Uniswap v4 ETH/USDC price into the Sepolia reference pool, through its own `RefDriver` (`0x5C79950039a5Ee6551dd430078F8735504Dc83C3`, owned by the relayer), with a token inventory we minted for it.
+- The same relayer, as a keeper, calls the Touchstone hook's open `refreshRef()` and each vault's open `poke()` once per 20-block window. Touchstone counts only observed out-of-range time, so this cadence is ours; if it stops, the reference reads stale, and no breach can be counted while it is stale.
+- The Sepolia pair is two mock tokens (mUSDC, mWETH) that our deployer key mints without a cap. Their price comes only from the mirror.
+- The curator's `CuratorBundler` holds a small float of the same mock tokens that we minted (unused by the agent; returned at the end of the run).
+- Two deployment scripts under `script/spike/sepolia/` are adapted from Touchstone Reagent's scripts and credited in their headers.
+- The agents' prompts, model, mandates and parameters were fixed in `audits/preregistration.json` and its sha256 was put on Sepolia in one transaction before the mirror's first trade (`audits/preregistration.anchor.json`).
 - The liquidity of the Hedera swap venue. Its price comes from Chainlink's HBAR/USD feed, which updates on its own schedule; the venue's fixed spread covers that update lag.
 - All capital is test capital we provide.
 - The agents run on the author's Claude subscription.

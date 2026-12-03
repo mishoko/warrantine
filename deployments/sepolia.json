@@ -57,7 +57,12 @@
    "wit0": "1e6",
    "wit1": "1e12"
   },
-  "deployBlock": 12265321
+  "deployBlock": 12265321,
+  "bundlerFloat": {
+   "mUSDC": "200,000 (tx 0x6d7a9883a0e753447c61e5a82a4ea71716839054d1add916c8905b40efb817c9)",
+   "mWETH": "50 (tx 0x156efafaf42f81befbc25b3b886f43803ff475e2f21de49f55e14f84bb6d5539)",
+   "note": "unused by the curator; returned at the end of the run"
+  }
  },
  "txs": {
   "refPool": [
@@ -163,5 +168,16 @@
     "signer": "SEP_CURATOR1"
    }
   ]
+ },
+ "mirrorDriver": {
+  "address": "0x5C79950039a5Ee6551dd430078F8735504Dc83C3",
+  "owner": "0x8c53DdcD411E7a6FF2A8cc061329AAbc4EbfdC81 (RELAYER; immutable)",
+  "pool": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12",
+  "deployTx": "0x6f48289becc6107b1c2758a4f8dc65d9d6098b193e78c0e51fba445aa3419811",
+  "inventory": {
+   "mUSDC": "10,000,000 (mint tx 0xb3fb2674caa75bb4e0a856960df08aba14ee95c00540c13631b50e97b9b58402)",
+   "mWETH": "5,000 (mint tx 0x669b0fe4a81ea55cc4755eb93c99a095130f725abc088f9b63600ce06b4c22ee)"
+  },
+  "note": "the mirror relayer's own RefDriver (the G0 refDriver above belongs to the deployer)"
  }
 }

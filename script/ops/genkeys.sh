@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 touch .env; chmod 600 .env
-[ -z "$(tail -c1 .env)" ] || echo >> .env  # a missing final newline once glued RELAYER_PK onto the line before (s1)
+[ -z "$(tail -c1 .env)" ] || echo >> .env  # a missing final newline once glued a key onto the line before
 for NAME in RELAYER SEP_CURATOR1 SEP_CURATOR2 HED_CURATOR1 HED_CURATOR2 HED_CURATOR3 HED_ALLOCATOR; do
   if ! grep -q "^${NAME}_PK=" .env; then
     J=$(cast wallet new --json)

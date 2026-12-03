@@ -37,9 +37,9 @@ A licence is only as good as the thing that measures the agent. Warrantine runs 
 
 | | **Ethereum** (Sepolia) | **Hedera** (testnet) |
 |---|---|---|
-| What the agent does | Provides Uniswap v4 liquidity on ETH/USDC | Trades HBAR/USD within a mandate |
+| What the agent does | Provides Uniswap v4 liquidity on a test ETH/USDC pair (mock tokens) | Trades HBAR/USD within a mandate |
 | Who measures it | **Touchstone**, a Uniswap v4 hook that charges bad execution to the agent's bond | **The fund contract**, which values the agent at Chainlink prices |
-| What breaks the licence | Too much bond burned, too long out of range, or the vault leaving normal mode | Losses past its mandate floor, or a missed heartbeat |
+| What breaks the licence | Too many breaches (the range left the price for too long, as observed by the hook), or too much bond burned | Losses past its mandate floor, or a missed heartbeat |
 | Who keeps watch | Anyone can trigger a check; we run a watcher | **The contract schedules its own checks**, with no keeper |
 | Where the price comes from | Mainnet Uniswap v4, mirrored to testnet by our relayer | Chainlink's HBAR/USD feed |
 
@@ -47,24 +47,24 @@ Every agent, on either network, has an **ENS name** under `warrantine.eth` and a
 
 ## Examples
 
-**1. A healthy agent.** `kestrel.warrantine.eth` provides ETH/USDC liquidity on Ethereum. You look it up:
+**1. A healthy agent.** `kestrel.warrantine.eth` provides liquidity on a test ETH/USDC pair on Ethereum Sepolia. You look it up:
 
 ```
 kestrel.warrantine.eth                    computed at block 12,4xx,xxx (example values)
   warrant            ACTIVE
-  warrant.breaches   0 / 3
+  warrant.breaches   0 / 2
   warrant.bond       0.82 / 0.50 minimum
-  warrant.bondBurned 0.03 / 0.20 maximum
+  warrant.bondBurned 0.01 / 0.05 maximum
   warrant.refAge     14 blocks
 ```
 
 Someone tries to quarantine it anyway. The transaction fails: *no breach holds*. The licence stands.
 
-**2. An agent that breaks its mandate.** `heron` manages 50 test dollars on Hedera with a mandate of "lose no more than 5% from the peak" (example values). It buys HBAR, and HBAR falls 7%. Here is what follows, with no keeper involved:
+**2. An agent that breaks its mandate.** `heron` manages 10 test dollars on Hedera under a floor of "never more than 8% below the peak". It buys HBAR, and HBAR falls 9% (an example path). Here is what follows, with no keeper involved:
 
 ```
- HBAR −7% (Chainlink) ─► the fund's own scheduled check runs
-                     └─► heron is 7% below its peak: breach recorded
+ HBAR −9% (Chainlink) ─► the fund's own scheduled check runs
+                     └─► heron is more than 8% below its peak: breach recorded
                           └─► quarantine ─► heron's capital returns to the fund
                                         └─► ERC-8004 shows heron's validation as 0
                                         └─► the allocator can no longer fund heron
@@ -96,7 +96,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 ```
  UNBOUND ──bind──► ACTIVE ◄───────────────┐
                      │                    │ top-up / fresh price
-                     ├─► LAPSED  (bond below minimum)
+                     ├─► LAPSED  (bond below minimum, retired, or the run ended)
                      ├─► STALE   (price too old to measure)
                      │
                      └─ breach proven ─► QUARANTINED   (permanent)
@@ -117,7 +117,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 
 ### Hedera: a licence that watches itself
 ```
- Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price)
+ Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price, minus a fixed 1% spread)
                         ▲
  Claude agents ×3 ──────┘ trade within their mandates
                         │
@@ -174,8 +174,8 @@ Once it's running:
 |---|---|
 | WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
 | WarrantResolver (ENS) | 🟦 |
-| Price mirror | 🟦 |
-| Curator agents (Ethereum) | 🟦 |
+| Price mirror | ✅ (and the keeper that refreshes the hook's reference) |
+| Curator agents (Ethereum) | ✅ `kestrel` running; `magpie` 🟦 |
 | Allocator (Ethereum) | 🟦 |
 | Swap venue, fund and scheduled checks (Hedera) | 🟦 |
 | Curator and allocator agents (Hedera) | 🟦 |
@@ -186,16 +186,30 @@ Once it's running:
 
 - **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
 - **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
-- **Two pieces are ours, and we disclose them.** The relayer that mirrors the mainnet price to Sepolia, and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
+- **Some pieces are ours, and we disclose them** (full list in [DISCLOSURE.md](DISCLOSURE.md)). The relayer that mirrors the mainnet price to Sepolia and refreshes the hook's reference; the mock tokens of the Sepolia pair, which we mint; and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
+- **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade.
+- **Hedera names point, they do not compute.** A Hedera agent's ENS name points to its licence on Hedera; the licence is computed there, not by the ENS resolver. No status crosses between the two networks.
+- **ENS itself** keeps its own root powers over `.eth`; giving up our powers over the names does not remove those.
 - **Observed time only.** Ethereum measurements count time someone actually checked. On Hedera, the scheduled checks run while the contract's fee balance lasts, and anyone can run a check at any time.
 - **The agents' stated reasons are logs,** not proof of how a model reasoned.
 - **The ERC-8004 registries** are upgradeable by their maintainers.
 
 ## Built on
 
-- **Touchstone:** (used a as a feed) an existing Uniswap v4 hook vault, used unmodified as a pinned library.
+- **Touchstone:** an existing Uniswap v4 hook vault, used unmodified as a pinned library.
 - **Uniswap v4**, **ENS**, **ERC-8004**, **Hedera Schedule Service** and **Chainlink**.
 - **Claude**, which runs the agents.
+
+## Build and verify
+
+```
+git clone --recursive https://github.com/mishoko/warrantine && cd warrantine
+forge build
+forge test
+python3 agents/mirror.py --selftest && python3 agents/curator.py --selftest
+sha256sum audits/preregistration.json   # equals the calldata of the anchor transaction
+```
+RPC URLs go in `.env` (see `.env.example`); every on-chain action is in `audits/runs.json`, and the read-only G0 checks are in `script/spike/`.
 
 ## Licence
 

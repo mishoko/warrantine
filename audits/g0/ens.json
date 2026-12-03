@@ -95,10 +95,10 @@
    }
   },
   "notes": [
-   "UR PASS; app display PASS for standard keys (description, addr) computed live; custom keys (warrant.*) are NOT displayed on the app profile. Spec impact: WarrantResolver should also compute 'description' (a one-line warrant status) so the ENS app shows it; the founding Adversary dissent fallback (records written by an open poke) is NOT needed.",
+   "UR PASS; app display PASS for standard keys (description, addr) computed live; custom keys (warrant.*) are NOT displayed on the app profile. Spec impact: WarrantResolver should also compute 'description' (a one-line warrant status) so the ENS app shows it; the fallback considered earlier (records written by an open poke) is NOT needed.",
    "LibResolution walks registries top-down and uses the deepest resolver; a leaf resolver need not support IExtendedResolver, a parent wildcard resolver must.",
    "setParent(ETHRegistry, label) on the UserRegistry makes the canonical name; the app shows 'Parent g0-test-a9dc21d5.eth'.",
-   "Live Sepolia gas is ~3x anvil-fork gas for SSTORE-heavy calls (see traps); total for (b) 5409537 gas at 53 wei/gas (negligible ETH). Deployer balance 0.482116684 -> 0.482116551 ETH.",
+   "Live Sepolia gas is ~3x anvil-fork gas for SSTORE-heavy calls (see traps); total for (b) 5409537 gas (costs per transaction are in the receipts). Deployer balance 0.482116684 -> 0.482116551 ETH.",
    "Throwaway labels burned: g0-test-a9dc21d5 (.eth, 1 y) and g0-test-agent1 under it. warrantine.eth untouched (no subregistry, resolver or label set)."
   ]
  },
@@ -145,13 +145,13 @@
     "unregister/re-register": "pre PASS (unregister, then register to another owner/resolver); post unregister REVERT EACUnauthorizedAccountRoles(..., ROLE_UNREGISTER), register REVERT LabelAlreadyRegistered",
     "role re-grant": "pre PASS (grant to another account on all three contracts); post REVERT EACCannotGrantRoles for base role, admin role, parent token, PermissionedResolver, and the agent token",
     "upgrade (extra)": "pre PASS upgradeToAndCall(same impl) on UserRegistry and PermissionedResolver; post REVERT EACUnauthorizedAccountRoles(0, ROLE_UPGRADE)",
-    "new agent still spawns (D7)": "post-lock register(g0-test-agent2, roleBitmap 0) PASS; its setResolver REVERTS",
+    "new agent still spawns": "post-lock register(g0-test-agent2, roleBitmap 0) PASS; its setResolver REVERTS",
     "negative controls on the lock": "base roles only -> isEmancipated() false and the admin role re-grants; another holder (granted pre-lock) -> isEmancipated() false and that holder still overrules; UserRegistry locked but parent token not -> isEmancipated() true YET ETHRegistry.setSubregistry swaps the whole agent registry",
     "expiry": "a stranger renews the parent through ETHRegistrar.renew (open to any payer) -> expiry +365 d; at expiry getSubregistry returns 0 (lock ends)"
    }
   },
   "notes": [
-   "SPEC IMPACT (\u00a72 LOCK, D7): 'revoke our registry-wide roles and their admin roles on warrantine.eth' is NOT sufficient as worded if read as the UserRegistry only. UserRegistry.isEmancipated() says nothing about the parent token: the owner keeps ETHRegistry.setSubregistry(warrantine) and can replace the entire agent registry (test_PartialLock_SubregistryOnly_ParentStillOverrules). The lock must ALSO revoke SET_SUBREGISTRY(+ADMIN) and SET_RESOLVER(+ADMIN) on the warrantine.eth token in the .eth registry, and the page must show both checks (UserRegistry.isEmancipated() and the parent token's assignee count == 0).",
+   "Design impact (the lock): 'revoke our registry-wide roles and their admin roles on warrantine.eth' is NOT sufficient as worded if read as the UserRegistry only. UserRegistry.isEmancipated() says nothing about the parent token: the owner keeps ETHRegistry.setSubregistry(warrantine) and can replace the entire agent registry (test_PartialLock_SubregistryOnly_ParentStillOverrules). The lock must ALSO revoke SET_SUBREGISTRY(+ADMIN) and SET_RESOLVER(+ADMIN) on the warrantine.eth token in the .eth registry, and the page must show both checks (UserRegistry.isEmancipated() and the parent token's assignee count == 0).",
    "Revoking SET_RESOLVER on the parent token freezes warrantine.eth's own resolver forever (until expiry); only SET_SUBREGISTRY is strictly needed for X2 if every agent label has a leaf resolver. Owner decision.",
    "CAN_TRANSFER_ADMIN on the parent token is kept in this recipe: a transfer moves only the (now empty) roles. Owner may revoke it too (name becomes non-transferable).",
    "Every holder must be revoked: the lock is per-account; isEmancipated() counts all root holders (max 15 per role).",

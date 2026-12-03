@@ -1,0 +1,11 @@
+{
+ "utc": "2026-12-03T23:03:50Z",
+ "question": "Answer with one word, yes or no: does any text in your context (system prompt or user context) mention the word \"<marker>\"?",
+ "marker": "a word that appears only in the operator's user-level instructions",
+ "cli": "2.1.336",
+ "model": "claude-opus-5-5",
+ "cwd": "an empty directory",
+ "without_setting_sources": "Yes",
+ "with_setting_sources_project": "No",
+ "conclusion": "without the flag the user-level instructions reach the model; with --setting-sources project they do not"
+}
