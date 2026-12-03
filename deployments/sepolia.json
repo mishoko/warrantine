@@ -1,0 +1,167 @@
+{
+ "chainId": 11155111,
+ "generated_by": "G0 spike (f), script/spike/sepolia/WtRefPool.s.sol + WtTsDeploy.s.sol (adapted from Reagent 606efac); tx hashes copied from forge broadcast receipts by script",
+ "recorded_at": "2026-12-03",
+ "note": "G0 spike deployment: Warrantine's OWN fresh reference pool and one fresh Touchstone vault (TEST tier). Reagent's shared ref pool 0x7e7d\u20268610 / RefDriver 0xf6d3\u20261ea3 untouched.",
+ "tokens": {
+  "mUSDC_token0": "0xdDe7E4F51fA544dd3F23e60E8c258fA6868ebcfE",
+  "mWETH_token1": "0xE47C05E3c8013221508eAe78628DfCf623DC93fb",
+  "minter": "0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213 (deployer)"
+ },
+ "refPool": {
+  "address": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12",
+  "kind": "Uniswap v3 (Sepolia factory 0x0227628f3F023bb0B980b67D528571c95c6DaC1c)",
+  "fee": 100,
+  "tickSpacing": 1,
+  "observationCardinality": 400,
+  "initSqrtPriceX96": "1980909573231435392941420125043418",
+  "initTick": 202544,
+  "initFrom": "mainnet v4 ETH/USDC block 26552092 (1599.67 USDC/ETH), inverted to mUSDC/mWETH orientation",
+  "liquidity": "5.5e16 full range [-887272, 887272] held by the RefDriver",
+  "initBlock": 12265249
+ },
+ "refDriver": {
+  "address": "0x5575C2ac8519faedBD7d5387E7a133Ca1020735f",
+  "owner": "0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213 (deployer; immutable)"
+ },
+ "touchstone": {
+  "factory": "0x2a8f5c8b455aacdcb4aeddf41986f4a60b24a05d",
+  "poolManager": "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
+  "VAULT_CODE_HASH": "0x6890542179c970577ef813fa79f74092960c89192e2ba5341f6256561328d7a0",
+  "EXTENSION_CODE_HASH": "0x061951fb2e2307e079d5406946d24d7d139556461bf3faf2986716e85ca50032",
+  "HOOK_CODE_HASH": "0x7dd1bd8ef9acd9d8a5b7b1d7f857a04127d666ee3a8f82dfc14666d375ab0a86",
+  "tier": "TEST (Tiers.testing) with REF_POOL = refPool, REF_SQRT_PRICE = getSqrtPriceAtTick(202544)",
+  "TIER_HASH": "0x82d1180e1ce0bb1d498e33d22964969de738552eee13e5ec155c14b2c83b0c05",
+  "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
+  "vaultRuntimeCodeHash": "0xc51e0769685a0f3727e8f8d8265768e44ae40122ca503b412f5456b2a7c5ebae",
+  "saltV": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0",
+  "extension": "0xCC872697a14276beC132B3022C259e1C35Fb1fdA",
+  "bundler": "0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446",
+  "bundlerOWNER": "0x04039D5CE50180f638D267a70B9D1e1425B72799 (SEP_CURATOR1)",
+  "v4PoolId": "0x0d9866807636086b41441e9d83df0a2d8f1df383d89b445400dc69a8d7b1b2af",
+  "v4PoolKey": {
+   "currency0": "mUSDC",
+   "currency1": "mWETH",
+   "fee": 500,
+   "tickSpacing": 10,
+   "hooks": "hook"
+  },
+  "initialRange": [
+   201540,
+   203540
+  ],
+  "seed": {
+   "a0": "3206481667 mUSDC units",
+   "a1": "2019999999999999817 mWETH wei",
+   "wit0": "1e6",
+   "wit1": "1e12"
+  },
+  "deployBlock": 12265321
+ },
+ "txs": {
+  "refPool": [
+   {
+    "label": "createPool(address,address,uint24)",
+    "tx": "0x4f8e20fd44c73d3fd9156d2b0f122db2da857dace8e2f5e9f2d4c5816acd21d3",
+    "block": 12265246,
+    "gasUsed": 34345710,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "initialize(uint160)",
+    "tx": "0x5fd6129ed049be5642441da2506460e118f8722fe16faf44920549749bdba95f",
+    "block": 12265249,
+    "gasUsed": 240504,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "increaseObservationCardinalityNext(uint16)",
+    "tx": "0x39168be6e3c1169636b8ba2885df7648d558728c86fa0c1c2a444d953a8f3106",
+    "block": 12265250,
+    "gasUsed": 27484346,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "increaseObservationCardinalityNext(uint16)",
+    "tx": "0x40fa163f3080ea1985bf07ab66bd5e1c6d4019830e6ff16538e2d06ada8caf48",
+    "block": 12265251,
+    "gasUsed": 16568816,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "RefDriver",
+    "tx": "0x0d5ebe3b5a68aa4d757d089b035aeb58b6145a424e6db06804a26a591647319a",
+    "block": 12265252,
+    "gasUsed": 2637023,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "mint(address,uint256)",
+    "tx": "0xc414f37814b9244f36516103a86f1226f6e029bb89570dc13df52f2d3b5c0afa",
+    "block": 12265253,
+    "gasUsed": 140272,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "mint(address,uint256)",
+    "tx": "0x47d514b48861e0196ced0e9b4e2cf2432104044e997fb850629ade588b9ca6b1",
+    "block": 12265254,
+    "gasUsed": 140308,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "addLiquidity(int24,int24,uint128)",
+    "tx": "0x11ae5345f87be683115cfe65d7570764c1d61ff65d97d97d9dce7e12c6bef9bb",
+    "block": 12265255,
+    "gasUsed": 1228281,
+    "status": "ok",
+    "signer": "deployer"
+   }
+  ],
+  "bundlerAndSeed": [
+   {
+    "label": "CuratorBundler(owner=SEP_CURATOR1)",
+    "tx": "0xbcfd4703b9cfec7f112ca786736587356aa31a5e283b3c1fb9595033ca37e55a",
+    "block": 12265317,
+    "gasUsed": 14419550,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "seed transfer mUSDC",
+    "tx": "0x46647c7cee4730ff46e5d0a1ac64c15b5107e733201f66ad2d744bd195e70180",
+    "block": 12265318,
+    "gasUsed": 140480,
+    "status": "ok",
+    "signer": "deployer"
+   },
+   {
+    "label": "seed transfer mWETH",
+    "tx": "0xa05272a8ca372a58faed415b5489d33216466136e8919b4536ab241800597d11",
+    "block": 12265319,
+    "gasUsed": 140528,
+    "status": "ok",
+    "signer": "deployer"
+   }
+  ],
+  "deployAndPlace": [
+   {
+    "label": "deployAndPlace",
+    "tx": "0xd15cb341bd1165c90fb9f89f3a513b16a76e5dbcf5054e5a888c5acd41c35235",
+    "block": 12265321,
+    "gasUsed": 82782782,
+    "gasLimit": 120000000,
+    "status": "ok",
+    "signer": "SEP_CURATOR1"
+   }
+  ]
+ }
+}

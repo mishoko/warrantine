@@ -1,0 +1,387 @@
+{
+ "d": {
+  "result": "PASS",
+  "evidence": {
+   "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+   "validationRegistry": "0x8004Cb1BF31DAf7788923b405b754f57acEB4272",
+   "implementations": {
+    "identity": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+    "validation": "0xdb31f5d9167f8ebc8b30fbbf814c4d297c2d7f99",
+    "version": "2.0.0",
+    "proxyOwner": "0x547289319C3e6aedB179C0b8e8aF0B5ACd062603"
+   },
+   "owner_key": "SEP_CURATOR2 0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+   "register": {
+    "tx": "0xf1117be7e07551883fd31382af7b0b6f4d896b39a6e79777c31123e18d980553",
+    "gasUsed": 1484034,
+    "agentId": 11552,
+    "agentURI": "data:application/json;base64 {name: g0-test, description: throwaway, never bound}"
+   },
+   "setAgentWallet": {
+    "tx": "0x48f1fa0df08e088997ee42c847ec8ccbaee509a818ba96f2d676e52b20412429",
+    "gasUsed": 42028,
+    "newWallet": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+    "eip712": {
+     "domain": {
+      "name": "ERC8004IdentityRegistry",
+      "version": "1",
+      "chainId": 11155111,
+      "verifyingContract": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+     },
+     "domainSeparator": "0x4df9eabda5b6ac3ea8e1409dbeedcd742a92769edeb22bb6f8d66475d06f3a07",
+     "type": "AgentWalletSet(uint256 agentId,address newWallet,address owner,uint256 deadline)",
+     "typehash": "0x678b53cd718d595370ab070ebf48edfdcd834beac116bf23e625fc7f4d5b7d32",
+     "signer": "newWallet (ECDSA) or ERC-1271 isValidSignature on newWallet",
+     "deadline_rule": "now <= deadline <= now + 5 min",
+     "caller": "owner, approvedForAll or getApproved"
+    },
+    "getAgentWallet_before": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168 (register sets it to msg.sender)",
+    "getAgentWallet_after": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168"
+   },
+   "validationRequest": {
+    "tx": "0x77e20e28d853f9eb19032bb0bfcd88e967fc6391d3662a441836d323e6ba7735",
+    "gasUsed": 820499,
+    "block": 12265267,
+    "validator": "0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A",
+    "validator_note": "address = keccak('warrantine/g0/throwaway-validator (no known key)')[12:], no code, no known key: no live response is possible",
+    "requestURI": "warrantine:g0-test:request",
+    "salt": "0x7677247afd73bf702b595d705b048bf89788d4097202364cbac89d5706f885ba",
+    "requestHash": "0x686d5cdd3f8117fac296789a41924f119c6a015ba7169431e63891d350231234",
+    "requestHash_preimage": "keccak256(abi.encode('warrantine-g0/test-request', 11155111, VALIDATION_REGISTRY, validator, agentId, salt))"
+   },
+   "no_response_yet_reading": {
+    "getValidationStatus": {
+     "validatorAddress": "0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A",
+     "agentId": 11552,
+     "response": 0,
+     "responseHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "tag": "",
+     "lastUpdate": 1796331144
+    },
+    "lastUpdate_equals": "the request block's timestamp (1796331144)",
+    "raw_return_words": 7,
+    "hasResponse_exposed": false,
+    "getSummary(11552,[validator],'')": "(count 0, avg 0)",
+    "unknown_hash": "getValidationStatus reverts 'unknown' (validatorAddress == 0)"
+   },
+   "fork_checks_log": "output/g0-sepolia/d_fork.log (anvil fork of Sepolia @12265269; script output/g0-sepolia/d_fork.sh)",
+   "fork_results": {
+    "response_0_warrant_v1": "(val,11552,0,h1,'warrant:v1',t1): tag and responseHash now set; getSummary count 1 (tag '' and 'warrant:v1')",
+    "overwrite": "second response (0,h2,'warrant:v1-overwrite') replaced responseHash, tag and lastUpdate; getSummary count stays 1 (per requestHash)",
+    "bare_response_indistinguishable": "response (0, 0x0, '') reads (val,11552,0,0x0,'',t3): identical to 'no response yet' except lastUpdate; only getSummary count (1 vs 0) reveals hasResponse",
+    "non_validator_response": "reverts 'not validator'",
+    "non_owner_request": "0x..dEaD and our deployer revert 'Not authorized'; PC: owner files the same hash (status 1); operator via setApprovalForAll files (status 1)",
+    "squat": "attacker agent 11553 files our next requestHash first -> our owner's request reverts 'exists'; entry reads agentId 11553; salt+retry with a new salt succeeds (status 1)"
+   }
+  },
+  "notes": [
+   "'No response yet' = getValidationStatus returns tag == '' AND responseHash == 0 AND response == 0 AND lastUpdate == request time. The deployed v2.0.0 stores hasResponse but getValidationStatus does NOT return it (6 values).",
+   "A response (0, 0x0, '') is indistinguishable through getValidationStatus. Sound check for bind: validator == address(this) means only WarrantRegistry can respond, and it only ever writes tag 'warrant:v1' with a non-zero responseHash, so (tag empty AND responseHash zero) is exact for our own requests. A stronger on-chain check is getSummary(agentId,[address(this)],'').count == 0 (counts hasResponse; O(#requests of the agent), owner-griefable only against itself).",
+   "Live gas is Glamsterdam-priced: validationRequest 820,499 live vs 175k on the Prague fork; register 1,484,034.",
+   "agentWallet is already the owner after register(); setAgentWallet(self) is a no-op in value but proves the EIP-712 path."
+  ]
+ },
+ "e": {
+  "result": "PASS",
+  "evidence": {
+   "stateView": "0x7ffe42c4a5deea5b0fec41c94c136cf115597227",
+   "poolManager": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+   "poolKey": {
+    "currency0": "0x0000000000000000000000000000000000000000 (native ETH)",
+    "currency1": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 (USDC, 6 dp)",
+    "fee": 500,
+    "tickSpacing": 10,
+    "hooks": "0x0000000000000000000000000000000000000000"
+   },
+   "poolId": "0x21c67e77068de97969ba93d4aab21826d33ca12bb9f565d8496e8fda8a82ca27",
+   "poolId_verification": [
+    "keccak256(abi.encode(poolKey)) computed locally == poolId",
+    "on-chain Initialize event: PoolManager log, block 21688545, tx 0x5205439b7e71dfe27d0911a0b05c0380e481ae83bed1ec7025513be0e3eaecb7, topics (id, currency0 0x0, currency1 USDC), data fee 500, tickSpacing 10, hooks 0x0 (init block found by binary search on PoolManager extsload of the pool's slot0; the free RPC caps eth_getLogs at 10 blocks)"
+   ],
+   "read": {
+    "block": 26552092,
+    "timestamp": 1796330699,
+    "sqrtPriceX96": "3168797718084079761675787",
+    "tick": -202545,
+    "protocolFee": 512125,
+    "lpFee": 500,
+    "liquidity": "65565202969685812"
+   },
+   "price": {
+    "formula": "P_raw = (sqrtPriceX96/2^96)^2 = USDC base units per wei; ETH/USDC = P_raw * 10^(18-6)",
+    "P_raw": "1.59966803e-9",
+    "ETH_in_USDC": "1599.668",
+    "from_tick": "1.0001^-202545 * 1e12 = 1599.640"
+   },
+   "sepolia_orientation": {
+    "note": "Sepolia ref pool is token0 = mUSDC (6 dp), token1 = mWETH (18 dp): inverse orientation",
+    "sqrtPriceX96": "floor(2^192 / 3168797718084079761675787) = 1980909573231435392941420125043418",
+    "tick": "+202544 (= -tick, floor)"
+   }
+  },
+  "notes": [
+   "protocolFee 512125 = 0x07D07D: 125 pips each direction",
+   "mainnet RPC is a free-tier endpoint: eth_getLogs limited to 10-block ranges; the mirror must read StateView.getSlot0 by block, not logs"
+  ]
+ },
+ "f": {
+  "result": "PASS",
+  "evidence": {
+   "deployments_file": "deployments/sepolia.json",
+   "refPool": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12 (v3, fee 100, card 400, init tick 202544 from mainnet 1599.67)",
+   "refDriver": "0x5575C2ac8519faedBD7d5387E7a133Ca1020735f",
+   "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
+   "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0",
+   "extension": "0xCC872697a14276beC132B3022C259e1C35Fb1fdA",
+   "bundler": "0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446",
+   "bundler_OWNER_eq_SEP_CURATOR1": "0x04039D5CE50180f638D267a70B9D1e1425B72799 == SEP_CURATOR1_ADDRESS (cast call OWNER())",
+   "provenance_reads": {
+    "vault.HOOK": "hook",
+    "hook.VAULT": "vault",
+    "hook.REF_POOL": "refPool",
+    "vault.curator": "bundler",
+    "bundler.vault": "vault",
+    "create2(factory, keccak(abi.encode(bundler, saltV=1)), VAULT_CODE_HASH)": "== vault",
+    "factory Deployed.sender": "bundler",
+    "TIER_HASH on-chain == script prediction": "0x82d1180e1ce0bb1d498e33d22964969de738552eee13e5ec155c14b2c83b0c05",
+    "hook.obs() after deploy": "refTick 202544, refCachedAt 12265321, refFresh true, breachSeq 0"
+   },
+   "gas": {
+    "createPool": 34345710,
+    "initialize": 240504,
+    "increaseCardinality_250": 27484346,
+    "increaseCardinality_400": 16568816,
+    "RefDriver": 2637023,
+    "mint_mUSDC": 140272,
+    "mint_mWETH": 140308,
+    "addLiquidity": 1228281,
+    "CuratorBundler": 14419550,
+    "seed_transfer_mUSDC": 140480,
+    "seed_transfer_mWETH": 140528,
+    "deployAndPlace": 82782782,
+    "total": 180268600,
+    "effective_gas_price_wei": 240,
+    "eth_spent": "~2e-5 ETH total"
+   },
+   "txs": {
+    "refPool": [
+     {
+      "label": "createPool(address,address,uint24)",
+      "tx": "0x4f8e20fd44c73d3fd9156d2b0f122db2da857dace8e2f5e9f2d4c5816acd21d3",
+      "block": 12265246,
+      "gasUsed": 34345710,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "initialize(uint160)",
+      "tx": "0x5fd6129ed049be5642441da2506460e118f8722fe16faf44920549749bdba95f",
+      "block": 12265249,
+      "gasUsed": 240504,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "increaseObservationCardinalityNext(uint16)",
+      "tx": "0x39168be6e3c1169636b8ba2885df7648d558728c86fa0c1c2a444d953a8f3106",
+      "block": 12265250,
+      "gasUsed": 27484346,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "increaseObservationCardinalityNext(uint16)",
+      "tx": "0x40fa163f3080ea1985bf07ab66bd5e1c6d4019830e6ff16538e2d06ada8caf48",
+      "block": 12265251,
+      "gasUsed": 16568816,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "RefDriver",
+      "tx": "0x0d5ebe3b5a68aa4d757d089b035aeb58b6145a424e6db06804a26a591647319a",
+      "block": 12265252,
+      "gasUsed": 2637023,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "mint(address,uint256)",
+      "tx": "0xc414f37814b9244f36516103a86f1226f6e029bb89570dc13df52f2d3b5c0afa",
+      "block": 12265253,
+      "gasUsed": 140272,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "mint(address,uint256)",
+      "tx": "0x47d514b48861e0196ced0e9b4e2cf2432104044e997fb850629ade588b9ca6b1",
+      "block": 12265254,
+      "gasUsed": 140308,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "addLiquidity(int24,int24,uint128)",
+      "tx": "0x11ae5345f87be683115cfe65d7570764c1d61ff65d97d97d9dce7e12c6bef9bb",
+      "block": 12265255,
+      "gasUsed": 1228281,
+      "status": "ok",
+      "signer": "deployer"
+     }
+    ],
+    "bundlerAndSeed": [
+     {
+      "label": "CuratorBundler(owner=SEP_CURATOR1)",
+      "tx": "0xbcfd4703b9cfec7f112ca786736587356aa31a5e283b3c1fb9595033ca37e55a",
+      "block": 12265317,
+      "gasUsed": 14419550,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "seed transfer mUSDC",
+      "tx": "0x46647c7cee4730ff46e5d0a1ac64c15b5107e733201f66ad2d744bd195e70180",
+      "block": 12265318,
+      "gasUsed": 140480,
+      "status": "ok",
+      "signer": "deployer"
+     },
+     {
+      "label": "seed transfer mWETH",
+      "tx": "0xa05272a8ca372a58faed415b5489d33216466136e8919b4536ab241800597d11",
+      "block": 12265319,
+      "gasUsed": 140528,
+      "status": "ok",
+      "signer": "deployer"
+     }
+    ],
+    "deployAndPlace": [
+     {
+      "label": "deployAndPlace",
+      "tx": "0xd15cb341bd1165c90fb9f89f3a513b16a76e5dbcf5054e5a888c5acd41c35235",
+      "block": 12265321,
+      "gasUsed": 82782782,
+      "gasLimit": 120000000,
+      "status": "ok",
+      "signer": "SEP_CURATOR1"
+     }
+    ]
+   },
+   "creation_codes": "vault/extension/hook init code taken from Reagent X_B deployAndPlace calldata (tx 0x6bb6248ae51c29a34de3babd0e17f71171695fa4a20f4a1ceb590d379860cb49); keccak == the factory's VAULT/EXTENSION/HOOK_CODE_HASH, checked in-script (output/g0-sepolia/codes/)"
+  },
+  "notes": [
+   "Reagent's scripts could not run unmodified: RefPool.s.sol deploys new tokens at a fixed 3000-USDC tick (the 500 pool on mUSDC/mWETH is Reagent's shared 0x7e7d\u20268610), TsDeploy.s.sol makes the signer the bundler OWNER and requires the signer to be the token minter, and lib/touchstone-reagent's nested submodules are not checked out. Adapted copies (header credits the source @606efac) in script/spike/sepolia/WtRefPool.s.sol and WtTsDeploy.s.sol.",
+   "Bundler OWNER = curator: the deployer (minter) deploys new CuratorBundler(SEP_CURATOR1, factory) and pays the seed; deployAndPlace is onlyOwner, so SEP_CURATOR1 sent it with cast and an explicit 120M limit (used 82.78M; Reagent's X_B used 82.78M).",
+   "No warm-up swaps were needed: the in-range addLiquidity in a later block wrote an observation that activated cardinality 400; the hook needs only 840 s of history (waited ~14 min). The ref pool has had NO swap yet: the mirror's E1 window can start clean at its first trade.",
+   "RefDriver owner is the deployer (immutable), as in Reagent. A mirror signing with RELAYER needs its own RefDriver (2.6M gas, anyone can deploy one on the same pool) funded by the deployer.",
+   "Broadcasts with --skip-simulation --slow (node estimates; forge's local estimates are ~5x low under Glamsterdam pricing)."
+  ]
+ },
+ "g_inputs": {
+  "result": "PARTIAL",
+  "notes": [
+   "Inputs collected and candidates proposed with derivations; nothing is decided (owner/panel fixes \u00a73.6). PARTIAL because the per-epoch gas is measured on extsload reads, not on a status() implementation that does not exist yet."
+  ],
+  "evidence": {
+   "test_tier": {
+    "source": "lib/touchstone/script/Tiers.sol testing() + _common()",
+    "blocktime_assumed_s": 12,
+    "GRID_blocks": 20,
+    "GRID_SEC": 240,
+    "EPOCH_blocks": 120,
+    "CURE_BLOCKS": 200,
+    "REF_WINDOW_s": 600,
+    "MIN_CARD": 400,
+    "COOLDOWN_blocks": 14,
+    "H_MARKOUT_s": 120,
+    "EDGE_DELAY": 20,
+    "RESET_RUN": 2,
+    "REF_BAND_ticks": 60,
+    "W_TICKS": 2000,
+    "FEE_TICKS": 5,
+    "BOND_RATIO": "1.74e-3",
+    "RESERVE_RATIO": "6e-4",
+    "MAX_SWAP_ACTION": "2% NAV",
+    "MAX_SWAP_EPOCH": "5% NAV",
+    "BOND_MIN": 0,
+    "NAV_MAX": "uint128.max",
+    "m": "1%/yr (TEST)"
+   },
+   "sepolia_block_time_measured_s": 13.697,
+   "breach_semantics": [
+    "Hook _latch (TouchstoneHook.sol:516-531): one breach per CURE_BLOCKS (200 blocks, ~46 min at 13.7 s) of OBSERVED out-of-range blocks (_outBlocks), at most 3 per snapshot; _breachSeq is monotonic (saturating uint32), exposed by obs().breachSeq.",
+    "outBlocks resets to 0 only after RESET_RUN = 2 consecutive in-range grid anchors (hook _commit).",
+    "Vault Ladder.next (Ladder.sol): a processed breach moves NORMAL -> BREACHED; REMOVAL = 3 cumulative breaches -> EXITED; a placement (EV_PLACE) returns BREACHED -> NORMAL. So mode != NORMAL is TRANSIENT at breach 1-2 and permanent only in EXITED (3 breaches or retire).",
+    "Observed time only: an idle vault accrues nothing (X_B today: refCachedAt 12,210,576, ~55k blocks stale, refFresh false, tauV 717)."
+   ],
+   "bond": [
+    "Seed (VaultExtension.sol:265-274): S_SEED - DEAD shares (~1e24) are minted to the vault and ALL of them are the bond; BondMin check against TEST BOND_MIN 0 always passes.",
+    "Deposits capped by NavCap: totalSupply * BOND_RATIO <= bondShares, i.e. NAV <= bond / 1.74e-3 (~575x the bond).",
+    "Burn order (FeeBank._take): unvested cohorts (youngest first), maturedPending, then the bond. EpochRecord.bondBurned (slot 4 low 128 bits) is the bond part.",
+    "MaxCharge: `charge + reserve > maxCharge` reverts the whole action (TouchstoneVault.sol:320): a MaxCharge refusal burns NOTHING and leaves no log. One ACCEPTED action burns at most charge + reserve, with charge <~ MAX_SWAP_ACTION x (REF_BAND + FEE_TICKS) ~ 2% x 0.65% = 1.3e-4 NAV (fence: spot within 60 ticks of ref; a placement without swap is ~0) and reserve = RESERVE_RATIO = 6e-4 NAV (encumbered, burned only by a bad markout). Worst ~7.3e-4 NAV per action = 0.42 x bond at the NavCap, = 7.3e-4 x bond when NAV == bond.",
+    "Empirical (Reagent X_B, 26 conduct loops, read-only): bondBurned per epoch max 5.3e17 shares (5.3e-7 of the bond); lifetime bond now 9.9939e23 of 1e24 (0.061% burned incl. later activity)."
+   ],
+   "ref_age": "obs().refCachedAt = block of the last reference-cache write (any vault entry/swap/refreshRef/poke snapshots it); Touchstone's own obs().refFresh = block.number < refCachedAt + 2*GRID (40 blocks). An idle vault goes not-fresh in ~9 min unless someone pokes/refreshes (poke on X_B cost 0.67-1.39M gas live).",
+   "status_read_gas": {
+    "per_epoch_record": "6 slots via vault.extsload(bytes32[]): Sepolia eth_estimateGas K=1/2/10/50 epochs = 32,666 / 48,838 / 180,156 / 830,837 -> slope 16,289 gas/epoch (Prague anvil fork: 16,139). Inside a contract the slots are computed (no calldata) so ~13-16k/epoch.",
+    "fixed_reads_sepolia_estimates_incl_21k_base": {
+     "hook.obs()": 40578,
+     "vault.extsload 4 slots (7,8,17,19)": 27889,
+     "vault.TIER_HASH()": 15889,
+     "bundler.OWNER()": 15450,
+     "identity.getAgentWallet": 23710,
+     "validation.getValidationStatus": 37539
+    },
+    "fixed_overhead_estimate": "~100-150k gas for status() without epoch loop (obs + 4 vault slots + OWNER + getAgentWallet + ~10 own slots)"
+   }
+  },
+  "candidates": {
+   "maxBreaches": {
+    "candidates": [
+     1,
+     2
+    ],
+    "derivation": "breachSeq is the only monotonic breach counter; 3 = Touchstone removal (EXITED), already caught by mode, so only 1 or 2 add anything. 1 = one ~46-min observed out-of-range lapse without re-centering (W = 2000 ticks, +-10%); 2 tolerates one lapse (e.g. a subscription rate-limit pause)."
+   },
+   "mode_trigger": {
+    "candidate": "mode == EXITED (not mode != NORMAL)",
+    "derivation": "BREACHED is transient (a placement returns NORMAL), so 'mode != NORMAL' makes quarantine a race at the first breach; EXITED is permanent."
+   },
+   "maxBondBurn": {
+    "candidate": "5% of the seeded bond shares (5e22 of ~1e24)",
+    "derivation": "sound conduct burned ~5e-7 of the bond per epoch (X_B); worst accepted action burns 7.3e-4*(NAV/bond) of the bond, so 5% = ~70 worst actions at NAV = bond, ~7 at NAV = 10x bond, ~1e5x the observed sound rate."
+   },
+   "minBond": {
+    "candidate": "1e18 token1 units (1 mWETH) of bond value, or in shares 50% of the seeded bond",
+    "derivation": "> 0 (TEST BOND_MIN = 0) and above one worst accepted action: value form 1 mWETH ~ 25% of our ~4 mWETH seed; shares form: worst action <= 0.42 x bond at the NavCap, so 0.5 x seed covers any single action at any allowed NAV."
+   },
+   "K": {
+    "candidates": [
+     40,
+     48
+    ],
+    "derivation": "(1,000,000 - ~150,000 fixed) / ~16,300 per epoch ~ 52; K = 48 -> ~0.93M worst; K = 40 -> ~0.80M (margin for Glamsterdam repricing). 40 epochs x 120 blocks x 13.7 s ~ 18 h of unsynced lag."
+   },
+   "GRID": {
+    "candidate": "20 blocks (the tier's GRID); STALE when block.number >= obs().refCachedAt + 2*GRID",
+    "derivation": "matches Touchstone's own refFresh; needs a poke/refresh per vault every < 40 blocks (~9 min) from the watchdog, ~1M gas each live (cost negligible at ~50 wei)."
+   },
+   "mirror_schedule": {
+    "candidate": "read mainnet every 5 Sepolia blocks (~68 s), trade when |tick delta| >= 2, multiplier 1",
+    "derivation": "REF_WINDOW 600 s TWAP averages ~9 mirror steps; mainnet 12 s blocks -> ~5-6 mainnet blocks per step; Sepolia gas ~50 wei makes the swap cost negligible."
+   }
+  }
+ },
+ "traps": [
+  "macOS has no flock(1): use script/spike/ens/flock.py (flock(2), interoperates).",
+  "ERC-8004 v2.0.0 getValidationStatus does not return hasResponse; a response (0, 0x0, '') is indistinguishable from 'no response yet' except lastUpdate. Bind must rely on validator == address(this) and on our responses always carrying tag 'warrant:v1' + non-zero responseHash (or getSummary count).",
+  "Validation getValidationStatus REVERTS 'unknown' for a never-filed hash (not a zero tuple): bind must expect a revert, not zeros.",
+  "TIER_HASH is per vault (keccak of the whole Tier incl. REF_POOL and REF_SQRT_PRICE = the seed price): a policy pinning TIER_HASH pins ONE vault; per-agent policies or field-wise tier checks are needed.",
+  "Touchstone mode BREACHED is transient (a placement returns NORMAL); only EXITED is permanent. 'mode != NORMAL' as a quarantine trigger is a race.",
+  "Sepolia mean block time is 13.7 s (TEST tier assumes 12 s): CURE_BLOCKS 200 ~ 46 min, EPOCH 120 ~ 27 min; GRID_SEC anchors on timestamps, block grids on numbers.",
+  "Touchstone creation code compiled in Warrantine need not match the factory's code hashes (different remappings => metadata): take the init code from the X_B calldata and check keccak against the factory.",
+  "Mainnet free-tier RPC caps eth_getLogs at 10 blocks: the mirror must read StateView by block, not scan logs.",
+  "Live Glamsterdam gas vs fork: validationRequest 820k live vs 175k on the Prague fork; v3 createPool 34M, cardinality to 400 44M; vault deploy 82.8M (eth_estimateGas capped at 50M by the RPC: send with an explicit limit)."
+ ]
+}
