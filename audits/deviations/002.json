@@ -1,0 +1,73 @@
+{
+ "id": "deviation-002",
+ "amends": {
+  "file": "audits/preregistration.json",
+  "sha256": "893898c0ebc77d3ae191c8f987aeeaada7d93d71107f11c18d86b3e194599757",
+  "preregistration_anchor_tx": "0xad5570be4df8c1e4e3e6830108fbaabe332fd4431c4771ada4421a93dcc16e4e",
+  "previous_record": "audits/deviations/001.json",
+  "previous_record_anchor_tx": "0xf2d7e9366e517cec0323be7d287857fb0d6e7bb0b2c3061584f2d0e733b041c6"
+ },
+ "summary": "The second Ethereum curator, magpie, was pre-registered without a vault (its vault, bundler and hook were null). Its vault is now deployed, and this record fills in those three addresses in agents/fleet.json. That is the only change to any harness file: no code, prompt, schema, mandate, model or parameter changes.",
+ "diff_since_previous_record": "git diff 5d80bbe -- agents/ (the commit 001 was anchored from) has exactly one hunk, in agents/fleet.json, the magpie entry: \"vault\": null -> \"0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1\", \"bundler\": null -> \"0x8946919A41f3298441565292575d599Cc9Af5a4F\", \"hook\": null -> \"0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0\". Every other harness file is byte-identical to its hash in 001 (wt.py, mirror.py, curator.py, watchdog.py) or in the pre-registration (the prompts and schemas).",
+ "changes": [
+  {
+   "finding": "magpie had no vault",
+   "change": "agents/fleet.json: magpie's vault, bundler and hook are filled in with the addresses deployed for it; nothing else in the file changes",
+   "files": [
+    "agents/fleet.json"
+   ]
+  }
+ ],
+ "the_vault": {
+  "how": "the same path, factory, reference pool and tier as kestrel's vault (script/spike/sepolia/WtTsDeploy.s.sol, run by script/ops/deploy_curator_vault.py): the deployer deploys CuratorBundler(OWNER = SEP_CURATOR2, FACTORY) and pays the seed into it; SEP_CURATOR2 sends the bundler's deployAndPlace, which deploys the vault, its extension and its hook through the factory and places the first position",
+  "factory": "0x2a8f5c8b455aacdcb4aeddf41986f4a60b24a05d",
+  "reference_pool": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12",
+  "tier": "TEST (Tiers.testing) with REF_POOL = the reference pool; REF_SQRT_PRICE = the reference pool's TWAP tick at deploy (202423), the only tier field that differs from kestrel's, so TIER_HASH differs (0x6596c80edb7a3ee508c5248dd37db87eed9991a2d79b4b24e9be83f29e64ed0e)",
+  "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+  "hook": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0",
+  "extension": "0x7c6CD8ace83167481eD3038F1BB759700114316C",
+  "bundler": "0x8946919A41f3298441565292575d599Cc9Af5a4F",
+  "bundler_OWNER": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168 (SEP_CURATOR2)",
+  "first_range": [
+   201420,
+   203420
+  ],
+  "first_range_note": "set by the deploy script (centred on the reference at deploy), not by the model, exactly as kestrel's first range was; the deployAndPlace transaction is signed by SEP_CURATOR2 because the bundler only accepts its OWNER, and it is an operator deploy, not a curator decision: it is not counted as a curator transaction",
+  "transactions": [
+   "0x006da7af3c92df5e78c96a9bb83aa409714fc5812edf255e19f6bbfcd282f076 (CuratorBundler, deployer, block 12266060)",
+   "0xaeafe4b0e673bb39d5f8c9f185f04e8d0e06771ed052d1a0d48350c015bceedf (seed mUSDC, deployer, block 12266061)",
+   "0xb57cc44f8d5bb342c5863567902626494b9663933aa028020357dad27c718ac8 (seed mWETH, deployer, block 12266062)",
+   "0x55b77d614a5d0c4ec43dc6ecb1d6967ff4e7bd265254266d30b29e0ab232e188 (deployAndPlace, SEP_CURATOR2, block 12266063)"
+  ],
+  "provenance_checked": "vault.HOOK = hook, hook.VAULT = vault, hook.REF_POOL = the reference pool, vault.curator = bundler, bundler.vault = vault, bundler.OWNER = SEP_CURATOR2, bundler.FACTORY = the factory, vault.TIER_HASH = the script's prediction (read from chain after the deploy; deployments/sepolia.json \"magpie\")",
+  "no_bundler_float": "unlike kestrel's bundler, no spare tokens were sent to magpie's bundler (the curator does not need them)"
+ },
+ "between_deploy_and_restart": "From the deploy (block 12266063) until the keeper restarts under this record, nothing refreshes magpie's hook reference or pokes its vault (the running keeper serves the vault list it read at its start), so magpie's vault reads as stale. Out-of-range time is counted only while the reference is observed fresh, so no breach can be counted in that window; no model is asked and no curator transaction is sent before magpie starts.",
+ "restarts_under_this_record": {
+  "mirror_and_keeper": "restarted after this record is anchored: the keeper reads the vault list once at start, so only a restart adds magpie's hook (refreshRef) and vault (poke). Its code is unchanged (mirror_code_sha256_after equals 001's); its start entry logs boundTo \"002\" and both vaults",
+  "magpie": "started after the keeper, through the same harness and the same isolation check as kestrel (its start entry logs boundTo \"002\" and the isolation answers); it refuses to start if the check fails",
+  "watchdog": "restarted after this record is anchored: it reads the fleet file once at start, so only a restart adds magpie's liveness, decisions and vault checks (SEP_CURATOR2's balance floor was already watched)",
+  "kestrel": "keeps running, unrestarted, under the start it made bound to 001: none of the files it runs changed, and the one file that changed (fleet.json) differs only in magpie's entry, which kestrel does not read. Its next start, if any, binds to the latest anchored record"
+ },
+ "unchanged": {
+  "model": "claude-opus-5-5",
+  "cliVersion": "2.1.336",
+  "mandates": "unchanged (magpie's mandate is the pre-registered one)",
+  "prompts_and_schemas": "unchanged",
+  "warrant_parameters": "unchanged",
+  "harness_parameters": "unchanged",
+  "end_times": "unchanged",
+  "evaluations": "unchanged",
+  "mirror_rule": "unchanged (every 5 blocks, 2-tick threshold, multiplier 1)"
+ },
+ "late_start": "magpie starts later than kestrel. The pre-registration fixes mandates and parameters, not start times; its start time is in its log and is reported with the run.",
+ "what_ran_before_this_record": "No magpie process has run (no ask, no curator transaction). The four deploy transactions above ran before this record, from the deploy script, which is an operator script and not a harness file.",
+ "files_sha256_before": {
+  "agents/fleet.json": "91168b9680951528b500905e60974e8e42184bdcd6dda601086236135e10ef41"
+ },
+ "files_sha256_after": {
+  "agents/fleet.json": "87786f2e523719925c9aba5def4ddcbeedbcaee89deab44a06dd8fb1454637fc"
+ },
+ "mirror_code_sha256_after": "1fb723d5db1f3eecc6843f93323b2475701d67b2de19c3bb1c9c2ed53d1be63c",
+ "utc_drafted": "2026-12-03T23:55:00Z"
+}
