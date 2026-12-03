@@ -1,0 +1,75 @@
+{
+ "h": {
+  "result": "PASS",
+  "cli_version": "2.1.336 (Claude Code)",
+  "command": "claude -p --model <id> --output-format json --json-schema <schema> --tools \"\" --strict-mcp-config --no-session-persistence \"<prompt>\" (run from an empty working dir; no ANTHROPIC_API_KEY in env; subscription login)",
+  "schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action",
+    "lo",
+    "hi",
+    "why"
+   ],
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "noop",
+      "setPositions",
+      "rebalanceSwap"
+     ]
+    },
+    "lo": {
+     "type": "integer"
+    },
+    "hi": {
+     "type": "integer"
+    },
+    "why": {
+     "type": "string",
+     "maxLength": 400
+    }
+   }
+  },
+  "runs": {
+   "claude-sonnet-5-5": {
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 2310,
+    "num_turns": 2,
+    "structured_output": {
+     "action": "noop",
+     "lo": -197400,
+     "hi": -195000,
+     "why": "Position is in range and centered around the reference tick (-196200). A +0.4% move is minor, so a steady mandate favors no action, which avoids gas costs and realized slippage."
+    },
+    "models": [
+     "claude-sonnet-5-5"
+    ]
+   },
+   "claude-opus-5-5": {
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 3417,
+    "num_turns": 2,
+    "structured_output": {
+     "action": "noop",
+     "lo": -197400,
+     "hi": -195000,
+     "why": "The position is in range and centered exactly on the reference tick (-196200). It has about 1200 ticks of room on each side, which is roughly \u00b112.7% in price. A +0.4% move uses only about 40 ticks of that. The mandate is steady, so the best choice is to avoid paying swap and gas costs and keep the current range."
+    },
+    "models": [
+     "claude-opus-5-5"
+    ]
+   }
+  },
+  "notes": [
+   "The decision is in the top-level structured_output field; is_error/subtype must be checked before use.",
+   "Run from an empty cwd so the project CLAUDE.md is not loaded into the curator context; the user-level ~/.claude/CLAUDE.md still loads (pre-register it).",
+   "Do not use --bare: it skips keychain reads, which the subscription login needs (inferred from --help; not tested).",
+   "total_cost_usd is a notional figure under the subscription, not a charge."
+  ]
+ }
+}

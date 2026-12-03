@@ -1,0 +1,58 @@
+[
+ {
+  "utc": "2026-12-03T20:38:25Z",
+  "chain": "sepolia",
+  "purpose": "fund RELAYER",
+  "tx": "0xe2a964ec296bbcba0729207c96197695420f677ccca58e1da309afe36bbaebd6",
+  "to": "0x8c53DdcD411E7a6FF2A8cc061329AAbc4EbfdC81",
+  "value": "0.03ether"
+ },
+ {
+  "utc": "2026-12-03T20:38:37Z",
+  "chain": "sepolia",
+  "purpose": "fund SEP_CURATOR1",
+  "tx": "0xa33a6e2cc4d71719f5580f20c18370bbabc573725389ed89268679489c5a6eb9",
+  "to": "0x04039D5CE50180f638D267a70B9D1e1425B72799",
+  "value": "0.03ether"
+ },
+ {
+  "utc": "2026-12-03T20:38:48Z",
+  "chain": "sepolia",
+  "purpose": "fund SEP_CURATOR2",
+  "tx": "0xdd94f8c9ba9a9757fb66301ee8e007391b25553b46ee4fe67fd058b158628fe9",
+  "to": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+  "value": "0.03ether"
+ },
+ {
+  "utc": "2026-12-03T20:38:54Z",
+  "chain": "hedera-testnet",
+  "purpose": "fund HED_CURATOR1",
+  "tx": "0x67bca12e0233dd0311dce06d3c7d246c8de6d0c698556e7a7ced58a8e67c355e",
+  "to": "0x2996836f58922d03b06D9833Aa076C0385De96f5",
+  "value": "30ether"
+ },
+ {
+  "utc": "2026-12-03T20:38:59Z",
+  "chain": "hedera-testnet",
+  "purpose": "fund HED_CURATOR2",
+  "tx": "0x3207e1b8dec6ebcb4d635a946f4e7f6fba1f86f6159558c0bdc1e7c173b59e48",
+  "to": "0x1238C771c57A3B995E2846D3C904f05fCddE4D9D",
+  "value": "30ether"
+ },
+ {
+  "utc": "2026-12-03T20:39:05Z",
+  "chain": "hedera-testnet",
+  "purpose": "fund HED_CURATOR3",
+  "tx": "0x94986768b1d4c1b2efb9eac6ff23d5eccfa913f048e84ec4c57c44a1113fdb77",
+  "to": "0x5F5fa00D6bF9b1f9F2bb94657F77ff536d2982B2",
+  "value": "30ether"
+ },
+ {
+  "utc": "2026-12-03T20:39:12Z",
+  "chain": "hedera-testnet",
+  "purpose": "fund HED_ALLOCATOR",
+  "tx": "0x88096b29369a6f288e2951dc61d93aa9cf8bdced5c01ac5c637b6a8e5642871e",
+  "to": "0x56198969587EDAFcEE9c9409D62154Cc46264727",
+  "value": "30ether"
+ }
+]
