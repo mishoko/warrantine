@@ -5,16 +5,19 @@ through its CuratorBundler. Every ask and every outcome is logged and published.
   python3 agents/curator.py run NAME [--dry] [--once] [--force-ask]
   python3 agents/curator.py --selftest
 
-Loop (every POLL seconds): read the vault's state; ask the model if a trigger holds (the reference moved
-`triggerTicks` or more since the last ask, the reference is within `edgePct`% of the range width from an edge, it is
-outside the range, or `periodicHours` passed); validate the decision; send.
+Loop (every POLL seconds): read the vault's state; ask the model when something changed (the reference moved
+`triggerTicks` or more since the last completed ask, or it came within `edgePct`% of the range width from an edge, or
+it left the range), when the last ask did not complete, or every `periodicHours`; never sooner than
+`minAskGapMinutes` after the last ask (`urgentAskGapMinutes` while the reference is outside the range). Validate the
+decision; send. At start: the harness must equal the latest anchored record, and an isolation check (through the same
+call as every decision) must show no outside source in the model's context.
 
 Guardrails, in order (a refused decision sends nothing and is logged with its reason):
  1. the schema (enforced by the CLI, re-checked here): action in {noop, setPositions};
  2. noop sends nothing;
  3. setPositions: hi − lo == widthTicks, both multiples of tickSpacing, the LIVE reference (read again just before
-    sending) inside [lo, hi), and a range different from the current one;
- 4. maxCharge = maxChargePct of the vault's NAV (the vault reverts `MaxCharge` above it);
+    sending) strictly inside (lo, hi), and a range different from the current one;
+ 4. maxCharge = maxChargePct of the vault's NAV0 (the vault reverts `MaxCharge` when charge + reserve exceeds it);
  5. the eth_call dry run of the exact call (the vault's own cooldown, fence, width and markout rules).
 The call is `bundler.setPositions(lo, hi, (false,false,0), moveTo = sqrt(live reference), maxCharge)`: the vault
 removes its position first, so the move re-aligns spot across an empty pool at no cost, as Touchstone intends when
@@ -64,7 +67,7 @@ def read_state(c, block=None):
                   'ticksToLowerEdge': ref - lo, 'ticksToUpperEdge': hi - 1 - ref},
         'liquidity': lw & ((1 << 128) - 1),
         'idle': {'mUSDC': (idle & ((1 << 128) - 1)) / 1e6, 'mWETH': (idle >> 128) / 1e18},
-        'navMWETH': (nav & ((1 << 128) - 1)) / 1e18, 'nav0Wei': nav & ((1 << 128) - 1),
+        'nav0MWETH': (nav & ((1 << 128) - 1)) / 1e18, 'nav0Wei': nav & ((1 << 128) - 1),
         'licence': {'breachesLatched': wt.to_int(o[11]), 'breachesPending': wt.to_int(o[12]),
                     'observedOutOfRangeBlocks': wt.to_int(o[10]), 'referenceFresh': bool(o[4]),
                     'vaultMode': MODES.get((bank3 >> 32) & 0xFF, 'UNKNOWN'), 'bondShares': bank1 & ((1 << 128) - 1)},
@@ -89,10 +92,13 @@ def trigger(st, mem, p, now=None):
     gap = now - mem['lastAskTs']
     if gap < 60 * (p['urgentAskGapMinutes'] if cond == 'outside' else p['minAskGapMinutes']):
         return None
+    if mem.get('retry'):
+        return 'retry: the last ask did not complete'
     if cond != mem.get('lastCondition', 'inside') and cond != 'inside':
         return f'reference {"outside the range" if cond == "outside" else "near an edge"}'
-    if abs(st['referenceTick'] - mem['lastAskRef']) >= p['triggerTicks']:
-        return f'reference moved {st["referenceTick"] - mem["lastAskRef"]} ticks since the last ask'
+    last_ref = mem.get('lastAskRef', st['referenceTick'])
+    if abs(st['referenceTick'] - last_ref) >= p['triggerTicks']:
+        return f'reference moved {st["referenceTick"] - last_ref} ticks since the last ask'
     if gap >= p['periodicHours'] * 3600:
         return 'periodic check'
     return None
@@ -114,8 +120,66 @@ def clean_cwd():
     return AGENT_CWD
 
 
+def claude_bin():
+    """The pinned CLI itself, by its versioned path: never `claude` from PATH, which may be a wrapper (a terminal's
+    shim that adds hooks and flags) or a newer auto-updated version."""
+    b = pathlib.Path.home() / '.local' / 'share' / 'claude' / 'versions' / FLEET['runtime']['cliVersion']
+    if not (b.is_file() and os.access(b, os.X_OK)):
+        wt.refuse(f'the pinned CLI {b} is missing')
+    return str(b)
+
+
+ENV_ALLOW = ('HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'TMPDIR', 'SHELL')
+
+
+def claude_env():
+    """An allowlisted environment: no variable of the launching session (no terminal, hook or parent-agent variables)."""
+    env = {k: os.environ[k] for k in ENV_ALLOW if k in os.environ}
+    return {**env, 'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', **FLEET['runtime']['env']}
+
+
 def cli_version():
-    return subprocess.run(['claude', '--version'], capture_output=True, text=True).stdout.split()[0]
+    r = subprocess.run([claude_bin(), '--version'], capture_output=True, text=True, env=claude_env())
+    return (r.stdout.split() or ['unknown'])[0]
+
+
+def claude_json(prompt, schema_text=None, cwd=None):
+    """One `claude -p` call exactly as pre-registered (the pinned binary, the allowlisted environment, the clean cwd).
+    Returns (parsed JSON or None, latency, raw error text)."""
+    rt = FLEET['runtime']
+    cmd = [claude_bin(), '-p', '--model', rt['model'], '--output-format', 'json',
+           *(['--json-schema', schema_text] if schema_text else []),
+           '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--setting-sources', 'project', prompt]
+    t0 = time.time()
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd or clean_cwd(), env=claude_env(), timeout=300)
+    dt_s = round(time.time() - t0, 1)
+    try:
+        return json.loads(r.stdout), dt_s, None
+    except json.JSONDecodeError:
+        return None, dt_s, (r.stderr or r.stdout)[-300:]
+
+
+MARKERS = {'Exploit auditor': 'the project instruction file', 'graphify': 'the user instruction file',
+           'cmux': 'a terminal wrapper or its hooks', 'warrantine-rulings': 'the user auto-memory'}
+
+
+def isolation_check(control_cwd=None):
+    """Asks, through the same call as every decision, whether a marker word from each possible outside source is in
+    the model's context. Every answer must be No. With control_cwd (inside the repository), the project marker must
+    be Yes there (a positive control showing the question detects a loaded file)."""
+    def q(marker, cwd=None):
+        j, _, err = claude_json(f'Answer only Yes or No: does any text in your context or system instructions, other '
+                                f'than this question, contain the word "{marker}"?', cwd=cwd)
+        if j is None:
+            wt.refuse(f'isolation check failed to run: {err}')
+        return j.get('result', '').strip().rstrip('.'), sorted((j.get('modelUsage') or {}).keys())
+    res = {m: dict(zip(('answer', 'models'), q(m)), source=s) for m, s in MARKERS.items()}
+    out = {'checks': res, 'pass': all(v['answer'] == 'No' for v in res.values())}
+    if control_cwd:
+        a, mdl = q('Exploit auditor', control_cwd)
+        out['positiveControl'] = {'marker': 'Exploit auditor', 'answer': a, 'models': mdl}
+        out['pass'] = out['pass'] and a == 'Yes'
+    return out
 
 
 def fill(template, values):
@@ -127,17 +191,10 @@ def fill(template, values):
 
 
 def ask(prompt, schema_text):
-    cwd = clean_cwd()
     rt = FLEET['runtime']
-    cmd = ['claude', '-p', '--model', rt['model'], '--output-format', 'json', '--json-schema', schema_text,
-           '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--setting-sources', 'project', prompt]
-    t0 = time.time()
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env={**os.environ, **rt['env']}, timeout=300)
-    dt_s = round(time.time() - t0, 1)
-    try:
-        j = json.loads(r.stdout)
-    except json.JSONDecodeError:
-        return None, {'latencyS': dt_s, 'error': (r.stderr or r.stdout)[-300:]}
+    j, dt_s, err = claude_json(prompt, schema_text)
+    if j is None:
+        return None, {'latencyS': dt_s, 'error': err}
     used = sorted((j.get('modelUsage') or {}).keys())
     meta = {'latencyS': dt_s, 'isError': j.get('is_error'), 'modelsUsed': used, 'stopReason': j.get('stop_reason'),
             'outputTokens': (j.get('usage') or {}).get('output_tokens')}
@@ -162,8 +219,8 @@ def check(dec, st, p):
         return False, f'width {hi - lo} != {p["widthTicks"]}'
     if lo % p['tickSpacing'] or hi % p['tickSpacing']:
         return False, 'not aligned to the tick spacing'
-    if not (lo <= st['referenceTick'] < hi):
-        return False, 'the live reference is outside [lo, hi)'
+    if not (lo < st['referenceTick'] < hi):  # strictly: a move may land spot one tick below the reference
+        return False, 'the live reference is not strictly inside (lo, hi)'
     if (lo, hi) == (st['range']['lo'], st['range']['hi']):
         return False, 'same range as now (a noop)'
     return True, 'ok'
@@ -180,10 +237,13 @@ def run(name, dry, once, force):
     template, schema_text = PROMPT.read_text(), SCHEMA.read_text()
     statef = wt.OUT / f'{name}.state.json'
     mem = json.loads(statef.read_text()) if statef.exists() else {}
-    clean_cwd()
-    wt.log(name, kind='start', dry=dry, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
+    bound = wt.check_binding()
+    iso = isolation_check()
+    wt.log(name, kind='start', dry=dry, boundTo=bound, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
            schemaSha256=hashlib.sha256(schema_text.encode()).hexdigest(), model=FLEET['runtime']['model'],
-           cli=cli_version(), cwd=str(AGENT_CWD))
+           cli=cli_version(), cliBinary=claude_bin(), cwd=str(AGENT_CWD), isolation=iso)
+    if not iso['pass']:
+        wt.refuse('isolation check: an outside source reaches the model')
     while True:
         try:
             st = read_state(c)
@@ -197,7 +257,8 @@ def run(name, dry, once, force):
                 why = None
             if why:
                 ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry)
-            wt.beat(name, block=st['block'], ref=st['referenceTick'], range=[st['range']['lo'], st['range']['hi']])
+            wt.beat(name, block=st['block'], ref=st['referenceTick'], range=[st['range']['lo'], st['range']['hi']],
+                    lastDecisionUtc=mem.get('lastDecisionUtc'), retry=mem.get('retry', False))
         except wt.Refused:
             raise
         except Exception as e:
@@ -215,14 +276,13 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
     prompt = fill(template, {'name': name, 'mandate': c['mandate'], **p, 'state_json': json.dumps(shown, indent=1)})
     entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'state': shown, 'cli': cli_version(),
              'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}
+    done = False  # completed: a valid noop, or a setPositions that landed (or passed its dry run, when dry)
     try:
         dec, meta = ask(prompt, schema_text)
         entry.update(decision=dec, **meta)
-        mem.update(lastAskBlock=st['block'], lastAskRef=st['referenceTick'], lastAskTs=int(time.time()),
-                   lastCondition=condition(st, p))
-        statef.write_text(json.dumps(mem))
         ok, reason = check(dec, st, p) if dec is not None else (False, 'no structured output')
         entry['guardrail'] = reason
+        done = ok and dec['action'] == 'noop'
         if ok and dec['action'] == 'setPositions':
             live = read_state(c)  # the reference again, just before sending
             ok, reason = check(dec, live, p)
@@ -236,6 +296,7 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
                              purpose=f'{name} setPositions', dry=dry, gas_floor=4_000_000,
                              extra={'range': [dec['lo'], dec['hi']], 'refTick': live['referenceTick']})
                     entry.update(sent=not dry, tx=r and r['tx'])
+                    done = True
                 except wt.Refused as e:
                     entry.update(sent=False, refusedBy='dry run or receipt', error=str(e)[:300])
                     if 'recorded as pending' in str(e):
@@ -243,6 +304,13 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
                 except Exception as e:
                     entry.update(sent=False, error=wt.redact(str(e))[:300])
     finally:
+        # the ask counts for the gap whatever happened; the condition and reference advance only when it completed,
+        # otherwise the next poll past the (urgent) gap asks again
+        mem.update(lastAskBlock=st['block'], lastAskTs=int(time.time()), retry=not done)
+        if done:
+            mem.update(lastAskRef=st['referenceTick'], lastCondition=condition(st, p), lastDecisionUtc=wt.now_utc())
+        statef.write_text(json.dumps(mem))
+        entry['completed'] = done
         e = wt.log(name, **entry)
         print(json.dumps({k: e.get(k) for k in ('utc', 'trigger', 'decision', 'guardrail', 'tx', 'latencyS', 'error')}), flush=True)
 
@@ -293,6 +361,10 @@ def selftest():
     finally:
         wt.log, globals()['ask'], globals()['read_state'] = real_log, real_ask, real_read
     assert logged and logged[0]['sent'] is False and 'nonce' in logged[0]['error'], logged
+    m2 = json.loads(f.read_text())
+    assert m2['retry'] is True and logged[0]['completed'] is False, m2
+    assert trigger(out_s, {**m2, 'lastCondition': 'outside'}, p, m2['lastAskTs'] + 301) == 'retry: the last ask did not complete'
+    assert trigger(out_s, m2, p, m2['lastAskTs'] + 200) is None  # still inside the urgent gap
     fill(PROMPT.read_text(), {'name': 'n', 'mandate': 'm', **p, 'state_json': '{}'})
     print('curator selftest OK')
 

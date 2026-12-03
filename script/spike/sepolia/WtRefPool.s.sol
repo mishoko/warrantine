@@ -7,7 +7,7 @@ pragma solidity 0.8.26;
 //   1. The mock tokens are NOT deployed: the existing Sepolia mUSDC/mWETH (env MUSDC, MWETH; minter = our deployer)
 //      are reused, so the new pool prices the same pair a Touchstone vault on these tokens trades.
 //   2. The v3 fee is env REF_FEE (default 100): the 500 pool on this pair is Reagent's shared reference 0x7e7d…8610,
-//      which Warrantine must never touch (R-02), so a fresh pool needs another fee tier. Full range follows its spacing.
+//      which Warrantine never touches, so a fresh pool needs another fee tier. Full range follows its spacing.
 //   3. The start price is env START_SQRT (sqrtPriceX96 in mUSDC/mWETH orientation), seeded from the mainnet v4
 //      ETH/USDC reading (G0 e), instead of the fixed 3,000 USDC tick.
 //   4. The key is read from env BROADCAST_PK (as Reagent's TsDeploy), not passed on argv.

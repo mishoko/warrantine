@@ -22,7 +22,7 @@ __pycache__/
 node_modules/
 .DS_Store
 
-# the video composition is private (kept in internal/video-src)
+# the video composition is private
 video/
 /audits/*.lock
 __pycache__/

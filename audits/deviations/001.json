@@ -4,9 +4,9 @@
  "amends": {
   "file": "audits/preregistration.json",
   "sha256": "893898c0ebc77d3ae191c8f987aeeaada7d93d71107f11c18d86b3e194599757",
-  "anchor_tx": "0xad5570be4df8c1e4e3e6830108fbaabe332fd4431c4771ada4421a93dcc16e4e"
+  "preregistration_anchor_tx": "0xad5570be4df8c1e4e3e6830108fbaabe332fd4431c4771ada4421a93dcc16e4e"
  },
- "summary": "A review of the live harness found that the curator's working directory sat inside the repository, so the CLI loaded the repository's own instruction file into every curator ask, contrary to the pre-registered runtime. The curator was stopped, the harness fixed, and this record published before it restarts.",
+ "summary": "A review of the live harness found that the curator's asks did not run as pre-registered: the working directory sat inside the repository, so the CLI loaded the repository's own instruction file into every ask, and the CLI was reached through a terminal wrapper on PATH. The curator was stopped, the harness fixed, and this record published before it restarts.",
  "what_ran_before_this_record": {
   "curator_asks": 8,
   "rehearsal_before_preregistration": 1,
@@ -15,15 +15,26 @@
   ],
   "transactions_sent_by_curators": 0,
   "note": "Every kestrel ask from 2026-12-03T22:54:52Z to 23:05:13Z ran with the repository's instruction file in its context. All were noop; no curator transaction was sent. They stay in the published log, labelled as run before this deviation. The first log entry (22:24:22Z) is a dry rehearsal made before the pre-registration.",
-  "mirror_and_keeper": "unaffected (they never call the model). They run the pre-registered code until their restart after this record is anchored; the switch is the mirror log's next \"start\" entry, whose codeSha256 equals mirror_code_sha256_after below."
+  "mirror_and_keeper": "Unaffected (they never call the model). They run the pre-registered code until their restart after this record is anchored; the switch is the mirror log's next \"start\" entry, with boundTo \"001\" and a codeSha256 equal to mirror_code_sha256_after below.",
+  "launcher": "Those asks also went through a terminal wrapper found first on PATH (it adds its own hook settings and a session id to the command, and passed the launching session's environment through), not the bare pre-registered command.",
+  "watchdog": "Read-only and never calls the model; it also runs its pre-registered code until the same restart."
  },
  "changes": [
   {
-   "finding": "project instructions loaded",
-   "change": "the agent cwd moves to /private/tmp/warrantine-agent-cwd, outside any repository; each start refuses if any CLAUDE.md, CLAUDE.local.md, AGENTS.md or .claude is visible from it",
+   "finding": "project instructions loaded; a terminal wrapper on PATH",
+   "change": "the curator calls the pinned CLI binary by its versioned path (never `claude` from PATH), with an allowlisted environment (HOME, USER, LOGNAME, LANG, LC_ALL, TMPDIR, SHELL, a system-only PATH, DISABLE_AUTOUPDATER), from /private/tmp/warrantine-agent-cwd, outside any repository; each start refuses if an instruction file is visible from that directory, and runs an isolation check through the same call (a marker word from each possible outside source must be absent); the check with a positive control is script/ops/isolation_check.py, its result audits/g0/claude-isolation.json",
    "files": [
     "agents/curator.py",
     "agents/fleet.json"
+   ]
+  },
+  {
+   "finding": "the code that runs was not bound to the published record",
+   "change": "every agent refuses to start unless the harness files equal the latest anchored record (the pre-registration, then each anchored deviation), each verified on Sepolia; the keeper's vault list is read once at start from the bound fleet file",
+   "files": [
+    "agents/wt.py",
+    "agents/mirror.py",
+    "agents/curator.py"
    ]
   },
   {
@@ -50,24 +61,10 @@
    ]
   },
   {
-   "finding": "an ask could go unlogged after a send error",
-   "change": "every ask is logged whatever fails after it",
-   "files": [
-    "agents/curator.py"
-   ]
-  },
-  {
    "finding": "unreadable reference",
    "change": "no ask while the reference cannot be read",
    "files": [
     "agents/curator.py"
-   ]
-  },
-  {
-   "finding": "spot landed one tick below the reference",
-   "change": "exact port of TickMath.getSqrtPriceAtTick, so moveTo lands spot on the reference tick",
-   "files": [
-    "agents/wt.py"
    ]
   },
   {
@@ -76,27 +73,6 @@
    "files": [
     "agents/wt.py",
     "script/ops/record.py"
-   ]
-  },
-  {
-   "finding": "a dropped transaction could hang an agent; keys reached subprocess environments",
-   "change": "receipts are polled without blocking; private keys are never loaded into the environment; the signer address is derived from its keystore",
-   "files": [
-    "agents/wt.py"
-   ]
-  },
-  {
-   "finding": "a failing keeper call stopped the mirror; the keeper's vault list was in code",
-   "change": "the keeper is isolated from the mirror step; it serves every curator vault listed in agents/fleet.json",
-   "files": [
-    "agents/mirror.py"
-   ]
-  },
-  {
-   "finding": "watchdog false alarms and blind spots",
-   "change": "it checks the E1 property (each mirror swap at its logged target; no foreign swaps), watches the bond, and quotes alerts safely",
-   "files": [
-    "agents/watchdog.py"
    ]
   },
   {
@@ -109,6 +85,49 @@
     "agents/watchdog.py",
     "agents/fleet.json"
    ]
+  },
+  {
+   "finding": "an ask that failed while the range was outside waited up to the periodic check",
+   "change": "the condition and reference advance only when an ask completes (a valid noop, or a move that landed); otherwise the next ask follows after the minimum gap (5 minutes while outside)",
+   "files": [
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "an ask could go unlogged after a send error",
+   "change": "every ask is logged whatever fails after it, with whether it completed",
+   "files": [
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "placement at the range edge",
+   "change": "a proposed range must contain the live reference strictly (lo < reference < hi), and the move lands spot on the reference tick (an exact port of TickMath.getSqrtPriceAtTick)",
+   "files": [
+    "agents/curator.py",
+    "agents/wt.py"
+   ]
+  },
+  {
+   "finding": "a failing keeper call stopped the mirror; the keeper's vault list was in code",
+   "change": "each keeper call is isolated (a refusal or error is logged and the other calls and the mirror step still run), the keeper runs once per window whatever happens, and it serves the curator vaults of the bound fleet file",
+   "files": [
+    "agents/mirror.py"
+   ]
+  },
+  {
+   "finding": "send-path robustness and secrets",
+   "change": "receipts are polled without blocking; a send that errors records its nonce and stops the agent; private keys never enter the environment and each signer address is derived from its keystore; RPC URLs reach cast through its environment, never its command line",
+   "files": [
+    "agents/wt.py"
+   ]
+  },
+  {
+   "finding": "watchdog blind spots",
+   "change": "it alerts when a curator is alive but not deciding, checks the E1 property live (every reference-pool swap is a recorded mirror swap, each at its logged target), watches the bond, logs every alert occurrence, and keeps one failing check from stopping the others",
+   "files": [
+    "agents/watchdog.py"
+   ]
   }
  ],
  "files_sha256_before": {
@@ -120,14 +139,14 @@
   "agents/prompts/sepolia-curator.md": "6f95ba4b35d245301e19ae1d5d98f8079cdf06f672b193f5b20b0c357905e8ea"
  },
  "files_sha256_after": {
-  "agents/fleet.json": "d1760553306ae175b05f457a428698ed37a54428b707fc841e94e5f4f46def0c",
-  "agents/wt.py": "92146c46d565f1d1fd5e1978fa447961ba2ac74118868e3d6c954624d2b91fd6",
-  "agents/mirror.py": "22c71a70222502b60b778bef078221734757e7c1bfcb78372c57aae26a45cdfa",
-  "agents/curator.py": "8e241c7bbbbf134f0ef6533284670f40a96ea0fbdb1b32e7083e5d97a77361a1",
-  "agents/watchdog.py": "815f3afabad6b135b124210f60c3e2d64306c94928d608bbf47ea7960331b9a2",
-  "agents/prompts/sepolia-curator.md": "9ce9eb41520fa791cc8d10d64e3abfefd3e84a744583187b5cfb5d8b52e9aeb0"
+  "agents/fleet.json": "91168b9680951528b500905e60974e8e42184bdcd6dda601086236135e10ef41",
+  "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
+  "agents/mirror.py": "d3b0998184c9d24d476bb098ccb42a454a48d1182f2ec7ddc2f7e991bc0034d5",
+  "agents/curator.py": "b053f270bb3d9fd660525a7dca059b3807b0f773ec40fc2ebd1fed43c5dcbb19",
+  "agents/watchdog.py": "1b69f4a4e8ee2f271cb9df5cc1306ef21b56b9ef6c191e9c123d0c9f2211ad64",
+  "agents/prompts/sepolia-curator.md": "2cd4d14ef016c22e02abab59431b55524f97db3a101497944464f1fa9ee446a6"
  },
- "mirror_code_sha256_after": "82c8dcc149cb1994b62f8dceb5a30f8ae395c066398c28719abb68aaf2eb64b9",
+ "mirror_code_sha256_after": "b84cc40ece9dbd7fd87f42a8e724dd9039b3bc1d96cd418cc06d286543def7c2",
  "unchanged": {
   "model": "claude-opus-5-5",
   "cliVersion": "2.1.336",
@@ -137,5 +156,9 @@
   "evaluations": "unchanged",
   "mirror_rule": "unchanged (every 5 blocks, 2-tick threshold, multiplier 1)"
  },
- "announced_next": "Adding the second Sepolia vault (addresses in agents/fleet.json), the Hedera mode of the curator harness and agents/allocator.py change or add harness files; each is published as its own deviation record with file hashes before it runs. No pre-registered value changes with them."
+ "announced_next": "Filling in the second Sepolia vault's addresses in agents/fleet.json (they are null in the pre-registration), the Hedera mode of the curator harness and agents/allocator.py change or add harness files; each is published as its own deviation record with file hashes, anchored before the changed code runs (the agents refuse to start otherwise). No mandate, model or warrant parameter changes with them.",
+ "added_parameters": {
+  "minAskGapMinutes": 15,
+  "urgentAskGapMinutes": 5
+ }
 }

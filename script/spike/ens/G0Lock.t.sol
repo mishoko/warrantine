@@ -136,7 +136,7 @@ contract G0LockTest is Test {
     }
 
     /// What the lock revokes on our UserRegistry: everything except REGISTRAR and RENEW (+their admins),
-    /// so new agent names can still spawn and expiry can still be extended (D7).
+    /// so new agent names can still spawn and expiry can still be extended.
     function _lockRevokeRegistry() internal pure returns (uint256) {
         return _withAdmin(ROLE_SET_PARENT | ROLE_UNREGISTER | ROLE_SET_SUBREGISTRY | ROLE_SET_RESOLVER | ROLE_UPGRADE);
     }
@@ -421,7 +421,7 @@ contract G0LockTest is Test {
         vm.stopPrank();
     }
 
-    /// D7: new agent names still spawn after the lock (registrar kept); the new name is locked too.
+    /// New agent names still spawn after the lock (registrar kept); the new name is locked too.
     function test_Lock_NewAgentStillSpawns_AndIsLocked() public {
         _lock();
         vm.startPrank(DEPLOYER);

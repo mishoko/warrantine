@@ -15,9 +15,9 @@ Keeper duty (the GRID freshness rule): once per GRID-block window it calls the h
 `poke()`, so the reference cache stays fresh (STALE at 2·GRID) and epochs are recorded. Both are open calls any
 party may make; they move no price.
 
-Refusal before the FIRST trade: `audits/preregistration.json` must exist, and the anchor recorded in
-`audits/preregistration.anchor.json` must be a landed Sepolia transaction from the deployer whose calldata is the
-file's sha256. The keeper runs regardless (it trades nothing).
+Refusal at start: the harness files must equal the latest anchored record (the pre-registration, then each anchored
+deviation; `wt.check_binding`), each anchored by a landed Sepolia transaction from the deployer whose calldata is the
+record's sha256. The vault list is read once, at start, from the bound `agents/fleet.json`.
 
 Signer: the RELAYER keystore. Log: output/agents/mirror.jsonl; liveness: output/agents/mirror.alive.
 """
@@ -30,12 +30,8 @@ MAINNET_POOL_ID = '0x21c67e77068de97969ba93d4aab21826d33ca12bb9f565d8496e8fda8a8
 REF_POOL = '0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12'
 DRIVER = '0x5C79950039a5Ee6551dd430078F8735504Dc83C3'  # RefDriver, owner = RELAYER (immutable)
 HOOK = '0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0'
-OUR_DRIVERS = {'0x5c79950039a5ee6551dd430078f8735504dc83c3', '0x5575c2ac8519faedbd7d5387e7a133ca1020735f'}  # ours (G0's is the deployer's)
-DEPLOYER = '0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213'
 MIRROR_EVERY, THRESHOLD, MULTIPLIER, GRID = 5, 2, 1, 20
 IN_USDC, IN_WETH = 2_000_000 * 10**6, 1_000 * 10**18  # exact-input caps; the swap stops at the target price
-PREREG = wt.ROOT / 'audits' / 'preregistration.json'
-ANCHOR = wt.ROOT / 'audits' / 'preregistration.anchor.json'
 Q192 = 2 ** 192
 
 
@@ -58,30 +54,13 @@ def ref_slot0(block=None):
     return wt.to_int(s[0]), wt.to_int(s[1])
 
 
-def anchored():
-    """True iff the pre-registration exists and its sha256 is the calldata of one landed deployer tx on Sepolia."""
-    if not PREREG.exists() or not ANCHOR.exists():
-        return False, 'no pre-registration or no anchor record'
-    h = hashlib.sha256(PREREG.read_bytes()).hexdigest()
-    a = json.loads(ANCHOR.read_text())
-    if a.get('sha256') != h:
-        return False, 'the anchor names a different pre-registration hash'
-    tx = json.loads(wt.cast('sepolia', 'tx', '--json', a['tx']))
-    r = wt.receipt('sepolia', a['tx'], tries=3)
-    ok = (r is not None and int(r['status'], 16) == 1 and tx['from'].lower() == DEPLOYER.lower()
-          and tx['input'].lower().removeprefix('0x') == h)
-    return ok, 'anchored' if ok else 'the anchor tx does not carry the hash from the deployer'
-
-
-def mirror_once(dry, gate):
+def mirror_once(dry):
     t = mainnet_target()
     s0, cur = ref_slot0()
     gap = t['targetTick'] - cur
     entry = {'kind': 'mirror', 'refTickBefore': cur, 'gap': gap, **t}
     if abs(gap) < THRESHOLD:
         return wt.log('mirror', **entry, action='none')
-    if not gate[0]:
-        return wt.log('mirror', **entry, action='refused', why=gate[1])
     up = gap > 0  # target price above the current price: buy token0 with token1 (zeroForOne = false)
     amt = IN_WETH if up else IN_USDC
     r = wt.send('sepolia', 'RELAYER', DRIVER, 'swap(bool,uint256,uint160)', 'false' if up else 'true', str(amt),
@@ -96,43 +75,49 @@ def mirror_once(dry, gate):
 
 
 def vaults():
-    """The vaults the keeper serves: every curator vault in agents/fleet.json (read each time, so a new vault is served
-    without a code change)."""
+    """The vaults the keeper serves: every curator vault in the bound agents/fleet.json (read once, at start)."""
     f = json.loads((wt.ROOT / 'agents' / 'fleet.json').read_text())
     return [c['vault'] for c in f['sepolia']['curators'] if c.get('vault')]
 
 
-def keep_once(dry):
-    out = []
-    out.append(wt.send('sepolia', 'RELAYER', HOOK, 'refreshRef()', purpose='keeper refreshRef', dry=dry,
-                       gas_floor=600_000))
-    for v in vaults():
-        out.append(wt.send('sepolia', 'RELAYER', v, 'poke()', purpose='keeper poke', dry=dry, gas_floor=2_000_000))
-    return wt.log('mirror', kind='keeper', dry=dry, txs=[r['tx'] for r in out if r])
+def keep_once(dry, vault_list, send=None):
+    """One refreshRef and one poke per vault. Each call is isolated: a refusal or error is logged and the next call
+    (and the mirror step) still runs. Only a send with no receipt stops the agent."""
+    send = send or wt.send
+    calls = [(HOOK, 'refreshRef()', 'keeper refreshRef', 600_000)] + [(v, 'poke()', 'keeper poke', 2_000_000) for v in vault_list]
+    txs, errors = [], []
+    for to, sig, purpose, floor in calls:
+        try:
+            r = send('sepolia', 'RELAYER', to, sig, purpose=purpose, dry=dry, gas_floor=floor)
+            if r:
+                txs.append(r['tx'])
+        except (Exception, wt.Refused) as e:
+            if isinstance(e, wt.Refused) and 'recorded as pending' in str(e):
+                raise
+            errors.append({'to': to, 'call': sig, 'why': wt.redact(str(e))[:200]})
+    return wt.log('mirror', kind='keeper', dry=dry, txs=txs, **({'errors': errors} if errors else {}))
 
 
 def run(dry, once):
     wt.load_env()
-    gate = anchored()
-    wt.log('mirror', kind='start', dry=dry, gate=gate[1], threshold=THRESHOLD, multiplier=MULTIPLIER,
-           every=MIRROR_EVERY, codeSha256=code_hash())
+    bound = wt.check_binding()
+    vault_list = vaults()
+    wt.log('mirror', kind='start', dry=dry, boundTo=bound, threshold=THRESHOLD, multiplier=MULTIPLIER,
+           every=MIRROR_EVERY, codeSha256=code_hash(), vaults=vault_list)
     last_m, last_grid = -10**9, -1
     while True:
         try:
             b = wt.block_number('sepolia')
             if b // GRID != last_grid:
                 try:
-                    keep_once(dry)  # isolated: a failing keeper call never stops the mirror
-                except Exception as e:
-                    wt.log('mirror', kind='keeper-error', why=wt.redact(str(e))[:300])
-                last_grid = b // GRID
+                    keep_once(dry, vault_list)
+                finally:
+                    last_grid = b // GRID  # once per GRID window, whatever happened
             if b - last_m >= MIRROR_EVERY:
-                if not gate[0]:
-                    gate = anchored()
-                e = mirror_once(dry, gate)
+                e = mirror_once(dry)
                 last_m = b
                 print(json.dumps({k: e[k] for k in ('utc', 'action', 'targetTick', 'refTickBefore', 'gap')}), flush=True)
-            wt.beat('mirror', block=b, gate=gate[1])
+            wt.beat('mirror', block=b, boundTo=bound)
         except wt.Refused as e:
             wt.log('mirror', kind='refused', why=str(e))
             print(e, flush=True)
@@ -161,6 +146,24 @@ def selftest():
     for t in (-887000, -202545, -1, 0, 1, 202544, 887000):
         assert wt.tick_at(wt.sqrt_at(t)) == t, t
     assert THRESHOLD == 2 and MULTIPLIER == 1 and MIRROR_EVERY == 5
+    # a refusing poke (or an RPC error) never stops the other keeper calls, and is logged
+    seen, logged = [], []
+    real_log = wt.log
+    try:
+        wt.log = lambda agent, **o: logged.append(o) or o
+
+        def fake(chain, key, to, sig, **k):
+            seen.append(sig)
+            if sig == 'poke()' and to == 'V1':
+                wt.refuse('dry run of poke() reverts: Cooldown')
+            if sig == 'poke()' and to == 'V2':
+                raise RuntimeError('cast call failed: HTTP 429')
+            return {'tx': '0x' + sig[:4]}
+        keep_once(False, ['V1', 'V2', 'V3'], send=fake)
+    finally:
+        wt.log = real_log
+    assert seen == ['refreshRef()', 'poke()', 'poke()', 'poke()'], seen
+    assert len(logged[0]['errors']) == 2 and len(logged[0]['txs']) == 2, logged
     print('mirror selftest OK')
 
 

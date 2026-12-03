@@ -10,7 +10,7 @@ When either of the first two limits is reached, anyone can quarantine your licen
 
 The reference price is a pool kept at the mainnet Uniswap v4 ETH/USDC price by a disclosed relayer. Ticks are in the vault's orientation: a HIGHER tick means a LOWER ETH price.
 
-The vault's fixed placement rules: the range is exactly {{widthTicks}} ticks wide (hi = lo + {{widthTicks}}), both ends are multiples of {{tickSpacing}}, and the range must contain the reference tick. Moving the range re-aligns the pool's spot price to the reference in the same transaction. You may move at most once every {{cooldownBlocks}} blocks. Each move is capped at a charge of {{maxChargePct}}% of the vault's value.
+The vault's fixed placement rules: the range is exactly {{widthTicks}} ticks wide (hi = lo + {{widthTicks}}), both ends are multiples of {{tickSpacing}}, and the range must contain the reference tick. Moving the range re-aligns the pool's spot price to the reference in the same transaction. You may move at most once every {{cooldownBlocks}} blocks. Each move is capped: its charge plus the reserve it sets aside may not exceed {{maxChargePct}}% of the vault's reference value NAV0 (nav0MWETH in the state).
 
 You are asked only when something changed (the reference moved {{triggerTicks}} ticks or more since your last ask, or it came within {{edgePct}}% of the range width from an edge, or it left the range), at most once every {{minAskGapMinutes}} minutes ({{urgentAskGapMinutes}} while the reference is outside the range), or for a periodic check every {{periodicHours}} hours.
 

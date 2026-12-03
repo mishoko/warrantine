@@ -1,5 +1,5 @@
 {
- "note": "keccak/sha of the creation codes used in G0 (f); the raw hex is reproducible from the pinned Touchstone build and the cited Reagent tx input",
+ "note": "sha256 of the creation codes used in G0 (f) (their keccak256 equals the factory's VAULT/EXTENSION/HOOK_CODE_HASH, checked in the fork script); the raw hex is reproducible from the pinned Touchstone build and the cited Reagent transaction input",
  "sha256_of_bytes": {
   "vault.hex": {
    "sha256": "38e235a4bcced7b87477e822ae43c92692d50a2d62cfaea191345064b2f08fbf",

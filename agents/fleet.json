@@ -3,11 +3,21 @@
  "runtime": {
   "model": "claude-opus-5-5",
   "cliVersion": "2.1.336",
-  "command": "claude -p --model <model> --output-format json --json-schema <schema> --tools \"\" --strict-mcp-config --no-session-persistence --setting-sources project <prompt>",
+  "command": "~/.local/share/claude/versions/<cliVersion> -p --model <model> --output-format json --json-schema <schema> --tools \"\" --strict-mcp-config --no-session-persistence --setting-sources project <prompt>  (the pinned binary by its versioned path, never `claude` from PATH)",
   "cwd": "/private/tmp/warrantine-agent-cwd: empty, with no CLAUDE.md, CLAUDE.local.md, AGENTS.md or .claude in it or any parent (checked at every start); with --setting-sources project, no project or user instructions load",
   "env": {
    "DISABLE_AUTOUPDATER": "1"
-  }
+  },
+  "envAllow": [
+   "HOME",
+   "USER",
+   "LOGNAME",
+   "LANG",
+   "LC_ALL",
+   "TMPDIR",
+   "SHELL",
+   "PATH=/usr/bin:/bin:/usr/sbin:/sbin"
+  ]
  },
  "sepolia": {
   "params": {

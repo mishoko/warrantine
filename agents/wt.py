@@ -60,17 +60,20 @@ def redact(text):
     return text
 
 
-def run(args, check=True):
-    r = subprocess.run(args, capture_output=True, text=True)
+def run(args, check=True, chain=None):
+    """Runs a command. With `chain`, cast reads its RPC URL from ETH_RPC_URL in the child's environment, so the URL
+    (which carries a provider key) never appears in the process list."""
+    env = {**os.environ, 'ETH_RPC_URL': rpc(chain)} if chain else None
+    r = subprocess.run(args, capture_output=True, text=True, env=env)
     if check and r.returncode != 0:
         raise RuntimeError(redact(f'cast {args[1]} failed: {(r.stderr or r.stdout).strip()[-400:]}'))
     return r.stdout.strip()
 
 
 def cast(chain, *a, block=None):
-    """`cast <sub> --rpc-url R [--block B] <rest>` (options before positionals)."""
+    """`cast <sub> [--block B] <rest>` against `chain` (options before positionals)."""
     extra = ['--block', str(block)] if block is not None else []
-    return run(['cast', a[0], '--rpc-url', rpc(chain), *extra, *a[1:]])
+    return run(['cast', a[0], *extra, *a[1:]], chain=chain)
 
 
 def call(chain, to, sig, *args, block=None):
@@ -140,8 +143,8 @@ def record_update(tx, **fields):
 def receipt(chain, tx, tries=40, wait=4):
     for _ in range(tries):
         try:
-            r = subprocess.run(['cast', 'receipt', '--async', '--json', '--rpc-url', rpc(chain), tx], capture_output=True,
-                               text=True, timeout=30)
+            r = subprocess.run(['cast', 'receipt', '--async', '--json', tx], capture_output=True, text=True, timeout=30,
+                               env={**os.environ, 'ETH_RPC_URL': rpc(chain)})
         except subprocess.TimeoutExpired:
             r = None
         if r is not None and r.returncode == 0 and r.stdout.strip().startswith('{'):
@@ -155,15 +158,22 @@ def send(chain, key, to, sig, *args, purpose, dry=False, gas_floor=None, extra=N
     Returns the receipt dict (None when dry). Raises Refused when the dry run reverts or the tx fails."""
     me = address(key)
     try:
-        run(['cast', 'call', '--rpc-url', rpc(chain), '--from', me, to, sig, *args])
+        run(['cast', 'call', '--from', me, to, sig, *args], chain=chain)
     except RuntimeError as e:
         refuse(f'dry run of {sig} reverts: {e}')
     if dry:
         return None
-    est = int(run(['cast', 'estimate', '--rpc-url', rpc(chain), '--from', me, to, sig, *args]).split()[0])
+    est = int(run(['cast', 'estimate', '--from', me, to, sig, *args], chain=chain).split()[0])
     lim = max(est * GAS_MARGIN[0] // GAS_MARGIN[1], gas_floor or GAS_FLOOR[chain])
-    h = run(['cast', 'send', '--async', *wallet(key), '--rpc-url', rpc(chain), '--gas-limit', str(lim), to, sig,
-             *args]).split()[-1]
+    nonce = int(run(['cast', 'nonce', '--block', 'pending', me], chain=chain))
+    try:
+        h = run(['cast', 'send', '--async', *wallet(key), '--nonce', str(nonce), '--gas-limit', str(lim), to, sig,
+                 *args], chain=chain).split()[-1]
+    except RuntimeError as e:
+        # the broadcast may have happened: record the nonce, so the landed transaction (if any) is found and recorded
+        record(chain, purpose, f'unknown:{me.lower()}:nonce{nonce}', status='send-error', signer=key, to=to.lower(),
+               function=sig.split('(')[0], error=str(e)[:200], **(extra or {}))
+        refuse(f'cast send failed for {key} nonce {nonce} (recorded as pending): check it before anything else')
     record(chain, purpose, h, status='pending', signer=key, to=to.lower(), function=sig.split('(')[0], gasLimit=lim,
            **(extra or {}))
     r = receipt(chain, h)
@@ -175,6 +185,63 @@ def send(chain, key, to, sig, *args, purpose, dry=False, gas_floor=None, extra=N
         refuse(f'{h} reverted on chain (recorded as FAILED)')
     r['tx'] = h
     return r
+
+
+# ------------------------------------------------------------------ binding to the anchored records
+
+PREREG = ROOT / 'audits' / 'preregistration.json'
+DEVIATIONS = ROOT / 'audits' / 'deviations'
+DEPLOYER = '0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213'
+
+
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+def anchored(path):
+    """(ok, why): `path` has an anchor record whose tx landed on Sepolia, from the deployer, with calldata = sha256."""
+    path = pathlib.Path(path)
+    a = path.with_name(path.stem + '.anchor.json')
+    if not path.exists() or not a.exists():
+        return False, f'{path.name}: no anchor record'
+    h, rec = sha256(path), json.loads(a.read_text())
+    if rec.get('sha256') != h:
+        return False, f'{path.name}: the anchor names a different hash'
+    tx = json.loads(cast('sepolia', 'tx', '--json', rec['tx']))
+    r = receipt('sepolia', rec['tx'], tries=3)
+    ok = (r is not None and int(r['status'], 16) == 1 and tx['from'].lower() == DEPLOYER.lower()
+          and tx['input'].lower().removeprefix('0x') == h)
+    return ok, f'{path.name}: anchored' if ok else f'{path.name}: the anchor tx does not carry the hash from the deployer'
+
+
+def bound_hashes():
+    """The harness file hashes in force: the pre-registration, then each ANCHORED deviation in order (an unanchored
+    record is not in force). Returns (hashes, [record names applied])."""
+    pre = json.loads(PREREG.read_text())
+    hashes, applied = dict(pre['files_sha256']), ['preregistration']
+    for d in sorted(DEVIATIONS.glob('[0-9][0-9][0-9].json')):
+        if not d.with_name(d.stem + '.anchor.json').exists():
+            break
+        hashes.update(json.loads(d.read_text()).get('files_sha256_after', {}))
+        applied.append(d.stem)
+    return hashes, applied
+
+
+def check_binding(onchain=True):
+    """Refuses unless every harness file equals the latest anchored record and every applied record is anchored on
+    chain. Called at every agent start: the code that runs is the code that was published."""
+    hashes, applied = bound_hashes()
+    for name in applied:
+        p = PREREG if name == 'preregistration' else DEVIATIONS / f'{name}.json'
+        if onchain:
+            ok, why = anchored(p)
+            if not ok:
+                refuse(why)
+    bad = [f for f, h in hashes.items() if sha256(ROOT / f) != h]
+    if bad:
+        refuse(f'harness files differ from the latest anchored record ({applied[-1]}): {", ".join(bad)}')
+    return applied[-1]
 
 
 # ------------------------------------------------------------------ logs and liveness

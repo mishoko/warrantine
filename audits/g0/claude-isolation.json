@@ -1,32 +1,57 @@
 {
- "utc": "2026-12-03T23:17:17Z",
+ "utc": "2026-12-03T23:21:52Z",
  "cli": "2.1.336",
+ "cliBinary": "~/.local/share/claude/versions/2.1.336",
  "model": "claude-opus-5-5",
  "agentCwd": "/private/tmp/warrantine-agent-cwd",
+ "env": [
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "LANG",
+  "LC_ALL",
+  "TMPDIR",
+  "SHELL",
+  "PATH (system only)",
+  "DISABLE_AUTOUPDATER"
+ ],
  "checks": {
   "Exploit auditor": {
    "answer": "No",
    "models": [
     "claude-opus-5-5"
    ],
-   "source": "project-level instruction file"
+   "source": "the project instruction file"
   },
   "graphify": {
    "answer": "No",
    "models": [
     "claude-opus-5-5"
    ],
-   "source": "user-level instruction file"
+   "source": "the user instruction file"
+  },
+  "cmux": {
+   "answer": "No",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "source": "a terminal wrapper or its hooks"
+  },
+  "warrantine-rulings": {
+   "answer": "No",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "source": "the user auto-memory"
   }
  },
+ "pass": true,
  "positiveControl": {
-  "cwd": "agents/ (inside the repository)",
   "marker": "Exploit auditor",
   "answer": "Yes",
   "models": [
    "claude-opus-5-5"
   ]
  },
- "pass": true,
- "note": "Earlier runs (before deviation 001) tested only the user-level file; the project-level file loaded from a cwd inside the repository, which is why the agent cwd moved outside it."
+ "note": "Before deviation 001 the asks ran from a cwd inside the repository through a terminal wrapper on PATH, and the check tested only the user-level file; the project-level file did load. Since 001 the curator calls the pinned binary with an allowlisted environment from a cwd outside the repository."
 }
