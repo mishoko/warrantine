@@ -8,7 +8,7 @@
   "previous_record_anchor_tx": "0xf2d7e9366e517cec0323be7d287857fb0d6e7bb0b2c3061584f2d0e733b041c6"
  },
  "summary": "The second Ethereum curator, magpie, was pre-registered without a vault (its vault, bundler and hook were null). Its vault is now deployed, and this record fills in those three addresses in agents/fleet.json. That is the only change to any harness file: no code, prompt, schema, mandate, model or parameter changes.",
- "diff_since_previous_record": "git diff 5d80bbe -- agents/ (the commit 001 was anchored from) has exactly one hunk, in agents/fleet.json, the magpie entry: \"vault\": null -> \"0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1\", \"bundler\": null -> \"0x8946919A41f3298441565292575d599Cc9Af5a4F\", \"hook\": null -> \"0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0\". Every other harness file is byte-identical to its hash in 001 (wt.py, mirror.py, curator.py, watchdog.py) or in the pre-registration (the prompts and schemas).",
+ "diff_since_previous_record": "git diff 5d80bbe -- agents/ (the commit 001 was anchored from) has exactly one hunk, in agents/fleet.json, the magpie entry: \"vault\": null -> \"0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1\", \"bundler\": null -> \"0x8946919A41f3298441565292575d599Cc9Af5a4F\", \"hook\": null -> \"0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0\". Every other harness file is byte-identical to its hash in force: in 001 (wt.py, mirror.py, curator.py, watchdog.py, prompts/sepolia-curator.md) or in the pre-registration (the other prompts and the schemas).",
  "changes": [
   {
    "finding": "magpie had no vault",
@@ -22,7 +22,7 @@
   "how": "the same path, factory, reference pool and tier as kestrel's vault (script/spike/sepolia/WtTsDeploy.s.sol, run by script/ops/deploy_curator_vault.py): the deployer deploys CuratorBundler(OWNER = SEP_CURATOR2, FACTORY) and pays the seed into it; SEP_CURATOR2 sends the bundler's deployAndPlace, which deploys the vault, its extension and its hook through the factory and places the first position",
   "factory": "0x2a8f5c8b455aacdcb4aeddf41986f4a60b24a05d",
   "reference_pool": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12",
-  "tier": "TEST (Tiers.testing) with REF_POOL = the reference pool; REF_SQRT_PRICE = the reference pool's TWAP tick at deploy (202423), the only tier field that differs from kestrel's, so TIER_HASH differs (0x6596c80edb7a3ee508c5248dd37db87eed9991a2d79b4b24e9be83f29e64ed0e)",
+  "tier": "TEST (Tiers.testing) with REF_POOL = the reference pool; REF_SQRT_PRICE = getSqrtPriceAtTick(202423), the reference pool's TWAP tick at deploy, the only tier field that differs from kestrel's, so TIER_HASH differs (0x6596c80edb7a3ee508c5248dd37db87eed9991a2d79b4b24e9be83f29e64ed0e)",
   "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
   "hook": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0",
   "extension": "0x7c6CD8ace83167481eD3038F1BB759700114316C",
@@ -42,12 +42,13 @@
   "provenance_checked": "vault.HOOK = hook, hook.VAULT = vault, hook.REF_POOL = the reference pool, vault.curator = bundler, bundler.vault = vault, bundler.OWNER = SEP_CURATOR2, bundler.FACTORY = the factory, vault.TIER_HASH = the script's prediction (read from chain after the deploy; deployments/sepolia.json \"magpie\")",
   "no_bundler_float": "unlike kestrel's bundler, no spare tokens were sent to magpie's bundler (the curator does not need them)"
  },
- "between_deploy_and_restart": "From the deploy (block 12266063) until the keeper restarts under this record, nothing refreshes magpie's hook reference or pokes its vault (the running keeper serves the vault list it read at its start), so magpie's vault reads as stale. Out-of-range time is counted only while the reference is observed fresh, so no breach can be counted in that window; no model is asked and no curator transaction is sent before magpie starts.",
+ "between_deploy_and_restart": "From the deploy (block 12266063) until the keeper restarts under this record, nothing refreshes magpie's hook reference or pokes its vault (the running keeper serves the vault list it read at its start), so magpie's vault reads as stale. Out-of-range time is credited only up to 2·GRID blocks after the last refresh, and the last cached reference (tick 202427) is inside magpie's range [201420, 203420), so 0 out-of-range blocks are credited in that window and no breach can be counted. The window does leave lasting marks that come from our keeper's absence, not from the curator's conduct: the keeper's first refresh after it sets the hook's gap flag (event GapSet), so magpie's epoch records are flagged unverified, and its pay vesting stays gated until magpie's first move or a run of consecutive in-range anchors (the tier's RESET_RUN). These marks are reported with the run. No model is asked and no curator transaction is sent before magpie starts.",
  "restarts_under_this_record": {
   "mirror_and_keeper": "restarted after this record is anchored: the keeper reads the vault list once at start, so only a restart adds magpie's hook (refreshRef) and vault (poke). Its code is unchanged (mirror_code_sha256_after equals 001's); its start entry logs boundTo \"002\" and both vaults",
   "magpie": "started after the keeper, through the same harness and the same isolation check as kestrel (its start entry logs boundTo \"002\" and the isolation answers); it refuses to start if the check fails",
   "watchdog": "restarted after this record is anchored: it reads the fleet file once at start, so only a restart adds magpie's liveness, decisions and vault checks (SEP_CURATOR2's balance floor was already watched)",
-  "kestrel": "keeps running, unrestarted, under the start it made bound to 001: none of the files it runs changed, and the one file that changed (fleet.json) differs only in magpie's entry, which kestrel does not read. Its next start, if any, binds to the latest anchored record"
+  "kestrel": "keeps running, unrestarted, under the start it made bound to 001: none of the files it runs changed, and the one file that changed (fleet.json) differs only in magpie's entry, which kestrel does not read. Its next start, if any, binds to the latest anchored record",
+  "order": "1. the mirror and keeper, then wait for a keeper log entry with transactions on magpie's hook and vault; 2. magpie, then wait for its first liveness report (output/agents/magpie.alive); 3. the watchdog. In this order the watchdog's first checks see magpie alive and its reference fresh"
  },
  "unchanged": {
   "model": "claude-opus-5-5",
