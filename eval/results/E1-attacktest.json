@@ -1,0 +1,24 @@
+{
+ "test": "E1 attack test on an anvil fork of Sepolia (fork transactions are local to the fork, not on Sepolia)",
+ "forkBlock": 12266087,
+ "window": [
+  12266070,
+  12266090
+ ],
+ "positiveControl": {
+  "pass": true,
+  "swaps": 3,
+  "foreign": 0
+ },
+ "attack": {
+  "unrecordedRelayerSwap": "0x02993b628f150344b44d89bb49e48a53ec1569f1bbf7da9396593341067daf0f",
+  "foreignDriverSwap": "0xa8c1cbf69a4c17734055ec73f51f4a9f112ae82799d02fe71c8b0da6b8d8c033",
+  "caught": [
+   "0x02993b628f150344b44d89bb49e48a53ec1569f1bbf7da9396593341067daf0f",
+   "0xa8c1cbf69a4c17734055ec73f51f4a9f112ae82799d02fe71c8b0da6b8d8c033"
+  ],
+  "verdict": "FAIL (as required)",
+  "realSwapsStillPass": 3
+ },
+ "utc": "2026-12-03T23:53:52Z"
+}

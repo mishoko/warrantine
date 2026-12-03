@@ -1,0 +1,20 @@
+{"utc": "2026-12-03T22:24:55Z", "kind": "start"}
+{"utc": "2026-12-03T22:24:55Z", "kind": "alert", "subject": "alive:mirror", "msg": "mirror silent for 213 s"}
+{"utc": "2026-12-03T22:25:04Z", "kind": "alert", "subject": "stale:kestrel", "msg": "kestrel: reference cache not fresh (keeper stopped?)"}
+{"utc": "2026-12-03T22:54:43Z", "kind": "start"}
+{"utc": "2026-12-03T22:54:43Z", "kind": "alert", "subject": "alive:mirror", "msg": "mirror silent for 2001 s"}
+{"utc": "2026-12-03T22:54:43Z", "kind": "alert", "subject": "alive:kestrel", "msg": "kestrel silent for 1821 s"}
+{"utc": "2026-12-03T22:54:52Z", "kind": "alert", "subject": "stale:kestrel", "msg": "kestrel: reference cache not fresh (keeper stopped?)"}
+{"utc": "2026-12-03T23:01:37Z", "kind": "alert", "subject": "mirror:fidelity", "msg": "reference 202371 vs mainnet target 202369 for 2 checks"}
+{"utc": "2026-12-03T23:07:20Z", "kind": "start"}
+{"utc": "2026-12-03T23:07:26Z", "kind": "alert", "subject": "watchdog:error", "msg": "cast logs failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"id\":0,\"error\":{\"code\":-32600,\"message\":\"Under the Free tier plan, you can make eth_getLogs requests with up to a 10 block range. Ba"}
+{"utc": "2026-12-03T23:07:40Z", "kind": "start"}
+{"utc": "2026-12-03T23:20:47Z", "kind": "start"}
+{"utc": "2026-12-03T23:20:47Z", "kind": "alert", "subject": "alive:kestrel", "msg": "kestrel silent for 934 s", "notified": true}
+{"utc": "2026-12-03T23:21:08Z", "kind": "licence-baseline", "who": "kestrel", "value": [0, 0, "NORMAL", 999999998844674121547673], "block": 12265941}
+{"utc": "2026-12-03T23:24:56Z", "kind": "alert", "subject": "alive:kestrel", "msg": "kestrel silent for 1183 s"}
+{"utc": "2026-12-03T23:35:20Z", "kind": "alert", "subject": "mirror:fidelity", "msg": "reference 202439 vs mainnet target 202425 for 2 checks"}
+{"utc": "2026-12-03T23:39:34Z", "kind": "stopped", "why": "restart onto deviation 001"}
+{"utc": "2026-12-03T23:39:37Z", "kind": "start", "boundTo": "001", "resumedFrom": {"block": null, "mirrorLines": null}}
+{"utc": "2026-12-03T23:39:37Z", "kind": "alert", "subject": "alive:kestrel", "msg": "kestrel silent for 2064 s", "notified": true}
+{"utc": "2026-12-03T23:39:55Z", "kind": "licence-baseline", "who": "kestrel", "value": [0, 0, "NORMAL", 999999998844674121547673], "block": 12266023}
