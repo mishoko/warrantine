@@ -82,6 +82,12 @@ def condition(st, p):
     return 'edge' if edge < p['widthTicks'] * p['edgePct'] / 100 else 'inside'
 
 
+def condition_of(ref, lo, hi, p):
+    """The condition of a range that is not read yet (the one a landed move just set)."""
+    return condition({'range': {'referenceInside': lo <= ref < hi, 'ticksToLowerEdge': ref - lo,
+                                'ticksToUpperEdge': hi - ref}}, p)
+
+
 def trigger(st, mem, p, now=None):
     """Triggers fire on a CHANGE (the condition, or a reference move since the last ask), never on a level that
     persists, and never sooner than the minimum gap after the last ask (shorter while the range is outside)."""
@@ -179,6 +185,7 @@ def isolation_check(control_cwd=None):
         a, mdl = q('Exploit auditor', control_cwd)
         out['positiveControl'] = {'marker': 'Exploit auditor', 'answer': a, 'models': mdl}
         out['pass'] = out['pass'] and a == 'Yes'
+    out['pass'] = out['pass'] and all(v['models'] == [FLEET['runtime']['model']] for v in res.values())
     return out
 
 
@@ -238,7 +245,10 @@ def run(name, dry, once, force):
     statef = wt.OUT / f'{name}.state.json'
     mem = json.loads(statef.read_text()) if statef.exists() else {}
     bound = wt.check_binding()
-    iso = isolation_check()
+    try:
+        iso = isolation_check()
+    except wt.Refused as e:
+        iso = {'pass': False, 'error': str(e)[:200]}
     wt.log(name, kind='start', dry=dry, boundTo=bound, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
            schemaSha256=hashlib.sha256(schema_text.encode()).hexdigest(), model=FLEET['runtime']['model'],
            cli=cli_version(), cliBinary=claude_bin().replace(str(pathlib.Path.home()), '~'), cwd=str(AGENT_CWD), isolation=iso)
@@ -258,7 +268,7 @@ def run(name, dry, once, force):
             if why:
                 ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry)
             wt.beat(name, block=st['block'], ref=st['referenceTick'], range=[st['range']['lo'], st['range']['hi']],
-                    lastDecisionUtc=mem.get('lastDecisionUtc'), retry=mem.get('retry', False))
+                    lastDecisionUtc=mem.get('lastDecisionUtc'), lastAskTs=mem.get('lastAskTs'), retry=mem.get('retry', False))
         except wt.Refused:
             raise
         except Exception as e:
@@ -276,7 +286,7 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
     prompt = fill(template, {'name': name, 'mandate': c['mandate'], **p, 'state_json': json.dumps(shown, indent=1)})
     entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'state': shown, 'cli': cli_version(),
              'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}
-    done = False  # completed: a valid noop, or a setPositions that landed (or passed its dry run, when dry)
+    done, moved = False, None  # completed: a valid noop, or a setPositions that landed (or passed its dry run)
     try:
         dec, meta = ask(prompt, schema_text)
         entry.update(decision=dec, **meta)
@@ -297,6 +307,8 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
                              extra={'range': [dec['lo'], dec['hi']], 'refTick': live['referenceTick']})
                     entry.update(sent=not dry, tx=r and r['tx'])
                     done = True
+                    # the condition to compare against from now on is the NEW range's, not the one the ask saw
+                    moved = condition_of(live['referenceTick'], dec['lo'], dec['hi'], p)
                 except wt.Refused as e:
                     entry.update(sent=False, refusedBy='dry run or receipt', error=str(e)[:300])
                     if 'recorded as pending' in str(e):
@@ -308,7 +320,7 @@ def ask_and_act(c, p, name, st, why, mem, statef, template, schema_text, dry, se
         # otherwise the next poll past the (urgent) gap asks again
         mem.update(lastAskBlock=st['block'], lastAskTs=int(time.time()), retry=not done)
         if done:
-            mem.update(lastAskRef=st['referenceTick'], lastCondition=condition(st, p), lastDecisionUtc=wt.now_utc())
+            mem.update(lastAskRef=st['referenceTick'], lastCondition=moved or condition(st, p), lastDecisionUtc=wt.now_utc())
         statef.write_text(json.dumps(mem))
         entry['completed'] = done
         e = wt.log(name, **entry)
@@ -365,6 +377,27 @@ def selftest():
     assert m2['retry'] is True and logged[0]['completed'] is False, m2
     assert trigger(out_s, {**m2, 'lastCondition': 'outside'}, p, m2['lastAskTs'] + 301) == 'retry: the last ask did not complete'
     assert trigger(out_s, m2, p, m2['lastAskTs'] + 200) is None  # still inside the urgent gap
+    # a move made while outside: the remembered condition is the NEW range's, so leaving it again triggers
+    logged.clear()
+    try:
+        wt.log = lambda agent, **o: logged.append(o) or o
+        ref = 202289
+        out_live = {'block': 3, 'referenceTick': ref, 'referenceReadable': True, 'nav0Wei': 10**18,
+                    'range': {'lo': 199000, 'hi': 201000, 'referenceInside': False, 'ticksToLowerEdge': ref - 199000,
+                              'ticksToUpperEdge': 201000 - ref}}
+        globals()['ask'] = lambda pr, sc: ({'action': 'setPositions', 'lo': ref - 9, 'hi': ref - 9 + 2000, 'why': 'x'}, {'latencyS': 0})
+        globals()['read_state'] = lambda c: out_live
+        mem3 = {}
+        ask_and_act({'mandate': 'm', 'key': 'K', 'bundler': '0x0'}, p, 'n', out_live, 'test', mem3, f,
+                    PROMPT.read_text(), '{}', True, send=lambda *a, **k: None)
+    finally:
+        wt.log, globals()['ask'], globals()['read_state'] = real_log, real_ask, real_read
+    assert logged[0]['guardrail'] == 'ok' and logged[0]['completed'] is True, logged
+    m3 = json.loads(f.read_text())
+    assert m3['lastCondition'] == 'edge', m3   # the new range, 9 ticks above lo
+    left = {**s, 'referenceTick': ref - 14, 'range': {'lo': ref - 9, 'hi': ref + 1991, 'referenceInside': False,
+                                                       'ticksToLowerEdge': -5, 'ticksToUpperEdge': 2005}}
+    assert 'outside' in (trigger(left, m3, p, m3['lastAskTs'] + 301) or ''), trigger(left, m3, p, m3['lastAskTs'] + 301)
     fill(PROMPT.read_text(), {'name': 'n', 'mandate': 'm', **p, 'state_json': '{}'})
     print('curator selftest OK')
 

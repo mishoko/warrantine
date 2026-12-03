@@ -13,7 +13,8 @@ git diff --quiet HEAD -- "$P" && git ls-files --error-unmatch "$P" > /dev/null |
 set -a; . ./.env; set +a
 H=$(shasum -a 256 "$P" | cut -d' ' -f1)
 ME=$(cast wallet address --keystore output/keys/DEPLOYER --password-file output/keys/.password)
-TX=$(cast send --rpc-url "$ETH_SEPOLIA_RPC_URL" --keystore output/keys/DEPLOYER --password-file output/keys/.password \
+export ETH_RPC_URL="$ETH_SEPOLIA_RPC_URL"  # cast reads it from the environment: the URL never appears in the process list
+TX=$(cast send --keystore output/keys/DEPLOYER --password-file output/keys/.password \
       --json "$ME" "0x$H" | python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["status"] in ("0x1",1), d["status"]; print(d["transactionHash"], int(d["blockNumber"],16))')
 set -- $TX
 python3 script/ops/record.py sepolia "anchor of $P (calldata = its sha256)" "$1" block="$2" sha256="$H" signer=DEPLOYER

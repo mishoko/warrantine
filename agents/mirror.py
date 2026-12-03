@@ -9,9 +9,9 @@ Every MIRROR_EVERY Sepolia blocks it reads the mainnet pool's slot0 through Stat
 inverts it to the Sepolia orientation (token0 = mUSDC, token1 = mWETH), and, if the reference pool is THRESHOLD
 ticks or more away, swaps through the relayer's own RefDriver with an exact-input swap stopped at the target price
 (multiplier 1: the target is the mainnet price itself). It reads nothing else: it never reacts to agent
-transactions, and it touches only the reference pool (and, as the keeper, the vault's open `refreshRef`/`poke`).
+transactions, and it touches only the reference pool (and, as the keeper, each vault's hook `refreshRef` and the vault's `poke`, both open).
 
-Keeper duty (the GRID freshness rule): once per GRID-block window it calls the hook's open `refreshRef()` and the vault's open
+Keeper duty (the GRID freshness rule): once per GRID-block window it calls each vault hook's open `refreshRef()` and the vault's open
 `poke()`, so the reference cache stays fresh (STALE at 2·GRID) and epochs are recorded. Both are open calls any
 party may make; they move no price.
 
@@ -29,7 +29,6 @@ STATE_VIEW = '0x7ffe42c4a5deea5b0fec41c94c136cf115597227'
 MAINNET_POOL_ID = '0x21c67e77068de97969ba93d4aab21826d33ca12bb9f565d8496e8fda8a82ca27'  # ETH/USDC 0.05%, no hook
 REF_POOL = '0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12'
 DRIVER = '0x5C79950039a5Ee6551dd430078F8735504Dc83C3'  # RefDriver, owner = RELAYER (immutable)
-HOOK = '0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0'
 MIRROR_EVERY, THRESHOLD, MULTIPLIER, GRID = 5, 2, 1, 20
 IN_USDC, IN_WETH = 2_000_000 * 10**6, 1_000 * 10**18  # exact-input caps; the swap stops at the target price
 Q192 = 2 ** 192
@@ -75,16 +74,19 @@ def mirror_once(dry):
 
 
 def vaults():
-    """The vaults the keeper serves: every curator vault in the bound agents/fleet.json (read once, at start)."""
+    """The (hook, vault) pairs the keeper serves: every curator vault in the bound agents/fleet.json (read once, at
+    start)."""
     f = json.loads((wt.ROOT / 'agents' / 'fleet.json').read_text())
-    return [c['vault'] for c in f['sepolia']['curators'] if c.get('vault')]
+    return [(c['hook'], c['vault']) for c in f['sepolia']['curators'] if c.get('vault')]
 
 
 def keep_once(dry, vault_list, send=None):
-    """One refreshRef and one poke per vault. Each call is isolated: a refusal or error is logged and the next call
+    """One refreshRef per hook and one poke per vault. Each call is isolated: a refusal or error is logged and the next call
     (and the mirror step) still runs. Only a send with no receipt stops the agent."""
     send = send or wt.send
-    calls = [(HOOK, 'refreshRef()', 'keeper refreshRef', 600_000)] + [(v, 'poke()', 'keeper poke', 2_000_000) for v in vault_list]
+    hooks = list(dict.fromkeys(h for h, _ in vault_list))
+    calls = ([(h, 'refreshRef()', 'keeper refreshRef', 600_000) for h in hooks]
+             + [(v, 'poke()', 'keeper poke', 2_000_000) for _, v in vault_list])
     txs, errors = [], []
     for to, sig, purpose, floor in calls:
         try:
@@ -159,7 +161,7 @@ def selftest():
             if sig == 'poke()' and to == 'V2':
                 raise RuntimeError('cast call failed: HTTP 429')
             return {'tx': '0x' + sig[:4]}
-        keep_once(False, ['V1', 'V2', 'V3'], send=fake)
+        keep_once(False, [('H', 'V1'), ('H', 'V2'), ('H', 'V3')], send=fake)
     finally:
         wt.log = real_log
     assert seen == ['refreshRef()', 'poke()', 'poke()', 'poke()'], seen

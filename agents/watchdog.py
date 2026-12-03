@@ -21,7 +21,10 @@ import curator, mirror  # noqa: E402
 
 POLL, REPEAT = 60, 1800
 ALIVE_LIMIT = {'mirror': 180}
-CURATOR_LIMIT = 300
+CURATOR_LIMIT = 1500  # longer than one ask (300 s timeout) plus a receipt wait, and than the 4-ask start check
+OUTSIDE_NO_ASK = 600  # reference outside the range this long with no ask: alert (a breach latches after ~46 min)
+STATE = wt.OUT / 'watchdog.state.json'  # cursors survive a restart, so no gap between runs goes unchecked
+FIRST_BLOCK = 12265813  # the pre-registration's anchor block: every reference-pool swap since is checked
 FLOORS_SEP = {'DEPLOYER': 0.05, 'RELAYER': 0.01, 'SEP_CURATOR1': 0.01, 'SEP_CURATOR2': 0.005}
 _last = {}
 
@@ -63,7 +66,7 @@ def deciding(prev):
             continue
         n, f = c['name'], wt.OUT / f'{c["name"]}.jsonl'
         lines = f.read_text().splitlines() if f.exists() else []
-        for l in lines[prev.get(n, len(lines)):]:
+        for l in lines[prev.get(n, 0):]:
             e = json.loads(l)
             if e.get('kind') in ('offline', 'skip', 'error'):
                 alert(f'deciding:{n}:{e["kind"]}', f'{n}: {e["kind"]}: {e.get("why", "")[:150]}')
@@ -72,12 +75,21 @@ def deciding(prev):
         prev[n] = len(lines)
         a = wt.OUT / f'{n}.alive'
         if a.exists():
-            last = json.loads(a.read_text()).get('lastDecisionUtc')
+            al = json.loads(a.read_text())
+            starts = [json.loads(l)['utc'] for l in lines if '"kind": "start"' in l]
+            last = al.get('lastDecisionUtc') or (starts[-1] if starts else None)  # never decided: since its start
             if last:
-                import datetime as dt
-                age = time.time() - dt.datetime.strptime(last, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc).timestamp()
+                age = time.time() - utc_ts(last)
                 if age > limit:
                     alert(f'deciding:{n}:stale', f'{n}: no completed decision for {int(age // 60)} min')
+            r = al.get('range') or [0, 0]
+            if 'ref' in al and not (r[0] <= al['ref'] < r[1]) and time.time() - (al.get('lastAskTs') or 0) > OUTSIDE_NO_ASK:
+                alert(f'deciding:{n}:outside', f'{n}: reference outside the range with no ask for over {OUTSIDE_NO_ASK // 60} min')
+
+
+def utc_ts(s):
+    import datetime as dt
+    return dt.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc).timestamp()
 
 
 def balances():
@@ -98,7 +110,7 @@ def fidelity(prev):
     """The E1 property, incrementally: every reference-pool swap since the last check came from one of our drivers,
     and each mirror swap left the pool at its logged target (refTickAfter == targetTick, within 1 tick of rounding)."""
     head = wt.block_number('sepolia') - 2
-    frm = prev.get('from', head - 20)
+    frm = prev.get('from', FIRST_BLOCK)
     logs = []
     while frm <= head:  # the RPC's free tier serves eth_getLogs over at most 10 blocks
         to = min(head, frm + 9)
@@ -111,7 +123,7 @@ def fidelity(prev):
             sender = '0x' + l['topics'][1][-40:]
             alert('mirror:foreign', f'a swap on the reference pool that is not a recorded mirror swap: '
                   f'{l["transactionHash"]} (via {sender})')
-    n = prev.get('lines', 0)
+    n = prev.get('lines', 0)  # 0 on the first run: every logged mirror swap is checked
     lines = (wt.OUT / 'mirror.jsonl').read_text().splitlines()
     for l in lines[n:]:
         e = json.loads(l)
@@ -139,8 +151,11 @@ def vaults(prev):
 
 def run(once):
     wt.load_env()
-    wt.log('watchdog', kind='start')
-    fid, lic, dec = {}, {}, {}
+    bound = wt.check_binding()
+    st = json.loads(STATE.read_text()) if STATE.exists() else {}
+    fid, lic, dec = st.get('fidelity', {}), st.get('licence', {}), st.get('deciding', {})
+    lic = {k: tuple(v) for k, v in lic.items()}
+    wt.log('watchdog', kind='start', boundTo=bound, resumedFrom={'block': fid.get('from'), 'mirrorLines': fid.get('lines')})
     checks = {'alive': alive, 'deciding': lambda: deciding(dec), 'balances': balances,
               'fidelity': lambda: fidelity(fid), 'vaults': lambda: vaults(lic)}
     while True:
@@ -149,6 +164,9 @@ def run(once):
                 f()
             except (Exception, wt.Refused) as e:  # Refused is a SystemExit: caught too, so one check never stops the rest
                 alert(f'watchdog:error:{name}', wt.redact(str(e))[:200])
+        tmp = STATE.with_suffix('.tmp')
+        tmp.write_text(json.dumps({'fidelity': fid, 'licence': lic, 'deciding': dec}))
+        tmp.replace(STATE)
         wt.beat('watchdog')
         if once:
             return

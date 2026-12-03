@@ -1,6 +1,5 @@
 {
  "id": "deviation-001",
- "utc": "2026-12-03T23:08:26Z",
  "amends": {
   "file": "audits/preregistration.json",
   "sha256": "893898c0ebc77d3ae191c8f987aeeaada7d93d71107f11c18d86b3e194599757",
@@ -17,12 +16,12 @@
   "note": "Every kestrel ask from 2026-12-03T22:54:52Z to 23:05:13Z ran with the repository's instruction file in its context. All were noop; no curator transaction was sent. They stay in the published log, labelled as run before this deviation. The first log entry (22:24:22Z) is a dry rehearsal made before the pre-registration.",
   "mirror_and_keeper": "Unaffected (they never call the model). They run the pre-registered code until their restart after this record is anchored; the switch is the mirror log's next \"start\" entry, with boundTo \"001\" and a codeSha256 equal to mirror_code_sha256_after below.",
   "launcher": "Those asks also went through a terminal wrapper found first on PATH (it adds its own hook settings and a session id to the command, and passed the launching session's environment through), not the bare pre-registered command.",
-  "watchdog": "Read-only and never calls the model; it also runs its pre-registered code until the same restart."
+  "watchdog": "Read-only and never calls the model. The long-running watchdog runs its pre-registered code until the restart after this record is anchored. Three one-shot runs of draft watchdog code (read-only; 2026-12-03T23:07:20Z, 23:07:40Z, 23:20:47Z) are in its log; they sent nothing."
  },
  "changes": [
   {
    "finding": "project instructions loaded; a terminal wrapper on PATH",
-   "change": "the curator calls the pinned CLI binary by its versioned path (never `claude` from PATH), with an allowlisted environment (HOME, USER, LOGNAME, LANG, LC_ALL, TMPDIR, SHELL, a system-only PATH, DISABLE_AUTOUPDATER), from /private/tmp/warrantine-agent-cwd, outside any repository; each start refuses if an instruction file is visible from that directory, and runs an isolation check through the same call (a marker word from each possible outside source must be absent); the check with a positive control is script/ops/isolation_check.py, its result audits/g0/claude-isolation.json",
+   "change": "the curator calls the pinned CLI binary by its versioned path (never `claude` from PATH), with an allowlisted environment (HOME, USER, LOGNAME, LANG, LC_ALL, TMPDIR, SHELL, a system-only PATH, DISABLE_AUTOUPDATER), from /private/tmp/warrantine-agent-cwd, outside any repository; each start refuses if an instruction file is visible from that directory, and runs an isolation check through the same call (a marker word from each possible outside source must be absent); the check with a positive control is script/ops/isolation_check.py, its result audits/g0/claude-isolation.json; the isolation answers must come from the pre-registered model, and a failed check is logged in the start entry before the curator refuses",
    "files": [
     "agents/curator.py",
     "agents/fleet.json"
@@ -30,16 +29,17 @@
   },
   {
    "finding": "the code that runs was not bound to the published record",
-   "change": "every agent refuses to start unless the harness files equal the latest anchored record (the pre-registration, then each anchored deviation), each verified on Sepolia; the keeper's vault list is read once at start from the bound fleet file",
+   "change": "every agent (the mirror and keeper, the curators and the watchdog) refuses to start unless the harness files equal the latest anchored record (the pre-registration, then each anchored deviation), each verified on Sepolia; the keeper's vault list is read once at start from the bound fleet file",
    "files": [
     "agents/wt.py",
     "agents/mirror.py",
-    "agents/curator.py"
+    "agents/curator.py",
+    "agents/watchdog.py"
    ]
   },
   {
    "finding": "the prompt understated the breach and bond limits by one step",
-   "change": "the prompt now says the licence is lost when 2 breaches are recorded, or when the bond burned reaches 5% (the rule is >=); the bond floor sentence says the licence lapses below 50%",
+   "change": "the prompt now says the licence is lost when 2 breaches are recorded, or when the bond burned reaches 5% (the rule is >=), and that the licence lapses while the bond is below 50% of its start",
    "files": [
     "agents/prompts/sepolia-curator.md"
    ]
@@ -51,6 +51,21 @@
     "agents/curator.py",
     "agents/fleet.json",
     "agents/prompts/sepolia-curator.md"
+   ]
+  },
+  {
+   "finding": "what the model is told about the charge cap",
+   "change": "the prompt's charge sentence now says a move's charge plus the reserve it sets aside may not exceed 0.5% of the vault's reference value NAV0 (it said \"0.5% of the vault's value\"), and the state field the model sees is renamed navMWETH -> nav0MWETH (same value: NAV0 in mWETH)",
+   "files": [
+    "agents/prompts/sepolia-curator.md",
+    "agents/curator.py"
+   ]
+  },
+  {
+   "finding": "after a move made while the range was outside, leaving the new range did not trigger an ask",
+   "change": "after a landed move the remembered condition is the new range's, so leaving it triggers an ask after the urgent gap",
+   "files": [
+    "agents/curator.py"
    ]
   },
   {
@@ -69,10 +84,9 @@
   },
   {
    "finding": "record writes could collide",
-   "change": "every writer of audits/runs.json uses one locked, atomic writer",
+   "change": "every writer of audits/runs.json uses one locked, atomic writer (the operator script script/ops/record.py now calls it too; that script is not a harness file and is not hashed)",
    "files": [
-    "agents/wt.py",
-    "script/ops/record.py"
+    "agents/wt.py"
    ]
   },
   {
@@ -102,15 +116,16 @@
   },
   {
    "finding": "placement at the range edge",
-   "change": "a proposed range must contain the live reference strictly (lo < reference < hi), and the move lands spot on the reference tick (an exact port of TickMath.getSqrtPriceAtTick)",
+   "change": "a proposed range must contain the live reference strictly (lo < reference < hi), and the prompt says so; the move lands spot on the reference tick (an exact port of TickMath.getSqrtPriceAtTick)",
    "files": [
     "agents/curator.py",
-    "agents/wt.py"
+    "agents/wt.py",
+    "agents/prompts/sepolia-curator.md"
    ]
   },
   {
    "finding": "a failing keeper call stopped the mirror; the keeper's vault list was in code",
-   "change": "each keeper call is isolated (a refusal or error is logged and the other calls and the mirror step still run), the keeper runs once per window whatever happens, and it serves the curator vaults of the bound fleet file",
+   "change": "each keeper call is isolated (a refusal or error is logged and the other calls and the mirror step still run), the keeper runs once per window whatever happens, and it serves each curator vault of the bound fleet file (a refreshRef on its hook, a poke on the vault)",
    "files": [
     "agents/mirror.py"
    ]
@@ -124,9 +139,16 @@
   },
   {
    "finding": "watchdog blind spots",
-   "change": "it alerts when a curator is alive but not deciding, checks the E1 property live (every reference-pool swap is a recorded mirror swap, each at its logged target), watches the bond, logs every alert occurrence, and keeps one failing check from stopping the others",
+   "change": "it alerts when a curator is alive but not deciding (including when the reference is outside the range with no ask for 10 minutes), checks the E1 property live from the pre-registration's anchor block on (every reference-pool swap is a recorded mirror swap, each at its logged target), keeps its cursors across restarts, watches the bond, logs every alert occurrence, and keeps one failing check from stopping the others",
    "files": [
     "agents/watchdog.py"
+   ]
+  },
+  {
+   "finding": "formatting",
+   "change": "agents/fleet.json is re-serialised one key per line (no value changed except those listed here); its runtime entry now records the pinned binary path, the cwd and the allowlisted environment",
+   "files": [
+    "agents/fleet.json"
    ]
   }
  ],
@@ -141,12 +163,12 @@
  "files_sha256_after": {
   "agents/fleet.json": "91168b9680951528b500905e60974e8e42184bdcd6dda601086236135e10ef41",
   "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
-  "agents/mirror.py": "d3b0998184c9d24d476bb098ccb42a454a48d1182f2ec7ddc2f7e991bc0034d5",
-  "agents/curator.py": "4459b0861cb3ede9f958dae6064d998c43721bd473ab6c29f38124b56f994f27",
-  "agents/watchdog.py": "1b69f4a4e8ee2f271cb9df5cc1306ef21b56b9ef6c191e9c123d0c9f2211ad64",
-  "agents/prompts/sepolia-curator.md": "2cd4d14ef016c22e02abab59431b55524f97db3a101497944464f1fa9ee446a6"
+  "agents/mirror.py": "f8e69d46798e51cc21fe3743513acbf469302531ac1076908b26a45487871e34",
+  "agents/curator.py": "b1b607debc53c63639d489ac8cbbf7027be567b907e33e5710561cd74bc57270",
+  "agents/watchdog.py": "ca2f30bf02eed227df3d59f31dec7effa0b67b85790e68c41ba09b8792d34512",
+  "agents/prompts/sepolia-curator.md": "cdce69a349cad543cce90bd991da0d69c40a27485ba1002c501933e2cea3fba6"
  },
- "mirror_code_sha256_after": "b84cc40ece9dbd7fd87f42a8e724dd9039b3bc1d96cd418cc06d286543def7c2",
+ "mirror_code_sha256_after": "1fb723d5db1f3eecc6843f93323b2475701d67b2de19c3bb1c9c2ed53d1be63c",
  "unchanged": {
   "model": "claude-opus-5-5",
   "cliVersion": "2.1.336",
@@ -160,5 +182,6 @@
  "added_parameters": {
   "minAskGapMinutes": 15,
   "urgentAskGapMinutes": 5
- }
+ },
+ "utc_drafted": "2026-12-03T23:08:26Z"
 }
