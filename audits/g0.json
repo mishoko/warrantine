@@ -1,0 +1,71 @@
+{
+ "gate": "G0",
+ "session": "s1",
+ "date": "2026-12-03/04",
+ "items": {
+  "ens.b": {
+   "result": "PASS",
+   "detail": "audits/g0/ens.json#b"
+  },
+  "ens.c": {
+   "result": "PASS",
+   "detail": "audits/g0/ens.json#c"
+  },
+  "ens.ensip25": {
+   "result": "PASS",
+   "detail": "audits/g0/ens.json#ensip25"
+  },
+  "sepolia.d": {
+   "result": "PASS",
+   "detail": "audits/g0/sepolia.json#d"
+  },
+  "sepolia.e": {
+   "result": "PASS",
+   "detail": "audits/g0/sepolia.json#e"
+  },
+  "sepolia.f": {
+   "result": "PASS",
+   "detail": "audits/g0/sepolia.json#f"
+  },
+  "sepolia.g_inputs": {
+   "result": "PARTIAL",
+   "detail": "audits/g0/sepolia.json#g_inputs"
+  },
+  "hedera.pyth": {
+   "result": "FAIL",
+   "detail": "audits/g0/hedera.json#pyth"
+  },
+  "hedera.deploy": {
+   "result": "PASS",
+   "detail": "audits/g0/hedera.json#deploy"
+  },
+  "hedera.hss": {
+   "result": "PASS",
+   "detail": "audits/g0/hedera.json#hss"
+  },
+  "hedera.native_hbar": {
+   "result": "PASS",
+   "detail": "audits/g0/hedera.json#native_hbar"
+  },
+  "hedera.erc8004_296": {
+   "result": "PASS",
+   "detail": "audits/g0/hedera.json#erc8004_296"
+  },
+  "hedera.anvil_fork": {
+   "result": "PASS",
+   "detail": "audits/g0/hedera.json#anvil_fork"
+  },
+  "h.h": {
+   "result": "PASS",
+   "detail": "audits/g0/h.json#h"
+  }
+ },
+ "escalations": [
+  {
+   "item": "hedera.pyth",
+   "result": "FAIL",
+   "resolution": "owner ruling s1: Chainlink HBAR/USD on 296 replaces Pyth (spec \u00a714 row 9)"
+  }
+ ],
+ "parameters": "internal spec \u00a73.6 (fixed s1); sepolia from sepolia.json#g_inputs, hedera from hedera.json#parameter_inputs + owner rulings"
+}

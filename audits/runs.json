@@ -54,5 +54,357 @@
   "tx": "0x88096b29369a6f288e2951dc61d93aa9cf8bdced5c01ac5c637b6a8e5642871e",
   "to": "0x56198969587EDAFcEE9c9409D62154Cc46264727",
   "value": "30ether"
+ },
+ {
+  "utc": "2026-12-03T20:46:49Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b commit g0-test-a9dc21d5.eth",
+  "tx": "0x8d86ab8366ce2655fbd8e280bf2641c8ae8c602161e34beb65286f8c65a37926",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "127458"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool createPool",
+  "tx": "0x4f8e20fd44c73d3fd9156d2b0f122db2da857dace8e2f5e9f2d4c5816acd21d3",
+  "to": "0x0227628f3f023bb0b980b67d528571c95c6dac1c",
+  "gasUsed": "34345710",
+  "block": "12265246",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool initialize",
+  "tx": "0x5fd6129ed049be5642441da2506460e118f8722fe16faf44920549749bdba95f",
+  "to": "0x206a7412ec32c2defdee8e2c2185413aeeb5fb12",
+  "gasUsed": "240504",
+  "block": "12265249",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool increaseObservationCardinalityNext",
+  "tx": "0x39168be6e3c1169636b8ba2885df7648d558728c86fa0c1c2a444d953a8f3106",
+  "to": "0x206a7412ec32c2defdee8e2c2185413aeeb5fb12",
+  "gasUsed": "27484346",
+  "block": "12265250",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool increaseObservationCardinalityNext",
+  "tx": "0x40fa163f3080ea1985bf07ab66bd5e1c6d4019830e6ff16538e2d06ada8caf48",
+  "to": "0x206a7412ec32c2defdee8e2c2185413aeeb5fb12",
+  "gasUsed": "16568816",
+  "block": "12265251",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool RefDriver",
+  "tx": "0x0d5ebe3b5a68aa4d757d089b035aeb58b6145a424e6db06804a26a591647319a",
+  "to": "0x5575c2ac8519faedbd7d5387e7a133ca1020735f",
+  "gasUsed": "2637023",
+  "block": "12265252",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool mint",
+  "tx": "0xc414f37814b9244f36516103a86f1226f6e029bb89570dc13df52f2d3b5c0afa",
+  "to": "0xdde7e4f51fa544dd3f23e60e8c258fa6868ebcfe",
+  "gasUsed": "140272",
+  "block": "12265253",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool mint",
+  "tx": "0x47d514b48861e0196ced0e9b4e2cf2432104044e997fb850629ade588b9ca6b1",
+  "to": "0xe47c05e3c8013221508eae78628dfcf623dc93fb",
+  "gasUsed": "140308",
+  "block": "12265254",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:33Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) refpool addLiquidity",
+  "tx": "0x11ae5345f87be683115cfe65d7570764c1d61ff65d97d97d9dce7e12c6bef9bb",
+  "to": "0x5575c2ac8519faedbd7d5387e7a133ca1020735f",
+  "gasUsed": "1228281",
+  "block": "12265255",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T20:49:37Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b register g0-test-a9dc21d5.eth",
+  "tx": "0x60b9d6ddd4433b0d32ec26c223eadf1a563980750ddac9b1dff38e2e085a6818",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "678940"
+ },
+ {
+  "utc": "2026-12-03T20:50:01Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b deploy UserRegistry proxy for g0-test-a9dc21d5.eth",
+  "tx": "0x2235b6fcbced39756bb2303e17c13ca140d9dfcc14ec3522bd8f21b340a4f7b5",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "903058"
+ },
+ {
+  "utc": "2026-12-03T20:50:13Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b setSubregistry g0-test-a9dc21d5.eth",
+  "tx": "0x2b8830b6727dbc1e6b227de2dc01eadb41e032a554b676b4bbd4eea505934924",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "139600"
+ },
+ {
+  "utc": "2026-12-03T20:50:25Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b setParent (canonical) on g0-test-a9dc21d5.eth UserRegistry",
+  "tx": "0x48eda32b0454038aeecdaeb9a5c263ed2ba74a2e1f07bf7f06f202e4f0bcef43",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "251707"
+ },
+ {
+  "utc": "2026-12-03T20:51:00Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b deploy G0ComputedResolver",
+  "tx": "0x1e0c2ee32376fd4c34bf5b4be324819b09a04b8daefbff5d64a7bc887c81cbc6",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "2878263"
+ },
+ {
+  "utc": "2026-12-03T20:51:13Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b register subname g0-test-agent1.g0-test-a9dc21d5.eth roleBitmap=0",
+  "tx": "0x59e3523aec678f54c76099c362d725ae0d3522636fec96eb5c4185eb2cac5ca6",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "380254"
+ },
+ {
+  "utc": "2026-12-03T20:51:37Z",
+  "chain": "sepolia",
+  "purpose": "g0-ens-b setResolver g0-test-agent1.g0-test-a9dc21d5.eth -> G0ComputedResolver",
+  "tx": "0xb10889548a4be984764c91f388919463a3ec461e9ac147c0a2572e05e1fd60c1",
+  "spike": "g0-ens-b",
+  "status": "0x1",
+  "gasUsed": "50257"
+ },
+ {
+  "utc": "2026-12-03T20:51:48Z",
+  "chain": "sepolia",
+  "purpose": "G0(d) ERC-8004 register g0-test identity (curator2)",
+  "tx": "0xf1117be7e07551883fd31382af7b0b6f4d896b39a6e79777c31123e18d980553",
+  "agentId": "11552",
+  "signer": "SEP_CURATOR2",
+  "gasUsed": "1484034"
+ },
+ {
+  "utc": "2026-12-03T20:52:10Z",
+  "chain": "sepolia",
+  "purpose": "G0(d) ERC-8004 setAgentWallet(self) EIP-712 (curator2)",
+  "tx": "0x48f1fa0df08e088997ee42c847ec8ccbaee509a818ba96f2d676e52b20412429",
+  "agentId": "11552",
+  "signer": "SEP_CURATOR2",
+  "gasUsed": "42028"
+ },
+ {
+  "utc": "2026-12-03T20:52:32Z",
+  "chain": "sepolia",
+  "purpose": "G0(d) ERC-8004 validationRequest salted, throwaway validator (curator2)",
+  "tx": "0x77e20e28d853f9eb19032bb0bfcd88e967fc6391d3662a441836d323e6ba7735",
+  "agentId": "11552",
+  "validator": "0xFE56d7A5b0A749C4A71085AEA1faEd8038B07f7A",
+  "requestHash": "0x686d5cdd3f8117fac296789a41924f119c6a015ba7169431e63891d350231234",
+  "signer": "SEP_CURATOR2",
+  "gasUsed": "820499"
+ },
+ {
+  "utc": "2026-12-03T20:56:07Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 deploy G0Clock A (cancun via_ir; 8 HBAR funded; interval 75s gas 500k max 4)",
+  "tx": "0x33470893ea1526fb2779621bf0f184d3ef893be0b25be3f547addc5bffe07227",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T20:56:41Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS kick clock A (scheduleCall rc=22; tick gasLimit 500k)",
+  "tx": "0xd7c0cb8db47528cef3cc23d0240d4db61474fdd798252338ffd0b97bf2000fa8",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E",
+  "gasUsed": "1507879"
+ },
+ {
+  "utc": "2026-12-03T20:58:15Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 deploy G0Clock B (10 HBAR; interval 75s gas 2M max 3)",
+  "tx": "0x1b35e56f36c25547a1f350b58f6c74add78ef379c9cc561eb16945ddab6c533c",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe"
+ },
+ {
+  "utc": "2026-12-03T20:58:15Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS clock A scheduled tick fired: INSUFFICIENT_GAS at gasLimit 500k, fee 0.845 HBAR charged to the contract (mirror tx id)",
+  "tx": "0.0.7314364-1796331386-342450416",
+  "consensus": "1796331465.079471208",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T20:58:28Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS kick clock B",
+  "tx": "0x78c243d6e05f02c4162a95a20f347271b7ad438649988401783f8da76a74fe07",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe"
+ },
+ {
+  "utc": "2026-12-03T21:02:58Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS clock B scheduled tick 1 fired (no external call; contract-paid)",
+  "tx": "0x5bfccca1f61ede285c6e047176c7c09caf6d11020391e8b841b2a88315f0773a",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe",
+  "consensus": "1796331577.039562168",
+  "fee_tinybar": "249560779"
+ },
+ {
+  "utc": "2026-12-03T21:02:58Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS clock B scheduled tick 2 fired (no external call; contract-paid)",
+  "tx": "0xd470c1192348ecd04ef2a36334515a7da7d05cbdbc8fe3629ea86b382738cf89",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe",
+  "consensus": "1796331650.053370208",
+  "fee_tinybar": "251049652"
+ },
+ {
+  "utc": "2026-12-03T21:02:58Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS clock B scheduled tick 3 fired (no external call; contract-paid)",
+  "tx": "0x12e284bc5c26c216fde374e30c1f865f4ad0ad89d4d7930ee4e10f194266b4ac",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe",
+  "consensus": "1796331724.099532104",
+  "fee_tinybar": "5994200"
+ },
+ {
+  "utc": "2026-12-03T21:03:17Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 deploy G0Clock C (0 HBAR; low-balance test; interval 60s gas 2M max 3)",
+  "tx": "0x04c2c25ff70acb2aea1f720b09dd8aa0f5fcf4142a0ed91a81603bd6991640e9",
+  "contract": "0x0AE11A63F3520Fc735E7b9791CA56EF43b41Ae56"
+ },
+ {
+  "utc": "2026-12-03T21:03:23Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS kick clock C (contract balance 0)",
+  "tx": "0x7c72a2a0ddbfafa8fca8e638dda03744e8d2b7442f4fbe76f7e70b01ce27a097",
+  "contract": "0x0AE11A63F3520Fc735E7b9791CA56EF43b41Ae56"
+ },
+ {
+  "utc": "2026-12-03T21:03:41Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 native HBAR (a) probe() with 1 HBAR",
+  "tx": "0x64602bf351017a52e09b67ebb74e628f93fe8194731ce551852436f37e2d4c97",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T21:03:46Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 native HBAR (c) EOA eth-tx plain transfer 1 HBAR to contract",
+  "tx": "0xd44dcedda7c553fd38b46dedfd53b69e5882befd83f63e3cba656b65435400aa",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T21:03:53Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 native HBAR (b) contract->contract call{value:0.5 HBAR}",
+  "tx": "0x0425f32da44dfdf24784583d0b4f9f3e40323d79b6c90ba932448626b1646de9",
+  "from": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E",
+  "to": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe"
+ },
+ {
+  "utc": "2026-12-03T21:04:08Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) CuratorBundler(owner=SEP_CURATOR1)",
+  "tx": "0xbcfd4703b9cfec7f112ca786736587356aa31a5e283b3c1fb9595033ca37e55a",
+  "to": "0x35ab2086de43a305ce8ad1a9a8796b4c2629f446",
+  "gasUsed": "14419550",
+  "block": "12265317",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T21:04:08Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) seed transfer mUSDC to bundler",
+  "tx": "0x46647c7cee4730ff46e5d0a1ac64c15b5107e733201f66ad2d744bd195e70180",
+  "to": "0xdde7e4f51fa544dd3f23e60e8c258fa6868ebcfe",
+  "gasUsed": "140480",
+  "block": "12265318",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T21:04:08Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) seed transfer mWETH to bundler",
+  "tx": "0xa05272a8ca372a58faed415b5489d33216466136e8919b4536ab241800597d11",
+  "to": "0xe47c05e3c8013221508eae78628dfcf623dc93fb",
+  "gasUsed": "140528",
+  "block": "12265319",
+  "signer": "deployer"
+ },
+ {
+  "utc": "2026-12-03T21:04:26Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 HSS clock C scheduled tick: INSUFFICIENT_PAYER_BALANCE (balance 0), fee 0 (mirror tx id; scheduled)",
+  "tx": "0.0.7314364-1796331791-193567319",
+  "contract": "0x0AE11A63F3520Fc735E7b9791CA56EF43b41Ae56",
+  "consensus": "1796331858.019483208"
+ },
+ {
+  "utc": "2026-12-03T21:04:35Z",
+  "chain": "sepolia",
+  "purpose": "G0(f) deployAndPlace fresh Touchstone vault (curator1 via its bundler)",
+  "tx": "0xd15cb341bd1165c90fb9f89f3a513b16a76e5dbcf5054e5a888c5acd41c35235",
+  "to": "0x35ab2086de43a305ce8ad1a9a8796b4c2629f446",
+  "gasUsed": "82782782",
+  "block": "12265321",
+  "signer": "SEP_CURATOR1",
+  "gasLimit": "120000000"
+ },
+ {
+  "utc": "2026-12-03T21:04:53Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 native HBAR (c2) HAPI CryptoTransfer 0.1 HBAR EOA->contract A (no EVM exec expected)",
+  "tx": "0.0.11691724@1796331870.724906247",
+  "consensus": "1796331879.259475104",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T21:05:07Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 drain spike clock back to ops (contract->EOA 875500000 tinybar)",
+  "tx": "0xf6910f6c0405105b670f6717d597488e3753651be2e5b3a71bd5b0da379760ee",
+  "contract": "0xa6Ab0E884f476eDaE9069c0206187b037a9D490E"
+ },
+ {
+  "utc": "2026-12-03T21:05:16Z",
+  "chain": "hedera-testnet",
+  "purpose": "G0 drain spike clock back to ops (contract->EOA 543395369 tinybar)",
+  "tx": "0xda8a84322d27742446f52c0b9dfb41dd7d25153a39739521d0717e5a8cd7a1e4",
+  "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe"
  }
 ]
