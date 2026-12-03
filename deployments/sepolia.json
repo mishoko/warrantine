@@ -179,5 +179,73 @@
    "mWETH": "5,000 (mint tx 0x669b0fe4a81ea55cc4755eb93c99a095130f725abc088f9b63600ce06b4c22ee)"
   },
   "note": "the mirror relayer's own RefDriver (the G0 refDriver above belongs to the deployer)"
+ },
+ "magpie": {
+  "note": "M3: the second curator's fresh Touchstone vault on the same reference pool, factory and TEST tier as the first (script/ops/deploy_curator_vault.py magpie deploy, which runs script/spike/sepolia/WtTsDeploy.s.sol); values copied from its result file by script",
+  "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+  "hook": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0",
+  "extension": "0x7c6CD8ace83167481eD3038F1BB759700114316C",
+  "bundler": "0x8946919A41f3298441565292575d599Cc9Af5a4F",
+  "bundlerOWNER": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168 (SEP_CURATOR2)",
+  "TIER_HASH": "0x6596c80edb7a3ee508c5248dd37db87eed9991a2d79b4b24e9be83f29e64ed0e",
+  "v4PoolId": "0x2757a4e4b9f799caff15af0942946ef2e5de835ab6d47b0b73951b003ba54a10",
+  "referenceTick": 202423,
+  "initialRange": [
+   201420,
+   203420
+  ],
+  "seed": {
+   "a0": "3251850181",
+   "a1": "2019999999999999712"
+  },
+  "saltV": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "deployBlock": 12266063,
+  "provenanceReads": {
+   "vault.HOOK": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0",
+   "hook.VAULT": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+   "hook.REF_POOL": "0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12",
+   "vault.curator": "0x8946919A41f3298441565292575d599Cc9Af5a4F",
+   "bundler.vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+   "bundler.OWNER": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+   "bundler.FACTORY": "0x2A8F5c8B455aacDCB4Aeddf41986f4A60B24a05d",
+   "vault.TIER_HASH": "0x6596c80edb7a3ee508c5248dd37db87eed9991a2d79b4b24e9be83f29e64ed0e"
+  },
+  "deployAndPlaceCalldataSha256": "8d73e18c653d292376b8a2eabb428d3a9be79c3d259c0f72e752c097f0c1f3dc",
+  "txs": [
+   {
+    "label": "CuratorBundler(owner=SEP_CURATOR2)",
+    "tx": "0x006da7af3c92df5e78c96a9bb83aa409714fc5812edf255e19f6bbfcd282f076",
+    "block": 12266060,
+    "gasUsed": 14419550,
+    "status": "ok",
+    "signer": "DEPLOYER"
+   },
+   {
+    "label": "seed transfer mUSDC",
+    "tx": "0xaeafe4b0e673bb39d5f8c9f185f04e8d0e06771ed052d1a0d48350c015bceedf",
+    "block": 12266061,
+    "gasUsed": 140480,
+    "status": "ok",
+    "signer": "DEPLOYER"
+   },
+   {
+    "label": "seed transfer mWETH",
+    "tx": "0xb57cc44f8d5bb342c5863567902626494b9663933aa028020357dad27c718ac8",
+    "block": 12266062,
+    "gasUsed": 140528,
+    "status": "ok",
+    "signer": "DEPLOYER"
+   },
+   {
+    "label": "deployAndPlace",
+    "tx": "0x55b77d614a5d0c4ec43dc6ecb1d6967ff4e7bd265254266d30b29e0ab232e188",
+    "block": 12266063,
+    "gasUsed": 82843152,
+    "gasLimit": 120000000,
+    "status": "ok",
+    "signer": "SEP_CURATOR2"
+   }
+  ],
+  "bundlerFloat": "none (the first vault's unused float is not repeated)"
  }
 }
