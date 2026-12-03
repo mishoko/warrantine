@@ -406,5 +406,65 @@
   "purpose": "G0 drain spike clock back to ops (contract->EOA 543395369 tinybar)",
   "tx": "0xda8a84322d27742446f52c0b9dfb41dd7d25153a39739521d0717e5a8cd7a1e4",
   "contract": "0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe"
+ },
+ {
+  "utc": "2026-12-03T22:19:05Z",
+  "chain": "sepolia",
+  "purpose": "mirror RefDriver(owner=RELAYER, pool=refPool) deploy",
+  "tx": "0x6f48289becc6107b1c2758a4f8dc65d9d6098b193e78c0e51fba445aa3419811",
+  "address": "0x5C79950039a5Ee6551dd430078F8735504Dc83C3",
+  "signer": "RELAYER"
+ },
+ {
+  "utc": "2026-12-03T22:19:17Z",
+  "chain": "sepolia",
+  "purpose": "mirror driver mUSDC inventory",
+  "tx": "0xb3fb2674caa75bb4e0a856960df08aba14ee95c00540c13631b50e97b9b58402",
+  "status": "ok",
+  "signer": "DEPLOYER",
+  "to": "0xdde7e4f51fa544dd3f23e60e8c258fa6868ebcfe",
+  "function": "mint",
+  "gasLimit": 400000,
+  "block": 12265662,
+  "gasUsed": 140248
+ },
+ {
+  "utc": "2026-12-03T22:19:27Z",
+  "chain": "sepolia",
+  "purpose": "mirror driver mWETH inventory",
+  "tx": "0x669b0fe4a81ea55cc4755eb93c99a095130f725abc088f9b63600ce06b4c22ee",
+  "status": "ok",
+  "signer": "DEPLOYER",
+  "to": "0xe47c05e3c8013221508eae78628dfcf623dc93fb",
+  "function": "mint",
+  "gasLimit": 400000,
+  "block": 12265663,
+  "gasUsed": 140284
+ },
+ {
+  "utc": "2026-12-03T22:20:04Z",
+  "chain": "sepolia",
+  "purpose": "SEP_CURATOR1 bundler float mUSDC (moveAndPlace re-alignment)",
+  "tx": "0x6d7a9883a0e753447c61e5a82a4ea71716839054d1add916c8905b40efb817c9",
+  "status": "ok",
+  "signer": "DEPLOYER",
+  "to": "0xdde7e4f51fa544dd3f23e60e8c258fa6868ebcfe",
+  "function": "mint",
+  "gasLimit": 400000,
+  "block": 12265664,
+  "gasUsed": 140260
+ },
+ {
+  "utc": "2026-12-03T22:20:28Z",
+  "chain": "sepolia",
+  "purpose": "SEP_CURATOR1 bundler float mWETH (moveAndPlace re-alignment)",
+  "tx": "0x156efafaf42f81befbc25b3b886f43803ff475e2f21de49f55e14f84bb6d5539",
+  "status": "ok",
+  "signer": "DEPLOYER",
+  "to": "0xe47c05e3c8013221508eae78628dfcf623dc93fb",
+  "function": "mint",
+  "gasLimit": 400000,
+  "block": 12265665,
+  "gasUsed": 140296
  }
 ]

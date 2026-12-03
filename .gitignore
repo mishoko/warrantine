@@ -24,3 +24,5 @@ node_modules/
 
 # the video composition is private (kept in internal/video-src)
 video/
+/audits/*.lock
+__pycache__/
