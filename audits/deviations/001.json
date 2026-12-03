@@ -142,7 +142,7 @@
   "agents/fleet.json": "91168b9680951528b500905e60974e8e42184bdcd6dda601086236135e10ef41",
   "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
   "agents/mirror.py": "d3b0998184c9d24d476bb098ccb42a454a48d1182f2ec7ddc2f7e991bc0034d5",
-  "agents/curator.py": "b053f270bb3d9fd660525a7dca059b3807b0f773ec40fc2ebd1fed43c5dcbb19",
+  "agents/curator.py": "4459b0861cb3ede9f958dae6064d998c43721bd473ab6c29f38124b56f994f27",
   "agents/watchdog.py": "1b69f4a4e8ee2f271cb9df5cc1306ef21b56b9ef6c191e9c123d0c9f2211ad64",
   "agents/prompts/sepolia-curator.md": "2cd4d14ef016c22e02abab59431b55524f97db3a101497944464f1fa9ee446a6"
  },

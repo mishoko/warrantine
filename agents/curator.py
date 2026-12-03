@@ -241,7 +241,7 @@ def run(name, dry, once, force):
     iso = isolation_check()
     wt.log(name, kind='start', dry=dry, boundTo=bound, promptSha256=hashlib.sha256(template.encode()).hexdigest(),
            schemaSha256=hashlib.sha256(schema_text.encode()).hexdigest(), model=FLEET['runtime']['model'],
-           cli=cli_version(), cliBinary=claude_bin(), cwd=str(AGENT_CWD), isolation=iso)
+           cli=cli_version(), cliBinary=claude_bin().replace(str(pathlib.Path.home()), '~'), cwd=str(AGENT_CWD), isolation=iso)
     if not iso['pass']:
         wt.refuse('isolation check: an outside source reaches the model')
     while True:
