@@ -1,0 +1,200 @@
+{
+ "spike": "G0 ENS (b, c, ENSIP-25)",
+ "date": "2026-12-03",
+ "chain": "Ethereum Sepolia 11155111 (ENSv2 contracts-v2 07e55a056f5b6a9c90119f501bdd05714e67dddd)",
+ "b": {
+  "result": "PASS",
+  "summary": "A custom resolver with no storage and no setter serves text(node,'warrant') computed at call time; it resolves through the live ENSv2 Universal Resolver and the Sepolia ENS app displays its computed standard records.",
+  "evidence": {
+   "name": "g0-test-agent1.g0-test-a9dc21d5.eth",
+   "parent": "g0-test-a9dc21d5.eth",
+   "addresses": {
+    "G0ComputedResolver": "0x460e3E6E0c3b1132599A9eE9d781f549ae96746D",
+    "UserRegistry_proxy": "0x43CEF9331301d786E5C65b8b9883A0Fba0984d88",
+    "UserRegistry_impl": "0x9bd8a88719068d09ecee662f36c0e3856708366a",
+    "VerifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+    "ETHRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+    "ETHRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+    "UniversalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe"
+   },
+   "txs": [
+    {
+     "purpose": "g0-ens-b commit g0-test-a9dc21d5.eth",
+     "tx": "0x8d86ab8366ce2655fbd8e280bf2641c8ae8c602161e34beb65286f8c65a37926",
+     "status": "0x1",
+     "gasUsed": 127458
+    },
+    {
+     "purpose": "g0-ens-b register g0-test-a9dc21d5.eth",
+     "tx": "0x60b9d6ddd4433b0d32ec26c223eadf1a563980750ddac9b1dff38e2e085a6818",
+     "status": "0x1",
+     "gasUsed": 678940
+    },
+    {
+     "purpose": "g0-ens-b deploy UserRegistry proxy for g0-test-a9dc21d5.eth",
+     "tx": "0x2235b6fcbced39756bb2303e17c13ca140d9dfcc14ec3522bd8f21b340a4f7b5",
+     "status": "0x1",
+     "gasUsed": 903058
+    },
+    {
+     "purpose": "g0-ens-b setSubregistry g0-test-a9dc21d5.eth",
+     "tx": "0x2b8830b6727dbc1e6b227de2dc01eadb41e032a554b676b4bbd4eea505934924",
+     "status": "0x1",
+     "gasUsed": 139600
+    },
+    {
+     "purpose": "g0-ens-b setParent (canonical) on g0-test-a9dc21d5.eth UserRegistry",
+     "tx": "0x48eda32b0454038aeecdaeb9a5c263ed2ba74a2e1f07bf7f06f202e4f0bcef43",
+     "status": "0x1",
+     "gasUsed": 251707
+    },
+    {
+     "purpose": "g0-ens-b deploy G0ComputedResolver",
+     "tx": "0x1e0c2ee32376fd4c34bf5b4be324819b09a04b8daefbff5d64a7bc887c81cbc6",
+     "status": "0x1",
+     "gasUsed": 2878263
+    },
+    {
+     "purpose": "g0-ens-b register subname g0-test-agent1.g0-test-a9dc21d5.eth roleBitmap=0",
+     "tx": "0x59e3523aec678f54c76099c362d725ae0d3522636fec96eb5c4185eb2cac5ca6",
+     "status": "0x1",
+     "gasUsed": 380254
+    },
+    {
+     "purpose": "g0-ens-b setResolver g0-test-agent1.g0-test-a9dc21d5.eth -> G0ComputedResolver",
+     "tx": "0xb10889548a4be984764c91f388919463a3ec461e9ac147c0a2572e05e1fd60c1",
+     "status": "0x1",
+     "gasUsed": 50257
+    }
+   ],
+   "subname_roleBitmap": 0,
+   "commands": [
+    "script/spike/ens/g0-b-live.sh  (rehearsed first on an anvil fork: G0_DRY=1 G0_RPC=http://127.0.0.1:8546)",
+    "script/spike/ens/g0-b-resolve.sh g0-test-agent1.g0-test-a9dc21d5.eth   (cast call UR resolve(bytes,bytes) with text(bytes32,string) / addr(bytes32))"
+   ],
+   "ur_live_output": [
+    "name g0-test-agent1.g0-test-a9dc21d5.eth node 0x40d8f8c0f3a56c8e74724c59dc2d6b30f1c588119ea5157b54af15152c25ffd4 block 12265266",
+    "findResolver: 0x460e3E6E0c3b1132599A9eE9d781f549ae96746D 0x40d8f8c0f3a56c8e74724c59dc2d6b30f1c588119ea5157b54af15152c25ffd4 0 ",
+    "UR text(warrant) = \"computed;block=12265266;ts=1796331132\" [resolver 0x460e3E6E0c3b1132599A9eE9d781f549ae96746D]",
+    "UR text(description) = \"Warrantine G0 spike: computed at block 12265266, nobody writes it\" [resolver 0x460e3E6E0c3b1132599A9eE9d781f549ae96746D]",
+    "UR addr() = 0x460e3E6E0c3b1132599A9eE9d781f549ae96746D"
+   ],
+   "ur_value_changes_per_block": "text(warrant) read 'computed;block=12265264;ts=1796331108' then 'computed;block=12265265;ts=1796331120' 15 s later: computed, not stored",
+   "ens_app": {
+    "url": "https://sepolia.app.ens.domains/g0-test-agent1.g0-test-a9dc21d5.eth",
+    "viewed_via": "cmux browser, 2026-12-03 ~23:10 EET",
+    "shown": {
+     "About (description)": "Warrantine G0 spike: computed at block 12265273, nobody writes it",
+     "Ethereum address": "0x460e3E6E0c3b1132599A9eE9d781f549ae96746D",
+     "Owner": "0x07F3...8213",
+     "Parent": "g0-test-a9dc21d5.eth",
+     "Expires": "Dec 3, 2027"
+    },
+    "not_shown": "the custom key 'warrant' (the profile lists standard keys only; ?tab=records has no effect in this app; the EXPLORE link could not be followed from the DOM)",
+    "screenshot": "output/g0-ens/app-profile.png (gitignored)"
+   }
+  },
+  "notes": [
+   "UR PASS; app display PASS for standard keys (description, addr) computed live; custom keys (warrant.*) are NOT displayed on the app profile. Spec impact: WarrantResolver should also compute 'description' (a one-line warrant status) so the ENS app shows it; the founding Adversary dissent fallback (records written by an open poke) is NOT needed.",
+   "LibResolution walks registries top-down and uses the deepest resolver; a leaf resolver need not support IExtendedResolver, a parent wildcard resolver must.",
+   "setParent(ETHRegistry, label) on the UserRegistry makes the canonical name; the app shows 'Parent g0-test-a9dc21d5.eth'.",
+   "Live Sepolia gas is ~3x anvil-fork gas for SSTORE-heavy calls (see traps); total for (b) 5409537 gas at 53 wei/gas (negligible ETH). Deployer balance 0.482116684 -> 0.482116551 ETH.",
+   "Throwaway labels burned: g0-test-a9dc21d5 (.eth, 1 y) and g0-test-agent1 under it. warrantine.eth untouched (no subregistry, resolver or label set)."
+  ]
+ },
+ "c": {
+  "result": "PASS",
+  "summary": "On a forge fork of Sepolia (real ENSv2 contracts, throwaway parent g0-test-lock-<block>.eth registered through the real ETHRegistrar), every overrule succeeds before the lock and reverts with the exact EAC error after it; isEmancipated() == true. 19/19 tests.",
+  "evidence": {
+   "file": "script/spike/ens/G0Lock.t.sol",
+   "command": "set -a; . ./.env; set +a; FOUNDRY_SRC=script/spike/ens FOUNDRY_TEST=script/spike/ens FOUNDRY_SCRIPT=script/spike/ens FOUNDRY_OUT=output/g0-ens/out FOUNDRY_CACHE_PATH=output/g0-ens/cache forge test -vv   (vm.createSelectFork(ETH_SEPOLIA_RPC_URL); no live writes)",
+   "forge_output": [
+    "fork block 12265270",
+    "Ran 19 tests for script/spike/ens/G0Lock.t.sol:G0LockTest",
+    "[PASS] test_Fork_ComputedTextResolvesThroughUR() (gas: 122648)",
+    "[PASS] test_Lock_AnyoneCanRenewParent_ButExpiryEndsIt() (gas: 240144)",
+    "[PASS] test_Lock_IsEmancipated() (gas: 121026)",
+    "[PASS] test_Lock_NewAgentStillSpawns_AndIsLocked() (gas: 226892)",
+    "[PASS] test_Lock_RoleRegrant_Reverts() (gas: 146532)",
+    "[PASS] test_Lock_SetResolver_Reverts() (gas: 240551)",
+    "[PASS] test_Lock_SetSubregistry_Reverts() (gas: 139672)",
+    "[PASS] test_Lock_SetText_Reverts() (gas: 125272)",
+    "[PASS] test_Lock_UnregisterReregister_Reverts() (gas: 150064)",
+    "[PASS] test_Lock_Upgrade_Reverts() (gas: 123341)",
+    "[PASS] test_PartialLock_BaseRolesOnly_IsNotEmancipated_AndRegrantWorks() (gas: 65511)",
+    "[PASS] test_PartialLock_OtherHolder_IsNotEmancipated() (gas: 89741)",
+    "[PASS] test_PartialLock_SubregistryOnly_ParentStillOverrules() (gas: 61681)",
+    "[PASS] test_PreLock_RoleRegrant_Succeeds() (gas: 184437)",
+    "[PASS] test_PreLock_SetResolver_Succeeds() (gas: 70752)",
+    "[PASS] test_PreLock_SetSubregistry_Succeeds() (gas: 85412)",
+    "[PASS] test_PreLock_SetText_Succeeds() (gas: 118730)",
+    "[PASS] test_PreLock_UnregisterReregister_Succeeds() (gas: 121758)",
+    "[PASS] test_PreLock_Upgrade_Succeeds() (gas: 44322)",
+    "Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 4.18s (2.58s CPU time)",
+    "Ran 1 test suite in 4.19s (4.18s CPU time): 19 tests passed, 0 failed, 0 skipped (19 total tests)"
+   ],
+   "lock_recipe": {
+    "UserRegistry (our agent-name registry)": "revokeRootRoles(SET_PARENT|UNREGISTER|SET_SUBREGISTRY|SET_RESOLVER|UPGRADE and each <<128 admin, deployer); KEEP REGISTRAR, RENEW (+admins) so new agents spawn and expiry can be extended. Result: isEmancipated() == true; roles(0, deployer) == REGISTRAR|RENEW|their admins.",
+    "ETHRegistry, parent token (warrantine.eth)": "revokeRoles(parentLabelhash, SET_SUBREGISTRY|SET_SUBREGISTRY_ADMIN|SET_RESOLVER|SET_RESOLVER_ADMIN, deployer); getAssigneeCount(...) == 0. ETHRegistrar grants exactly SET_SUBREGISTRY(+ADMIN), SET_RESOLVER(+ADMIN), CAN_TRANSFER_ADMIN on registration; UNREGISTER is never ours on .eth.",
+    "PermissionedResolver (if any static-key store is kept)": "revokeRootRoles(SET_TEXT|SET_TEXT_ADMIN|UPGRADE|UPGRADE_ADMIN, deployer); no isEmancipated() exists there, so show getAssigneeCount(0, bits) == 0."
+   },
+   "cells": {
+    "setText": "pre PASS (PermissionedResolver.setText then resolve() reads it); post REVERT EACUnauthorizedAccountRoles(resource('warrant'), ROLE_SET_TEXT, deployer)",
+    "setResolver": "pre PASS agent+parent level; post REVERT EACUnauthorizedAccountRoles at both; UR still returns the computed value",
+    "setSubregistry": "pre PASS agent+parent level; post REVERT EACUnauthorizedAccountRoles at both",
+    "unregister/re-register": "pre PASS (unregister, then register to another owner/resolver); post unregister REVERT EACUnauthorizedAccountRoles(..., ROLE_UNREGISTER), register REVERT LabelAlreadyRegistered",
+    "role re-grant": "pre PASS (grant to another account on all three contracts); post REVERT EACCannotGrantRoles for base role, admin role, parent token, PermissionedResolver, and the agent token",
+    "upgrade (extra)": "pre PASS upgradeToAndCall(same impl) on UserRegistry and PermissionedResolver; post REVERT EACUnauthorizedAccountRoles(0, ROLE_UPGRADE)",
+    "new agent still spawns (D7)": "post-lock register(g0-test-agent2, roleBitmap 0) PASS; its setResolver REVERTS",
+    "negative controls on the lock": "base roles only -> isEmancipated() false and the admin role re-grants; another holder (granted pre-lock) -> isEmancipated() false and that holder still overrules; UserRegistry locked but parent token not -> isEmancipated() true YET ETHRegistry.setSubregistry swaps the whole agent registry",
+    "expiry": "a stranger renews the parent through ETHRegistrar.renew (open to any payer) -> expiry +365 d; at expiry getSubregistry returns 0 (lock ends)"
+   }
+  },
+  "notes": [
+   "SPEC IMPACT (\u00a72 LOCK, D7): 'revoke our registry-wide roles and their admin roles on warrantine.eth' is NOT sufficient as worded if read as the UserRegistry only. UserRegistry.isEmancipated() says nothing about the parent token: the owner keeps ETHRegistry.setSubregistry(warrantine) and can replace the entire agent registry (test_PartialLock_SubregistryOnly_ParentStillOverrules). The lock must ALSO revoke SET_SUBREGISTRY(+ADMIN) and SET_RESOLVER(+ADMIN) on the warrantine.eth token in the .eth registry, and the page must show both checks (UserRegistry.isEmancipated() and the parent token's assignee count == 0).",
+   "Revoking SET_RESOLVER on the parent token freezes warrantine.eth's own resolver forever (until expiry); only SET_SUBREGISTRY is strictly needed for X2 if every agent label has a leaf resolver. Owner decision.",
+   "CAN_TRANSFER_ADMIN on the parent token is kept in this recipe: a transfer moves only the (now empty) roles. Owner may revoke it too (name becomes non-transferable).",
+   "Every holder must be revoked: the lock is per-account; isEmancipated() counts all root holders (max 15 per role).",
+   "PermissionedResolver text roles are per KEY across all names (resource = keccak(key)), not per name; it has no direct text() getter (ENSIP-10 resolve() only). Prefer agent names served only by WarrantResolver (no setter) so setText has nothing to lock.",
+   "revokeRoles on a token resource regenerates the ERC1155 tokenId (burn+mint, TokenRegenerated); readers must not cache the tokenId.",
+   "Claim wording holds: 'until <expiry>'; anyone can extend expiry via ETHRegistrar.renew, nobody can shorten it (CannotReduceExpiry). UR proxy admin and root/.eth governance stay outside (unchanged from DEPENDENCIES.md).",
+   "Fork tests used the latest Sepolia block at run time (block in forge_output line 1); setUp registers a fresh parent each run."
+  ]
+ },
+ "ensip25": {
+  "result": "PASS",
+  "keys": {
+   "sepolia_11155111": "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][<agentId>]",
+   "hedera_testnet_296": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][<agentId>]"
+  },
+  "evidence": {
+   "encoding": "ERC-7930 v1: Version 0x0001 | ChainType 0x0000 (eip155) | ChainReferenceLength | ChainReference (chainId big-endian, minimal bytes, no leading zeros) | AddressLength 0x14 | 20-byte address; lowercase hex with 0x (ERC-7930 'RECOMMENDED ... lower case'; ENSIP-25 example is lowercase).",
+   "sepolia_breakdown": "0001 0000 03 aa36a7 14 8004a818bfb912233c491871b3d84c89a494bd9e  (11155111 = 0xaa36a7, 3 bytes; matches spec \u00a73.4 exactly)",
+   "hedera_breakdown": "0001 0000 02 0128 14 8004a818bfb912233c491871b3d84c89a494bd9e  (296 = 0x0128, 2 bytes)",
+   "self_check": "the same encoder reproduces ENSIP-25's mainnet example 0x000100000101148004a169fb4a3325136eb29fa0ceb6d2e539a432 and ERC-7930 Example 1 0x00010000010114d8da6bf26964af9d7eed9e03e53415d37aa96045",
+   "registry_live": "0x8004A818BFB912233c491871b3d84c89A494BD9e getVersion()='2.0.0', name()='AgentIdentity' on chainId 11155111 and on 296 (testnet.hashio.io), cast call 2026-12-03",
+   "sources": [
+    "ENSIP-25: https://raw.githubusercontent.com/ensdomains/ensips/master/ensips/25.md (last commit 6fd7c35ded068c6c8b1a2b2fe2d40476b635e718, 2026-02-18; draft)",
+    "ERC-7930: https://raw.githubusercontent.com/ethereum/ERCs/master/ERCS/erc-7930.md (last commit 65c3f420f55700ea27cead8cd7682e6f82a66dcf, 2026-05-24; status Review)",
+    "CAIP-350 eip155 profile: https://raw.githubusercontent.com/ChainAgnostic/namespaces/main/eip155/caip350.md (last commit c70f619fda9c92009c5474391081ea3911773367, 2026-05-19; 'big-endian unsigned integer of the minimum necessary amount of bytes'; example Sepolia 0xaa36a7)"
+   ]
+  },
+  "notes": [
+   "The ERC-8004 IdentityRegistry has the SAME address on Sepolia and 296, so the chain reference is the only difference between the two keys; a client that ignores the chain would conflate them.",
+   "Hedera has a CASA 'hedera' namespace (caip2/caip10/caip19) but NO caip350 profile (404), so eip155:296 (ChainType 0x0000) is the only defined ERC-7930 encoding for the 296 registry. Record this choice; it may change if a hedera CAIP-350 profile appears.",
+   "ENSIP-25 leaves the agentId encoding and hex case unspecified; use decimal agentId and lowercase hex, as in its example.",
+   "Per spec \u00a73.4 the ENS name does not compute Hedera warrants; if the 296 key is served, it is a pointer 'linked by its owner', not computed from 296 state."
+  ]
+ },
+ "traps": [
+  "flock(1) is not installed on macOS (no util-linux). Used script/spike/ens/flock.py (fcntl.flock(2) on output/deployer.lock), which takes the same kernel lock as util-linux flock; other agents must use a flock(2)-based wrapper too, or the lock is not shared.",
+  "Anvil-fork gas is NOT Sepolia gas: live/anvil = commit 127458/45438, register 678940/221056, deployProxy 903058/201930, setSubregistry 139600/57580, setParent 251707/80867, register subname 380254/120794. Budget live gas from a live estimate, never from a fork.",
+  "UserRegistry.isEmancipated() does not cover the parent: the .eth token's SET_SUBREGISTRY lets the owner swap the whole agent registry. Lock both.",
+  "Revoking base roles without their admin roles is not a lock: the admin re-grants, and isEmancipated() stays false.",
+  "forge makeAddr(\"alice\") = 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6 has EIP-7702 delegated code on Sepolia: ERC1155 mints to it call onERC1155Received and revert. Use unique labels in fork tests.",
+  "PermissionedResolver: no direct text(bytes32,string) (call resolve()); ROLE_SET_TEXT is scoped per key across every name, never per name.",
+  "ENS Sepolia app shows standard keys (description, addresses) from a computed resolver, but not custom keys like warrant.*.",
+  "revokeRoles/grantRoles on a name regenerate its ERC1155 tokenId.",
+  "cast send --create needs all options (--private-key/--rpc-url/--json) BEFORE --create."
+ ]
+}
