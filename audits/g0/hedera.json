@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "chain": "hedera-testnet (296)",
+    "rpc": "https://testnet.hashio.io/api (relay 0.82.x)",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "run_utc": "2026-12-03T20:40Z..21:30Z (consensus ~1796330479..1796332000)",
+    "ops_account": "0x9A74C800df622E47F5f6b57d2BddE785bd33DE8c (0.0.11691724, ECDSA)",
+    "spend_hbar": "16.55 net (875.8909 -> 859.3454); clocks drained back, clock C holds 0",
+    "spike_code": "script/spike/hedera/G0Clock.sol (built with FOUNDRY_OUT=output/g0-hedera/out)",
+    "tx_log": "audits/runs.json (chain=hedera-testnet, purpose prefix 'G0 ')"
+  },
+  "pyth": {
+    "result": "FAIL",
+    "evidence": {
+      "feed_id_hbar_usd": "0x3728e591097635310e6341af53db8b7ee42da9b3a8d918f9463ce9cca886dfbd (Hermes /v2/price_feeds?query=HBAR -> Crypto.HBAR/USD)",
+      "hermes_updates": "HTTP 401 'unauthorized' on hermes.pyth.network and hermes-beta.pyth.network /v2/updates/price/latest and /v2/updates/price/<ts>; Pyth docs: 'Pyth Core upgrade completed on August 26, 2026. Hermes now requires an API Key' (Pyth Terminal; free trial, then paid)",
+      "contract_296": "0xA2aa501b19aff244D90cc15a4Cf739D2725B5729 version() = 1.4.3 (Sepolia and mainnet Pyth = 1.4.6); wormhole() 0xb27e5ca2...9933 guardian set index 7, chainId 50048",
+      "pyth_docs_status": "docs.pyth.network/pro/no-longer-supported lists 'Hedera Testnet | 0xA2aa...5B5729' and Hedera Mainnet: Pyth Core contracts not upgraded on 2026-08-26, addresses kept for reference only",
+      "fresh_payload_test": "a post-upgrade update payload taken from Sepolia tx 0x93d2d23c6265ff4981cf73d29921674dd4bde84d9174b4dd138682b20d5b7fa8 (status 1 on Sepolia; 5 updates; VAA guardian set 1, 3 sigs, Sepolia Pyth wormhole chainId 50029) -> eth_call updatePriceFeeds on 296 reverts 0x2acbe915 InvalidWormholeVaa(), any value",
+      "history_296": "mirror: last successful updatePriceFeeds on 296 = 2026-07-26 (0xf92034ec...); first post-upgrade attempt 2026-09-24 0xe03fe421... reverted 0x2acbe915",
+      "stored_hbar_usd_296": "getPriceUnsafe = (8055012, conf 5531, expo -8, publishTime 1787525955 = 2026-08-23) -> $0.08055, stale ~3.5 months",
+      "fee_unit": "getUpdateFee(bytes[]) returns 1 per update in TINYBARS (raw 2 for a 2-update payload, 5 for a 5-update payload; singleUpdateFeeInWei()=1). The 2026-07-26 payload simulated via eth_call: value 1e10 weibar (=1 tinybar) -> InsufficientFee 0x025dbdd4; value 2e10 weibar (=2 tinybar) -> success (signature-valid but old). On-chain history agrees: tx 0x2dac6d2a... amount 1 tinybar reverted InsufficientFee, 0xf92034ec... amount 2 tinybar succeeded. JSON-RPC value must be fee*1e10 weibar; inside a contract msg.value = fee tinybars.",
+      "gas_historical_push": "219,546 gas for a 2-update push (2026-07-26 mirror) ~= 0.37 HBAR at 169 tinybar/gas"
+    },
+    "notes": "No live push was attempted: no current payload can verify on 296 (InvalidWormholeVaa), and an API key is an owner escalation anyway. The spec's OracleSwap (Pyth <=10 s) and fund.trade(..., pythUpdate) cannot be built on Pyth on 296. Checked alternative (read-only): Chainlink HBAR/USD proxy 0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a on 296 (address from hedera-dev/hedera-example-chainlink-price-feeds README), description 'HBAR / USD', 8 decimals, latestRoundData answer 4992988 ($0.04993) updatedAt 1796331893 (79 s old at read); 41 rounds sampled over 41 h: mean gap ~926 s (~15 min), groups of 4 gaps up to ~3458 s each (=> ~1 h heartbeat, INF), deviation-triggered rounds 30 s apart seen. Push model, no fee, no API key, readable on an anvil fork. A 10 s maxPriceAge is impossible with it."
+  },
+  "deploy": {
+    "result": "PASS",
+    "evidence": {
+      "toolchain": "solc 0.8.26+commit.8a97fa7a, evmVersion cancun, viaIR true; runtime contains MCOPY (1) and PUSH0 (33) and executed fine (MCOPY path in _schedule ran in every kick/tick)",
+      "sizes": "G0Clock runtime 2,197 B, initcode 2,393 B",
+      "deploy_A": "0x33470893ea1526fb2779621bf0f184d3ef893be0b25be3f547addc5bffe07227 -> 0xa6Ab0E884f476eDaE9069c0206187b037a9D490E (0.0.11718902), gasUsed 528,450 at effectiveGasPrice 1.69e12 weibar (169 tinybar/gas) = 0.8930805 HBAR (EOA delta 8.8930805 incl. 8 HBAR payable value)",
+      "deploy_B": "0x1b35e56f36c25547a1f350b58f6c74add78ef379c9cc561eb16945ddab6c533c -> 0x82e29a65FD23ef2929bB40DC22172A5c0f57FbAe (0.0.11718931), same gas",
+      "deploy_C": "0x04c2c25ff70acb2aea1f720b09dd8aa0f5fcf4142a0ed91a81603bd6991640e9 -> 0x0AE11A63F3520Fc735E7b9791CA56EF43b41Ae56 (0.0.11719010)",
+      "billing": "charged gas used, not gas limit (limit 1.5M, used 528,450)"
+    },
+    "notes": "forge create without --gas-limit fails on Hashio: eth_estimateGas for a creation returns 'to field must not be empty' -> always pass --gas-limit for creates. eth_gasPrice reported 1.77e12 but receipts show 1.69e12. Initcode 24 KB limit not stressed (2.4 KB); a payable constructor with value works."
+  },
+  "hss": {
+    "result": "PASS",
+    "evidence": {
+      "signature": "scheduleCall(address,uint256,uint256,uint64,bytes) returns (int64,address); hasScheduleCapacity(uint256,uint256) view returns (bool) (docs.hedera.com HSS page + hedera-dev rebalancer tutorial); called via low-level call/staticcall to 0x16b",
+      "clock_B_live_loop": "kick 0x78c243d6e05f02c4162a95a20f347271b7ad438649988401783f8da76a74fe07 (expiry 1796331577, capacity true, rc 22, schedule 0.0.11718935) then FIRED 3x with no external call: tick1 0x5bfccca1f61ede285c6e047176c7c09caf6d11020391e8b841b2a88315f0773a @1796331577.0396, tick2 0xd470c1192348ecd04ef2a36334515a7da7d05cbdbc8fe3629ea86b382738cf89 @1796331650.0534, tick3 0x12e284bc5c26c216fde374e30c1f865f4ad0ad89d4d7930ee4e10f194266b4ac @1796331724.0995 (Stopped at MAX_TICKS=3); each reschedule rc 22, capacity true",
+      "who_pays": "mirror /transactions ledger for 0.0.11718931: tick1 CONTRACTCALL scheduled=true fee 249,560,779 tinybar, tick2 251,049,652, tick3 (no reschedule) 5,994,200 - all debited from the CONTRACT (transfers: contract -fee, 0.0.802 +fee). Kick fee 254,831,551 (1,507,879 gas) debited from the EOA that sent it. Contract balance 1,000,000,000 -> 493,395,369 = sum of the three fees exactly.",
+      "fee_per_tick": "~2.50 HBAR per self-rescheduling tick (~1.48M gas x 169 tinybar); scheduleCall itself ~1.45M gas (~2.45 HBAR), independent of the scheduled gasLimit (kick gas 1,507,879 with gasLimit 500k and with 2M); a tick that does not reschedule costs 0.06 HBAR (35.5k gas). Schedule creation is paid inside the calling tx's gas, not as a separate debit (balance before/after scheduleCall unchanged in-tx).",
+      "gas_limit_needed": ">= ~1.5M for a bare tick that reschedules; 2,000,000 worked. clock A with gasLimit 500k: scheduled tick -> INSUFFICIENT_GAS, full limit charged to contract (84,500,000 tinybar = 500k x 169), no event, ticks stayed 0, loop dead (mirror tx 0.0.7314364-1796331386-342450416 @1796331465.0795)",
+      "low_balance": "clock C (balance 0): kick still returned rc 22 (schedule 0.0.11719015 created); at expiry CONTRACTCALL INSUFFICIENT_PAYER_BALANCE, fee 0, no transfers, loop stops silently (mirror tx 0.0.7314364-1796331791-193567319 @1796331858.0195)",
+      "timing": "executes at consensus expiry + 0.02..0.10 s (A .079, B .040/.053/.100, C .019); block.timestamp INSIDE the scheduled call = expiry - 1..2 s (1796331575 vs expiry 1796331577; 1649 vs 1650; 1723 vs 1724); fire-to-fire 73.0 s and 74.0 s for INTERVAL 75 (drift -1..-2 s/tick because next = block.timestamp + INTERVAL)",
+      "caller_context": "in the scheduled call msg.sender == tx.origin == the scheduling contract (0x82e29a65...)",
+      "balance_inside_scheduled_call": "the payer contract's address(this).balance at tick start is already reduced by gasLimit x gasPrice (10 HBAR -> 6.62 at tick1 start = 2M x 169 prepaid), unused gas refunded afterwards",
+      "schedule_entity": "mirror /schedules: creator = tx sender account, payer_account_id = the contract, admin_key = the contract's contractID key, wait_for_expiry true"
+    },
+    "notes": "All three clocks are stopped (B reached MAX_TICKS; A died of INSUFFICIENT_GAS; C has 0 HBAR and its only schedule failed) and A/B were drained to ops. FundClock as specced (separate contract, pays its own HSS fees) is confirmed, but the fee is ~25x the HAPI ScheduleCreate estimate: 2.5 HBAR (~$0.125) per tick. Not tested: deleteSchedule, a schedule whose callee reverts, capacity at a congested second."
+  },
+  "native_hbar": {
+    "result": "PASS",
+    "evidence": {
+      "a_units": "probe() with cast --value 1ether (1e18 weibar over JSON-RPC) -> event msg.value = 100,000,000 (1e8 tinybar), balance 815,500,000; Solidity literal '1 ether' = 1e18 (i.e. 1e10 HBAR). cast balance shows 18 dp (8755000000000000000). tx 0x64602bf351017a52e09b67ebb74e628f93fe8194731ce551852436f37e2d4c97",
+      "b_contract_to_contract": "A.forward(B, 50,000,000) -> B.receive() ran: Received(from=A, value=50,000,000, balance 543,395,369, viaReceive=true); call ok. tx 0x0425f32da44dfdf24784583d0b4f9f3e40323d79b6c90ba932448626b1646de9. Contract->EOA call{value} also works (drains 0xf6910f6c..., 0xda8a8432...).",
+      "c_eoa_eth_tx": "EOA EthereumTransaction with value 1 HBAR and EMPTY calldata to A -> receive() DID run (Received viaReceive=true, 22,940 gas). tx 0xd44dcedda7c553fd38b46dedfd53b69e5882befd83f63e3cba656b65435400aa",
+      "c_hapi_cryptotransfer": "HAPI CryptoTransfer 0.1 HBAR (SDK @hiero-ledger/sdk) 0.0.11691724 -> contract 0.0.11718902: SUCCESS, balance +10,000,000 tinybar, NO contract result and NO log (receive() not run). txId 0.0.11691724@1796331870.724906247 @1796331879.2595, fee 202,473 tinybar"
+    },
+    "notes": "hedera.md's quirk is about HAPI CryptoTransfer only; EVM transactions run receive(). Consequence: anyone can raise a contract's HBAR balance without executing code, so WarrantFund/OracleSwap must keep internal HBAR counters and treat address(this).balance only as an upper bound (I-SOLV is >=, so donations are harmless; never derive NAV or inventory from the raw balance)."
+  },
+  "erc8004_296": {
+    "result": "PASS",
+    "evidence": {
+      "identity": "0x8004A818BFB912233c491871b3d84c89A494BD9e getVersion 2.0.0 on both; EIP-1967 impl slot 0x360894a1...2bbc -> 0x7274e874ca62410a93bd8bf61c69d8045e399c02 on BOTH 296 and Sepolia; impl code keccak 0xa5f9624ea85e45b3f4b8558581f03bfb3e6cefab278d7bf0500ec9bd065dc16f identical",
+      "validation": "0x8004Cb1BF31DAf7788923b405b754f57acEB4272 getVersion 2.0.0; impl 0xdb31f5d9167f8ebc8b30fbbf814c4d297c2d7f99 on both; impl code keccak 0x14ffccec8b46c9175bb80327a5471b0333596aed02e2ff500d772bd505a303c6 identical; getIdentityRegistry() on 296 = 0x8004A818...",
+      "reputation": "0x8004B663056A597Dffe9eCcC1965A193B7388713 impl 0x16e0fa7f7c56b9a767e34b192b51f921be31da34 on both, code keccak 0x38602de9... identical",
+      "proxy": "proxy code keccak 0xd0e45b1d89fa9b6cc7e97c1f155d64180e5c232aaccf9900ef9d4fd738c02b41 identical on both chains for all three",
+      "owner": "owner() = 0x547289319C3e6aedB179C0b8e8aF0B5ACd062603 on both chains (upgradeable by that key on both)"
+    },
+    "notes": "Byte-identical implementations, so the Sepolia traps (operator-only validationRequest, requestHash squatting, response overwrite) carry over unchanged. Read-only; no writes on live 296."
+  },
+  "anvil_fork": {
+    "result": "PASS",
+    "evidence": {
+      "fork": "anvil --fork-url https://testnet.hashio.io/api --port 8547 started; chainId 296; fork block 43893032",
+      "pyth_on_fork": "getPriceUnsafe(HBAR/USD) = (8055012, 5531, -8, 1787525955), version 1.4.3 - same as live",
+      "erc8004_on_fork": "Identity and Validation getVersion = 2.0.0; eth_getStorageAt of the EIP-1967 slot works through the fork; a WRITE works on the fork: Identity.register(string) from an anvil key -> status 1, 132,596 gas, 4 logs",
+      "getProof": "eth_getProof unsupported: Hashio returns -32601 'Unsupported JSON-RPC method' (directly and via the fork)",
+      "system_contracts": "0x16b and 0x167 have code 0xfe via Hashio; on the fork hasScheduleCapacity and scheduleCall revert 'EVM error InvalidFEOpcode'"
+    },
+    "notes": "anvil killed after the probe. §9.2 split holds: a 296 fork is usable for 8004 (and Chainlink, which is a plain contract); HSS 0x16b (and HTS 0x167) must be vm.etch-mocked on the fork, real behaviour proven only by labelled live runs. No storage proofs on 296."
+  },
+  "traps": [
+    "PYTH-DEAD-296: Pyth on Hedera testnet/mainnet (0xA2aa...5729, v1.4.3) was not upgraded at the 2026-08-26 Pyth Core upgrade and is on Pyth's 'no longer supported' list; current payloads revert InvalidWormholeVaa() 0x2acbe915. Stored HBAR/USD is from 2026-08-23.",
+    "HERMES-KEY: Hermes (hermes.pyth.network, hermes-beta) answers 401 to /v2/updates/* without an API key since 2026-08-26; only /v2/price_feeds metadata is open.",
+    "PYTH-FEE-UNIT (historical): getUpdateFee returns TINYBARS (1 per update); JSON-RPC tx value must be fee*1e10 weibar; sending value=fee (wei) pays 0 tinybar -> InsufficientFee.",
+    "HASHIO-CREATE-ESTIMATE: eth_estimateGas for contract creation fails ('to field must not be empty'); pass --gas-limit to forge create / broadcast scripts.",
+    "HSS-COST: one scheduleCall costs ~1.45M gas (~2.45 HBAR at 169 tinybar/gas), independent of the scheduled call's gasLimit; a self-rescheduling tick costs ~2.5 HBAR, paid by the contract.",
+    "HSS-GASLIMIT: the scheduled gasLimit must cover the reschedule (>= ~1.5M + the work). Too low -> INSUFFICIENT_GAS, the whole limit is charged to the payer contract, no event, the loop dies silently.",
+    "HSS-PREPAY: the payer must hold gasLimit x gasPrice at execution (2M -> 3.38 HBAR) or it fails INSUFFICIENT_PAYER_BALANCE (fee 0, silent stop). scheduleCall itself still returns rc 22 with a 0 balance, so rc 22 does not mean it will run.",
+    "HSS-BALANCE-INSIDE: inside its own scheduled call, the payer contract's address(this).balance is already reduced by the gasLimit x gasPrice prepay; never run a solvency check on the payer contract inside its scheduled call (keep FundClock separate from WarrantFund).",
+    "HSS-TIMESTAMP: block.timestamp inside a scheduled call is 1-2 s BEFORE the expiry second (execution consensus is expiry+0.02..0.10 s). A guard like require(block.timestamp >= nextCheck) would revert the scheduled call; scheduling next = block.timestamp + I drifts -1..-2 s per tick.",
+    "HSS-CONTEXT: in the scheduled call msg.sender == tx.origin == the scheduling contract (usable as the 'only the clock itself reschedules' guard).",
+    "HSS-PARALLEL-CHAINS: if tick() is open to anyone and always reschedules, every outside call starts an extra perpetual chain billed to the clock (~2.5 HBAR per interval each); the attacker pays only one scheduleCall. Reschedule only when msg.sender == address(this), or when the clock is overdue (no live schedule).",
+    "HSS-TXID: a scheduled execution's transaction_id carries the relay operator prefix (0.0.7314364) inherited from the schedule-creating tx; the fee is debited from the contract - read payer from transfers, not the tx id.",
+    "HBAR-RECEIVE: HAPI CryptoTransfer to a contract credits HBAR without running receive() (no log, no result); an EVM tx with empty calldata does run receive(). Balances can grow without code: keep internal counters.",
+    "HBAR-UNITS: msg.value/address(this).balance are tinybars (8 dp); JSON-RPC/cast show 18 dp; Solidity '1 ether' literal = 1e18 tinybars = 1e10 HBAR.",
+    "GAS-PRICE: eth_gasPrice 1.77e12 but effective 1.69e12 weibar/gas (169 tinybar); successful txs pay gas used, failed-out-of-gas scheduled calls pay the full limit.",
+    "NO-GETPROOF: Hashio does not support eth_getProof; anvil forks of 296 work for eth_call/eth_getStorageAt and writes; 0x167/0x16b are 0xfe stubs (InvalidFEOpcode) on a fork."
+  ],
+  "parameter_inputs": {
+    "hss_fee_per_tick_hbar": "2.50-2.51 per self-rescheduling tick (measured 2.4956, 2.5105; ~1.48M gas x 169 tinybar) + the checkpoint's own gas (0.169 HBAR per 100k gas); 0.06 for a tick that does not reschedule; ~$0.125/tick at $0.050/HBAR",
+    "tick_gas_limit": "bare tick that reschedules ~1.48M used; candidate gasLimit = 1.6M + checkpoint gas (<= 15M cap); clock must hold >= gasLimit x 169 tinybar at each execution",
+    "check_interval_candidate": "90 min. Budget 150 HBAR / 60 h: bare clock 2.5 HBAR/tick -> >= 60 min (60 ticks = 150 HBAR, zero margin); with a ~300k-gas 3-agent checkpoint (~0.5 HBAR) ~3.0 HBAR/tick -> 50 ticks -> >= 72 min; 90 min = 40 ticks ~120 HBAR with margin. The spec's 10-15 min candidate would cost 600-900 HBAR for 60 h.",
+    "pyth_fee_per_push": "1 tinybar per price update (getUpdateFee unit = tinybars; 1e10 weibar over JSON-RPC) + ~220k gas (~0.37 HBAR) per 2-update push (historical); moot: no current payload verifies on 296",
+    "stale_after_candidate": "Pyth: n/a (cannot be pushed). If the Chainlink HBAR/USD feed replaces it: STALE_AFTER = 4500 s (inferred ~3600 s heartbeat + 25%); with CHECK_INTERVAL 90 min, N_STALE = 1 consecutive stale checkpoint is already > 1 heartbeat. maxPriceAge 10 s is not achievable with any feed found on 296.",
+    "hbar_usd_now": "$0.04993 (Chainlink HBAR/USD on 296, answer 4992988 / 1e8, updatedAt 1796331893); Hedera network exchange rate 150505 cents / 30000 HBAR = $0.05017 (mirror /network/exchangerate @1796328061); Pyth 296 stored $0.08055 is 3.5 months stale",
+    "hbar_per_usd": "~20.0 HBAR per $1"
+  }
+}

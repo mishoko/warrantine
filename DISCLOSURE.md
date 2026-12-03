@@ -22,6 +22,6 @@ Everything else: the shared licence rule (`WarrantCore`), the Ethereum registry,
 
 ## Pieces we operate (disclosed, not hidden)
 - The relayer that mirrors the mainnet Uniswap v4 ETH/USDC price into the Sepolia reference pool.
-- The liquidity of the Hedera swap venue, and a process that keeps the Pyth price on Hedera testnet fresh (anyone can push a price).
+- The liquidity of the Hedera swap venue. Its price comes from Chainlink's HBAR/USD feed, which updates on its own schedule; the venue's fixed spread covers that update lag.
 - All capital is test capital we provide.
 - The agents run on the author's Claude subscription.

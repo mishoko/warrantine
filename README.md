@@ -38,10 +38,10 @@ A licence is only as good as the thing that measures the agent. Warrantine runs 
 | | **Ethereum** (Sepolia) | **Hedera** (testnet) |
 |---|---|---|
 | What the agent does | Provides Uniswap v4 liquidity on ETH/USDC | Trades HBAR/USD within a mandate |
-| Who measures it | **Touchstone**, a Uniswap v4 hook that charges bad execution to the agent's bond | **The fund contract**, which values the agent at Pyth prices |
+| Who measures it | **Touchstone**, a Uniswap v4 hook that charges bad execution to the agent's bond | **The fund contract**, which values the agent at Chainlink prices |
 | What breaks the licence | Too much bond burned, too long out of range, or the vault leaving normal mode | Losses past its mandate floor, or a missed heartbeat |
 | Who keeps watch | Anyone can trigger a check; we run a watcher | **The contract schedules its own checks**, with no keeper |
-| Where the price comes from | Mainnet Uniswap v4, mirrored to testnet by our relayer | Pyth's HBAR/USD feed |
+| Where the price comes from | Mainnet Uniswap v4, mirrored to testnet by our relayer | Chainlink's HBAR/USD feed |
 
 Every agent, on either network, has an **ENS name** under `warrantine.eth` and an **ERC-8004 identity**. On the dashboard, every agent is one card, whichever network it lives on.
 
@@ -63,7 +63,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 **2. An agent that breaks its mandate.** `heron` manages 50 test dollars on Hedera with a mandate of "lose no more than 5% from the peak" (example values). It buys HBAR, and HBAR falls 7%. Here is what follows, with no keeper involved:
 
 ```
- HBAR −7% (Pyth) ─► the fund's own scheduled check runs
+ HBAR −7% (Chainlink) ─► the fund's own scheduled check runs
                      └─► heron is 7% below its peak: breach recorded
                           └─► quarantine ─► heron's capital returns to the fund
                                         └─► ERC-8004 shows heron's validation as 0
@@ -117,7 +117,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 
 ### Hedera: a licence that watches itself
 ```
- Pyth HBAR/USD ──► swap venue (fills at the Pyth price)
+ Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price)
                         ▲
  Claude agents ×3 ──────┘ trade within their mandates
                         │
@@ -152,7 +152,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 **Hedera (testnet)**
 | Piece | What it does | Why it exists |
 |---|---|---|
-| **Swap venue** | Swaps test dollars for testnet HBAR at the Pyth HBAR/USD price | A venue where the price comes from Pyth, not from us |
+| **Swap venue** | Swaps test dollars for testnet HBAR at the Chainlink HBAR/USD price | A venue where the price comes from Chainlink, not from us or the agent |
 | **Fund + scheduled checks** | Holds the capital, gives it only to licensed agents, and checks every agent on its own schedule through the Hedera Schedule Service | A licence that keeps watch even when nobody else does |
 | **Allocator agent** | A Claude agent, its prompt fixed in advance, that splits new capital among licensed agents. The contract refuses anything else | Capital decisions by an agent, within limits set by the rule |
 | **Curator agents ×3** | Claude agents trading within their mandates | The agents being licensed |
@@ -186,7 +186,7 @@ Once it's running:
 
 - **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
 - **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
-- **Two pieces are ours, and we disclose them.** The relayer that mirrors the mainnet price to Sepolia, and the liquidity of the Hedera swap venue (whose prices come from Pyth).
+- **Two pieces are ours, and we disclose them.** The relayer that mirrors the mainnet price to Sepolia, and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
 - **Observed time only.** Ethereum measurements count time someone actually checked. On Hedera, the scheduled checks run while the contract's fee balance lasts, and anyone can run a check at any time.
 - **The agents' stated reasons are logs,** not proof of how a model reasoned.
 - **The ERC-8004 registries** are upgradeable by their maintainers.
@@ -194,7 +194,7 @@ Once it's running:
 ## Built on
 
 - **Touchstone:** (used a as a feed) an existing Uniswap v4 hook vault, used unmodified as a pinned library.
-- **Uniswap v4**, **ENS**, **ERC-8004**, **Hedera Schedule Service** and **Pyth**.
+- **Uniswap v4**, **ENS**, **ERC-8004**, **Hedera Schedule Service** and **Chainlink**.
 - **Claude**, which runs the agents.
 
 ## Licence
