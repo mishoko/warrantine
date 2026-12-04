@@ -24,7 +24,7 @@ contract HederaInvariantTest is HederaBase {
         for (uint256 i; i < 3; ++i) {
             (owner0[i], wallet0[i]) = (IDENTITY.ownerOf(ids[i]), IDENTITY.getAgentWallet(ids[i]));
             rhs[i] = _bindOpen(i);
-            _fundBook(i, 10e6); // the real checkpoint (GF)
+            _fundBook(i, 4e6); // the real checkpoint (GF); below the cap, so step 6 has room
         }
         h = new HederaHandler(fund, FEED, OPS, ALLOCATOR, ids, CURATOR, rhs);
         bytes4[] memory sel = new bytes4[](16);
@@ -87,7 +87,11 @@ contract HederaInvariantTest is HederaBase {
         catch {
             fail("requestExit(1e18) reverted");
         }
-        // the settlement: a full exit at the next checkpoint, then OPS receives every unit of the bucket
+        // the settlement: a full exit at the next checkpoint, then OPS receives every unit of the bucket. Weights go to
+        // 0 first: a deposit pending at this checkpoint moves to idle AFTER the exit (§2 step 0) and step 6 would
+        // allocate it, so "every book empty" is checked with nothing to allocate
+        vm.prank(ALLOCATOR);
+        fund.setWeights(new uint16[](3));
         vm.prank(OPS);
         fund.requestExit(1e18);
         try fund.checkpoint() {}
