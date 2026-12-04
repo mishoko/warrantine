@@ -66,6 +66,25 @@ def clauses(cond):
     return n
 
 
+def asm_clauses(cond):
+    """The operands of an assembly condition: `and(a, b)` and `or(a, b)` split (recursively) into their operands;
+    anything else is one clause (g1-evidence r2 e-m6)."""
+    c = ' '.join(cond.split())
+    m = re.match(r'(and|or)\s*\(', c)
+    if m:
+        op = m.end() - 1
+        if _balanced(c, op) == len(c):
+            inner, args, depth, start = c[op + 1:-1], [], 0, 0
+            for k, ch in enumerate(inner):
+                depth += {'(': 1, ')': -1}.get(ch, 0)
+                if ch == ',' and depth == 0:
+                    args.append(inner[start:k])
+                    start = k + 1
+            args.append(inner[start:])
+            return [x for a in args for x in asm_clauses(a)]
+    return [c]
+
+
 def _mask(text):
     """The source with comments and string literals blanked (same length, newlines kept), so positions and line
     numbers stay the same."""
@@ -124,7 +143,7 @@ def guards(text):
         close = _balanced(code, op)
         if close == -1:
             out.append((line_of(m.start()), ' '.join(code[m.start():m.start() + 90].split()), None,
-                        line_of(m.start()), '', kind))
+                        line_of(m.start()), '', kind, m.start()))
             continue
         cond = code[op + 1:close - 1]
         if kind != 'if':  # the condition is the first argument
@@ -138,10 +157,12 @@ def guards(text):
         brace = code.find('{', close)
         stop = min(x for x in (stmt_end, brace, len(code)) if x != -1)
         stmt = ' '.join(code[m.start():stop + 1].split())
-        out.append((line_of(m.start()), stmt, clauses(cond), line_of(close - 1), ' '.join(cond.split()), kind))
+        out.append((line_of(m.start()), stmt, clauses(cond), line_of(close - 1), ' '.join(cond.split()), kind,
+                    m.start()))
     for m in re.finditer(r'\bif\s+(?!\()([^{]+)\{', code):  # assembly: if <expr> {
         cond = ' '.join(m.group(1).split())
-        out.append((line_of(m.start()), ' '.join(code[m.start():m.end()].split()), 1, line_of(m.end()), cond, 'asm'))
+        out.append((line_of(m.start()), ' '.join(code[m.start():m.end()].split()), len(asm_clauses(cond)),
+                    line_of(m.end()), cond, 'asm', m.start()))
     for m in re.finditer(r'\?', code):  # a ternary's condition: back to a delimiter at depth 0
         j, depth = m.start() - 1, 0
         while j >= 0:
@@ -152,20 +173,32 @@ def guards(text):
                 if depth == 0:
                     break
                 depth -= 1
-            elif depth == 0 and (c in '=,;{' or code[max(0, j - 5):j + 1] == 'return'):
+            elif depth == 0 and (c in ',;{' or code[max(0, j - 5):j + 1] == 'return'):
                 break
+            elif depth == 0 and c == '=' and code[j - 1] not in '=!<>' and code[j + 1] != '=':
+                break  # a lone `=` (an assignment), never `==`, `!=`, `<=` or `>=` (e-m6)
             j -= 1
         cond = ' '.join(code[j + 1:m.start()].split())
+        at = j + 1 + (len(code[j + 1:m.start()]) - len(code[j + 1:m.start()].lstrip()))
         out.append((line_of(m.start()), ' '.join(code[j + 1:code.find(';', m.start()) + 1].split()), clauses(cond),
-                    line_of(m.start()), cond, 'ternary'))
+                    line_of(m.start()), cond, 'ternary', at))
     return sorted(out)
 
 
-def _guard_at(text, ln, kind):
-    for g in guards(text):
-        if g[0] == ln and g[5] == kind:
-            return g
-    return None
+def _relocate(text, mutated, g, o, lf, lr):
+    """Guard `g` of `text` in the mutated source (the find string at offset `o`, length `lf`, replaced by `lr`
+    characters), matched by position, never by line (e-m6: two guards on one line). None if it was deleted."""
+    kind, pos = g[5], g[6]
+    new = [x for x in guards(mutated) if x[5] == kind]
+    if pos < o:
+        return next((x for x in new if x[6] == pos), None)
+    if pos >= o + lf:
+        return next((x for x in new if x[6] == pos + lr - lf), None)
+    old_in = [x for x in guards(text) if x[5] == kind and o <= x[6] < o + lf]
+    new_in = [x for x in new if o <= x[6] < o + lr]
+    if len(new_in) == len(old_in):
+        return new_in[old_in.index(g)]
+    return next((x for x in new_in if x[4] == g[4]), None)  # fewer guards: kept only if its condition is found
 
 
 def covering(muts, path, text, g):
@@ -178,8 +211,9 @@ def covering(muts, path, text, g):
     - a mutant that changes only the guard's action, or adds a clause, covers nothing (the condition was never
       dropped).
     An EQUIVALENT entry's anchor covers the clauses its `covers` list names, or all with "guard"."""
-    first, stmt, k, last, cond, kind = g
-    orig = clause_texts(cond) if kind != 'asm' else [cond]
+    first, stmt, k, last, cond, kind, pos = g
+    split = asm_clauses if kind == 'asm' else clause_texts
+    orig = split(cond)
     covered = {}
     for m in muts:
         spots = []
@@ -201,15 +235,14 @@ def covering(muts, path, text, g):
                         covered.setdefault(i, set()).add(m['id'])
                 continue
             mutated = text.replace(fd, rep, 1)
-            shift = rep.count('\n') - fd.count('\n')
-            g2 = _guard_at(mutated, first, kind) or _guard_at(mutated, first + shift, kind)
+            g2 = _relocate(text, mutated, g, text.index(fd), len(fd), len(rep))
             if g2 and g2[4] == cond:
                 continue  # the condition is untouched (an action-only change)
             whole = False
             if g2 is None:
                 whole = True  # the guard was deleted
             else:
-                new = clause_texts(g2[4]) if kind != 'asm' else [g2[4]]
+                new = split(g2[4])
                 if len(new) == 1 and new[0] in ('true', 'false', '0', '1'):
                     whole = True
                 else:
@@ -222,8 +255,16 @@ def covering(muts, path, text, g):
     return orig, covered
 
 
-def lint(cmap, muts, names, sources, symbolic=None):
+def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None):
+    """`copies`: (check, src file, copy file, expression); `files`: path -> text for those files."""
     errs = []
+    for chk, srcf, copyf, expr in copies:
+        for f in (srcf, copyf):
+            n = (files or {}).get(f, '').count(expr)
+            if n != 1:
+                errs.append(f'{chk}: the copied expression occurs {n} times in {f} (it must stay one exact copy)')
+        if any(chk in r.get('symbolic', []) for r in cmap['rows']):
+            errs.append(f'{chk} runs on a copy of a src expression: it is not row evidence')
     by_id = {m['id']: m for m in muts}
     inrow = set()
     for r in cmap['rows']:
@@ -303,7 +344,7 @@ def selftest():
     eqb = {'id': 'MU-5', 'status': 'EQUIVALENT', 'covers': ['b'], 'anchors': [{'file': 's.sol', 'find': 'if (a || b) revert X();'}]}
     assert errs(src, [m1, eqb]) == [], errs(src, [m1, eqb])
     # (e-M1 fixtures) an assembly guard, a ternary, require, two guards on one line: each found and each needs a mutant
-    for src, want in (('function f() { assembly { if and(s, eq(z, 32)) { returndatacopy(0, 0, 32) } } }', 'asm'),
+    for src, want in (('function f() { assembly { if eq(z, 32) { returndatacopy(0, 0, 32) } } }', 'asm'),
                       ('function f() { y = a > b ? a - b : 0; }', 'ternary'),
                       ('function f() { require(a, "x"); }', 'require'),
                       ('function f() { if(a) revert A(); }', 'if')):
@@ -348,6 +389,33 @@ def selftest():
     assert any('records no failing test' in x for x in e), e
     e = lint(bad, [dict(m9b, killed_by=['test_Z'])], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'FAIL'})
     assert any('is FAIL in audits/g1/symbolic.json' in x for x in e), e
+    # (r2 e-m6) probe 1: an asm and() has one clause per operand; dropping one operand covers only that one
+    src = 'function f() { assembly { if and(a, eq(z, 32)) { returndatacopy(0, 0, 32) } } }'
+    e = errs(src, [K('MU-14', 'if and(a, eq(z, 32))', 'if a')])  # drops eq(z, 32) only
+    assert e == ['s.sol:1 asm clause 1 of 2 has no mutant: a'], e
+    e = errs(src, [K('MU-14', 'if and(a, eq(z, 32))', 'if eq(z, 32)')])  # drops a only
+    assert e == ['s.sol:1 asm clause 2 of 2 has no mutant: eq(z, 32)'], e
+    assert errs(src, [K('MU-14', 'if and(a, eq(z, 32))', 'if a'), K('MU-19', 'if and(a, eq(z, 32))', 'if eq(z, 32)')]) == []
+    # probe 2: two guards on one line, operands named so the sort order cannot hide a mismatch
+    src = 'function f() { if (a) x = 1; if (z) revert B(); }'
+    assert errs(src, [K('MU-15', 'if (a) x', 'if (false) x')]) == ['s.sol:1 if clause 1 of 1 has no mutant: z']
+    e = errs(src, [K('MU-16', 'x = 1', 'x = 2')])
+    assert sorted(e) == ['s.sol:1 if clause 1 of 1 has no mutant: a', 's.sol:1 if clause 1 of 1 has no mutant: z'], e
+    assert errs(src, [K('MU-15', 'if (a) x', 'if (false) x'), K('MU-17', 'if (z)', 'if (!z)')]) == []
+    # probe 3: a ternary's condition runs back past ==, !=, <=, >= to the assignment
+    for cmp in ('==', '!=', '<=', '>='):
+        src = f'function f() {{ y = p && q {cmp} r ? 1 : 0; }}'
+        e = errs(src, [K('MU-18', f'{cmp} r ?', f'{cmp} s ?')])
+        assert e == ['s.sol:1 ternary clause 1 of 2 has no mutant: p'], (cmp, e)
+    # probe 4: the copy check runs inside lint()
+    cp = [('check_c', 'a.sol', 'b.sol', 'h(x)')]
+    rows = {'rows': []}
+    assert lint(rows, [], names, {}, None, cp, {'a.sol': 'h(x)', 'b.sol': 'h(x)'}) == []
+    e = lint(rows, [], names, {}, None, cp, {'a.sol': 'h(x) h(x)', 'b.sol': 'h(x)'})
+    assert e == ['check_c: the copied expression occurs 2 times in a.sol (it must stay one exact copy)'], e
+    e = lint({'rows': [{'id': 'R', 'gate': 'G9', 'status': 'pending gate', 'symbolic': ['check_c']}]}, [], names, {},
+             None, cp, {'a.sol': 'h(x)', 'b.sol': 'h(x)'})
+    assert e == ['check_c runs on a copy of a src expression: it is not row evidence'], e
     print('claim-map selftest OK')
 
 
@@ -360,14 +428,8 @@ if __name__ == '__main__':
     srcs = {p: open(os.path.join(ROOT, p)).read() for p in SRC}
     sp = os.path.join(ROOT, 'audits/g1/symbolic.json')
     sym = {r['check']: r['result'] for r in json.load(open(sp))['results']} if os.path.exists(sp) else {}
-    errs = lint(cmap, muts, test_names(), srcs, sym)
-    for chk, srcf, copyf, expr in COPIES:
-        for f in (srcf, copyf):
-            n = open(os.path.join(ROOT, f)).read().count(expr)
-            if n != 1:
-                errs.append(f'{chk}: the copied expression occurs {n} times in {f} (it must stay one exact copy)')
-        if any(chk in r.get('symbolic', []) for r in cmap['rows']):
-            errs.append(f'{chk} runs on a copy of a src expression: it is not row evidence')
+    files = {f: open(os.path.join(ROOT, f)).read() for c in COPIES for f in c[1:3]}
+    errs = lint(cmap, muts, test_names(), srcs, sym, COPIES, files)
     for e in errs:
         print(e)
     gated = sum(1 for r in cmap['rows'] if r.get('gate') in REACHED)

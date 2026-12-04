@@ -692,7 +692,7 @@
    "area": "bind",
    "desc": "bundler FACTORY/vault back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec §4.2 decision 8).",
+   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec \u00a74.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -708,7 +708,7 @@
    "area": "bind",
    "desc": "hook back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec §4.2 decision 8).",
+   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec \u00a74.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -724,7 +724,7 @@
    "area": "bind",
    "desc": "responded[rh] at bind dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec §3.2).",
+   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec \u00a73.2).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -1670,6 +1670,50 @@
    "basis": "399fbece9594cc1b",
    "killed_by": [
     "test_a_reentrant_quarantine_writes_nothing_more"
+   ]
+  },
+  {
+   "id": "MU-107",
+   "area": "core",
+   "desc": "the success operand of the 224-byte copy guard dropped (a failed call's revert data copied)",
+   "status": "EQUIVALENT",
+   "kill": null,
+   "file": null,
+   "reason": "No input distinguishes it: with `success` dropped from the assembly copy guard, a FAILED call whose revert data is exactly 224 bytes is copied into `w`; the Solidity guard just below, `if (!success || size != 224) return (false, address(0), 0);`, returns first on any failed call, so the copied words are never read. (g1-evidence r2 e-m6: the lint now splits an assembly and() into its operands.)",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ],
+   "covers": [
+    "success"
+   ]
+  },
+  {
+   "id": "MU-108",
+   "area": "core",
+   "desc": "the success operand of the 32-byte copy guard dropped (a failed call's revert data copied)",
+   "status": "EQUIVALENT",
+   "kill": null,
+   "file": null,
+   "reason": "No input distinguishes it: with `success` dropped from the assembly copy guard, a FAILED call whose revert data is exactly 32 bytes is copied into scratch memory and `word`; the Solidity guard just below, `if (!success || size != 32 || word >> 160 != 0) return (false, address(0));`, returns first on any failed call, so the copied words are never read. (g1-evidence r2 e-m6: the lint now splits an assembly and() into its operands.)",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if and(success, eq(size, 32)) {"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));"
+    }
+   ],
+   "covers": [
+    "success"
    ]
   }
  ]

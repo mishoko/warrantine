@@ -85,7 +85,9 @@
     "MU-098",
     "MU-101",
     "MU-102",
-    "MU-103"
+    "MU-103",
+    "MU-107",
+    "MU-108"
    ],
    "symbolic": [
     "check_requestHash_keeps_every_field"

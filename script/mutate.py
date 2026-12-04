@@ -16,6 +16,7 @@ applied the runner keeps the original as `<file>.mutorig` and writes `output/MUT
   python3 script/mutate.py -j 4 ...         # 4 parallel workers, each in its own copy under output/mutation-wt/
                                             # (capped by the memory guard below)
   python3 script/mutate.py --full           # the full suite per mutant instead of the named killer
+  python3 script/mutate.py --selftest       # apply_write keeps only this run's killers
   python3 script/mutate.py --audit          # every // [MU-xxx] tag in src/ has a mutant and every wired mutant
                                             # has its tag in its file
   python3 script/mutate.py --write          # also store each verdict (and a KILLED mutant's basis) in mutants.json
@@ -431,8 +432,12 @@ def apply_write(muts, res):
             m['status'] = st[m['id']]
             if st[m['id']] == 'KILLED':
                 m['basis'] = basis_parts(m)[1]
+                # this run's failing tests only; none recorded (e.g. a kill in setUp alone) clears the old list, so the
+                # claim-map lint refuses the entry until it is triaged (g1-evidence r2 e-m7)
                 if KILLERS.get(m['id']):
                     m['killed_by'] = KILLERS[m['id']]
+                else:
+                    m.pop('killed_by', None)
             else:
                 m.pop('basis', None)
                 m.pop('killed_by', None)
@@ -517,10 +522,37 @@ def memory_ok(wait_s=120, step_s=10):
         waited += step_s
 
 
+def selftest():
+    """apply_write keeps only this run's killers (g1-evidence r2 e-m7)."""
+    global basis_parts
+    real = basis_parts
+    basis_parts = lambda m: ([], 'h')
+    try:
+        mk = lambda: [{'id': 'MU-1', 'status': 'KILLED', 'killed_by': ['test_old']},
+                      {'id': 'MU-2', 'status': 'KILLED', 'killed_by': ['test_old']},
+                      {'id': 'MU-3', 'status': 'KILLED', 'killed_by': ['test_old']}]
+        KILLERS.clear()
+        KILLERS.update({'MU-1': ['test_new'], 'MU-2': []})  # MU-2: killed in setUp alone; MU-3: none recorded
+        ms = mk()
+        apply_write(ms, [('MU-1', 'KILLED'), ('MU-2', 'KILLED'), ('MU-3', 'KILLED')])
+        assert ms[0]['killed_by'] == ['test_new'], ms[0]
+        assert 'killed_by' not in ms[1] and 'killed_by' not in ms[2], ms
+        ms = mk()
+        apply_write(ms, [('MU-1', 'SURVIVED'), ('MU-2', 'ABORTED')])
+        assert 'killed_by' not in ms[0] and ms[1]['killed_by'] == ['test_old'], ms
+    finally:
+        basis_parts = real
+        KILLERS.clear()
+    print('mutate selftest OK')
+    return 0
+
+
 def main(argv):
     if any(a in ('-h', '--help') for a in argv):
         print(__doc__)
         return 0
+    if argv == ['--selftest']:
+        return selftest()
     jobs, since, rest, i = 1, None, [], 0
     while i < len(argv):
         a = argv[i]

@@ -12,6 +12,11 @@ import {Tiers} from "../../lib/touchstone/script/Tiers.sol";
 ///         env REF_INIT_BLOCK) is at or below each live vault's first record, with nothing recorded under it.
 ///         Live gas is priced above forge's local simulation (a ~19M deploy, s2): run script/ops/gas_caps.py first
 ///         and broadcast with an explicit gas limit of at least 22M (spec §4.2 decision 5; TRAPS).
+interface ITsFactoryReads {
+    function POOL_MANAGER() external view returns (address);
+    function VAULT_CODE_HASH() external view returns (bytes32);
+}
+
 interface IExtsload {
     function extsload(bytes32 slot) external view returns (bytes32);
 }
@@ -73,5 +78,17 @@ contract DeployRegistry is Script {
         require(reg.EPOCH_FLOOR() == floor_ && reg.G_REC() == 1_600_000, "deployed constants");
         console2.log("WarrantRegistry", address(reg));
         console2.log("EPOCH_FLOOR", floor_);
+        // (g1-evidence r2 e-M2) the runtime code hash of this simulation: its immutables come from these constants and
+        // the factory's reads, so the live deploy of the same initcode must have exactly this code hash. The expected
+        // immutables below are computed here, not read from the registry, for script/ops/registry_live.py to compare.
+        console2.log("SIM_CODEHASH");
+        console2.logBytes32(address(reg).codehash);
+        console2.log("EXPECT_MANAGER", ITsFactoryReads(FACTORY).POOL_MANAGER());
+        console2.log("EXPECT_VAULT_CODE_HASH");
+        console2.logBytes32(ITsFactoryReads(FACTORY).VAULT_CODE_HASH());
+        console2.log("EXPECT_TIER_MASKED");
+        console2.logBytes32(keccak256(abi.encode(t)));
+        console2.log("EXPECT_EPOCH", t.EPOCH);
+        console2.log("EXPECT_GRID", t.GRID);
     }
 }

@@ -49,6 +49,11 @@ contract BindLive is Script {
             version: 1,
             tier: t
         });
+        // the pre-registered terms as literals (audits/preregistration.json warrant_parameters.sepolia: 2 breaches, 5%
+        // and 50% of the seed bond), never only the deployed registry's own getters (g1-evidence r2 e-M2)
+        uint256 seed = 1e24 - 1e15;
+        require(reg.SEED_BOND() == seed && p.maxBondBurn == seed * 5 / 100 && p.minBond == seed / 2, "pre-registered terms");
+        require(reg.POLICY_TYPEHASH() == keccak256("warrantine-v1/sepolia-policy"), "policy typehash");
         PoolKey memory key = PoolKey(Currency.wrap(MUSDC), Currency.wrap(MWETH), 500, 10, IHooks(hook));
         bytes32 ph = keccak256(abi.encode(reg.POLICY_TYPEHASH(), p));
         bytes32 rh = keccak256(
