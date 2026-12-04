@@ -257,6 +257,7 @@ contract WarrantRegistry is IWarrant {
     ///         before the vault's stored epoch; the open record is never added here.
     function sync(uint256 agentId, uint256 n) external {
         Warrant storage w = _w[agentId];
+        // [MU-093]
         if (w.vault == address(0)) revert NotBound();
         uint32 e = w.synced;
         uint32 cur = _epochOf(w.vault);
@@ -284,6 +285,7 @@ contract WarrantRegistry is IWarrant {
     ///         nothing (spec §3.1 isolation).
     function latchVoid(uint256 agentId) public {
         Warrant storage w = _w[agentId];
+        // [MU-094]
         if (w.vault == address(0)) revert NotBound();
         // [MU-068]
         if (w.voidBlock != 0) return;
@@ -320,6 +322,7 @@ contract WarrantRegistry is IWarrant {
         // [MU-089]
         bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));
         responded[rh] = true; // set first: a re-entrant call sees it and writes nothing
+        // [MU-095]
         if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {
             emit Recorded(agentId, rh, resp);
         } else {
@@ -334,6 +337,7 @@ contract WarrantRegistry is IWarrant {
     /// @inheritdoc IWarrant
     function status(uint256 agentId) external view returns (WarrantCore.Status, uint8, uint64) {
         Warrant storage w = _w[agentId];
+        // [MU-096]
         if (w.vault == address(0)) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);
         // [MU-030]
         if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);
@@ -381,6 +385,7 @@ contract WarrantRegistry is IWarrant {
     ///         epochs, and the open record. Every term is >= 0, so this never exceeds the true sum.
     function bondBurnedLowerBound(uint256 agentId) external view returns (uint256 lb, uint256 lag) {
         Warrant storage w = _w[agentId];
+        // [MU-097]
         if (w.vault == address(0)) return (0, 0);
         return (_lowerBound(w), _lag(w));
     }
@@ -460,6 +465,7 @@ contract WarrantRegistry is IWarrant {
     ///         words are not all equal (a hand-built runtime whose OWNER() getter and onlyOwner check name different
     ///         keys must not pass: review g1-code r6 c-M2).
     function _maskedCodeHash(address bundler) internal view returns (bytes32 h) {
+        // [MU-098]
         if (bundler.code.length != BUNDLER_LEN) return bytes32(0);
         bytes memory c = new bytes(BUNDLER_LEN);
         bytes memory offs = OWNER_OFFSETS;

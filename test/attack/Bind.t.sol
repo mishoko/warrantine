@@ -187,6 +187,46 @@ contract BindTest is RegistryBase {
         _bind(pc);
     }
 
+    /// @notice A bundler whose code is the pinned bundler's with bytes appended is not ours: the code length is part of
+    ///         the provenance (claim-map lint: the length guard had no mutant). PC: the same vault with its own code binds.
+    function test_A1_a_bundler_with_appended_code_reverts() public {
+        (Agent memory a,) = _fresh(address(0xB0B));
+        address b = IVaultT(a.vault).curator();
+        bytes memory code = b.code;
+        vm.etch(b, bytes.concat(code, hex"00"));
+        vm.expectRevert(WarrantRegistry.BadBundler.selector);
+        vm.prank(a.owner);
+        reg.bind(a.id, a.vault, SV, a.p, a.key, a.salt);
+        vm.etch(b, code); // PC
+        _bind(a);
+        assertEq(reg.agentOf(a.vault), a.id);
+    }
+
+    /// @notice A registered agent that is not bound: no entry latches, syncs or bounds anything for it, and a later
+    ///         bind starts clean (claim-map lint: the NotBound guards of sync and latchVoid had no mutant). Without the
+    ///         guard, latchVoid would latch VOID_OWNER on the unbound slot (stored owner 0) and the bind would inherit it.
+    function test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean() public {
+        (Agent memory a,) = _fresh(address(0xB0B));
+        vm.expectRevert(WarrantRegistry.NotBound.selector);
+        reg.latchVoid(a.id);
+        vm.expectRevert(WarrantRegistry.NotBound.selector);
+        reg.sync(a.id, 1);
+        vm.expectRevert(WarrantRegistry.NotBound.selector);
+        reg.quarantine(a.id);
+        (uint256 lb, uint256 lag) = reg.bondBurnedLowerBound(a.id);
+        assertEq(lb, 0);
+        assertEq(lag, 0);
+        (WarrantCore.Status s0, uint8 r0, uint64 since0) = reg.status(a.id);
+        assertEq(uint8(s0), uint8(WarrantCore.Status.UNBOUND));
+        assertEq(r0, 0);
+        assertEq(since0, 0);
+        assertEq(reg.warrant(a.id).voidBlock, 0, "nothing latched before bind");
+        _bind(a); // PC
+        assertEq(reg.warrant(a.id).voidBlock, 0, "the bind starts clean");
+        (WarrantCore.Status s1,,) = reg.status(a.id);
+        assertTrue(s1 != WarrantCore.Status.VOID && s1 != WarrantCore.Status.UNBOUND);
+    }
+
     function test_PC_fresh_vault_with_another_owner_binds() public {
         (Agent memory a,) = _fresh(address(0xB0B));
         _bind(a);

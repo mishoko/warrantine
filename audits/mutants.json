@@ -521,6 +521,9 @@
      "file": "src/WarrantCore.sol",
      "find": "if (!success || size != 224) return (false, address(0), 0);"
     }
+   ],
+   "covers": [
+    "size != 224"
    ]
   },
   {
@@ -552,7 +555,7 @@
    "area": "bind",
    "desc": "bundler FACTORY/vault back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec §4.2 decision 8).",
+   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec \u00a74.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -560,14 +563,15 @@
      "file": "src/WarrantRegistry.sol",
      "find": "if (ITsBundler(bundler).FACTORY() != FACTORY || ITsBundler(bundler).vault() != vault) revert BadBundler();"
     }
-   ]
+   ],
+   "covers": "guard"
   },
   {
    "id": "MU-047",
    "area": "bind",
    "desc": "hook back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec §4.2 decision 8).",
+   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec \u00a74.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -575,14 +579,15 @@
      "file": "src/WarrantRegistry.sol",
      "find": "if (address(key.hooks) != hook || ITsHook(hook).VAULT() != vault) revert BadKey();"
     }
-   ]
+   ],
+   "covers": "guard"
   },
   {
    "id": "MU-048",
    "area": "bind",
    "desc": "responded[rh] at bind dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec §3.2).",
+   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec \u00a73.2).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -590,6 +595,9 @@
      "file": "src/WarrantRegistry.sol",
      "find": "|| responded[rh]) revert BadRequest();"
     }
+   ],
+   "covers": [
+    "responded[rh]"
    ]
   },
   {
@@ -808,6 +816,9 @@
      "file": "lib/touchstone/src/periphery/CuratorBundler.sol",
      "find": "if (msg.sender != OWNER) revert OnlyOwner();"
     }
+   ],
+   "covers": [
+    "wallet == address(0)"
    ]
   },
   {
@@ -1043,6 +1054,9 @@
      "file": "src/WarrantCore.sol",
      "find": "if (!success || size != 224) return (false, address(0), 0);"
     }
+   ],
+   "covers": [
+    "!okR"
    ]
   },
   {
@@ -1062,6 +1076,9 @@
      "file": "src/WarrantCore.sol",
      "find": "if (!success || size != 224) return (false, address(0), 0);"
     }
+   ],
+   "covers": [
+    "!success"
    ]
   },
   {
@@ -1081,6 +1098,9 @@
      "file": "src/WarrantRegistry.sol",
      "find": "if (n > cur - e) n = cur - e;"
     }
+   ],
+   "covers": [
+    "cur <= e"
    ]
   },
   {
@@ -1096,6 +1116,9 @@
      "file": "src/WarrantRegistry.sol",
      "find": "if (cur <= e || n == 0) return;"
     }
+   ],
+   "covers": [
+    "n == 0"
    ]
   },
   {
@@ -1157,6 +1180,78 @@
    "replace": "        if (msg.sender != wallet) revert NotOwner();",
    "status": "KILLED",
    "basis": "44b9c8b90b0b7227"
+  },
+  {
+   "id": "MU-093",
+   "area": "sync",
+   "desc": "sync on an unbound agent (NotBound dropped)",
+   "killer_id": null,
+   "kill": "test_sync_unbound_reverts_and_zero_is_a_noop|test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean",
+   "file": "src/WarrantRegistry.sol",
+   "find": "// [MU-093]\n        if (w.vault == address(0)) revert NotBound();",
+   "replace": "// [MU-093]\n        if (false) revert NotBound();",
+   "status": "KILLED",
+   "basis": "53483df9bc21973b"
+  },
+  {
+   "id": "MU-094",
+   "area": "void",
+   "desc": "latchVoid on an unbound agent (NotBound dropped)",
+   "killer_id": null,
+   "kill": "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean|test_A15_no_predicate_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "// [MU-094]\n        if (w.vault == address(0)) revert NotBound();",
+   "replace": "// [MU-094]\n        if (false) revert NotBound();",
+   "status": "KILLED",
+   "basis": "4e0e3ff74f15b191"
+  },
+  {
+   "id": "MU-095",
+   "area": "quarantine",
+   "desc": "a failed terminal write is treated as recorded",
+   "killer_id": null,
+   "kill": "test_TQ_record_pending_then_retry|test_TQ2_a_burning_callee_never_blocks_the_latch|test_TQ2_every_gas_limit_reverts_or_records",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
+   "replace": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST) || true) {",
+   "status": "KILLED",
+   "basis": "eb3ea87312399548"
+  },
+  {
+   "id": "MU-096",
+   "area": "status",
+   "desc": "an unbound agent is not shown UNBOUND",
+   "killer_id": null,
+   "kill": "test_unbound_status|test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (w.vault == address(0)) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);",
+   "replace": "if (false) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);",
+   "status": "KILLED",
+   "basis": "22d8f2d170f10b0b"
+  },
+  {
+   "id": "MU-097",
+   "area": "status",
+   "desc": "the lower bound of an unbound agent reads a vault at 0",
+   "killer_id": null,
+   "kill": "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (w.vault == address(0)) return (0, 0);",
+   "replace": "if (false) return (0, 0);",
+   "status": "KILLED",
+   "basis": "7c5d71ecb82438a3"
+  },
+  {
+   "id": "MU-098",
+   "area": "bind",
+   "desc": "a bundler of another code length passes the masked hash",
+   "killer_id": null,
+   "kill": "test_A1_a_bundler_with_appended_code_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (bundler.code.length != BUNDLER_LEN) return bytes32(0);",
+   "replace": "if (false) return bytes32(0);",
+   "status": "KILLED",
+   "basis": "2401cad9094ba8f6"
   }
  ]
 }

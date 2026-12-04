@@ -1,0 +1,271 @@
+{
+ "_doc": "Spec \u00a79.4 claim map, machine-readable. Checked by script/lint/claim_map.py: every gated row names cells, invariants and mutants that exist; each killed mutant is killed by a test of its row; every mutant belongs to a row; every guard clause in src has a mutant (or a whole-guard equivalent).",
+ "rows": [
+  {
+   "id": "C1",
+   "gate": "G1",
+   "claim": "Bind binds the owner's committed policy and our referee",
+   "cells": [
+    "test_B1_",
+    "test_A1_",
+    "test_A2_",
+    "test_A4_a_revoked",
+    "test_A5_",
+    "test_A9_",
+    "test_one_bind_per_agent",
+    "test_agent_id_zero",
+    "test_constructor_refuses",
+    "test_only_the_owner_binds",
+    "test_policy_bounds",
+    "test_bind_refuses_during_an_identity_outage",
+    "test_readAddress_",
+    "test_readUnanswered_",
+    "testFuzz_read",
+    "test_PC_",
+    "test_unbound_agent_entries",
+    "test_floor_is_at_or_below"
+   ],
+   "invariants": [
+    "I_BIND"
+   ],
+   "mutants": [
+    "MU-001",
+    "MU-002",
+    "MU-003",
+    "MU-004",
+    "MU-005",
+    "MU-006",
+    "MU-007",
+    "MU-008",
+    "MU-009",
+    "MU-010",
+    "MU-011",
+    "MU-012",
+    "MU-013",
+    "MU-014",
+    "MU-015",
+    "MU-016",
+    "MU-041",
+    "MU-042",
+    "MU-043",
+    "MU-044",
+    "MU-045",
+    "MU-046",
+    "MU-047",
+    "MU-048",
+    "MU-052",
+    "MU-053",
+    "MU-054",
+    "MU-055",
+    "MU-056",
+    "MU-057",
+    "MU-058",
+    "MU-061",
+    "MU-062",
+    "MU-063",
+    "MU-064",
+    "MU-065",
+    "MU-069",
+    "MU-070",
+    "MU-071",
+    "MU-072",
+    "MU-073",
+    "MU-074",
+    "MU-075",
+    "MU-079",
+    "MU-080",
+    "MU-081",
+    "MU-082",
+    "MU-083",
+    "MU-084",
+    "MU-085",
+    "MU-090",
+    "MU-091",
+    "MU-092",
+    "MU-098"
+   ]
+  },
+  {
+   "id": "C2",
+   "gate": "G1",
+   "claim": "Quarantine only on a latched predicate; exactly one terminal 0",
+   "cells": [
+    "test_TQ_",
+    "test_TQ2_",
+    "test_A15_",
+    "test_VS_",
+    "test_writeZero_guard",
+    "test_lag_over_K_with_a_proven_crossing",
+    "test_A4_revoking_operators",
+    "test_unbound_agent_entries"
+   ],
+   "invariants": [
+    "I_WRITE",
+    "I_MONO"
+   ],
+   "mutants": [
+    "MU-024",
+    "MU-025",
+    "MU-026",
+    "MU-027",
+    "MU-028",
+    "MU-029",
+    "MU-059",
+    "MU-060",
+    "MU-089",
+    "MU-095"
+   ]
+  },
+  {
+   "id": "C3",
+   "gate": "G1",
+   "claim": "A retire is not a breach",
+   "cells": [
+    "test_A11_",
+    "test_retire_in_range"
+   ],
+   "invariants": [
+    "I_MONO"
+   ],
+   "mutants": [
+    "MU-037",
+    "MU-050",
+    "MU-051"
+   ]
+  },
+  {
+   "id": "C4",
+   "gate": "G1",
+   "claim": "Accumulator counts every burn, in order",
+   "cells": [
+    "test_TACC_",
+    "test_bound_counts_only",
+    "test_sync_unbound",
+    "test_lag_over_K",
+    "test_a_burn_in_the_floor_epoch",
+    "test_status_gas_is_bounded",
+    "test_unbound_agent_entries"
+   ],
+   "invariants": [
+    "I_ACC",
+    "predicate_never_warranted"
+   ],
+   "mutants": [
+    "MU-017",
+    "MU-018",
+    "MU-019",
+    "MU-036",
+    "MU-040",
+    "MU-049",
+    "MU-086",
+    "MU-087",
+    "MU-093",
+    "MU-097"
+   ]
+  },
+  {
+   "id": "C5",
+   "gate": "G1",
+   "claim": "VOID latches on wallet/NFT change",
+   "cells": [
+    "test_A4_",
+    "test_A9_",
+    "test_VS_",
+    "test_A15_VS",
+    "test_identity_outage",
+    "test_void_latch_never_moves",
+    "test_unbound_agent_entries",
+    "test_A15_no_predicate"
+   ],
+   "invariants": [
+    "I_MONO"
+   ],
+   "mutants": [
+    "MU-020",
+    "MU-021",
+    "MU-022",
+    "MU-023",
+    "MU-033",
+    "MU-034",
+    "MU-039",
+    "MU-066",
+    "MU-067",
+    "MU-068",
+    "MU-076",
+    "MU-077",
+    "MU-078",
+    "MU-094"
+   ]
+  },
+  {
+   "id": "C6",
+   "gate": "G1",
+   "claim": "The status shows the first state that applies in the \u00a73.1 order, a holding predicate before anyone latches it",
+   "cells": [
+    "test_TQ_",
+    "test_A15_no_predicate",
+    "test_stale_reference",
+    "test_lag_over_K",
+    "test_lapsed_bond_below_min",
+    "test_retire_in_range",
+    "test_identity_outage",
+    "test_unbound_status",
+    "test_unbound_agent_entries",
+    "test_A11_"
+   ],
+   "invariants": [
+    "predicate_never_warranted",
+    "I_MONO"
+   ],
+   "mutants": [
+    "MU-030",
+    "MU-031",
+    "MU-032",
+    "MU-035",
+    "MU-036",
+    "MU-037",
+    "MU-038",
+    "MU-039",
+    "MU-088",
+    "MU-096"
+   ]
+  },
+  {
+   "id": "C7",
+   "gate": "GH",
+   "claim": "An ended or idle agent is not quarantined, and nobody escapes a crossed floor or a missed heartbeat (Hedera)",
+   "status": "pending gate"
+  },
+  {
+   "id": "C8",
+   "gate": "G2",
+   "claim": "Capital only to ACTIVE; exits never gated",
+   "status": "pending gate"
+  },
+  {
+   "id": "C9",
+   "gate": "GH",
+   "claim": "Peak and NAV cannot be gamed by flows or stale prices",
+   "status": "pending gate"
+  },
+  {
+   "id": "C10",
+   "gate": "GH",
+   "claim": "Venue prices only from a fresh answer; FUND only",
+   "status": "pending gate"
+  },
+  {
+   "id": "C11",
+   "gate": "GH",
+   "claim": "The clock cannot be hijacked or killed by checkpoint",
+   "status": "pending gate"
+  },
+  {
+   "id": "C12",
+   "gate": "G3",
+   "claim": "No admin can rewrite a name or status",
+   "status": "pending gate",
+   "note": "the no-admin lint already runs on src/ (script/lint/no_admin.py)"
+  }
+ ]
+}
