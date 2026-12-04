@@ -1,8 +1,13 @@
 {
  "tool": "halmos 0.3.3",
- "source_commit": "6526941",
- "source_dirty": false,
  "command": "forge build --ast --out out-halmos --cache-path cache-halmos test/halmos/WarrantSymbolic.t.sol && halmos --contract WarrantSymbolicTest --loop 4 --forge-build-out out-halmos",
+ "commit": "5598666",
+ "dirty": false,
+ "sha256": {
+  "src/WarrantRegistry.sol": "2906f1acb8409a6cda987df6c168ca2c455e7fc0555581193bd7cbe34216b73f",
+  "src/WarrantCore.sol": "e02db71b0f32597f784c8b596df8a2420e8466e27b8af367b37f6872e696f8f7",
+  "test/halmos/WarrantSymbolic.t.sol": "386a263afdb23834bfc76fcfe85b0797752ddb7d1db2d44038fcbf6ca7d35805"
+ },
  "results": [
   {
    "check": "check_policyHash_keeps_every_field",
@@ -25,6 +30,11 @@
    "result": "PASS"
   }
  ],
- "scope": "keccak256 is modelled as injective: the hash checks prove the encodings keep every field. The status checks prove the \u00a73.1 order for every symbolic warrant, vault, hook and identity state at lags 0, 1 and 2 (the K window over larger lags is covered by the status fuzz and the fork cells).",
- "not_vacuous": "with mutant MU-035 applied (a stale reference shown as warranted) check_status_order_lag0 FAILS with a counterexample (s2); the source was restored after"
+ "scope": {
+  "model": "keccak256 is modelled as injective, so a hash check proves that the encoding keeps every field (nothing dropped, nothing ambiguous); it says nothing about collisions",
+  "requestHash": "check_requestHash_keeps_every_field calls the src function (WarrantCore.requestHash) and varies its 5 arguments; the chain id, the registry address and the domain tag are fixed in the check (they are pinned by mutants MU-041, MU-052 and MU-053)",
+  "policyHash": "check_policyHash_keeps_every_field runs on a COPY of the src expression (WarrantRegistry.bind computes it inline, with no entry point): the claim-map lint keeps the copy textually equal to src; it is not row evidence in the claim map",
+  "status": "check_status_order_lag0..2 call the real WarrantRegistry.status() (a harness adds only a test writer for the stored warrant) over mocks: the vault mock holds only the 3 slots the registry reads (epoch, bond, mode; every packed neighbour is zero; mode is 0 or 2) and records for 3 epochs; the hook mock returns breachSeq and refFresh; the identity mock returns a clean address or a bare revert. At lags 0 to 2 the STALE/lag rung (lag > K) is unreachable: the order is proven without it (mutant MU-036 passes these checks); the K window and the lag rung are covered by the status fuzz and the fork cells"
+ },
+ "not_vacuous": "with mutant MU-035 applied (a stale reference shown as warranted), check_status_order_lag0 FAILS with a counterexample (s2, by hand; the source was restored and checked with git diff)"
 }
