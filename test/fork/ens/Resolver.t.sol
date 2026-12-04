@@ -172,6 +172,56 @@ contract ResolverTest is ResolverBase {
         }
     }
 
+    // ------------------------------------------------------------------ non-default states, literal words
+
+    function _desc(string memory sr, uint256 since) internal pure returns (string memory) {
+        return string.concat("Warrantine licence: ", sr, " since block ", vm.toString(since), ". A licence, not a warranty.");
+    }
+
+    /// @notice The quarantine words, as literals: once the breach predicate holds, `warrant` reads
+    ///         QUARANTINED/UNLATCHED_BREACHES since the bind block; after `quarantine`, QUARANTINED/BREACHES since the
+    ///         quarantine block (A8 PC: quarantine changes `warrant` in the same block), with the matching
+    ///         `description`; the ENSIP-25 key still reads "1". PC: ACTIVE/NONE before the breach.
+    function test_KEYS_quarantine_words_literal() public {
+        bytes32 node = _node(L_KESTREL);
+        string memory bind = vm.toString(reg.warrant(kId).bindBlock);
+        assertEq(_urText(L_KESTREL, "warrant"), string.concat("ACTIVE/NONE;since=", bind), "PC: ACTIVE before");
+        assertEq(res.text(node, "description"), _desc("ACTIVE/NONE", reg.warrant(kId).bindBlock), "PC: description");
+        _breach(K_HOOK, 2);
+        assertEq(reg.warrant(kId).qBlock, 0, "not latched yet");
+        assertEq(_urText(L_KESTREL, "warrant"), string.concat("QUARANTINED/UNLATCHED_BREACHES;since=", bind));
+        assertEq(
+            _urText(L_KESTREL, "description"),
+            string.concat("Warrantine licence: QUARANTINED/UNLATCHED_BREACHES since block ", bind, ". A licence, not a warranty.")
+        );
+        uint256 b = vm.getBlockNumber();
+        reg.quarantine(kId);
+        assertEq(reg.warrant(kId).qBlock, b, "latched in this block");
+        string memory q = vm.toString(b);
+        assertEq(_urText(L_KESTREL, "warrant"), string.concat("QUARANTINED/BREACHES;since=", q));
+        assertEq(res.text(node, "warrant"), string.concat("QUARANTINED/BREACHES;since=", q));
+        assertEq(
+            _urText(L_KESTREL, "description"),
+            string.concat("Warrantine licence: QUARANTINED/BREACHES since block ", q, ". A licence, not a warranty.")
+        );
+        assertEq(res.text(node, _ensip25(11155111, kId)), "1", "ENSIP-25 while quarantined");
+    }
+
+    /// @notice A STALE word, as a literal: the reference cache 2*GRID blocks old reads STALE/STALE_REF since the bind
+    ///         block. PC: one block earlier it reads ACTIVE/NONE.
+    function test_KEYS_stale_ref_word_literal() public {
+        string memory bind = vm.toString(reg.warrant(kId).bindBlock);
+        uint256 at = _obs(K_HOOK).refCachedAt;
+        vm.roll(at + 2 * GRID - 1);
+        assertEq(_urText(L_KESTREL, "warrant"), string.concat("ACTIVE/NONE;since=", bind), "PC: one block before");
+        vm.roll(at + 2 * GRID);
+        assertEq(_urText(L_KESTREL, "warrant"), string.concat("STALE/STALE_REF;since=", bind));
+        assertEq(
+            _urText(L_KESTREL, "description"),
+            string.concat("Warrantine licence: STALE/STALE_REF since block ", bind, ". A licence, not a warranty.")
+        );
+    }
+
     // ------------------------------------------------------------------ addr
 
     /// @notice PC: an ACTIVE agent serves its wallet (both profiles); never the vault; coinType != 60 is empty.
@@ -190,6 +240,30 @@ contract ResolverTest is ResolverBase {
             assertEq(res.addr(_node(L_KESTREL), cts[i]).length, 0);
         }
         assertEq(_urAddr60(L_KESTREL, 60).length, 20, "PC: 60 serves 20 bytes");
+    }
+
+    /// @notice addr(node, 60) has ONE "not served" value, 20 zero bytes (§3.4 "serves the zero address"): on the
+    ///         namehash-gate path (a foreign name asked with kestrel's node) and on the not-in-table path (the
+    ///         foreign name's own node, which passes the gate), through resolve and directly. PC: the genuine name
+    ///         serves the wallet's 20 bytes.
+    function test_ADDR60_not_served_one_encoding() public {
+        bytes32 kNode = _node(L_KESTREL);
+        bytes memory zero20 = hex"0000000000000000000000000000000000000000";
+        assertEq(
+            abi.decode(res.resolve(_dns(L_KESTREL), abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 60)), (bytes)),
+            abi.encodePacked(reg.warrant(kId).wallet),
+            "PC: the genuine name"
+        );
+        bytes memory foreign = _dns(L_KESTREL, _foreignParent(address(res)), "eth");
+        bytes32 fNode = _node(foreign);
+        assertTrue(fNode != kNode);
+        // the gate fails
+        assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 60)), (bytes)), zero20);
+        // the gate passes, the node is not in the table
+        assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", fNode, 60)), (bytes)), zero20);
+        assertEq(res.addr(fNode, 60), zero20);
+        (bytes memory r,) = UR.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", fNode, 60));
+        assertEq(abi.decode(r, (bytes)), zero20, "through the Universal Resolver");
     }
 
     /// @notice Quarantine, then the owner unsets the wallet: status() still shows QUARANTINED first, addr serves 0.
@@ -229,11 +303,30 @@ contract ResolverTest is ResolverBase {
     function test_ADDR_void_latched_serves_zero_after_restore() public {
         _bindUnbound();
         assertEq(_urAddr(L_UNBOUND), uW, "PC");
+        bytes32 node = _node(L_UNBOUND);
+        string memory key25 = _ensip25(11155111, uId);
+        string memory bind = vm.toString(reg.warrant(uId).bindBlock);
+        // PC: before the transfer the freshly bound agent reads STALE/STALE_LAG (nobody has synced; its lag is over
+        // K), not VOID
+        (, uint256 lag) = reg.bondBurnedLowerBound(uId);
+        assertGt(lag, reg.K(), "the lag the STALE word reports");
+        assertEq(_urText(L_UNBOUND, "warrant"), string.concat("STALE/STALE_LAG;since=", bind), "PC: not VOID before");
+        assertEq(res.text(node, key25), "1", "PC: ENSIP-25 before VOID");
         address o2 = makeAddr("g2-res-void-owner");
         vm.prank(uO);
         IDENTITY.transferFrom(uO, o2, uId);
+        assertEq(_urText(L_UNBOUND, "warrant"), string.concat("VOID/VOID_OWNER;since=", bind), "unlatched VOID");
+        uint256 vb = vm.getBlockNumber();
         reg.latchVoid(uId);
-        assertGt(reg.warrant(uId).voidBlock, 0, "VOID latched");
+        assertEq(reg.warrant(uId).voidBlock, vb, "VOID latched in this block");
+        string memory v = string.concat("VOID/VOID_OWNER;since=", vm.toString(vb));
+        assertEq(_urText(L_UNBOUND, "warrant"), v);
+        assertEq(
+            res.text(node, "description"),
+            string.concat("Warrantine licence: VOID/VOID_OWNER since block ", vm.toString(vb), ". A licence, not a warranty.")
+        );
+        assertEq(res.text(node, key25), "1", "ENSIP-25 after VOID");
+        assertEq(_urText(L_UNBOUND, key25), "1", "ENSIP-25 after VOID, through the UR");
         vm.prank(o2);
         IDENTITY.transferFrom(o2, uO, uId);
         _setWallet(uId, uO, uW, uPk);
@@ -241,6 +334,8 @@ contract ResolverTest is ResolverBase {
         assertEq(IDENTITY.getAgentWallet(uId), uW, "owner and wallet restored");
         assertEq(_urAddr(L_UNBOUND), address(0));
         assertEq(res.addr(_node(L_UNBOUND)), address(0));
+        assertEq(_urText(L_UNBOUND, "warrant"), v, "the latched VOID stays after the restore");
+        assertEq(res.text(node, key25), "1", "ENSIP-25 after the restore");
     }
 
     /// @notice Binds the table's unbound agent to a fresh vault through the LIVE registry on the fork (its owner binds).
@@ -284,7 +379,10 @@ contract ResolverTest is ResolverBase {
         assertEq(abi.decode(res.resolve(foreign, kText), (string)), "");
         assertEq(_urText(foreign, "warrant"), "");
         assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32)", kNode)), (address)), address(0));
-        assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 60)), (bytes)).length, 0);
+        assertEq(
+            abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 60)), (bytes)),
+            abi.encodePacked(address(0))
+        );
 
         // malformed encodings of the genuine name
         bytes[4] memory bad;

@@ -4613,10 +4613,10 @@
    "killer_id": null,
    "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
    "file": "src/WarrantResolver.sol",
-   "find": "if (_namehash(name) != node) return abi.encode(bytes(\"\"));",
-   "replace": "if (false) return abi.encode(bytes(\"\"));",
+   "find": "if (_namehash(name) != node) return abi.encode(abi.encodePacked(address(0)));",
+   "replace": "if (false) return abi.encode(abi.encodePacked(address(0)));",
    "status": "KILLED",
-   "basis": "67d1c17e006b3ec0",
+   "basis": "2eb9975777850842",
    "killed_by": [
     "test_A7_deeper_foreign_malformed_serve_nothing"
    ]

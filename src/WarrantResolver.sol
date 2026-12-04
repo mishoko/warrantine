@@ -147,7 +147,7 @@ contract WarrantResolver {
         if (sel == ADDR_MULTI_ID) {
             (bytes32 node, uint256 coinType) = abi.decode(data[4:], (bytes32, uint256));
             // [MU-402]
-            if (_namehash(name) != node) return abi.encode(bytes(""));
+            if (_namehash(name) != node) return abi.encode(abi.encodePacked(address(0)));
             return abi.encode(addr(node, coinType));
         }
         revert UnsupportedResolverProfile(sel);
