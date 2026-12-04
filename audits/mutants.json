@@ -805,6 +805,294 @@
      "find": "if (msg.sender != OWNER) revert OnlyOwner();"
     }
    ]
+  },
+  {
+   "id": "MU-066",
+   "area": "status",
+   "desc": "an Identity owner outage latches VOID_OWNER (the okO conjunct dropped)",
+   "killer_id": null,
+   "kill": "test_identity_outage_owner_half_never_latches_void",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
+   "replace": "        if (o != w.owner) return WarrantCore.R_VOID_OWNER;",
+   "status": "KILLED",
+   "basis": "9b0f2cf77a29e41a"
+  },
+  {
+   "id": "MU-067",
+   "area": "status",
+   "desc": "an owner-only outage shows ACTIVE (the !okO clause dropped)",
+   "killer_id": null,
+   "kill": "test_identity_outage_owner_half_never_latches_void",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "replace": "        if (!okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "status": "KILLED",
+   "basis": "9791a40722551352"
+  },
+  {
+   "id": "MU-068",
+   "area": "status",
+   "desc": "the VOID latch moves (its permanence guard dropped)",
+   "killer_id": null,
+   "kill": "test_void_latch_never_moves",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (w.voidBlock != 0) return;\n        uint8 r = _voidReason(agentId, w);",
+   "replace": "        uint8 r = _voidReason(agentId, w);",
+   "status": "KILLED",
+   "basis": "d61ceca2802b83c9"
+  },
+  {
+   "id": "MU-069",
+   "area": "deploy",
+   "desc": "an unmasked reference price accepted at deploy",
+   "killer_id": null,
+   "kill": "test_constructor_refuses_bad_deploys",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
+   "replace": "        if (expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "fdbda76d60835682"
+  },
+  {
+   "id": "MU-070",
+   "area": "deploy",
+   "desc": "EPOCH 0 accepted at deploy",
+   "killer_id": null,
+   "kill": "test_constructor_refuses_bad_deploys",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
+   "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "fdbda76d60835682"
+  },
+  {
+   "id": "MU-071",
+   "area": "deploy",
+   "desc": "a zero reference pool accepted at deploy",
+   "killer_id": null,
+   "kill": "test_constructor_refuses_bad_deploys",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
+   "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "fdbda76d60835682"
+  },
+  {
+   "id": "MU-072",
+   "area": "bind",
+   "desc": "a foreign fee accepted (the fee clause alone dropped)",
+   "killer_id": null,
+   "kill": "test_A2_own_fee_tier_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
+   "replace": "        if (key.tickSpacing != SPACING) revert BadKey();",
+   "status": "KILLED",
+   "basis": "d7b3081b48b646b6"
+  },
+  {
+   "id": "MU-073",
+   "area": "bind",
+   "desc": "bind during an owner outage (the !okO clause dropped)",
+   "killer_id": null,
+   "kill": "test_bind_refuses_during_an_identity_outage",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (!okO || !okW) revert IdentityRead();",
+   "replace": "        if (!okW) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "d7b3081b48b646b6"
+  },
+  {
+   "id": "MU-074",
+   "area": "bind",
+   "desc": "bind during a wallet outage (the !okW clause dropped)",
+   "killer_id": null,
+   "kill": "test_bind_refuses_during_an_identity_outage",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (!okO || !okW) revert IdentityRead();",
+   "replace": "        if (!okO) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "d7b3081b48b646b6"
+  },
+  {
+   "id": "MU-076",
+   "area": "status",
+   "desc": "a wallet-only outage shows ACTIVE (the !okW clause dropped)",
+   "killer_id": null,
+   "kill": "test_identity_outage_is_stale_identity_unknown_and_latches_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "replace": "        if (!okO) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "status": "KILLED",
+   "basis": "9791a40722551352"
+  },
+  {
+   "id": "MU-077",
+   "area": "status",
+   "desc": "any successful owner read is VOID_OWNER (the comparison dropped)",
+   "killer_id": null,
+   "kill": "test_identity_outage_owner_half_never_latches_void",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
+   "replace": "        if (okO) return WarrantCore.R_VOID_OWNER;",
+   "status": "KILLED",
+   "basis": "9b0f2cf77a29e41a"
+  },
+  {
+   "id": "MU-078",
+   "area": "status",
+   "desc": "any successful wallet read is VOID_WALLET (the comparison dropped)",
+   "killer_id": null,
+   "kill": "test_identity_outage_owner_half_never_latches_void",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
+   "replace": "        if (okW) return WarrantCore.R_VOID_WALLET;",
+   "status": "KILLED",
+   "basis": "9b0f2cf77a29e41a"
+  },
+  {
+   "id": "MU-080",
+   "area": "core",
+   "desc": "a dirty validator word accepted",
+   "killer_id": null,
+   "kill": "test_readUnanswered_each_word_alone_is_checked|testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "        if (w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "adcfeeff0a04c1dd"
+  },
+  {
+   "id": "MU-081",
+   "area": "core",
+   "desc": "any tag offset accepted",
+   "killer_id": null,
+   "kill": "test_readUnanswered_each_word_alone_is_checked|testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[6] != 0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "adcfeeff0a04c1dd"
+  },
+  {
+   "id": "MU-082",
+   "area": "core",
+   "desc": "a non-empty tag accepted",
+   "killer_id": null,
+   "kill": "test_readUnanswered_each_word_alone_is_checked|testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "adcfeeff0a04c1dd"
+  },
+  {
+   "id": "MU-083",
+   "area": "core",
+   "desc": "a non-zero response accepted",
+   "killer_id": null,
+   "kill": "test_readUnanswered_each_word_alone_is_checked|testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "        if (w[0] >> 160 != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "adcfeeff0a04c1dd"
+  },
+  {
+   "id": "MU-084",
+   "area": "core",
+   "desc": "a non-zero response hash accepted",
+   "killer_id": null,
+   "kill": "test_readUnanswered_each_word_alone_is_checked|testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "adcfeeff0a04c1dd"
+  },
+  {
+   "id": "MU-085",
+   "area": "core",
+   "desc": "a reverting read with a 32-byte reason accepted (the !success clause dropped)",
+   "killer_id": null,
+   "kill": "test_readAddress_revert_burn_and_bomb_are_soft_and_capped",
+   "file": "src/WarrantCore.sol",
+   "find": "        if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
+   "replace": "        if (size != 32 || word >> 160 != 0) return (false, address(0));",
+   "status": "KILLED",
+   "basis": "6dde29e8367588ac"
+  },
+  {
+   "id": "MU-075",
+   "area": "bind",
+   "desc": "the !okR clause dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: a failed read returns (false, address(0), 0), and address(0) != address(this), so the validator clause refuses it with the same error.",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ]
+  },
+  {
+   "id": "MU-079",
+   "area": "core",
+   "desc": "the !success clause of the 224-byte read dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the words are copied only when the call succeeded with 224 bytes (`if and(success, eq(size, 224))`), so after a failed call they stay 0 and the tag-offset check (w[4] != 0xc0) refuses.",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ]
+  },
+  {
+   "id": "MU-086",
+   "area": "sync",
+   "desc": "the `cur <= e` clause dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No state differs: synced <= the vault epoch always (sync never passes the open epoch, the epoch only rises), so the clause only meets cur == e, where n is clamped to 0, nothing is read or added, and synced is unchanged (only a Synced event with no progress is emitted).",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (cur <= e || n == 0) return;"
+    },
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (n > cur - e) n = cur - e;"
+    }
+   ]
+  },
+  {
+   "id": "MU-087",
+   "area": "sync",
+   "desc": "the `n == 0` clause dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No state differs: with n == 0 no record is read or added and synced is unchanged (only a Synced event with no progress is emitted).",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (cur <= e || n == 0) return;"
+    }
+   ]
   }
  ]
 }

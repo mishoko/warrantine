@@ -161,6 +161,7 @@ contract WarrantRegistry is IWarrant {
         uint24 fee,
         int24 spacing
     ) {
+        // [MU-069] [MU-070] [MU-071]
         if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();
         FACTORY = factory;
         MANAGER = ITsFactory(factory).POOL_MANAGER();
@@ -211,6 +212,7 @@ contract WarrantRegistry is IWarrant {
         address hook = ITsVault(vault).HOOK();
         if (address(key.hooks) != hook || ITsHook(hook).VAULT() != vault) revert BadKey();
         // [MU-010] [MU-062]
+        // [MU-072]
         if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();
         if (
             ITsExtension(ITsVault(vault).EXTENSION()).CONFIG_HASH()
@@ -221,6 +223,7 @@ contract WarrantRegistry is IWarrant {
         (bool okO, address owner_) = _ownerOf(agentId);
         (bool okW, address wallet) = _walletOf(agentId);
         // [MU-012]
+        // [MU-073] [MU-074]
         if (!okO || !okW) revert IdentityRead();
         // [MU-013]
         if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();
@@ -276,6 +279,7 @@ contract WarrantRegistry is IWarrant {
     function latchVoid(uint256 agentId) public {
         Warrant storage w = _w[agentId];
         if (w.vault == address(0)) revert NotBound();
+        // [MU-068]
         if (w.voidBlock != 0) return;
         uint8 r = _voidReason(agentId, w);
         // [MU-020]
@@ -350,6 +354,7 @@ contract WarrantRegistry is IWarrant {
         (bool okO,) = _ownerOf(agentId);
         (bool okW,) = _walletOf(agentId);
         // [MU-039]
+        // [MU-067] [MU-076]
         if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);
         return (WarrantCore.Status.ACTIVE, WarrantCore.R_NONE, since);
     }
@@ -418,9 +423,11 @@ contract WarrantRegistry is IWarrant {
     function _voidReason(uint256 agentId, Warrant storage w) internal view returns (uint8) {
         (bool okO, address o) = _ownerOf(agentId);
         // [MU-021]
+        // [MU-066] [MU-077]
         if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;
         (bool okW, address a) = _walletOf(agentId);
         // [MU-022] [MU-023]
+        // [MU-078]
         if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;
         return 0;
     }

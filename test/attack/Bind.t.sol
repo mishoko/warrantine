@@ -330,6 +330,22 @@ contract BindTest is RegistryBase {
         assertEq(reg.agentOf(d.vault), id);
     }
 
+    /// @notice r5 sweep: the constructor refuses a tier that is not the masked expected tier's shape.
+    function test_constructor_refuses_bad_deploys() public {
+        for (uint256 i; i < 3; ++i) {
+            Tier memory t = _testTier(REF_POOL);
+            t.REF_SQRT_PRICE = 0;
+            if (i == 0) t.REF_SQRT_PRICE = 1; // an unmasked reference price
+            if (i == 1) t.EPOCH = 0;
+            if (i == 2) t.REF_POOL = address(0);
+            vm.expectRevert(WarrantRegistry.BadDeploy.selector);
+            new WarrantRegistry(
+                FACTORY, address(IDENTITY), address(VALIDATION), t, REF_POOL_INIT_BLOCK, BUNDLER_CODE_HASH, FEE, SPACING
+            );
+        }
+        _newRegistry(); // PC
+    }
+
     function test_bind_refuses_during_an_identity_outage() public {
         Agent memory a = _live(true);
         vm.mockCallRevert(address(IDENTITY), abi.encodeWithSelector(IIdentityRegistry.ownerOf.selector), "outage");

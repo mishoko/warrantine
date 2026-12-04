@@ -341,4 +341,66 @@ contract QuarantineTest is RegistryBase {
         vm.clearMockedCalls();
         _assertZeroRecorded(a);
     }
+
+    /// @notice r5 c-M1: the OWNER half of the Identity catch, after bind. (i) ownerOf fails alone and (ii) both reads
+    ///         fail: STALE/IDENTITY_UNKNOWN, latchVoid latches nothing, and a later quarantine still writes the 0.
+    ///         (iii) ownerOf fails while the wallet was cleared: VOID/VOID_WALLET (a successful differing read is VOID
+    ///         even if the other read failed; decision 9). PC: mocks cleared, ACTIVE.
+    function test_identity_outage_owner_half_never_latches_void() public {
+        Agent memory a = _bound(false);
+        bytes memory ownerSel = abi.encodeWithSelector(IIdentityRegistry.ownerOf.selector);
+        bytes memory walletSel = abi.encodeWithSelector(IIdentityRegistry.getAgentWallet.selector);
+        for (uint256 c; c < 2; ++c) {
+            vm.mockCallRevert(address(IDENTITY), ownerSel, "outage");
+            if (c == 1) vm.mockCallRevert(address(IDENTITY), walletSel, "outage");
+            (WarrantCore.Status s, uint8 r) = _status(a.id);
+            assertEq(uint8(s), uint8(WarrantCore.Status.STALE), "(i)/(ii) unknown, not VOID or ACTIVE");
+            assertEq(r, WarrantCore.R_IDENTITY_UNKNOWN);
+            reg.latchVoid(a.id);
+            assertEq(reg.warrant(a.id).voidBlock, 0, "(i)/(ii) an outage latches nothing");
+            vm.clearMockedCalls();
+            (s,) = _status(a.id);
+            assertEq(uint8(s), uint8(WarrantCore.Status.ACTIVE), "PC: the outage ends, ACTIVE");
+        }
+        // (iii)
+        uint256 snap = vm.snapshotState();
+        vm.prank(a.owner);
+        IDENTITY.unsetAgentWallet(a.id);
+        vm.mockCallRevert(address(IDENTITY), ownerSel, "outage");
+        (WarrantCore.Status s3, uint8 r3) = _status(a.id);
+        assertEq(uint8(s3), uint8(WarrantCore.Status.VOID), "(iii) the wallet read succeeds and differs");
+        assertEq(r3, WarrantCore.R_VOID_WALLET);
+        vm.clearMockedCalls();
+        vm.revertToState(snap);
+        // after (i)/(ii): the breaches still quarantine and write exactly one 0
+        vm.mockCallRevert(address(IDENTITY), ownerSel, "outage");
+        _breach(M_HOOK, 2);
+        reg.quarantine(a.id);
+        vm.clearMockedCalls();
+        assertEq(reg.warrant(a.id).voidBlock, 0);
+        _assertZeroRecorded(a);
+    }
+
+    /// @notice r5 c-m1: the VOID latch is permanent: a later, different change (an NFT transfer after a wallet reset)
+    ///         never moves its block or its reason, so since stays the latch block (decision 7).
+    function test_void_latch_never_moves() public {
+        Agent memory a = _bound(false);
+        vm.prank(a.owner);
+        IDENTITY.unsetAgentWallet(a.id);
+        reg.latchVoid(a.id);
+        uint64 x = reg.warrant(a.id).voidBlock;
+        assertEq(x, uint64(vm.getBlockNumber()));
+        assertEq(reg.warrant(a.id).voidReason, WarrantCore.R_VOID_WALLET);
+        _keep(3);
+        vm.prank(a.owner);
+        IDENTITY.transferFrom(a.owner, address(0xB0B0), a.id);
+        reg.latchVoid(a.id);
+        WarrantRegistry.Warrant memory w = reg.warrant(a.id);
+        assertEq(w.voidBlock, x, "the block never moves");
+        assertEq(w.voidReason, WarrantCore.R_VOID_WALLET, "the reason never changes");
+        (WarrantCore.Status s, uint8 r, uint64 since) = reg.status(a.id);
+        assertEq(uint8(s), uint8(WarrantCore.Status.VOID));
+        assertEq(r, WarrantCore.R_VOID_WALLET);
+        assertEq(since, x);
+    }
 }

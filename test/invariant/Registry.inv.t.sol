@@ -162,13 +162,14 @@ contract RegistryInvariantTest is RegistryBase {
     /// I-MONO: a quarantine latch never clears and never changes; QUARANTINED is served from then on.
     function invariant_I_MONO() public view {
         for (uint256 i; i < 2; ++i) {
-            if (h.firstQBlock(i) == 0) continue;
             WarrantRegistry.Warrant memory w = reg.warrant(_agent(i).id);
+            // the VOID latch never clears or moves, whatever the quarantine latch (r5 c-m1)
+            if (h.firstVoidBlock(i) != 0) assertEq(w.voidBlock, h.firstVoidBlock(i), "the VOID latch never changes");
+            if (h.firstQBlock(i) == 0) continue;
             assertEq(w.qBlock, h.firstQBlock(i), "the latch block never changes");
             assertEq(w.qReason, h.firstQReason(i));
             (WarrantCore.Status s,,) = reg.status(_agent(i).id);
             assertEq(uint8(s), uint8(WarrantCore.Status.QUARANTINED));
-            if (h.firstVoidBlock(i) != 0) assertEq(w.voidBlock, h.firstVoidBlock(i), "the VOID latch never changes");
         }
     }
 

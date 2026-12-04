@@ -122,16 +122,21 @@ contract WarrantCoreTest is Test {
         return abi.encodePacked(uint256(uint160(v)), id, resp, rh, off, last, len);
     }
 
+    /// each field is valid half the time, so single-field departures from the unanswered shape are reached (r5 sweep)
     function testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape(
         address v,
         uint256 id,
+        uint8 sel,
         uint8 resp,
         bytes32 rh,
-        uint8 offSel,
+        uint8 offAlt,
         uint256 last,
         uint8 len
     ) public {
-        uint256 off = offSel % 3 == 0 ? 0xc0 : uint256(offSel);
+        if (sel & 1 == 0) resp = 0;
+        if (sel & 2 == 0) rh = bytes32(0);
+        uint256 off = sel & 4 == 0 ? 0xc0 : uint256(offAlt);
+        if (sel & 8 == 0) len = 0;
         c.set(_status(v, id, resp, rh, off, last, len), 0);
         (bool ok, address a, uint256 rid) = h.readUnanswered(address(c), 99_000);
         bool want = resp == 0 && rh == bytes32(0) && off == 0xc0 && len == 0;
@@ -139,6 +144,25 @@ contract WarrantCoreTest is Test {
         if (want) {
             assertEq(a, v);
             assertEq(rid, id);
+        }
+    }
+
+    /// r5 sweep: from the clean unanswered shape, each word changed alone is refused
+    function test_readUnanswered_each_word_alone_is_checked() public {
+        c.set(_status(address(7), 1, 0, 0, 0xc0, 5, 0), 0);
+        (bool ok,,) = h.readUnanswered(address(c), 99_000);
+        assertTrue(ok, "PC: the clean shape");
+        bytes[5] memory bad = [
+            _status(address(7), 1, 1, 0, 0xc0, 5, 0), // a response
+            _status(address(7), 1, 0, bytes32(uint256(1)), 0xc0, 5, 0), // a response hash
+            _status(address(7), 1, 0, 0, 0xa0, 5, 0), // another tag offset
+            _status(address(7), 1, 0, 0, 0xc0, 5, 1), // a tag length
+            abi.encodePacked(uint256(1) << 200 | uint256(7), uint256(1), uint256(0), bytes32(0), uint256(0xc0), uint256(5), uint256(0)) // a dirty validator word
+        ];
+        for (uint256 i; i < 5; ++i) {
+            c.set(bad[i], 0);
+            (ok,,) = h.readUnanswered(address(c), 99_000);
+            assertFalse(ok, "a single changed word is refused");
         }
     }
 
