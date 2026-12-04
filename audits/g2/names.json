@@ -1,0 +1,79 @@
+{
+ "_doc": "G2 live names (spec \u00a74.2), written by script/ops/names_live.py verify; resolvers deployed after pre-registration are listed here (added after pre-registration)",
+ "addedAfterPreregistration": true,
+ "chain": 11155111,
+ "commit": "0a9ffe65814bbdba237620d50dea9748f217e0a6",
+ "resolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+ "resolverCodeHash": "0x896d7afe39cf4ab956e39cd8f14c18205b9b368ec93b2df03426de35ea035a02",
+ "userRegistry": "0x7C1cb7EdCC611F5DCAF20d996c60a6978B255563",
+ "parent": "warrantine.eth",
+ "expiry": 2584650696,
+ "verifiedAtBlock": 12271818,
+ "verifiedUtc": "2026-12-04T21:04:20Z",
+ "names": [
+  {
+   "label": "kestrel",
+   "chain": 11155111,
+   "contract": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+   "agentId": 11586,
+   "seedBlock": 12265321,
+   "name": "kestrel.warrantine.eth",
+   "node": "0x7d3381969cf959633464406b112362adb5a4193a9c4530eaa05e4e382d322f9e",
+   "urResolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "warrantViaUR": "ACTIVE/NONE;since=12268134",
+   "statusFormatted": "ACTIVE/NONE;since=12268134"
+  },
+  {
+   "label": "magpie",
+   "chain": 11155111,
+   "contract": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+   "agentId": 11587,
+   "seedBlock": 12266063,
+   "name": "magpie.warrantine.eth",
+   "node": "0xe03da9078a2c68e30fe2c61765860ed3774aad7687589451cc44b510c4cbb9a6",
+   "urResolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "warrantViaUR": "ACTIVE/NONE;since=12268137",
+   "statusFormatted": "ACTIVE/NONE;since=12268137"
+  }
+ ],
+ "txs": [
+  {
+   "purpose": "G2 names 1/6 deployProxy",
+   "tx": "0xa3b8c04eddaefc180ded3fa2ff6e4f3a65a912c8d0c523201643f2e99173c39d",
+   "block": 12271813,
+   "status": "ok"
+  },
+  {
+   "purpose": "G2 names 2/6 WarrantResolver",
+   "tx": "0xe53d48020e3c2c07cdb6edfd1b81c3a926374aa8c093f0d6499419cffdc74e68",
+   "block": 12271814,
+   "status": "ok"
+  },
+  {
+   "purpose": "G2 names 3/6 setSubregistry",
+   "tx": "0x590630903c6e7283df0ced1726674892e0e61ffa509e1ba63ce732f62c3d21ce",
+   "block": 12271815,
+   "status": "ok"
+  },
+  {
+   "purpose": "G2 names 4/6 setParent",
+   "tx": "0x49e64b2efefec944d8bfe0f2c22cf1a70295a193d4829e37c101bff3d7706f70",
+   "block": 12271816,
+   "status": "ok"
+  },
+  {
+   "purpose": "G2 names 5/6 register kestrel",
+   "tx": "0x8306118b71917690360c6dbdc6d134511770885c9be1d1b7737012fcd4f93e09",
+   "block": 12271817,
+   "status": "ok"
+  },
+  {
+   "purpose": "G2 names 6/6 register magpie",
+   "tx": "0x76f771ca8d0e50345647e3eaaa80b13f154c278c2d2cffc2fc512770f8830e40",
+   "block": 12271818,
+   "status": "ok"
+  }
+ ],
+ "ok": true,
+ "errors": []
+}
