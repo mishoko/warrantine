@@ -5,7 +5,7 @@ agents/fleet.json, and the registry with the bound agents into deployments/sepol
 record's file hashes (script/ops/deviation_hashes.py 003). Refuses unless the deploy and both binds passed their read-back checks (registry_live.py deploy verify / bind <name> verify), and on an
 anchored record. Usage: fill_003.py
 """
-import json, pathlib, subprocess, sys
+import json, pathlib, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'agents'))
@@ -42,6 +42,39 @@ def the_stop(name):
     return st
 
 
+def mirror_log():
+    return [json.loads(x) for x in (ROOT / 'output' / 'agents' / 'mirror.jsonl').read_text().splitlines()]
+
+
+def ts(u):
+    import calendar
+    return calendar.timegm(time.strptime(u, '%Y-%m-%dT%H:%M:%SZ'))
+
+
+def keeper_window(since):
+    """The keeper's side of the stopped window, measured (r3 d-m2): keeper entries from `since` to now, the widest
+    gap between them (and from the last one to now), and whether the mirror process stopped or started meanwhile."""
+    log = mirror_log()
+    k = [ts(e['utc']) for e in log if e.get('kind') == 'keeper' and e['utc'] >= since]
+    life = [e for e in log if e.get('kind') in ('stopped', 'start') and e['utc'] >= since]
+    pts = [ts(since)] + k + [int(time.time())]
+    widest = max(b - a for a, b in zip(pts, pts[1:]))
+    return {'keeper_entries': len(k), 'widest_gap_s': widest, 'mirror_stopped_or_started': bool(life),
+            'over_2_grid_windows': widest > 480}
+
+
+def mirror_loop_gap():
+    """The mirror's widest gap between consecutive log entries since its last live start (r3 d-M1)."""
+    log = mirror_log()
+    start = max(e['utc'] for e in log if e.get('kind') == 'start' and e.get('dry') is False)
+    t = [ts(e['utc']) for e in log if e['utc'] >= start]
+    return start, max(b - a for a, b in zip(t, t[1:]))
+
+
+def git_out(*a):
+    return subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
 def first_commit_utc(path):
     out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%cI', '--', path], cwd=ROOT, capture_output=True,
                          text=True).stdout.split()
@@ -55,7 +88,7 @@ def curator_vault(name):
     return next(c['vault'] for c in json.loads(FLEET.read_text())['sepolia']['curators'] if c['name'] == name)
 
 
-def main():
+def main(check=False):
     if REC.with_name('003.anchor.json').exists():
         wt.refuse('003 is anchored; publish a new record instead')
     dep = json.loads((STATE / 'deploy.json').read_text())
@@ -85,9 +118,24 @@ def main():
     d['the_stopped_window']['intervals']['mirror'] = ('stopped just before its own restart under this record, after '
                                                       'the anchor; both times are in output/agents/mirror.jsonl')
     d['transactions_before_this_record'] = [
-        {'purpose': r['purpose'], 'tx': r['tx'], 'status': r.get('status')}
+        {k: r[k] for k in ('purpose', 'tx', 'status', 'block', 'gasUsed', 'resolved', 'resolvedFrom') if k in r}
         for r in runs() if r.get('purpose', '').startswith('003 ')]
+    first_stop = min(d['the_stopped_window']['intervals'][n]['stopped'] for n in NAMES)
+    kw = keeper_window(first_stop)
+    if kw['mirror_stopped_or_started']:
+        wt.refuse('the mirror process stopped or started during the curators\' stopped window: the record must say so')
+    d['the_stopped_window']['keeper_measured'] = {
+        **kw, 'from': first_stop, 'to': wt.now_utc(),
+        'note': 'from output/agents/mirror.jsonl by script/ops/fill_003.py; 480 s is about 2 GRID windows at 12 s '
+                'blocks; any gap the hook marked is in its GapSet events'}
+    start, gap = mirror_loop_gap()
+    d['the_watchdog'] = (
+        f"unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit "
+        f"for the mirror is 180 s; the mirror's widest gap between log entries since its live start ({start}) is "
+        f"{gap} s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.")
     d['utc_drafted'] = first_commit_utc('audits/deviations/003.json')  # the draft's first commit (r2 d-B1)
+    d['drafted_in'] = git_out('log', '--diff-filter=A', '--format=%h', '--', 'audits/deviations/003.json').split()[-1]
+    d['last_draft_commit_before_fill'] = git_out('log', '-1', '--format=%h', '--', 'audits/deviations/003.json')
     d['utc_filled'] = wt.now_utc()
     if not d['utc_drafted'] <= d['utc_filled']:
         wt.refuse('utc_drafted is later than the fill')
@@ -109,6 +157,17 @@ def main():
         'checked_by': 'script/ops/registry_live.py bind verify: every stored warrant field but the running total (acc), '
                       'read at the bind block, against the pre-registered terms as literals, the fleet file and the '
                       'curator key'} for n, b in binds.items()}
+    if check:  # re-assert everything right before the anchor: the filled record must not change (r3 d-m5)
+        old = json.loads(REC.read_text())
+        for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
+            d[k] = old.get(k)
+        d['the_stopped_window']['keeper_measured'] = old['the_stopped_window'].get('keeper_measured')
+        d['the_watchdog'] = old.get('the_watchdog')
+        if d != old:
+            diff = [k for k in set(d) | set(old) if d.get(k) != old.get(k)]
+            wt.refuse(f'the filled record no longer matches its sources: {diff}')
+        print('003 check: the filled record matches its sources')
+        return
     REC.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n')
     dp = ROOT / 'deployments' / 'sepolia.json'
     dj = json.loads(dp.read_text())
@@ -138,4 +197,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(check=sys.argv[1:] == ['--check'])

@@ -247,5 +247,32 @@
    }
   ],
   "bundlerFloat": "none (the first vault's unused float is not repeated)"
+ },
+ "registry": {
+  "note": "Deviation 003: WarrantRegistry and the two bound agents; values copied from the live tool's checked state (output/registry-live/) by script/ops/fill_003.py",
+  "address": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+  "deploy_tx": "0x7aaf9b2672bfde5e28bef89a3d8f730da4725bb11a56605e0c5b64252d8003ba",
+  "block": 12268123,
+  "runtime_codehash": "0xde6d6d8656df610693777ffc91fd9170287258a489c5e910f941cdaf16b1b531",
+  "source_commit": "d5ff94b9d1117957d69204e2fab53c1c2ecd6718",
+  "EPOCH_FLOOR": 102210,
+  "agents": {
+   "kestrel": {
+    "agentId": 11586,
+    "owner": "0x04039D5CE50180f638D267a70B9D1e1425B72799",
+    "register_tx": "0x43b139fcf02f73c372e48a997a067f1098310c9f180c24beda55d908150aacea",
+    "validationRequest_tx": "0xae609fb7c3aede3f7f88a4124b361f954f44364bf25265d2321fefd4a5e81156",
+    "bind_tx": "0x3c0980cda20c940a295e0c0b3878e5d1332ad6444c16b60981929b9f916c7f99",
+    "bind_block": 12268134
+   },
+   "magpie": {
+    "agentId": 11587,
+    "owner": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+    "register_tx": "0x4f91e5ff8ca3374375f5488d3155ae5f45e2e546179c7b413eec271196b5ea3b",
+    "validationRequest_tx": "0x22914a3220a1f7a6fbd9e23cd729c69b9e1802de8f510a35d93bd1758d40dbcc",
+    "bind_tx": "0xabecc8c62167f2f5a04d3956f3f08ca5e716aa315327a554ee57d0d07f08feb7",
+    "bind_block": 12268137
+   }
+  }
  }
 }

@@ -43,7 +43,8 @@
     "mandate": "Steady. Keep the position earning fees with as few moves as the conditions allow; re-centre when the price drifts toward an edge.",
     "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
     "bundler": "0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446",
-    "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0"
+    "hook": "0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0",
+    "agentId": 11586
    },
    {
     "name": "magpie",
@@ -51,9 +52,14 @@
     "mandate": "Frugal. Act as rarely as possible; each move must be clearly worth its cost.",
     "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
     "bundler": "0x8946919A41f3298441565292575d599Cc9Af5a4F",
-    "hook": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0"
+    "hook": "0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0",
+    "agentId": 11587
    }
-  ]
+  ],
+  "registry": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+  "keeper": {
+   "quarantine": true
+  }
  },
  "hedera": {
   "params": {

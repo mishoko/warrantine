@@ -11,7 +11,7 @@
  "diff_since_previous_record": "git diff 3be2f79 -- agents/ prompts/ (the commit 002 was anchored from) touches agents/mirror.py (121 lines added, 1 changed) and agents/wt.py (the beat line writes the pid); the fill adds agents/fleet.json's fields below. Every other harness file is byte-identical to its hash in force.",
  "changes": [
   {
-   "change": "agents/mirror.py, hunk by hunk: (1) agents() reads sepolia.registry, each curator's agentId and sepolia.keeper.quarantine from the fleet file once at start, and refuses to start unless keeper.quarantine is the JSON literal true or false; (2) the start entry also logs the registry, the bound agents and whether the keeper quarantines; (3) after the keeper calls of each GRID window, one referee pass over the bound agents: sync(id) when the registry's running total lags the vault by 8 or more closed epochs; latchVoid(id) while the status is VOID and the chain shows no VOID latch (re-sent in later windows until a latch shows); quarantine(id) while the status is QUARANTINED with an unlatched reason (3 or 4), only if keeper.quarantine is true. All three functions are open to anyone; the keeper sends them from the RELAYER key, each after a dry run, each recorded in audits/runs.json. A read error or a refused dry run is logged and the next agent still runs. As before, a send the process cannot account for (no receipt, or a cast send failure) stops the whole mirror process: price mirroring, the keeper calls and the referee together, until it is restarted (a keeper gap over 2 GRID windows then sets GapSet).",
+   "change": "agents/mirror.py, hunk by hunk: (1) agents() reads sepolia.registry, each curator's agentId and sepolia.keeper.quarantine from the fleet file once at start, and refuses to start unless keeper.quarantine is the JSON literal true or false; (2) the start entry also logs the registry, the bound agents and whether the keeper quarantines; (3) after the keeper calls of each GRID window, one referee pass over the bound agents: sync(id) when the registry's running total lags the vault by 8 or more closed epochs; latchVoid(id) while the status is VOID and the chain shows no VOID latch (re-sent in later windows until a latch shows); quarantine(id) while the status is QUARANTINED with an unlatched reason (3 or 4), only if keeper.quarantine is true (the call first latches VOID if the agent's owner or wallet changed, so a quarantined agent's VOID latch comes from that call). All three functions are open to anyone; the keeper sends them from the RELAYER key, each after a dry run, each recorded in audits/runs.json. A read error or a refused dry run is logged and the next agent still runs. As before, a send the process cannot account for (no receipt, or a cast send failure) stops the whole mirror process: price mirroring, the keeper calls and the referee together, until it is restarted (a keeper gap over 2 GRID windows then sets GapSet).",
    "files": [
     "agents/mirror.py"
    ]
@@ -30,12 +30,57 @@
   }
  ],
  "owner_decisions": {
-  "keeper_quarantines": "yes: when a vault's own measured record proves a breach, our keeper calls the open quarantine function itself. That latches the quarantine on the registry and writes the terminal ERC-8004 response of 0 in the same call. If the ERC-8004 write fails, the latch stands and the response stays pending until anyone calls quarantine again; our keeper does not retry it. The role is ours and disclosed; anyone else can make the same call first.",
+  "keeper_quarantines": "yes: when a vault's own measured record proves a breach, our keeper calls the open quarantine function itself (which first latches VOID if the owner or wallet changed). That latches the quarantine on the registry and writes the terminal ERC-8004 response of 0 in the same call. If the ERC-8004 write fails, the latch stands and the response stays pending until anyone calls quarantine again; our keeper does not retry it. The role is ours and disclosed; anyone else can make the same call first.",
   "bind_sender": "only the agent's owner (its ERC-8004 NFT holder) may bind it; each curator key registered its own agent, so it owns the NFT, is the agent wallet, and sent its own validation request and bind.",
   "planned_stop": "each curator was stopped at a quiet point (no send or ask in flight) before the first transaction from its key, and stayed stopped until it restarted under this record; the stop times are below, the restart times are in each curator's log."
  },
- "the_registry": "<filled by script/ops/fill_003.py from output/registry-live/deploy.json>",
- "the_binds": "<filled by script/ops/fill_003.py from output/registry-live/<name>.json>",
+ "the_registry": {
+  "address": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+  "deploy_tx": "0x7aaf9b2672bfde5e28bef89a3d8f730da4725bb11a56605e0c5b64252d8003ba",
+  "block": 12268123,
+  "gasUsed": 18917775,
+  "source_commit": "d5ff94b9d1117957d69204e2fab53c1c2ecd6718",
+  "runtime_codehash": "0xde6d6d8656df610693777ffc91fd9170287258a489c5e910f941cdaf16b1b531",
+  "codehash_equals_simulation": true,
+  "EPOCH_FLOOR": 102210,
+  "EPOCH": 120,
+  "GRID": 20,
+  "checked_by": "script/ops/registry_live.py deploy verify: the live code hash equals the forge simulation of the same commit, and every immutable and constant equals a literal or a value computed without the registry"
+ },
+ "the_binds": {
+  "kestrel": {
+   "agentId": 11586,
+   "agentURI": "warrantine:sepolia:kestrel",
+   "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
+   "owner_and_wallet": "0x04039D5CE50180f638D267a70B9D1e1425B72799",
+   "register_tx": "0x43b139fcf02f73c372e48a997a067f1098310c9f180c24beda55d908150aacea",
+   "request_salt": "0xd40513ecb27232b1b3b87a40ab5edfa2f4a632768367f5e6823296d9ee36918b",
+   "requestHash": "0x7061a51c570153f4b0776d3e29d70a505903f44dd1b6ad8425aca5c3ddfabe2d",
+   "policyHash": "0x6764d02c2097584488d2ead8706d48c64dc55db7b3c50dcacaf8f20c4c900cbf",
+   "validationRequest_tx": "0xae609fb7c3aede3f7f88a4124b361f954f44364bf25265d2321fefd4a5e81156",
+   "bind_tx": "0x3c0980cda20c940a295e0c0b3878e5d1332ad6444c16b60981929b9f916c7f99",
+   "bind_block": 12268134,
+   "simulated_status_before_bind": "ACTIVE (reason 0)",
+   "status_after_bind": "ACTIVE (reason 0)",
+   "checked_by": "script/ops/registry_live.py bind verify: every stored warrant field but the running total (acc), read at the bind block, against the pre-registered terms as literals, the fleet file and the curator key"
+  },
+  "magpie": {
+   "agentId": 11587,
+   "agentURI": "warrantine:sepolia:magpie",
+   "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+   "owner_and_wallet": "0x47b62112fb9dc5f51738bbD44d6395AF51b5D168",
+   "register_tx": "0x4f91e5ff8ca3374375f5488d3155ae5f45e2e546179c7b413eec271196b5ea3b",
+   "request_salt": "0xae17362f56207561167a0cb31a475ae137aa7395e68e28adcb2f573f5cd01472",
+   "requestHash": "0x104108760c08dc28e04a793380e733b6044aebbf2cca14b2a02ee261b6475e49",
+   "policyHash": "0x269c90c6dfa63c8b52d1ecb6179adb154a82762ba62026f643cdd60aff1700ba",
+   "validationRequest_tx": "0x22914a3220a1f7a6fbd9e23cd729c69b9e1802de8f510a35d93bd1758d40dbcc",
+   "bind_tx": "0xabecc8c62167f2f5a04d3956f3f08ca5e716aa315327a554ee57d0d07f08feb7",
+   "bind_block": 12268137,
+   "simulated_status_before_bind": "ACTIVE (reason 0)",
+   "status_after_bind": "ACTIVE (reason 0)",
+   "checked_by": "script/ops/registry_live.py bind verify: every stored warrant field but the running total (acc), read at the bind block, against the pre-registered terms as literals, the fleet file and the curator key"
+  }
+ },
  "warrant_terms": {
   "maxBreaches": 2,
   "maxBondBurn": "5% of the seed bond = 49999999950000000000000 shares (the seed bond is 1e24 - 1e15 shares)",
@@ -43,7 +88,7 @@
   "version": 1,
   "tier": "each vault's own TEST tier (REF_POOL = the reference pool; REF_SQRT_PRICE at kestrel's tick 202544, magpie's 202423)",
   "as_pre_registered": "audits/preregistration.json warrant_parameters.sepolia",
-  "checked": "<filled by script/ops/fill_003.py: these numbers equal each bound warrant's stored terms, read at its bind block>"
+  "checked": "script/ops/fill_003.py: these numbers equal the terms each bind stored, which registry_live.py bind verify read at the bind block"
  },
  "conduct_before_the_bind": "The warrant measures the vault's whole record from EPOCH_FLOOR (the reference pool's first epoch), not only from the bind: breaches are the hook's lifetime count, and the bond burn is summed from the floor. So conduct before this record counts. Each bind was simulated first, and again just before it was sent; the status it bound into is recorded below.",
  "restarts_under_this_record": {
@@ -64,10 +109,94 @@
  },
  "what_ran_before_this_record": "The registry deploy and the curator-key transactions listed in transactions_before_this_record (each register, validation request and bind, and any resend) ran before this record, from the operator tool script/ops/registry_live.py, which is not a harness file. No harness process ran the new code before this record was anchored.",
  "the_stopped_window": {
-  "what": "While a curator is stopped it neither asks nor moves its position. Its vault keeps being measured: our keeper (still bound to 002 until its own restart) keeps refreshing the hook's reference, so out-of-range time in the window is observed and counts toward a breach under the newly bound warrant, exactly as if the curator had chosen to hold. On restart the curator resumes from its state file (output/agents/<name>.state.json), as after any restart. Expected watchdog alerts while a curator is stopped: a liveness alert after 1,500 s, and a `deciding` alert when the reference sits outside its range for 600 s with no ask; during the keeper's own restart, a `stale` alert for each vault.",
+  "what": "While a curator is stopped it neither asks nor moves its position. Its vault keeps being measured: our keeper (still bound to 002 until its own restart) keeps refreshing the hook's reference, so out-of-range time in the window is observed and counts toward a breach under the newly bound warrant, exactly as if the curator had chosen to hold. On restart the curator resumes from its state file (output/agents/<name>.state.json), as after any restart. While a curator is stopped the watchdog may log: a liveness alert after 1,500 s; a `deciding` alert when the reference sits outside its range for 600 s with no ask, or when no decision completes for 3 h; and, during the keeper's own restart, a `stale` alert for a vault whose reference cache goes stale.",
   "keeper_restart": "The keeper itself is stopped only just before it restarts under this record. If more than 2 GRID windows (40 blocks) pass without a refresh, the hook marks a gap (GapSet) and no out-of-range time is credited across it; any such gap is visible in the hook's events.",
-  "intervals": "<filled by script/ops/fill_003.py from each agent's planned `stopped` log entry>"
+  "intervals": {
+   "kestrel": {
+    "stopped": "2026-12-04T07:21:35Z",
+    "restart": "its first start entry bound to \"003\" in output/agents/kestrel.jsonl (published with the run)"
+   },
+   "magpie": {
+    "stopped": "2026-12-04T07:21:46Z",
+    "restart": "its first start entry bound to \"003\" in output/agents/magpie.jsonl (published with the run)"
+   },
+   "mirror": "stopped just before its own restart under this record, after the anchor; both times are in output/agents/mirror.jsonl"
+  },
+  "keeper_measured": {
+   "keeper_entries": 0,
+   "widest_gap_s": 219,
+   "mirror_stopped_or_started": false,
+   "over_2_grid_windows": false,
+   "from": "2026-12-04T07:21:35Z",
+   "to": "2026-12-04T07:25:14Z",
+   "note": "from output/agents/mirror.jsonl by script/ops/fill_003.py; 480 s is about 2 GRID windows at 12 s blocks; any gap the hook marked is in its GapSet events"
+  }
  },
- "the_watchdog": "unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. The keeper's pass already approaches the watchdog's 180 s liveness limit at times (two mirror liveness alerts are logged); the referee pass adds to that loop.",
- "utc_drafted": "2026-12-04T06:38:26Z"
+ "utc_drafted": "2026-12-04T06:38:26Z",
+ "transactions_before_this_record": [
+  {
+   "purpose": "003 WarrantRegistry deploy",
+   "tx": "0x7aaf9b2672bfde5e28bef89a3d8f730da4725bb11a56605e0c5b64252d8003ba",
+   "status": "ok",
+   "block": 12268123,
+   "gasUsed": 18917775
+  },
+  {
+   "purpose": "003 kestrel register",
+   "tx": "0x43b139fcf02f73c372e48a997a067f1098310c9f180c24beda55d908150aacea",
+   "status": "ok",
+   "block": 12268128,
+   "gasUsed": 486460
+  },
+  {
+   "purpose": "003 magpie register",
+   "tx": "0x4f91e5ff8ca3374375f5488d3155ae5f45e2e546179c7b413eec271196b5ea3b",
+   "status": "ok",
+   "block": 12268129,
+   "gasUsed": 388528
+  },
+  {
+   "purpose": "003 kestrel validationRequest",
+   "tx": "0xae609fb7c3aede3f7f88a4124b361f954f44364bf25265d2321fefd4a5e81156",
+   "status": "ok",
+   "block": 12268132,
+   "gasUsed": 820367
+  },
+  {
+   "purpose": "003 kestrel bind",
+   "tx": "0x3c0980cda20c940a295e0c0b3878e5d1332ad6444c16b60981929b9f916c7f99",
+   "status": "ok",
+   "block": 12268134,
+   "gasUsed": 994490
+  },
+  {
+   "purpose": "003 magpie validationRequest",
+   "tx": "0x22914a3220a1f7a6fbd9e23cd729c69b9e1802de8f510a35d93bd1758d40dbcc",
+   "status": "ok",
+   "block": 12268135,
+   "gasUsed": 722447
+  },
+  {
+   "purpose": "003 magpie bind",
+   "tx": "0xabecc8c62167f2f5a04d3956f3f08ca5e716aa315327a554ee57d0d07f08feb7",
+   "status": "ok",
+   "block": 12268137,
+   "gasUsed": 994490
+  }
+ ],
+ "the_watchdog": "unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit for the mirror is 180 s; the mirror's widest gap between log entries since its live start (2026-12-03T23:59:31Z) is 186 s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.",
+ "drafted_in": "d6083c6",
+ "utc_filled": "2026-12-04T07:25:14Z",
+ "files_sha256_before": {
+  "agents/fleet.json": "87786f2e523719925c9aba5def4ddcbeedbcaee89deab44a06dd8fb1454637fc",
+  "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
+  "agents/mirror.py": "f8e69d46798e51cc21fe3743513acbf469302531ac1076908b26a45487871e34"
+ },
+ "files_sha256_after": {
+  "agents/fleet.json": "afa07a956aa0397a1e7a584945743b58d3057d076f471f1613e82651f0eb54ed",
+  "agents/wt.py": "576210cfafc1987d9cc933ccb0a8bd60cb6bd7c35424f5be7918ee7c1208954a",
+  "agents/mirror.py": "00ebb29e10501e7ab32c6fce4cc71c384235b69e66bcb8aec596bf2f781f4983"
+ },
+ "mirror_code_sha256_after": "1c15cf406eda6e9af9fb77e4ca9977377bfbc00e8953c37294b630e2af390a2e",
+ "last_draft_commit_before_fill": "d5ff94b"
 }
