@@ -315,6 +315,7 @@ contract WarrantFund {
         if (msg.sender != OPS) revert NotOps();
         // [MU-357] [MU-358]
         if (shareWad == 0 || shareWad > WAD) revert BadAmount();
+        // [MU-374]
         pendingExitWad = shareWad;
         emit ExitQueued(shareWad);
     }

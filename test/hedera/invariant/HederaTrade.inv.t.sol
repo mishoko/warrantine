@@ -152,8 +152,8 @@ contract HederaTradeHandler is CommonBase, StdUtils {
     }
 }
 
-/// @notice I-SOLV over the trade path (spec §4.3 GH1 item 14; gh1-fix r1 f5), with trades weighted 8 in 11 and a
-///         per-run fill floor: the coverage check fails unless runs average at least 5 fills.
+/// @notice I-SOLV over the trade path (spec §4.3 GH1 item 14; gh1-fix r1 f5), with trades weighted 9 in 11 and two
+///         coverage floors: every run of >= 48 calls fills at least once, and runs average at least 5 fills.
 contract HederaTradeInvariantTest is HederaBase {
     HederaTradeHandler internal h;
 
@@ -202,20 +202,25 @@ contract HederaTradeInvariantTest is HederaBase {
         assertEq(h.latches(), 0, "a book heartbeating before every trade never latched before END");
     }
 
-    /// Coverage: the fills of every run of >= 48 calls are summed across runs in the process environment; from the
-    /// 16th such run on, the average must be at least 5 fills per run (and both sides must have filled).
+    /// Coverage: every run of >= 48 calls must fill at least once (gh1-fix r2 f5a). The fills of those runs are summed
+    /// across runs in the process environment; from the 16th such run on, the average must be at least 5 fills per run
+    /// (and both sides must have filled). A profile with fewer runs logs that the average floor is not armed.
     function afterInvariant() public {
         console2.log("tcov calls tradeCalls fills", h.calls(), h.tradeCalls(), h.fills());
         console2.log("tcov buys sells refusals", h.buys(), h.sells(), h.refusals());
         console2.log("tcov latches mints burns", h.latches(), h.mints(), h.burns());
         if (h.calls() < 48) return;
+        assertGe(h.fills(), 1, "coverage: a run of >= 48 calls filled nothing");
         uint256 runs = _acc("HTINV_RUNS", 1);
         uint256 fills = _acc("HTINV_FILLS", h.fills());
         uint256 buys = _acc("HTINV_BUYS", h.buys());
         uint256 sells = _acc("HTINV_SELLS", h.sells());
         console2.log("tcum runs fills buys", runs, fills, buys);
         console2.log("tcum sells", sells);
-        if (runs < 16) return;
+        if (runs < 16) {
+            console2.log("tcum average floor not armed yet: runs", runs);
+            return;
+        }
         assertGe(fills, 5 * runs, "coverage: fewer than 5 fills per run on average");
         assertGt(buys, 0, "coverage: no BUY filled");
         assertGt(sells, 0, "coverage: no SELL filled");

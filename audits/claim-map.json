@@ -545,7 +545,8 @@
     "MU-355",
     "MU-356",
     "MU-357",
-    "MU-358"
+    "MU-358",
+    "MU-374"
    ],
    "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
   },

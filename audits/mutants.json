@@ -4560,6 +4560,21 @@
    "killed_by": [
     "test_MK_deploy_venue_with_another_spread_refused"
    ]
+  },
+  {
+   "id": "MU-374",
+   "area": "exit",
+   "desc": "a new exit request adds to the pending one instead of replacing it (`pendingExitWad = shareWad` -> `+=`; spec §4.3 item 13; gh1-fix r2 f2d)",
+   "killer_id": null,
+   "kill": "test_MK_requestExit_new_request_replaces_pending",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "pendingExitWad = shareWad;",
+   "replace": "pendingExitWad += shareWad;",
+   "status": "KILLED",
+   "basis": "98595e0b245b13b4",
+   "killed_by": [
+    "test_MK_requestExit_new_request_replaces_pending"
+   ]
   }
  ]
 }
