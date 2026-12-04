@@ -1,0 +1,2910 @@
+{
+ "fork": {
+  "chain_id": 296,
+  "rpc": "https://testnet.hashio.io/api",
+  "fork_block": 43915000,
+  "anvil": "127.0.0.1:8551",
+  "note": "fork-local only: every transaction ran on the local anvil fork; nothing reached 296"
+ },
+ "addresses_fork_local": {
+  "tusd": "0x3740607e1024f27cd77d4fa8e0055899210c044f",
+  "venue": "0x210abb48bf244967bee08fd491b334b9b624a47f",
+  "fund": "0xd9792cb8ffc936e88f751a84c2adc02fcd7c10c6",
+  "warrant": "0xB6667adeb01051C99C3D7cdF8ACe805aCc64D9E5"
+ },
+ "addresses_note": "FORK-LOCAL deployments (they do not exist on 296)",
+ "real_on_296": {
+  "identity": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "validation": "0x8004Cb1BF31DAf7788923b405b754f57acEB4272",
+  "feed": "0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a"
+ },
+ "agent_ids_fork_local": [
+  242,
+  243,
+  244
+ ],
+ "deploy_params": {
+  "caps": {
+   "G_ID": 115896,
+   "G_VAL": 171884,
+   "G_FEED": 146824,
+   "G_REC": 440492,
+   "G_POST": 40000,
+   "C_FRAME": 20000,
+   "note": "4x cast-estimate on the fork (tx-level, so above the call cost)"
+  },
+  "end_time": 1796592874,
+  "HEARTBEAT": 21600,
+  "CHECK_INTERVAL": 5400
+ },
+ "source_commit": "4e9e3bf",
+ "source_dirty": false,
+ "aborted": null,
+ "comparisons": 66,
+ "matches": 66,
+ "pairs_compared": [
+  [
+   "ACTIVE",
+   "NONE"
+  ],
+  [
+   "LAPSED",
+   "ENDED"
+  ],
+  [
+   "QUARANTINED",
+   "DRAWDOWN"
+  ],
+  [
+   "QUARANTINED",
+   "MISSED_HEARTBEAT"
+  ],
+  [
+   "QUARANTINED",
+   "UNLATCHED_HEARTBEAT"
+  ],
+  [
+   "STALE",
+   "IDENTITY_UNKNOWN"
+  ],
+  [
+   "STALE",
+   "STALE_CHECK"
+  ],
+  [
+   "STALE",
+   "STALE_PRICE"
+  ],
+  [
+   "UNBOUND",
+   "NONE"
+  ],
+  [
+   "VOID",
+   "VOID_OWNER"
+  ],
+  [
+   "VOID",
+   "VOID_WALLET"
+  ]
+ ],
+ "pairs_reached_by_real_actions": [
+  [
+   "ACTIVE",
+   "NONE"
+  ],
+  [
+   "LAPSED",
+   "ENDED"
+  ],
+  [
+   "QUARANTINED",
+   "MISSED_HEARTBEAT"
+  ],
+  [
+   "QUARANTINED",
+   "UNLATCHED_HEARTBEAT"
+  ],
+  [
+   "STALE",
+   "STALE_CHECK"
+  ],
+  [
+   "UNBOUND",
+   "NONE"
+  ],
+  [
+   "VOID",
+   "VOID_OWNER"
+  ],
+  [
+   "VOID",
+   "VOID_WALLET"
+  ]
+ ],
+ "pairs_missing": [],
+ "actions": [
+  {
+   "action": "agent0 trades 1 tUSD -> HBAR at the live feed price",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "agent1 heartbeat",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "agent0 late heartbeat (latches, no revert)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "stranger latchMissedHeartbeat(agent1)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "agent0 heartbeat after its latch (reverts)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0x14943da8, data: \"0x14943da8\": IsLatched",
+   "as_expected": true
+  },
+  {
+   "action": "stranger quarantine(agent2) (late: latches + 8004 record)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "stranger quarantine(agent0) (latched: record only)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "agent2 late trade (latches MISSED_HEARTBEAT, returns)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "latchMissedHeartbeat(agent0) at END (no latch at/after END)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "F, data: \"0x284a0d46\": NotLate",
+   "as_expected": true
+  },
+  {
+   "action": "quarantine(agent0) at END (NotBreached)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "reverted",
+   "as_expected": true
+  },
+  {
+   "action": "agent2 owner unsetAgentWallet",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "agent2 heartbeat on a live VOID (reverts)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0xf4f6c22c, data: \"0xf4f6c22c\": Void",
+   "as_expected": true
+  },
+  {
+   "action": "stranger latchVoid(agent2)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "quarantine(agent2) on VOID alone (NotBreached; A15/V-S analogue)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "reverted",
+   "as_expected": true
+  },
+  {
+   "action": "agent1 owner transfers the agent NFT",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "stranger latchVoid(agent1) while late",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "stranger quarantine(agent1) (VOID-latched and late)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "quarantine(agent2) VOID latched early, later past HEARTBEAT (NotBreached)",
+   "expected": "reverts",
+   "ok": false,
+   "error": "reverted",
+   "as_expected": true
+  },
+  {
+   "action": "agent0 owner unsetAgentWallet",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  },
+  {
+   "action": "latchVoid(agent0) at END (allowed, 8b)",
+   "expected": "succeeds",
+   "ok": true,
+   "error": "",
+   "as_expected": true
+  }
+ ],
+ "results": [
+  {
+   "state": "deployed, nothing bound",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915008,
+   "injected": false,
+   "model": [
+    "UNBOUND",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "UNBOUND",
+    "NONE",
+    0
+   ],
+   "match": true,
+   "raw": {
+    "bound": false,
+    "bind_time": 0,
+    "heartbeat": 0,
+    "owner_at_bind": 0,
+    "wallet_at_bind": 0,
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796376876,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "deployed, nothing bound",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915008,
+   "injected": false,
+   "model": [
+    "UNBOUND",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "UNBOUND",
+    "NONE",
+    0
+   ],
+   "match": true,
+   "raw": {
+    "bound": false,
+    "bind_time": 0,
+    "heartbeat": 0,
+    "owner_at_bind": 0,
+    "wallet_at_bind": 0,
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796376876,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "deployed, nothing bound",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915008,
+   "injected": false,
+   "model": [
+    "UNBOUND",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "UNBOUND",
+    "NONE",
+    0
+   ],
+   "match": true,
+   "raw": {
+    "bound": false,
+    "bind_time": 0,
+    "heartbeat": 0,
+    "owner_at_bind": 0,
+    "wallet_at_bind": 0,
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796376876,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 bound (agent1, agent2 not yet)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915011,
+   "injected": false,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796376882,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 bound (agent1, agent2 not yet)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915011,
+   "injected": false,
+   "model": [
+    "UNBOUND",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "UNBOUND",
+    "NONE",
+    0
+   ],
+   "match": true,
+   "raw": {
+    "bound": false,
+    "bind_time": 0,
+    "heartbeat": 0,
+    "owner_at_bind": 0,
+    "wallet_at_bind": 0,
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796376882,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 bound (agent1, agent2 not yet)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915011,
+   "injected": false,
+   "model": [
+    "UNBOUND",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "UNBOUND",
+    "NONE",
+    0
+   ],
+   "match": true,
+   "raw": {
+    "bound": false,
+    "bind_time": 0,
+    "heartbeat": 0,
+    "owner_at_bind": 0,
+    "wallet_at_bind": 0,
+    "last_heartbeat": 0,
+    "shares": 0,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796376882,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "all bound, funded (harness), agent0 traded",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915031,
+   "injected": false,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "all bound, funded (harness), agent0 traded",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915031,
+   "injected": false,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "all bound, funded (harness), agent0 traded",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915031,
+   "injected": false,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "Identity outage (injected: anvil_setCode 0xfe)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915031,
+   "injected": true,
+   "model": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "Identity outage (injected: anvil_setCode 0xfe)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915031,
+   "injected": true,
+   "model": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "Identity outage (injected: anvil_setCode 0xfe)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915031,
+   "injected": true,
+   "model": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "IDENTITY_UNKNOWN",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796376890,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "2*CHECK_INTERVAL + 60 s after the base, no checkpoint",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "STALE",
+    "STALE_CHECK",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_CHECK",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "2*CHECK_INTERVAL + 60 s after the base, no checkpoint",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "STALE",
+    "STALE_CHECK",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_CHECK",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "2*CHECK_INTERVAL + 60 s after the base, no checkpoint",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "STALE",
+    "STALE_CHECK",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_CHECK",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "lastCheck = now - 60 (injected: GF writes it)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "lastCheck = now - 60 (injected: GF writes it)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "lastCheck = now - 60 (injected: GF writes it)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 1 (injected)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 1,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 1 (injected)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 1,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 1 (injected)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 1,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 2 = N_STALE (injected)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "STALE",
+    "STALE_PRICE",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_PRICE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 2,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 2 = N_STALE (injected)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "STALE",
+    "STALE_PRICE",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_PRICE",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 2,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "+ staleRun = 2 = N_STALE (injected)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "STALE",
+    "STALE_PRICE",
+    null
+   ],
+   "chain": [
+    "STALE",
+    "STALE_PRICE",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 1796387690,
+    "stale_run": 2,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 DRAWDOWN latched (injected: GF's checkpoint latches it)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": true,
+   "model": [
+    "QUARANTINED",
+    "DRAWDOWN",
+    43915032
+   ],
+   "chain": [
+    "QUARANTINED",
+    "DRAWDOWN",
+    43915032
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915032,
+    "q_reason": 12,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796387750,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s after the last heartbeat, nobody latched",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s after the last heartbeat, nobody latched",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s after the last heartbeat, nobody latched",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 latched by its own late heartbeat; agent1 by latchMissedHeartbeat",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 latched by its own late heartbeat; agent1 by latchMissedHeartbeat",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915034,
+    "q_reason": 13,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent0 latched by its own late heartbeat; agent1 by latchMissedHeartbeat",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 quarantined through HederaWarrant.quarantine",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 quarantined through HederaWarrant.quarantine",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915034,
+    "q_reason": 13,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 quarantined through HederaWarrant.quarantine",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915035
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915035
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915035,
+    "q_reason": 13,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + 10 s: latched quarantines stay",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915037,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + 10 s: latched quarantines stay",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915037,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915034
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915034,
+    "q_reason": 13,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + 10 s: latched quarantines stay",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915037,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915035
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915035
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915035,
+    "q_reason": 13,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 latched by its own late trade",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915033,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796398550,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: unlatched late books turn LAPSED/ENDED (disclosed tail)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: unlatched late books turn LAPSED/ENDED (disclosed tail)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: unlatched late books turn LAPSED/ENDED (disclosed tail)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "after the refused END latches",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "after the refused END latches",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "after the refused END latches",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915033
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 43915033,
+    "q_reason": 13,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 wallet reset, VOID not latched",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915032,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796376891,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent2 VOID latched",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915033,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 1796376891,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796376891,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 NFT transferred, VOID not latched",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "ACTIVE",
+    "NONE",
+    null
+   ],
+   "chain": [
+    "ACTIVE",
+    "NONE",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796376891,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 NFT transferred, VOID not latched",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_OWNER",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_OWNER",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": 45232,
+    "id_wallet": 0,
+    "now": 1796376891,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 NFT transferred, VOID not latched",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915035,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 1796376891,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796376891,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s: agent0 late; agent1 live VOID late; agent2 VOID latched early",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915036,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s: agent0 late; agent1 live VOID late; agent2 VOID latched early",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915036,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": 45232,
+    "id_wallet": 0,
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "HEARTBEAT + 60 s: agent0 late; agent1 live VOID late; agent2 VOID latched early",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915036,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 1796376891,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 VOID latched late (frozen LATE)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915037,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 1796398551,
+    "void_shares": true,
+    "void_reason": 5,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": 45232,
+    "id_wallet": 0,
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 quarantined after its VOID latch",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915039,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    null
+   ],
+   "chain": [
+    "QUARANTINED",
+    "UNLATCHED_HEARTBEAT",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 quarantined after its VOID latch",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915039,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915038
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915038
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 1796398551,
+    "void_shares": true,
+    "void_reason": 5,
+    "q_block": 43915038,
+    "q_reason": 13,
+    "id_owner": 45232,
+    "id_wallet": 0,
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "agent1 quarantined after its VOID latch",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915039,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 1796376891,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796398551,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "END_TIME + 10 s with VOID books",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915040,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": "0xc0a0000000000000000000000000000000000c00",
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "END_TIME + 10 s with VOID books",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915040,
+   "injected": false,
+   "model": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915038
+   ],
+   "chain": [
+    "QUARANTINED",
+    "MISSED_HEARTBEAT",
+    43915038
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 1796398551,
+    "void_shares": true,
+    "void_reason": 5,
+    "q_block": 43915038,
+    "q_reason": 13,
+    "id_owner": 45232,
+    "id_wallet": 0,
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "END_TIME + 10 s with VOID books",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915040,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 1796376891,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": 0,
+    "now": 1796592884,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: agent0 live VOID (VOID outranks ENDED)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915033,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": 0,
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: agent0 live VOID (VOID outranks ENDED)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915033,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a1000000000000000000000000000000000c01",
+    "id_wallet": "0xc0a1000000000000000000000000000000000c01",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: agent0 live VOID (VOID outranks ENDED)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915033,
+   "injected": false,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a2000000000000000000000000000000000c02",
+    "id_wallet": "0xc0a2000000000000000000000000000000000c02",
+    "now": 1796592874,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME: agent0 VOID latched",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915034,
+   "injected": false,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 1796592875,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": "0xc0a0000000000000000000000000000000000c00",
+    "id_wallet": 0,
+    "now": 1796592875,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + Identity outage (injected)",
+   "agent": "agent0",
+   "agent_id": 242,
+   "block": 43915034,
+   "injected": true,
+   "model": [
+    "VOID",
+    "VOID_WALLET",
+    null
+   ],
+   "chain": [
+    "VOID",
+    "VOID_WALLET",
+    43915010
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376882,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "wallet_at_bind": "0xc0a0000000000000000000000000000000000c00",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 1796592875,
+    "void_shares": true,
+    "void_reason": 6,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796592875,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + Identity outage (injected)",
+   "agent": "agent1",
+   "agent_id": 243,
+   "block": 43915034,
+   "injected": true,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915013
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376885,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "wallet_at_bind": "0xc0a1000000000000000000000000000000000c01",
+    "last_heartbeat": 1796376890,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796592875,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  },
+  {
+   "state": "at END_TIME + Identity outage (injected)",
+   "agent": "agent2",
+   "agent_id": 244,
+   "block": 43915034,
+   "injected": true,
+   "model": [
+    "LAPSED",
+    "ENDED",
+    null
+   ],
+   "chain": [
+    "LAPSED",
+    "ENDED",
+    43915016
+   ],
+   "match": true,
+   "raw": {
+    "bound": true,
+    "bind_time": 1796376888,
+    "heartbeat": 21600,
+    "owner_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "wallet_at_bind": "0xc0a2000000000000000000000000000000000c02",
+    "last_heartbeat": 1796376889,
+    "shares": 10000000000000000000,
+    "void_at": 0,
+    "void_shares": false,
+    "void_reason": 0,
+    "q_block": 0,
+    "q_reason": 0,
+    "id_owner": null,
+    "id_wallet": null,
+    "now": 1796592875,
+    "end_time": 1796592874,
+    "last_check": 0,
+    "stale_run": 0,
+    "check_interval": 5400,
+    "n_stale": 2
+   }
+  }
+ ]
+}
