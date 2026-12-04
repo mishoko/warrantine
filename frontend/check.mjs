@@ -47,6 +47,19 @@ const f2 = await readName(sepolia, { ...deploy, resolverCodeHash: '0x' + '11'.re
 expect(f2.match === false && f2.checks.codeHash === false, `stub: a different recorded code hash gives match === ${f2.match}`);
 const f3 = await readName(sepolia, deploy, { ...e0, seedBlock: e0.seedBlock + 1 }, s.block);
 expect(f3.match === false && f3.checks.entry === false, `stub: a different recorded seedBlock gives match === ${f3.match}`);
+const textStub = { ...sepolia, readContract: async (a) => {
+  const r = await sepolia.readContract(a);
+  return a.functionName === 'status' ? [r[0], r[1], r[2] + 1n] : r;
+} };
+const f4 = await readName(textStub, deploy, e0, s.block);
+expect(f4.match === false && f4.checks.text === false && f4.checks.resolver && f4.checks.codeHash && f4.checks.entry,
+  `stub: status() since+1 ("${f4.statusText}" vs UR "${f4.urText}") gives checks.text === ${f4.checks.text}`);
+for (const [field, v] of [['chain', 296], ['contract', FOREIGN], ['agentId', e0.agentId + 1]]) {
+  const f = await readName(sepolia, deploy, { ...e0, [field]: v }, s.block);
+  expect(f.match === false && f.checks.entry === false, `stub: a different recorded entry ${field} gives checks.entry === ${f.checks.entry}`);
+}
+const f5 = await readName(sepolia, deploy, { ...e0, node: '0x' + '22'.repeat(32) }, s.block);
+expect(f5.match === false && f5.checks.node === false, `stub: a different recorded node gives checks.node === ${f5.checks.node}`);
 
 // 4. the vendored viem
 const vendor = await readFile(here('./vendor/viem.js'));

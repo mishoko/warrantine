@@ -78,7 +78,7 @@ export function hederaEntries(deploy, config = CONFIG) {
 /** The Hedera panel's line, from the deploy record (never typed into the page). */
 export function hederaLine(count) {
   return count === 0
-    ? 'The deploy record has no Hedera (296) entry, so this page has nothing of ours to read on this chain.'
+    ? 'The deploy record lists no Hedera (296) entry.'
     : `The deploy record lists ${count} Hedera (296) entr${count === 1 ? 'y' : 'ies'}; this page does not read them yet.`;
 }
 
