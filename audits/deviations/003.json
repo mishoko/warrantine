@@ -124,11 +124,11 @@
   },
   "keeper_measured": {
    "keeper_entries": 0,
-   "widest_gap_s": 219,
+   "widest_gap_s": 226,
    "mirror_stopped_or_started": false,
    "over_2_grid_windows": false,
    "from": "2026-12-04T07:21:35Z",
-   "to": "2026-12-04T07:25:14Z",
+   "to": "2026-12-04T07:25:21Z",
    "note": "from output/agents/mirror.jsonl by script/ops/fill_003.py; 480 s is about 2 GRID windows at 12 s blocks; any gap the hook marked is in its GapSet events"
   }
  },
@@ -186,7 +186,7 @@
  ],
  "the_watchdog": "unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit for the mirror is 180 s; the mirror's widest gap between log entries since its live start (2026-12-03T23:59:31Z) is 186 s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.",
  "drafted_in": "d6083c6",
- "utc_filled": "2026-12-04T07:25:14Z",
+ "utc_filled": "2026-12-04T07:25:21Z",
  "files_sha256_before": {
   "agents/fleet.json": "87786f2e523719925c9aba5def4ddcbeedbcaee89deab44a06dd8fb1454637fc",
   "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",

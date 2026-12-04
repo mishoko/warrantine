@@ -135,7 +135,9 @@ def main(check=False):
         f"{gap} s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.")
     d['utc_drafted'] = first_commit_utc('audits/deviations/003.json')  # the draft's first commit (r2 d-B1)
     d['drafted_in'] = git_out('log', '--diff-filter=A', '--format=%h', '--', 'audits/deviations/003.json').split()[-1]
-    d['last_draft_commit_before_fill'] = git_out('log', '-1', '--format=%h', '--', 'audits/deviations/003.json')
+    d['last_draft_commit_before_fill'] = next(  # the newest commit of the record that is not yet filled
+        c for c in git_out('log', '--format=%h', '--', 'audits/deviations/003.json').split()
+        if 'utc_filled' not in git_out('show', f'{c}:audits/deviations/003.json'))
     d['utc_filled'] = wt.now_utc()
     if not d['utc_drafted'] <= d['utc_filled']:
         wt.refuse('utc_drafted is later than the fill')
