@@ -273,7 +273,14 @@
    "gate": "GF",
    "claim": "Capital only to ACTIVE; exits never gated",
    "status": "pending gate",
-   "note": "the Hedera allocation halves (H2, H11) are GF cells; the Sepolia allocator half (A13) is gate G3 and joins this row there"
+   "note": "spec \u00a79.4 \"Capital only to ACTIVE\" spans two gates: this row holds the Hedera allocation cells (H2, H11) at GF; C8s holds the Sepolia allocator (A13) at G3"
+  },
+  {
+   "id": "C8s",
+   "gate": "G3",
+   "claim": "Capital only to ACTIVE; exits never gated (the Sepolia allocator)",
+   "status": "pending gate",
+   "note": "A13, I-EXIT, I-ALLOC and the Sepolia allocator mutants (spec \u00a79.4, with C8 at GF)"
   },
   {
    "id": "C9",

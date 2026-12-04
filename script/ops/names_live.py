@@ -180,6 +180,9 @@ def verify_cmd():
          'the factory does not verify the UserRegistry')
     want(c('call', ETH_REGISTRY, 'getSubregistry(string)(address)', PARENT, block=b).lower() == ureg.lower(),
          'warrantine.eth subregistry')
+    parent_exp = int(c('call', ETH_REGISTRY, 'getExpiry(uint256)(uint64)', str(int(c('keccak', PARENT), 16)),
+                       block=b).split()[0])
+    block_hash = c('block', str(b), '--field', 'hash')
     for e in plan['entries']:
         lab, n = e['label'], node(e['label'])
         want(c('call', ureg, 'getResolver(string)(address)', lab, block=b).lower() == res.lower(), f'{lab} resolver')
@@ -194,6 +197,12 @@ def verify_cmd():
                                       block=b).split('\n')]
         expect = fmt_status(int(st[0]), int(st[1]), int(st[2]))
         want(text == expect, f'{lab}: UR text {text!r} != status {expect!r}')
+        lh = str(int(c('keccak', lab), 16))
+        exp_n = int(c('call', ureg, 'getExpiry(uint256)(uint64)', lh, block=b).split()[0])
+        own_n = c('call', ureg, 'findOwner(string)(address)', lab, block=b)
+        want(exp_n == parent_exp, f'{lab}: expiry {exp_n} != the parent expiry {parent_exp}')
+        want(own_n.lower() == plan['sender'].lower(), f'{lab}: owner {own_n}')
+        e = {**e, 'expiry': exp_n, 'owner': own_n}
         names.append({**e, 'name': f'{lab}.{PARENT}.eth', 'node': n, 'urResolver': out[1].strip(),
                       'warrantViaUR': text, 'statusFormatted': expect})
     txs = [r for r in json.loads(wt.RUNS.read_text()) if str(r.get('purpose', '')).startswith('G2 names ')
@@ -202,7 +211,7 @@ def verify_cmd():
                    'pre-registration are listed here (added after pre-registration)',
            'addedAfterPreregistration': True, 'chain': 11155111, 'commit': plan['commit'], 'resolver': res,
            'resolverCodeHash': plan['resolverCodeHash'], 'userRegistry': ureg, 'parent': f'{PARENT}.eth',
-           'expiry': plan['expiry'], 'verifiedAtBlock': b, 'verifiedUtc': wt.now_utc(), 'names': names,
+           'parentExpiry': parent_exp, 'verifiedAtBlock': b, 'verifiedBlockHash': block_hash, 'verifiedUtc': wt.now_utc(), 'names': names,
            'txs': [{'purpose': r['purpose'], 'tx': r['tx'], 'block': r.get('block'), 'status': r.get('status')}
                    for r in txs], 'ok': not errs, 'errors': errs}
     if len(txs) != len(plan['txs']) or any(r.get('status') != 'ok' for r in txs):
