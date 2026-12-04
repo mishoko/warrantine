@@ -160,6 +160,26 @@ contract QuarantineTest is RegistryBase {
 
     // ------------------------------------------------------------------ A15: false quarantine
 
+    /// @notice The quarantine latch never moves (I-MONO, as a cell): a second quarantine blocks later, with the
+    ///         predicate still holding (breaches never decrease), keeps the first latch's block and reason and writes
+    ///         nothing more (MU-099: re-judging a latched agent would move the latch). PC: the first call latches.
+    function test_the_quarantine_latch_never_moves() public {
+        Agent memory a = _bound(false);
+        _breach(M_HOOK, 2);
+        reg.quarantine(a.id); // PC
+        WarrantRegistry.Warrant memory w1 = reg.warrant(a.id);
+        assertGt(w1.qBlock, 0);
+        assertTrue(reg.responded(a.rh));
+        vm.roll(vm.getBlockNumber() + 25);
+        _breach(M_HOOK, 1); // the predicate still holds, more strongly
+        vm.recordLogs();
+        reg.quarantine(a.id);
+        WarrantRegistry.Warrant memory w2 = reg.warrant(a.id);
+        assertEq(w2.qBlock, w1.qBlock, "the latch block never moves");
+        assertEq(w2.qReason, w1.qReason, "the latch reason never changes");
+        assertEq(_validationLogs(vm.getRecordedLogs()), 0, "nothing more is written");
+    }
+
     function test_A15_no_predicate_reverts() public {
         Agent memory a = _bound(false);
         vm.expectRevert(WarrantRegistry.NotBreached.selector);

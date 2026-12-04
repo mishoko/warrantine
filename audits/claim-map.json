@@ -105,7 +105,8 @@
     "test_lag_over_K_with_a_proven_crossing",
     "test_A4_revoking_operators",
     "test_unbound_agent_entries",
-    "test_a_reentrant_quarantine"
+    "test_a_reentrant_quarantine",
+    "test_the_quarantine_latch_never_moves"
    ],
    "invariants": [
     "I_WRITE",
@@ -250,9 +251,7 @@
     "MU-034",
     "MU-051",
     "MU-067",
-    "MU-076",
-    "MU-100",
-    "MU-105"
+    "MU-076"
    ],
    "symbolic": [
     "check_status_order_lag0",

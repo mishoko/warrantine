@@ -10,7 +10,10 @@
    "find": "if (_w[agentId].vault != address(0)) revert AgentBound();",
    "replace": "if (false) revert AgentBound();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_one_bind_per_agent_and_per_vault"
+   ]
   },
   {
    "id": "MU-002",
@@ -22,7 +25,10 @@
    "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
    "replace": "if (agentId == 0) revert VaultBound();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_one_bind_per_agent_and_per_vault"
+   ]
   },
   {
    "id": "MU-003",
@@ -34,7 +40,10 @@
    "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
    "replace": "p.maxBreaches < 1 || p.maxBreaches > 3 ||",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_policy_bounds"
+   ]
   },
   {
    "id": "MU-004",
@@ -46,7 +55,10 @@
    "find": "p.maxBondBurn > MAX_BOND_BURN)",
    "replace": "p.maxBondBurn > MAX_BOND_BURN + 1)",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_policy_bounds"
+   ]
   },
   {
    "id": "MU-005",
@@ -58,7 +70,10 @@
    "find": "if (p.minBond == 0) revert BadPolicy();",
    "replace": "if (false) revert BadPolicy();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_policy_bounds"
+   ]
   },
   {
    "id": "MU-006",
@@ -70,7 +85,11 @@
    "find": "if (vault != _create2(bundler, sv)) revert BadVault();",
    "replace": "if (false) revert BadVault();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A1_fake_vault_reverts",
+    "test_A1_wrong_vault_salt_reverts"
+   ]
   },
   {
    "id": "MU-007",
@@ -82,7 +101,10 @@
    "find": "if (_maskedCodeHash(bundler) != BUNDLER_CODE_HASH) revert BadBundler();",
    "replace": "if (false) revert BadBundler();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A1_vault_from_an_outsiders_bundler_reverts"
+   ]
   },
   {
    "id": "MU-008",
@@ -94,7 +116,10 @@
    "find": "if (keccak256(abi.encode(t)) != ITsVault(vault).TIER_HASH()) revert BadTier();",
    "replace": "if (false) revert BadTier();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_lying_tier_reverts"
+   ]
   },
   {
    "id": "MU-009",
@@ -106,7 +131,10 @@
    "find": "if (keccak256(abi.encode(t)) != EXPECTED_TIER_MASKED) revert BadTier();",
    "replace": "if (false) revert BadTier();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_own_tier_reverts"
+   ]
   },
   {
    "id": "MU-010",
@@ -118,7 +146,10 @@
    "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "if (false) revert BadKey();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_own_fee_tier_reverts"
+   ]
   },
   {
    "id": "MU-011",
@@ -130,7 +161,10 @@
    "find": "                != keccak256(abi.encode(MANAGER, FACTORY, hook, key, p.tier))",
    "replace": "                == bytes32(uint256(1))",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_wrong_key_reverts"
+   ]
   },
   {
    "id": "MU-012",
@@ -142,7 +176,10 @@
    "find": "if (!okO || !okW) revert IdentityRead();",
    "replace": "if (false) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_bind_refuses_during_an_identity_outage"
+   ]
   },
   {
    "id": "MU-013",
@@ -154,7 +191,10 @@
    "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();",
    "replace": "if (wallet == address(0)) revert BadWallet();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A9_borrowed_agent_id_reverts"
+   ]
   },
   {
    "id": "MU-014",
@@ -166,7 +206,10 @@
    "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
    "replace": "if (!okR || rid != agentId || responded[rh]) revert BadRequest();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_B1_request_naming_another_validator_reverts"
+   ]
   },
   {
    "id": "MU-015",
@@ -178,7 +221,10 @@
    "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
    "replace": "if (!okR || validator != address(this) || responded[rh]) revert BadRequest();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A5_squatted_request_hash_reverts_and_a_new_salt_binds"
+   ]
   },
   {
    "id": "MU-016",
@@ -190,7 +236,10 @@
    "find": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p));",
    "replace": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p.tier));",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_B1_other_policy_reverts"
+   ]
   },
   {
    "id": "MU-017",
@@ -202,7 +251,10 @@
    "find": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR);",
    "replace": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR + 1);",
    "status": "KILLED",
-   "basis": "ef6c8627340298fd"
+   "basis": "2c274566a5c77d53",
+   "killed_by": [
+    "test_a_burn_in_the_floor_epoch_is_counted"
+   ]
   },
   {
    "id": "MU-018",
@@ -214,7 +266,10 @@
    "find": "        if (n > cur - e) n = cur - e;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "51939f96a7324c87"
+   "basis": "d75a35f22095188e",
+   "killed_by": [
+    "test_TACC_burns_across_epochs_sum_exactly"
+   ]
   },
   {
    "id": "MU-019",
@@ -226,7 +281,10 @@
    "find": "        uint128 acc = uint128(w.acc + add);",
    "replace": "        uint128 acc = uint128(w.acc + add - uint128(uint256(v[0])));",
    "status": "KILLED",
-   "basis": "6eb62d83ea55684b"
+   "basis": "22bbb8ec3819964d",
+   "killed_by": [
+    "test_a_burn_in_the_floor_epoch_is_counted"
+   ]
   },
   {
    "id": "MU-020",
@@ -238,7 +296,10 @@
    "find": "        if (r != 0) {\n            (w.voidBlock, w.voidReason)",
    "replace": "        if (false) {\n            (w.voidBlock, w.voidReason)",
    "status": "KILLED",
-   "basis": "9f3489d7e8af31b7"
+   "basis": "ad5226280c90f188",
+   "killed_by": [
+    "test_VS_void_by_transfer_then_two_breaches_writes_one_zero"
+   ]
   },
   {
    "id": "MU-021",
@@ -250,7 +311,10 @@
    "find": "if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "if (false) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_VS_void_by_transfer_then_two_breaches_writes_one_zero"
+   ]
   },
   {
    "id": "MU-022",
@@ -262,7 +326,10 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (false) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_A15_VS_void_without_predicate_writes_nothing"
+   ]
   },
   {
    "id": "MU-023",
@@ -274,7 +341,10 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
+   ]
   },
   {
    "id": "MU-024",
@@ -286,7 +356,10 @@
    "find": "if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "replace": "if (ITsHook(w.hook).obs().breachSeq > w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
+   ]
   },
   {
    "id": "MU-025",
@@ -298,7 +371,10 @@
    "find": "else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;",
    "replace": "else if (false) r = WarrantCore.R_BOND_BURN;",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_TQ_bond_burn_predicate_quarantines"
+   ]
   },
   {
    "id": "MU-026",
@@ -310,7 +386,10 @@
    "find": "        if (w.qBlock == 0) {",
    "replace": "        if (w.qBlock == 0 && w.voidBlock == 0) {",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_A15_VS_void_without_predicate_writes_nothing"
+   ]
   },
   {
    "id": "MU-027",
@@ -322,7 +401,10 @@
    "find": "        if (responded[rh]) return;",
    "replace": "",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
+   ]
   },
   {
    "id": "MU-028",
@@ -334,7 +416,10 @@
    "find": "            responded[rh] = false;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_TQ_record_pending_then_retry"
+   ]
   },
   {
    "id": "MU-029",
@@ -346,7 +431,12 @@
    "find": "if (gasleft() < cap * 64 / 63 + post) revert GasGuard();",
    "replace": "if (false) revert GasGuard();",
    "status": "KILLED",
-   "basis": "9954224aa034a5fc"
+   "basis": "ae5c53369d09a994",
+   "killed_by": [
+    "test_TQ2_every_gas_limit_reverts_or_records",
+    "test_TQ2_single_gas_resolution_around_the_guard",
+    "test_writeZero_guard_reverts_when_the_caller_starves_it"
+   ]
   },
   {
    "id": "MU-030",
@@ -358,7 +448,10 @@
    "find": "if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "replace": "if (false) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
+   ]
   },
   {
    "id": "MU-031",
@@ -370,7 +463,10 @@
    "find": "if (o.breachSeq >= w.maxBreaches) return",
    "replace": "if (o.breachSeq > w.maxBreaches) return",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
+   ]
   },
   {
    "id": "MU-032",
@@ -382,7 +478,10 @@
    "find": "        if (_lowerBound(w) >= w.maxBondBurn) {",
    "replace": "        if (false) {",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_TQ_bond_burn_predicate_quarantines"
+   ]
   },
   {
    "id": "MU-033",
@@ -394,7 +493,10 @@
    "find": "if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "replace": "if (false) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_A15_VS_void_without_predicate_writes_nothing"
+   ]
   },
   {
    "id": "MU-034",
@@ -406,7 +508,10 @@
    "find": "if (vr != 0) return (WarrantCore.Status.VOID, vr, since);",
    "replace": "if (false) return (WarrantCore.Status.VOID, vr, since);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_A15_VS_void_without_predicate_writes_nothing"
+   ]
   },
   {
    "id": "MU-035",
@@ -418,7 +523,10 @@
    "find": "if (!o.refFresh) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_stale_reference"
+   ]
   },
   {
    "id": "MU-036",
@@ -430,7 +538,10 @@
    "find": "if (_lag(w) > K) return",
    "replace": "if (_lag(w) > K + 1) return",
    "status": "KILLED",
-   "basis": "37d88359dc1f991f"
+   "basis": "477f52c376b970f6",
+   "killed_by": [
+    "test_lag_over_K_is_stale_and_sync_cures_it"
+   ]
   },
   {
    "id": "MU-037",
@@ -442,7 +553,10 @@
    "find": "if (_mode(w.vault) == MODE_EXITED) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_retire_in_range_is_lapsed_retired"
+   ]
   },
   {
    "id": "MU-038",
@@ -454,7 +568,10 @@
    "find": "if (_bond(w.vault) < w.minBond) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_lapsed_bond_below_min"
+   ]
   },
   {
    "id": "MU-039",
@@ -466,7 +583,10 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "if (false) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
+   ]
   },
   {
    "id": "MU-040",
@@ -478,7 +598,10 @@
    "find": "        slots[n] = _burnSlot(cur); // the open record",
    "replace": "        slots[n] = _burnSlot(cur + 1); // the open record",
    "status": "KILLED",
-   "basis": "0a8823e651bc2f35"
+   "basis": "cc28dae49d7512bf",
+   "killed_by": [
+    "test_TACC_burns_across_epochs_sum_exactly"
+   ]
   },
   {
    "id": "MU-041",
@@ -490,7 +613,10 @@
    "find": "abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "abi.encode(DOMAIN_TAG, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_B1_other_salt_or_contract_or_chain_reverts"
+   ]
   },
   {
    "id": "MU-042",
@@ -502,7 +628,11 @@
    "find": "if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "if (w[0] >> 160 != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "d069a2be6c162bd2"
+   "basis": "887fd3cf05eaf6f7",
+   "killed_by": [
+    "testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+    "test_B1_answered_request_reverts"
+   ]
   },
   {
    "id": "MU-043",
@@ -536,7 +666,10 @@
    "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "if (!success || size != 32) return (false, address(0));",
    "status": "KILLED",
-   "basis": "7e71fe7bd0516e9f"
+   "basis": "6b351362d5db854b",
+   "killed_by": [
+    "test_readAddress_refuses_a_dirty_word"
+   ]
   },
   {
    "id": "MU-045",
@@ -548,14 +681,18 @@
    "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "if (!success || word >> 160 != 0) return (false, address(0));",
    "status": "KILLED",
-   "basis": "7e71fe7bd0516e9f"
+   "basis": "6b351362d5db854b",
+   "killed_by": [
+    "testFuzz_readAddress_ok_only_on_one_clean_word",
+    "test_readAddress_revert_burn_and_bomb_are_soft_and_capped"
+   ]
   },
   {
    "id": "MU-046",
    "area": "bind",
    "desc": "bundler FACTORY/vault back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec \u00a74.2 decision 8).",
+   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec §4.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -571,7 +708,7 @@
    "area": "bind",
    "desc": "hook back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec \u00a74.2 decision 8).",
+   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec §4.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -587,7 +724,7 @@
    "area": "bind",
    "desc": "responded[rh] at bind dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec \u00a73.2).",
+   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec §3.2).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -610,7 +747,11 @@
    "find": "        if (n > K) n = K;",
    "replace": "        if (n > K) n = n;",
    "status": "KILLED",
-   "basis": "0a8823e651bc2f35"
+   "basis": "cc28dae49d7512bf",
+   "killed_by": [
+    "test_bound_counts_only_the_oldest_K_unsynced_epochs",
+    "test_status_gas_is_bounded_at_a_large_lag"
+   ]
   },
   {
    "id": "MU-050",
@@ -622,7 +763,10 @@
    "find": "            else revert NotBreached();",
    "replace": "            else if (_mode(w.vault) == MODE_EXITED) r = WarrantCore.R_BREACHES;\n            else revert NotBreached();",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_retire_in_range_is_lapsed_retired"
+   ]
   },
   {
    "id": "MU-051",
@@ -634,7 +778,10 @@
    "find": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);",
    "replace": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BREACHES, since);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_retire_in_range_is_lapsed_retired"
+   ]
   },
   {
    "id": "MU-052",
@@ -646,7 +793,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(\"\", block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-053",
@@ -658,7 +809,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(0), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-054",
@@ -670,7 +825,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), address(0), agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-055",
@@ -682,7 +841,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, uint256(0), subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-056",
@@ -694,7 +857,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, address(0), policyHash, salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-057",
@@ -706,7 +873,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, bytes32(0), salt)",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-058",
@@ -718,7 +889,11 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, bytes32(0))",
    "status": "KILLED",
-   "basis": "e90bfa5fe32a9473"
+   "basis": "0ce77991d9abdc86",
+   "killed_by": [
+    "test_PC_both_live_vaults_bind",
+    "test_PC_fresh_vault_with_another_owner_binds"
+   ]
   },
   {
    "id": "MU-059",
@@ -730,7 +905,10 @@
    "find": "            uint8 r;\n            // post-VOID",
    "replace": "            uint8 r;\n            if (w.voidBlock != 0 && w.voidBlock < block.number) revert NotBreached();\n            // post-VOID",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_VS_void_by_wallet_reset_then_two_breaches_writes_one_zero"
+   ]
   },
   {
    "id": "MU-060",
@@ -757,7 +935,10 @@
    "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
    "replace": "if (agentOf[vault] != 0) revert VaultBound();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_agent_id_zero_never_binds"
+   ]
   },
   {
    "id": "MU-062",
@@ -769,7 +950,10 @@
    "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "if (key.fee != FEE) revert BadKey();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_own_tick_spacing_reverts"
+   ]
   },
   {
    "id": "MU-063",
@@ -781,7 +965,10 @@
    "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
    "replace": "p.maxBreaches < 0 || p.maxBreaches > 2 ||",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_policy_bounds"
+   ]
   },
   {
    "id": "MU-064",
@@ -793,7 +980,10 @@
    "find": "p.maxBondBurn == 0 || p.maxBondBurn > MAX_BOND_BURN)",
    "replace": "p.maxBondBurn > MAX_BOND_BURN)",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_policy_bounds"
+   ]
   },
   {
    "id": "MU-065",
@@ -831,7 +1021,10 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_identity_outage_owner_half_never_latches_void"
+   ]
   },
   {
    "id": "MU-067",
@@ -843,7 +1036,10 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_identity_outage_owner_half_never_latches_void"
+   ]
   },
   {
    "id": "MU-068",
@@ -855,7 +1051,10 @@
    "find": "        if (w.voidBlock != 0) return;\n        uint8 r = _voidReason(agentId, w);",
    "replace": "        uint8 r = _voidReason(agentId, w);",
    "status": "KILLED",
-   "basis": "9f3489d7e8af31b7"
+   "basis": "ad5226280c90f188",
+   "killed_by": [
+    "test_void_latch_never_moves"
+   ]
   },
   {
    "id": "MU-069",
@@ -867,7 +1066,10 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "a1bd6f5bc1837792"
+   "basis": "8b0d73d3eeea9bc0",
+   "killed_by": [
+    "test_constructor_refuses_bad_deploys"
+   ]
   },
   {
    "id": "MU-070",
@@ -879,7 +1081,10 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "a1bd6f5bc1837792"
+   "basis": "8b0d73d3eeea9bc0",
+   "killed_by": [
+    "test_constructor_refuses_bad_deploys"
+   ]
   },
   {
    "id": "MU-071",
@@ -891,7 +1096,10 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "a1bd6f5bc1837792"
+   "basis": "8b0d73d3eeea9bc0",
+   "killed_by": [
+    "test_constructor_refuses_bad_deploys"
+   ]
   },
   {
    "id": "MU-072",
@@ -903,7 +1111,10 @@
    "find": "        if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "        if (key.tickSpacing != SPACING) revert BadKey();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A2_own_fee_tier_reverts"
+   ]
   },
   {
    "id": "MU-073",
@@ -915,7 +1126,10 @@
    "find": "        if (!okO || !okW) revert IdentityRead();",
    "replace": "        if (!okW) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_bind_refuses_during_an_identity_outage"
+   ]
   },
   {
    "id": "MU-074",
@@ -927,7 +1141,10 @@
    "find": "        if (!okO || !okW) revert IdentityRead();",
    "replace": "        if (!okO) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_bind_refuses_during_an_identity_outage"
+   ]
   },
   {
    "id": "MU-076",
@@ -939,7 +1156,10 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okO) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "19d86c5fe78a3d7d"
+   "basis": "2fe48d8dadaac1b4",
+   "killed_by": [
+    "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
+   ]
   },
   {
    "id": "MU-077",
@@ -951,7 +1171,10 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (okO) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_identity_outage_owner_half_never_latches_void"
+   ]
   },
   {
    "id": "MU-078",
@@ -963,7 +1186,10 @@
    "find": "        if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "        if (okW) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "ea9b6be763ad6d46"
+   "basis": "7e613167358a6ee7",
+   "killed_by": [
+    "test_identity_outage_owner_half_never_latches_void"
+   ]
   },
   {
    "id": "MU-080",
@@ -975,7 +1201,10 @@
    "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "        if (w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "adcfeeff0a04c1dd"
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "test_readUnanswered_each_word_alone_is_checked"
+   ]
   },
   {
    "id": "MU-081",
@@ -987,7 +1216,11 @@
    "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "adcfeeff0a04c1dd"
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+    "test_readUnanswered_each_word_alone_is_checked"
+   ]
   },
   {
    "id": "MU-082",
@@ -999,7 +1232,11 @@
    "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "adcfeeff0a04c1dd"
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+    "test_readUnanswered_each_word_alone_is_checked"
+   ]
   },
   {
    "id": "MU-083",
@@ -1011,7 +1248,11 @@
    "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "        if (w[0] >> 160 != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "adcfeeff0a04c1dd"
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+    "test_readUnanswered_each_word_alone_is_checked"
+   ]
   },
   {
    "id": "MU-084",
@@ -1023,7 +1264,11 @@
    "find": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "        if (w[0] >> 160 != 0 || w[2] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "adcfeeff0a04c1dd"
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape",
+    "test_readUnanswered_each_word_alone_is_checked"
+   ]
   },
   {
    "id": "MU-085",
@@ -1035,7 +1280,10 @@
    "find": "        if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "        if (size != 32 || word >> 160 != 0) return (false, address(0));",
    "status": "KILLED",
-   "basis": "7e71fe7bd0516e9f"
+   "basis": "6b351362d5db854b",
+   "killed_by": [
+    "test_readAddress_revert_burn_and_bomb_are_soft_and_capped"
+   ]
   },
   {
    "id": "MU-075",
@@ -1131,7 +1379,12 @@
    "find": "        uint64 since = w.bindBlock;",
    "replace": "        uint64 since = uint64(block.number);",
    "status": "KILLED",
-   "basis": "396ad0f708cb22e4"
+   "basis": "dc8300bd3c9efbca",
+   "killed_by": [
+    "test_A15_VS_void_without_predicate_writes_nothing",
+    "test_A15_no_predicate_reverts",
+    "test_PC_both_live_vaults_bind"
+   ]
   },
   {
    "id": "MU-089",
@@ -1143,7 +1396,10 @@
    "find": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));",
    "replace": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason));",
    "status": "KILLED",
-   "basis": "a8cd48fe12fb3c93"
+   "basis": "af54361b21c0bba4",
+   "killed_by": [
+    "test_A15_no_predicate_reverts"
+   ]
   },
   {
    "id": "MU-090",
@@ -1155,7 +1411,11 @@
    "find": "        if (msg.sender != owner_) revert NotOwner();",
    "replace": "        if (false) revert NotOwner();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_A4_a_revoked_operator_or_an_outsider_cannot_bind_a_stale_request",
+    "test_only_the_owner_binds_when_the_wallet_differs"
+   ]
   },
   {
    "id": "MU-091",
@@ -1167,7 +1427,10 @@
    "find": "        if (!same) return bytes32(0);",
    "replace": "",
    "status": "KILLED",
-   "basis": "7c28636e01a78cf3"
+   "basis": "a7c38c0678749e17",
+   "killed_by": [
+    "test_A1_a_bundler_with_mixed_owner_words_reverts"
+   ]
   },
   {
    "id": "MU-092",
@@ -1179,7 +1442,10 @@
    "find": "        if (msg.sender != owner_) revert NotOwner();",
    "replace": "        if (msg.sender != wallet) revert NotOwner();",
    "status": "KILLED",
-   "basis": "44b9c8b90b0b7227"
+   "basis": "746f869fbb4a13a5",
+   "killed_by": [
+    "test_only_the_owner_binds_when_the_wallet_differs"
+   ]
   },
   {
    "id": "MU-093",
@@ -1191,7 +1457,11 @@
    "find": "// [MU-093]\n        if (w.vault == address(0)) revert NotBound();",
    "replace": "// [MU-093]\n        if (false) revert NotBound();",
    "status": "KILLED",
-   "basis": "53483df9bc21973b"
+   "basis": "53483df9bc21973b",
+   "killed_by": [
+    "test_sync_unbound_reverts_and_zero_is_a_noop",
+    "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean"
+   ]
   },
   {
    "id": "MU-094",
@@ -1203,7 +1473,11 @@
    "find": "// [MU-094]\n        if (w.vault == address(0)) revert NotBound();",
    "replace": "// [MU-094]\n        if (false) revert NotBound();",
    "status": "KILLED",
-   "basis": "4e0e3ff74f15b191"
+   "basis": "4e0e3ff74f15b191",
+   "killed_by": [
+    "test_A15_no_predicate_reverts",
+    "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean"
+   ]
   },
   {
    "id": "MU-095",
@@ -1214,8 +1488,13 @@
    "file": "src/WarrantRegistry.sol",
    "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
    "replace": "if (!WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
-   "status": "PENDING",
-   "basis": "eb3ea87312399548"
+   "status": "KILLED",
+   "basis": "97f4fa7fb015bd1c",
+   "killed_by": [
+    "test_TQ2_a_burning_callee_never_blocks_the_latch",
+    "test_TQ2_every_gas_limit_reverts_or_records",
+    "test_TQ_record_pending_then_retry"
+   ]
   },
   {
    "id": "MU-096",
@@ -1227,7 +1506,11 @@
    "find": "if (w.vault == address(0)) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);",
    "replace": "if (false) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);",
    "status": "KILLED",
-   "basis": "22d8f2d170f10b0b"
+   "basis": "22d8f2d170f10b0b",
+   "killed_by": [
+    "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean",
+    "test_unbound_status"
+   ]
   },
   {
    "id": "MU-097",
@@ -1239,7 +1522,10 @@
    "find": "if (w.vault == address(0)) return (0, 0);",
    "replace": "if (false) return (0, 0);",
    "status": "KILLED",
-   "basis": "7c5d71ecb82438a3"
+   "basis": "7c5d71ecb82438a3",
+   "killed_by": [
+    "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean"
+   ]
   },
   {
    "id": "MU-098",
@@ -1251,18 +1537,25 @@
    "find": "if (bundler.code.length != BUNDLER_LEN) return bytes32(0);",
    "replace": "if (false) return bytes32(0);",
    "status": "KILLED",
-   "basis": "2401cad9094ba8f6"
+   "basis": "a7c38c0678749e17",
+   "killed_by": [
+    "test_A1_a_bundler_with_appended_code_reverts"
+   ]
   },
   {
    "id": "MU-099",
    "area": "quarantine",
    "desc": "a latched agent is re-judged and its latch moves (the latch guard dropped)",
    "killer_id": null,
-   "kill": "test_TQ_|test_A15_|test_VS_|test_A4_revoking",
+   "kill": "test_the_quarantine_latch_never_moves|test_TQ_|test_A15_|test_VS_",
    "file": "src/WarrantRegistry.sol",
    "find": "if (w.qBlock == 0) {",
    "replace": "if (true) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "60ebda751f03eaf9",
+   "killed_by": [
+    "test_the_quarantine_latch_never_moves"
+   ]
   },
   {
    "id": "MU-100",
@@ -1273,7 +1566,12 @@
    "file": "src/WarrantRegistry.sol",
    "find": "if (n > K) n = K;",
    "replace": "if (false) n = K;",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "cc28dae49d7512bf",
+   "killed_by": [
+    "test_bound_counts_only_the_oldest_K_unsynced_epochs",
+    "test_status_gas_is_bounded_at_a_large_lag"
+   ]
   },
   {
    "id": "MU-101",
@@ -1284,7 +1582,11 @@
    "file": "src/WarrantRegistry.sol",
    "find": "if iszero(eq(mload(at), first)) { same := 0 }",
    "replace": "if 0 { same := 0 }",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "a7c38c0678749e17",
+   "killed_by": [
+    "test_A1_a_bundler_with_mixed_owner_words_reverts"
+   ]
   },
   {
    "id": "MU-102",
@@ -1295,7 +1597,11 @@
    "file": "src/WarrantCore.sol",
    "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }",
    "replace": "if success { returndatacopy(w, 0, 224) }",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "1c843ba1eab942a8",
+   "killed_by": [
+    "testFuzz_readUnanswered_never_reverts_on_any_return"
+   ]
   },
   {
    "id": "MU-103",
@@ -1306,29 +1612,50 @@
    "file": "src/WarrantCore.sol",
    "find": "if and(success, eq(size, 32)) {",
    "replace": "if success {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6b351362d5db854b",
+   "killed_by": [
+    "testFuzz_readAddress_ok_only_on_one_clean_word",
+    "test_readAddress_revert_burn_and_bomb_are_soft_and_capped"
+   ]
   },
   {
    "id": "MU-104",
    "area": "sync",
    "desc": "the lag underflows when the vault epoch is below synced (the ternary guard dropped)",
-   "killer_id": null,
-   "kill": "test_",
-   "file": "src/WarrantRegistry.sol",
-   "find": "return cur > w.synced ? cur - w.synced : 0;",
-   "replace": "return true ? cur - w.synced : 0;",
-   "status": "PENDING"
+   "status": "EQUIVALENT",
+   "kill": null,
+   "reason": "No input distinguishes it: the ternary's else branch needs the vault's stored epoch below `synced`, which cannot happen. Touchstone sets `_epoch = block.number / EPOCH` at seed and only rolls it forward (TouchstoneVaultExtension `_epoch = o.epoch` at seed, `_epoch = ne` on a roll); a bindable vault's tier names our reference pool (EXPECTED_TIER_MASKED), whose oracle exists only after its Initialize block, so the seed block is above REF_INIT_BLOCK and the epoch is at or above EPOCH_FLOOR; `synced` starts at EPOCH_FLOOR at bind and `sync` never passes the stored epoch (MU-018 killed). So cur >= synced always, and `cur - synced` never underflows.",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "return cur > w.synced ? cur - w.synced : 0;"
+    },
+    {
+     "file": "lib/touchstone/src/TouchstoneVaultExtension.sol",
+     "find": "        _epoch = o.epoch;"
+    }
+   ],
+   "covers": "guard"
   },
   {
    "id": "MU-105",
    "area": "status",
    "desc": "the window length underflows when the vault epoch is below synced (the ternary guard dropped)",
-   "killer_id": null,
-   "kill": "test_",
-   "file": "src/WarrantRegistry.sol",
-   "find": "uint256 n = cur > e ? cur - e : 0;",
-   "replace": "uint256 n = true ? cur - e : 0;",
-   "status": "PENDING"
+   "status": "EQUIVALENT",
+   "kill": null,
+   "reason": "No input distinguishes it: the ternary's else branch needs the vault's stored epoch below `synced`, which cannot happen. Touchstone sets `_epoch = block.number / EPOCH` at seed and only rolls it forward (TouchstoneVaultExtension `_epoch = o.epoch` at seed, `_epoch = ne` on a roll); a bindable vault's tier names our reference pool (EXPECTED_TIER_MASKED), whose oracle exists only after its Initialize block, so the seed block is above REF_INIT_BLOCK and the epoch is at or above EPOCH_FLOOR; `synced` starts at EPOCH_FLOOR at bind and `sync` never passes the stored epoch (MU-018 killed). So cur >= synced always, and `cur - synced` never underflows.",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "uint256 n = cur > e ? cur - e : 0;"
+    },
+    {
+     "file": "lib/touchstone/src/TouchstoneVaultExtension.sol",
+     "find": "        _epoch = o.epoch;"
+    }
+   ],
+   "covers": "guard"
   },
   {
    "id": "MU-106",
@@ -1339,7 +1666,11 @@
    "file": "src/WarrantRegistry.sol",
    "find": "        // [MU-106]\n        responded[rh] = true; // set first: a re-entrant call sees it and writes nothing\n        // [MU-095]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {\n",
    "replace": "        // [MU-106]\n        // [MU-095]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {\n            responded[rh] = true;\n",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "399fbece9594cc1b",
+   "killed_by": [
+    "test_a_reentrant_quarantine_writes_nothing_more"
+   ]
   }
  ]
 }
