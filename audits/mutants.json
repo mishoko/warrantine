@@ -4585,7 +4585,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (_namehash(name) != node) return abi.encode(\"\");",
    "replace": "if (false) return abi.encode(\"\");",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-401",
@@ -4596,7 +4600,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (_namehash(name) != node) return abi.encode(address(0));",
    "replace": "if (false) return abi.encode(address(0));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-402",
@@ -4607,7 +4615,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (_namehash(name) != node) return abi.encode(bytes(\"\"));",
    "replace": "if (false) return abi.encode(bytes(\"\"));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-403",
@@ -4618,7 +4630,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (r.chain != SEPOLIA) return \"\";",
    "replace": "if (false) return \"\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-404",
@@ -4629,7 +4645,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (r.chain != SEPOLIA) return payable(address(0));",
    "replace": "if (false) return payable(address(0));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "c268f643a92a6b75",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-405",
@@ -4640,7 +4660,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (r.chain == HEDERA) return _hederaText(r, k);",
    "replace": "if (false) return _hederaText(r, k);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-406",
@@ -4651,7 +4675,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (e.target != REGISTRY) revert BadEntry(i);",
    "replace": "if (false) revert BadEntry(i);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-407",
@@ -4662,7 +4690,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "} else if (e.chain != HEDERA || e.target == address(0)) {",
    "replace": "} else if (e.target == address(0)) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-408",
@@ -4673,7 +4705,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "} else if (e.chain != HEDERA || e.target == address(0)) {",
    "replace": "} else if (e.chain != HEDERA) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-409",
@@ -4684,7 +4720,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (_table[node].chain != 0) revert BadEntry(i);",
    "replace": "if (false) revert BadEntry(i);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-410",
@@ -4695,7 +4735,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (l.length == 0 || l.length > 255) revert BadEntry(i);",
    "replace": "if (l.length > 255) revert BadEntry(i);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-411",
@@ -4706,7 +4750,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (l.length == 0 || l.length > 255) revert BadEntry(i);",
    "replace": "if (l.length == 0) revert BadEntry(i);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee",
+   "killed_by": [
+    "test_A7_constructor_refuses_bad_entries"
+   ]
   },
   {
    "id": "MU-412",
@@ -4717,7 +4765,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (w.vault == address(0) || w.voidBlock != 0) return payable(address(0));",
    "replace": "if (w.vault == address(0)) return payable(address(0));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "c268f643a92a6b75",
+   "killed_by": [
+    "test_ADDR_void_latched_serves_zero_after_restore"
+   ]
   },
   {
    "id": "MU-413",
@@ -4728,7 +4780,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));",
    "replace": "if (!okW || !okO || owner_ != w.owner) return payable(address(0));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "c268f643a92a6b75",
+   "killed_by": [
+    "test_ADDR_quarantine_then_unset_wallet_serves_zero"
+   ]
   },
   {
    "id": "MU-414",
@@ -4739,7 +4795,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));",
    "replace": "if (!okW || wallet != w.wallet || !okO) return payable(address(0));",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "c268f643a92a6b75",
+   "killed_by": [
+    "test_ADDR_transfer_then_wallet_reset_serves_zero"
+   ]
   },
   {
    "id": "MU-415",
@@ -4750,7 +4810,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (coinType != 60) return \"\";",
    "replace": "if (false) return \"\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "818ee7fcf2b7749a",
+   "killed_by": [
+    "test_ADDR_other_coin_types_empty"
+   ]
   },
   {
    "id": "MU-416",
@@ -4761,7 +4825,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (w.vault == address(0)) return \"\";",
    "replace": "if (false) return \"\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_unbound_serves_warrant_only"
+   ]
   },
   {
    "id": "MU-417",
@@ -4772,7 +4840,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (i >= n) return bytes32(0);",
    "replace": "if (false) return bytes32(0);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "3ec9e20ab50cd88b",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-418",
@@ -4783,7 +4855,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (i + 1 != n) return bytes32(0);",
    "replace": "if (false) return bytes32(0);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "3ec9e20ab50cd88b",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-419",
@@ -4794,7 +4870,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (len == 0) break;",
    "replace": "if (false) break;",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "3ec9e20ab50cd88b",
+   "killed_by": [
+    "test_A7_deeper_foreign_malformed_serve_nothing"
+   ]
   },
   {
    "id": "MU-420",
@@ -4805,7 +4885,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "bytes4 sel = data.length < 4 ? bytes4(0) : bytes4(data[:4]);",
    "replace": "bytes4 sel = bytes4(data[:4]);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_A7_unknown_selector_reverts"
+   ]
   },
   {
    "id": "MU-421",
@@ -4816,7 +4900,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (sel == TEXT_ID) {",
    "replace": "if (false) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_PC_A7_UR_warrant_equals_status"
+   ]
   },
   {
    "id": "MU-422",
@@ -4827,7 +4915,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (sel == ADDR_ID) {",
    "replace": "if (false) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_PC_ADDR_active_serves_wallet"
+   ]
   },
   {
    "id": "MU-423",
@@ -4838,7 +4930,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (sel == ADDR_MULTI_ID) {",
    "replace": "if (false) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "67d1c17e006b3ec0",
+   "killed_by": [
+    "test_PC_ADDR_active_serves_wallet"
+   ]
   },
   {
    "id": "MU-424",
@@ -4849,7 +4945,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == keccak256(bytes(string.concat(KEY_7930_SEPOLIA, _dec(r.agentId), \"]\")))) return \"1\";",
    "replace": "if (false) return \"1\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_ensip25_exact_only"
+   ]
   },
   {
    "id": "MU-425",
@@ -4860,7 +4960,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == keccak256(bytes(string.concat(KEY_7930_HEDERA, _dec(r.agentId), \"]\")))) return \"1\";",
    "replace": "if (false) return \"1\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "8855d2e936410148",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-426",
@@ -4871,7 +4975,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_WARRANT)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-427",
@@ -4882,7 +4990,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_DESCRIPTION) {\n            return string.concat(",
    "replace": "if (false) {\n            return string.concat(",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-428",
@@ -4893,7 +5005,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_DESCRIPTION) {\n            return \"Warrantine",
    "replace": "if (false) {\n            return \"Warrantine",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "8855d2e936410148",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-429",
@@ -4904,7 +5020,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_BREACHES)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-430",
@@ -4915,7 +5035,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_BOND)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-431",
@@ -4926,7 +5050,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_BURNED)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-432",
@@ -4937,7 +5065,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_INRANGE)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-433",
@@ -4948,7 +5080,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_MODE)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-434",
@@ -4959,7 +5095,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_REFAGE)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-435",
@@ -4970,7 +5110,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_EPOCHS)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-436",
@@ -4981,7 +5125,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_POLICY)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-437",
@@ -4992,7 +5140,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_VAULT)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-438",
@@ -5003,7 +5155,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_CHAIN)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "8855d2e936410148",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-439",
@@ -5014,7 +5170,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_CONTRACT)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "8855d2e936410148",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-440",
@@ -5025,7 +5185,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (k == K_AGENT)",
    "replace": "if (false)",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "8855d2e936410148",
+   "killed_by": [
+    "test_KEYS_hedera_serves_pointers_only"
+   ]
   },
   {
    "id": "MU-441",
@@ -5036,7 +5200,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "uint256 span = block.number > r.seedBlock ? block.number - r.seedBlock : 0;",
    "replace": "uint256 span = block.number;",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-442",
@@ -5047,7 +5215,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "return _dec(block.number > at ? block.number - at : 0);",
    "replace": "return _dec(block.number);",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "b2186e6bec98a51b",
+   "killed_by": [
+    "test_KEYS_live_agents_equal_registry_views"
+   ]
   },
   {
    "id": "MU-443",
@@ -5058,7 +5230,11 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (v == 0) return \"0\";",
    "replace": "if (false) return \"0\";",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "a9389890eba05643",
+   "killed_by": [
+    "test_KEYS_unbound_serves_warrant_only"
+   ]
   },
   {
    "id": "MU-444",
@@ -5135,7 +5311,8 @@
    "file": "src/WarrantResolver.sol",
    "find": "if (e.chain == SEPOLIA) {",
    "replace": "if (false) {",
-   "status": "PENDING"
+   "status": "KILLED",
+   "basis": "6c5a5a6601a225ee"
   }
  ]
 }
