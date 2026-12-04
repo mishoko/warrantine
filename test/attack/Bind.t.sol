@@ -73,7 +73,7 @@ contract BindTest is RegistryBase {
         assertEq(since, w.bindBlock, "ACTIVE's since is the bind block (r6 c-m1)");
     }
 
-    /// @notice r6 c-M1: a filed request is redeemed only by the agent's owner or wallet. An operator files a request,
+    /// @notice r6 c-M1: a filed request is redeemed only by the agent's owner (r6/r7 c-M1). An operator files a request,
     ///         the owner revokes it and files its own; neither the revoked operator nor an outsider can bind the stale
     ///         request (both know its salt). PC: the owner binds its current request.
     function test_A4_a_revoked_operator_or_an_outsider_cannot_bind_a_stale_request() public {
