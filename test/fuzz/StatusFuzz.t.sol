@@ -189,6 +189,7 @@ contract StatusFuzzTest is RegistryBase {
         (xs[12].ownerMode, xs[12].walletMode) = (2, 1);
         for (uint256 i; i < 13; ++i) {
             vm.revertToState(snap);
+            vm.clearMockedCalls(); // a snapshot does not hold mocks: clear the last state's
             testFuzz_status_follows_the_spec_order(xs[i]);
             (WarrantCore.Status s, uint8 r,) = reg.status(a.id);
             assertEq(uint8(s), want[i][0], "the named status");

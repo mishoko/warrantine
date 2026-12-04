@@ -25,7 +25,7 @@ def test_names(root=ROOT):
     for d, _, fs in os.walk(os.path.join(root, 'test')):
         for f in fs:
             if f.endswith('.sol'):
-                names |= set(re.findall(r'function ((?:test|invariant)\w*)\s*\(', open(os.path.join(d, f)).read()))
+                names |= set(re.findall(r'function ((?:test|invariant|check_)\w*)\s*\(', open(os.path.join(d, f)).read()))
     return names
 
 
@@ -165,6 +165,9 @@ def lint(cmap, muts, names, sources):
             if f'invariant_{inv}' not in names:
                 errs.append(f'{rid}: no invariant_{inv}')
             row_tests.add(f'invariant_{inv}')
+        for chk in r.get('symbolic', []):
+            if chk not in names:
+                errs.append(f'{rid}: no symbolic check {chk}')
         for mid in r.get('mutants', []):
             m = by_id.get(mid)
             if not m:

@@ -83,6 +83,10 @@
     "MU-091",
     "MU-092",
     "MU-098"
+   ],
+   "symbolic": [
+    "check_requestHash_keeps_every_field",
+    "check_policyHash_keeps_every_field"
    ]
   },
   {
@@ -211,7 +215,9 @@
     "test_identity_outage",
     "test_unbound_status",
     "test_unbound_agent_entries",
-    "test_A11_"
+    "test_A11_",
+    "testFuzz_status_follows_the_spec_order",
+    "test_each_state_is_reached_and_agrees"
    ],
    "invariants": [
     "predicate_never_warranted",
@@ -228,6 +234,11 @@
     "MU-039",
     "MU-088",
     "MU-096"
+   ],
+   "symbolic": [
+    "check_status_order_lag0",
+    "check_status_order_lag1",
+    "check_status_order_lag2"
    ]
   },
   {

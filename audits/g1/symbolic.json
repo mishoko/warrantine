@@ -1,0 +1,30 @@
+{
+ "tool": "halmos 0.3.3",
+ "source_commit": "6526941",
+ "source_dirty": false,
+ "command": "forge build --ast --out out-halmos --cache-path cache-halmos test/halmos/WarrantSymbolic.t.sol && halmos --contract WarrantSymbolicTest --loop 4 --forge-build-out out-halmos",
+ "results": [
+  {
+   "check": "check_policyHash_keeps_every_field",
+   "result": "PASS"
+  },
+  {
+   "check": "check_requestHash_keeps_every_field",
+   "result": "PASS"
+  },
+  {
+   "check": "check_status_order_lag0",
+   "result": "PASS"
+  },
+  {
+   "check": "check_status_order_lag1",
+   "result": "PASS"
+  },
+  {
+   "check": "check_status_order_lag2",
+   "result": "PASS"
+  }
+ ],
+ "scope": "keccak256 is modelled as injective: the hash checks prove the encodings keep every field. The status checks prove the \u00a73.1 order for every symbolic warrant, vault, hook and identity state at lags 0, 1 and 2 (the K window over larger lags is covered by the status fuzz and the fork cells).",
+ "not_vacuous": "with mutant MU-035 applied (a stale reference shown as warranted) check_status_order_lag0 FAILS with a counterexample (s2); the source was restored after"
+}
