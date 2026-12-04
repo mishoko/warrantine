@@ -21,10 +21,10 @@ contract Burner {
 contract RegistryGasTest is RegistryBase {
     address internal constant IDENTITY_IMPL = 0x7274e874CA62410a93Bd8bf61c69d8045E399c02;
     address internal constant VALIDATION_IMPL = 0xDB31f5d9167f8ebc8B30FbBF814c4d297c2D7F99;
-    // live Sepolia execution costs (eth_estimateGas - the same calldata to a codeless address), s2
-    uint256 internal constant LIVE_REC = 351_410;
-    uint256 internal constant LIVE_VAL = 20_073;
-    uint256 internal constant LIVE_ID = 6_244;
+    // live Sepolia execution costs (eth_estimateGas - the empty-call intrinsic - standard calldata; script/ops/gas_caps.py), s2
+    uint256 internal constant LIVE_REC = 368_016;
+    uint256 internal constant LIVE_VAL = 21_963;
+    uint256 internal constant LIVE_ID = 8_506;
 
     function _cool() internal {
         vm.cool(address(IDENTITY));
@@ -66,6 +66,18 @@ contract RegistryGasTest is RegistryBase {
         assertLe(reg.G_REC() + reg.G_VAL() + 2 * reg.G_ID() + reg.G_POST(), 2_000_000, "bounded");
     }
 
+    /// r2 c-m1: below the threshold the ONLY revert is the guard itself (never a callee- or post-call out of gas);
+    /// at and above it, success
+    function _guardOrSuccess(uint256 g, uint256 hi, bool ok, bytes memory ret) internal pure {
+        if (g < hi) {
+            assertFalse(ok);
+            assertEq(ret.length, 4, "a selector, not an out-of-gas");
+            assertEq(bytes4(ret), WarrantCore.GasGuard.selector, "the guard reverts");
+        } else {
+            assertTrue(ok, "at and above the threshold every limit succeeds");
+        }
+    }
+
     function test_TQ2_single_gas_resolution_around_the_guard() public {
         Agent memory a = _live(false);
         _bind(a);
@@ -86,11 +98,12 @@ contract RegistryGasTest is RegistryBase {
         for (uint256 g = hi - 400; g <= hi + 400; ++g) {
             uint256 snap = vm.snapshotState();
             vm.recordLogs();
-            (bool ok,) = address(reg).call{gas: g}(call_);
+            (bool ok, bytes memory ret) = address(reg).call{gas: g}(call_);
             Vm.Log[] memory logs = vm.getRecordedLogs();
             for (uint256 i; i < logs.length; ++i) {
                 assertTrue(logs[i].topics[0] != WarrantRegistry.RecordPending.selector, "pending at a caller's gas");
             }
+            _guardOrSuccess(g, hi, ok, ret);
             if (ok) assertTrue(reg.responded(a.rh), "a success records");
             vm.revertToState(snap);
         }
@@ -122,8 +135,9 @@ contract RegistryGasTest is RegistryBase {
         for (uint256 g = hi - 400; g <= hi + 400; ++g) {
             uint256 snap = vm.snapshotState();
             vm.recordLogs();
-            (bool ok,) = address(reg).call{gas: g}(call_);
+            (bool ok, bytes memory ret) = address(reg).call{gas: g}(call_);
             Vm.Log[] memory logs = vm.getRecordedLogs();
+            _guardOrSuccess(g, hi, ok, ret);
             (, uint8 r) = _status(a.id);
             if (ok) {
                 ++pending;

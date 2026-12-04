@@ -1,26 +1,63 @@
 {
  "fork_block": 12266140,
  "registry_on_fork": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
- "comparisons": 26,
- "matches": 26,
- "statuses_covered": [
-  "('ACTIVE', 'NONE', 12266144)",
-  "('ACTIVE', 'NONE', 12266147)",
-  "('LAPSED', 'BOND', 12266147)",
-  "('LAPSED', 'RETIRED', 12266147)",
-  "('QUARANTINED', 'BOND_BURN', 12271308)",
-  "('QUARANTINED', 'BREACHES', 12271792)",
-  "('QUARANTINED', 'UNLATCHED_BOND_BURN', 12266144)",
-  "('QUARANTINED', 'UNLATCHED_BREACHES', 12266147)",
-  "('STALE', 'IDENTITY_UNKNOWN', 12266144)",
-  "('STALE', 'IDENTITY_UNKNOWN', 12266147)",
-  "('STALE', 'STALE_LAG', 12266144)",
-  "('STALE', 'STALE_LAG', 12266147)",
-  "('STALE', 'STALE_REF', 12266144)",
-  "('STALE', 'STALE_REF', 12266147)",
-  "('VOID', 'VOID_WALLET', 12266147)",
-  "('VOID', 'VOID_WALLET', 12271310)"
+ "comparisons": 30,
+ "matches": 30,
+ "pairs_compared": [
+  [
+   "ACTIVE",
+   "NONE"
+  ],
+  [
+   "LAPSED",
+   "BOND"
+  ],
+  [
+   "LAPSED",
+   "RETIRED"
+  ],
+  [
+   "QUARANTINED",
+   "BOND_BURN"
+  ],
+  [
+   "QUARANTINED",
+   "BREACHES"
+  ],
+  [
+   "QUARANTINED",
+   "UNLATCHED_BOND_BURN"
+  ],
+  [
+   "QUARANTINED",
+   "UNLATCHED_BREACHES"
+  ],
+  [
+   "STALE",
+   "IDENTITY_UNKNOWN"
+  ],
+  [
+   "STALE",
+   "STALE_LAG"
+  ],
+  [
+   "STALE",
+   "STALE_REF"
+  ],
+  [
+   "VOID",
+   "VOID_OWNER"
+  ],
+  [
+   "VOID",
+   "VOID_WALLET"
+  ]
  ],
+ "pairs_expected": 12,
+ "pairs_missing": [],
+ "not_compared": {
+  "UNBOUND/NONE": "the model's reader refuses an id whose stored vault differs from --vault; UNBOUND is compared in the model's selftest and asserted in test/attack/Bind.t.sol"
+ },
  "results": [
   {
    "state": "bound",
@@ -135,6 +172,38 @@
    "injected": false
   },
   {
+   "state": "kestrel's agent NFT transferred",
+   "agent": "kestrel",
+   "model": "('VOID', 'VOID_OWNER', 12266144)",
+   "chain": "('VOID', 'VOID_OWNER', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel's agent NFT transferred",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel VOID latched",
+   "agent": "kestrel",
+   "model": "('VOID', 'VOID_OWNER', 12271260)",
+   "chain": "('VOID', 'VOID_OWNER', 12271260)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel VOID latched",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
    "state": "kestrel burned past its limit",
    "agent": "kestrel",
    "model": "('QUARANTINED', 'UNLATCHED_BOND_BURN', 12266144)",
@@ -153,8 +222,8 @@
   {
    "state": "kestrel quarantined",
    "agent": "kestrel",
-   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
-   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271310)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271310)",
    "match": true,
    "injected": false
   },
@@ -169,8 +238,8 @@
   {
    "state": "magpie wallet cleared",
    "agent": "kestrel",
-   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
-   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271310)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271310)",
    "match": true,
    "injected": false
   },
@@ -185,24 +254,24 @@
   {
    "state": "magpie VOID latched",
    "agent": "kestrel",
-   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
-   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271310)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271310)",
    "match": true,
    "injected": false
   },
   {
    "state": "magpie VOID latched",
    "agent": "magpie",
-   "model": "('VOID', 'VOID_WALLET', 12271310)",
-   "chain": "('VOID', 'VOID_WALLET', 12271310)",
+   "model": "('VOID', 'VOID_WALLET', 12271312)",
+   "chain": "('VOID', 'VOID_WALLET', 12271312)",
    "match": true,
    "injected": false
   },
   {
    "state": "magpie 2 breaches after VOID",
    "agent": "kestrel",
-   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
-   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271310)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271310)",
    "match": true,
    "injected": false
   },
@@ -217,16 +286,16 @@
   {
    "state": "magpie quarantined",
    "agent": "kestrel",
-   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
-   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271310)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271310)",
    "match": true,
    "injected": false
   },
   {
    "state": "magpie quarantined",
    "agent": "magpie",
-   "model": "('QUARANTINED', 'BREACHES', 12271792)",
-   "chain": "('QUARANTINED', 'BREACHES', 12271792)",
+   "model": "('QUARANTINED', 'BREACHES', 12271794)",
+   "chain": "('QUARANTINED', 'BREACHES', 12271794)",
    "match": true,
    "injected": false
   }

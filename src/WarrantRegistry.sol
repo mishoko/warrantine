@@ -88,7 +88,7 @@ contract WarrantRegistry is IWarrant {
     uint8 internal constant MODE_EXITED = 2; // Touchstone Ladder.EXITED
 
     // isolation caps: >= 4x the LIVE Sepolia execution cost (spec §4.2 decision 5; script/ops/gas_caps.py,
-    // audits/g1/gas-caps.json): a first validationResponse 351,410; getValidationStatus 20,073; Identity reads 6,244
+    // audits/g1/gas-caps.json): a first validationResponse 368,016; getValidationStatus 21,963; Identity reads 8,506
     uint256 public constant G_ID = 43_000;
     uint256 public constant G_VAL = 99_000;
     uint256 public constant G_REC = 1_600_000;

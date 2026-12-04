@@ -4,11 +4,15 @@
 Forge's fork runs a `cancun` gas schedule; live Sepolia does not (a plain transfer's intrinsic cost is 15,000, and a
 first ERC-8004 validation write costs ~4x the fork). So each capped call is measured live, read-only:
 
-    execution = eth_estimateGas(call) - eth_estimateGas(the SAME calldata, from the same sender, to a codeless address)
+    execution = eth_estimateGas(call) - eth_estimateGas(empty calldata to a codeless address) - standard calldata cost
+    (standard calldata cost = 4 per zero byte + 16 per non-zero byte, computed locally)
 
-which removes the intrinsic and calldata cost exactly. Each cap must be >= 4x its execution cost. The constants are read
-from the source file (or from a deployed registry with --registry). Writes audits/g1/gas-caps.json with --write.
-Nothing is sent. The RPC URL comes from ETH_SEPOLIA_RPC_URL and is never printed.
+A call that executes pays the standard calldata price; a codeless call pays the calldata FLOOR (EIP-7623), so subtracting
+"the same calldata to a codeless address" would under-count execution (review g1-code r2 c-M1). Calibration on the day:
+Identity `name()` is measured bare and padded with 100 ignored non-zero bytes; the two executions must agree within 1%,
+or the script refuses. Each cap must be >= 4x its execution cost. The constants are read from the source file (or from a
+deployed registry with --registry). Writes audits/g1/gas-caps.json with --write. Nothing is sent. The RPC URL comes
+from ETH_SEPOLIA_RPC_URL and is never printed.
 
 usage: gas_caps.py [--registry ADDR] [--write]
 """
@@ -43,11 +47,16 @@ def cast(env, *args):
     return r.stdout.strip()
 
 
-def execution(env, sender, to, sig, *a):
-    data = cast(env, "calldata", sig, *a)
+def standard_calldata(data):
+    b = bytes.fromhex(data[2:])
+    return sum(4 if x == 0 else 16 for x in b)
+
+
+def execution(env, sender, to, sig, *a, pad=""):
+    data = cast(env, "calldata", sig, *a) + pad
     full = int(cast(env, "estimate", "--from", sender, to, data))
-    base = int(cast(env, "estimate", "--from", sender, CODELESS, data))
-    return full - base, full, base
+    base = int(cast(env, "estimate", "--from", sender, CODELESS, "0x"))
+    return full - base - standard_calldata(data), full, base
 
 
 def caps(env, registry):
@@ -68,6 +77,12 @@ def main():
         "ownerOf": execution(env, G0_VALIDATOR, IDENTITY, "ownerOf(uint256)", G0_AGENT),
         "getAgentWallet": execution(env, G0_VALIDATOR, IDENTITY, "getAgentWallet(uint256)", G0_AGENT),
     }
+    bare = execution(env, G0_VALIDATOR, IDENTITY, "name()")[0]
+    padded = execution(env, G0_VALIDATOR, IDENTITY, "name()", pad="11" * 100)[0]
+    calibrated = abs(bare - padded) <= max(bare, padded) / 100
+    print(f"calibration: name() {bare:,} bare vs {padded:,} padded: {'OK' if calibrated else 'METHOD NOT CALLDATA-NEUTRAL'}")
+    if not calibrated:
+        sys.exit(1)
     c = caps(env, reg)
     need = {"G_REC": m["validationResponse"][0], "G_VAL": m["getValidationStatus"][0],
             "G_ID": max(m["ownerOf"][0], m["getAgentWallet"][0])}
@@ -76,8 +91,11 @@ def main():
         good = c[k] >= MARGIN * cost
         ok &= good
         print(f"{k:6} cap {c[k]:>9,}  live execution {cost:>8,}  ratio {c[k] / cost:5.2f}x  {'OK' if good else 'BELOW 4x'}")
-    out = {"block": block, "chain": 11155111, "method": __doc__.split("\n\n")[1].strip(),
-           "measured": {k: {"execution": v[0], "estimate": v[1], "same_calldata_to_codeless": v[2]} for k, v in m.items()},
+    out = {"block": block, "chain": 11155111,
+           "method": "execution = estimate(call) - estimate(empty calldata to a codeless address) - standard calldata "
+                     "(4 per zero byte, 16 per non-zero byte)",
+           "calibration": {"name_bare": bare, "name_padded_100_nonzero": padded, "agree_within_1pct": calibrated},
+           "measured": {k: {"execution": v[0], "estimate": v[1], "empty_to_codeless": v[2]} for k, v in m.items()},
            "caps": c, "source": "registry " + reg if reg else "src/WarrantRegistry.sol", "margin": MARGIN, "ok": ok}
     if "--write" in sys.argv:
         p = ROOT / "audits/g1/gas-caps.json"

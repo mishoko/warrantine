@@ -27,6 +27,13 @@ AG = {
                    hook="0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0", bundler="0x8946919A41f3298441565292575d599Cc9Af5a4F"),
 }
 results = []
+# every Sepolia (status, reason) pair the spec defines for a bound agent (spec §3.1, §4.2); each must be compared
+EXPECTED = {("ACTIVE", "NONE"), ("LAPSED", "RETIRED"), ("LAPSED", "BOND"), ("STALE", "STALE_REF"), ("STALE", "STALE_LAG"),
+            ("STALE", "IDENTITY_UNKNOWN"), ("QUARANTINED", "BREACHES"), ("QUARANTINED", "BOND_BURN"),
+            ("QUARANTINED", "UNLATCHED_BREACHES"), ("QUARANTINED", "UNLATCHED_BOND_BURN"), ("VOID", "VOID_OWNER"),
+            ("VOID", "VOID_WALLET")}
+UNREACHABLE = {"UNBOUND/NONE": "the model's reader refuses an id whose stored vault differs from --vault; UNBOUND is "
+                               "compared in the model's selftest and asserted in test/attack/Bind.t.sol"}
 
 
 def sh(*a, check=True, env=None):
@@ -140,6 +147,11 @@ def main():
         for a in AG.values():
             send(DEPLOYER, REG, "sync(uint256,uint256)", a["id"], "1000")
         check("synced")
+        k = AG["kestrel"]
+        send(k["owner"], IDENTITY, "transferFrom(address,address,uint256)", k["owner"], "0x000000000000000000000000000000000000B0B0", k["id"])
+        check("kestrel's agent NFT transferred")
+        send(DEPLOYER, REG, "latchVoid(uint256)", k["id"])
+        check("kestrel VOID latched")
         burn("kestrel")
         check("kestrel burned past its limit")
         send(DEPLOYER, REG, "quarantine(uint256)", AG["kestrel"]["id"])
@@ -160,13 +172,18 @@ def main():
         check("magpie quarantined")
     finally:
         anvil.terminate()
-    ok = all(r["match"] for r in results)
-    statuses = sorted({r["chain"] for r in results})
+    import ast
+    pairs = sorted({tuple(ast.literal_eval(r["chain"])[:2]) for r in results})
+    missing = sorted(EXPECTED - set(pairs))
+    ok = all(r["match"] for r in results) and not missing
     out = {"fork_block": FORK_BLOCK, "registry_on_fork": REG, "comparisons": len(results),
-           "matches": sum(r["match"] for r in results), "statuses_covered": statuses, "results": results}
+           "matches": sum(r["match"] for r in results), "pairs_compared": [list(p) for p in pairs],
+           "pairs_expected": len(EXPECTED), "pairs_missing": [list(p) for p in missing], "not_compared": UNREACHABLE,
+           "results": results}
     p = ROOT / "audits/g1/model-check-fork.json"
     p.write_text(json.dumps(out, indent=1) + "\n")
-    print(f"{out['matches']} of {out['comparisons']} match; {len(statuses)} distinct (status, reason) pairs")
+    print(f"{out['matches']} of {out['comparisons']} match; {len(EXPECTED) - len(missing)} of {len(EXPECTED)} "
+          f"(status, reason) pairs compared; missing: {missing or 'none'}; not compared: UNBOUND (see the JSON)")
     sys.exit(0 if ok else 1)
 
 

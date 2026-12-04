@@ -207,6 +207,11 @@ contract AccumulatorTest is RegistryBase {
         _keep(1);
         (, uint256 lag) = reg.bondBurnedLowerBound(a.id);
         assertGe(lag, 1900, "a real lag of ~2000 epochs");
+        // cold, as the resolver's eth_call sees it (r2 c-m2)
+        vm.cool(M_VAULT);
+        vm.cool(M_HOOK);
+        vm.cool(address(IDENTITY));
+        vm.cool(address(reg));
         uint256 g = gasleft();
         (WarrantCore.Status s, uint8 r,) = reg.status(a.id);
         uint256 used = g - gasleft();
