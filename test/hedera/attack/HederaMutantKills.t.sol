@@ -56,7 +56,8 @@ interface IMKFund {
 }
 
 /// @dev Failure injection: a venue with the pairing getters the fund's constructor checks, whose swap re-enters the
-///      fund (an open entry, latchVoid) while armed. Fills nothing; returns out = 0.
+///      fund (an open entry, latchVoid) while armed. Fills nothing; returns out = 0. Its reported spread is a
+///      constructor argument, so a stand-in that differs from a good pairing only in spread can be built.
 contract MKReentrantVenue {
     address public immutable FUND;
     address public immutable FEED;
@@ -65,10 +66,12 @@ contract MKReentrantVenue {
     uint256 public immutable MAX_PRICE_AGE;
     uint256 public immutable END_TIME;
     uint256 public immutable G_FEED;
+    uint256 public immutable SPREAD_BPS;
     uint256 public armedId;
 
-    constructor(address f, address feed, address t, address o, uint256 age, uint256 end, uint256 g) {
+    constructor(address f, address feed, address t, address o, uint256 age, uint256 end, uint256 g, uint256 spread) {
         (FUND, FEED, TUSD, OPS, MAX_PRICE_AGE, END_TIME, G_FEED) = (f, feed, t, o, age, end, g);
+        SPREAD_BPS = spread;
     }
 
     function arm(uint256 id) external {
@@ -397,13 +400,34 @@ contract HederaMutantKillsTest is HederaBase {
         _deployWith(now_ + 10, 9, 1, 1, bytes4(0));
     }
 
+    /// @notice Item 2: no venue with another spread can pair. A stand-in that matches every other pairing getter but
+    ///         reports 99 or 101 bps is refused `BadVenue`; PC: the same stand-in reporting 100 bps pairs.
+    function test_MK_deploy_venue_with_another_spread_refused() public {
+        uint256[3] memory spreads = [uint256(101), 99, 0];
+        for (uint256 i; i < 3; ++i) {
+            address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+            MKReentrantVenue bad =
+                new MKReentrantVenue(predicted, FEED, address(tusd), OPS, MAX_PRICE_AGE, END, G_FEED, spreads[i]);
+            WarrantFund.Config memory c = _config(address(bad), address(tusd), END);
+            vm.expectRevert(WarrantFund.BadVenue.selector);
+            new WarrantFundHarness(c);
+        }
+        // PC: differs only in spread
+        address p2 = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        MKReentrantVenue good = new MKReentrantVenue(p2, FEED, address(tusd), OPS, MAX_PRICE_AGE, END, G_FEED, 100);
+        WarrantFundHarness f2 = new WarrantFundHarness(_config(address(good), address(tusd), END));
+        assertEq(address(f2), p2, "the 100 bps stand-in pairs");
+        assertEq(f2.VENUE(), address(good));
+    }
+
     // ================================================================== the fund's lock and trade gates
 
     /// @notice A venue that re-enters an open entry of the fund during a trade meets the lock. PC: unarmed, the same
     ///         trade through the same venue completes.
     function test_MK_reentrant_call_into_the_fund_reverts_locked() public {
         address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
-        MKReentrantVenue rv = new MKReentrantVenue(predicted, FEED, address(tusd), OPS, MAX_PRICE_AGE, END, G_FEED);
+        MKReentrantVenue rv =
+            new MKReentrantVenue(predicted, FEED, address(tusd), OPS, MAX_PRICE_AGE, END, G_FEED, 100);
         WarrantFundHarness f2 = new WarrantFundHarness(_config(address(rv), address(tusd), END));
         assertEq(address(f2), predicted);
         HederaWarrant w2 = f2.WARRANT();
@@ -598,6 +622,17 @@ contract HederaMutantKillsTest is HederaBase {
         vm.prank(OPS);
         fund.requestExit(1);
         assertEq(fund.pendingExitWad(), 1);
+    }
+
+    /// @notice Item 13: a new request replaces the pending one (a fraction of every book; never summed, never kept).
+    ///         PC: the first request is queued as asked.
+    function test_MK_requestExit_new_request_replaces_pending() public {
+        vm.prank(OPS);
+        fund.requestExit(5e17);
+        assertEq(fund.pendingExitWad(), 5e17, "PC: the first request is queued");
+        vm.prank(OPS);
+        fund.requestExit(1e17);
+        assertEq(fund.pendingExitWad(), 1e17, "the new request replaces the pending one");
     }
 
     // ================================================================== shares (harness; re-run on the real checkpoint at GF)

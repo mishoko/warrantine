@@ -189,30 +189,58 @@ abstract contract HederaBase is Test {
 
     // ------------------------------------------------------------------ caps measured on this fork
 
+    /// @dev Mirrors `script/ops/gas_caps.py` (gh1-fix r1 f6): G_ID = 4x max(ownerOf, getAgentWallet) on a registered
+    ///      id and G_VAL = 4x getValidationStatus of a filed request, each read measured cold (`_coldCost`) in a
+    ///      throwaway branch. The fork's first touch of each contract (every account the read reaches is cold then) is
+    ///      also measured, on the fork's agent 1 and an unfiled hash, and the cap covers the larger of the two.
     function _measureCaps() internal {
-        G_ID = 4 * _cost(address(IDENTITY), abi.encodeCall(IIdentityRegistry.getAgentWallet, (1)));
         G_FEED = 4 * _cost(FEED, abi.encodeCall(IFeed.latestRoundData, ()));
         bytes32 rh = keccak256("warrantine:cap-probe");
-        G_VAL = 4 * _cost(address(VALIDATION), abi.encodeCall(IValidationRegistry.getValidationStatus, (rh)));
-        // the first validationResponse, measured in a throwaway branch
+        uint256 idFirst = _cost(address(IDENTITY), abi.encodeCall(IIdentityRegistry.getAgentWallet, (1)));
+        uint256 valFirst = _cost(address(VALIDATION), abi.encodeCall(IValidationRegistry.getValidationStatus, (rh)), false);
         uint256 snap = vm.snapshotState();
         address probe = makeAddr("probe");
         vm.prank(probe);
         uint256 id = IDENTITY.register("warrantine:cap-probe");
+        uint256 gO = _coldCost(address(IDENTITY), abi.encodeCall(IIdentityRegistry.ownerOf, (id)));
+        uint256 gW = _coldCost(address(IDENTITY), abi.encodeCall(IIdentityRegistry.getAgentWallet, (id)));
         vm.prank(probe);
         VALIDATION.validationRequest(probe, id, "warrantine:cap-probe", rh);
+        uint256 val = _coldCost(address(VALIDATION), abi.encodeCall(IValidationRegistry.getValidationStatus, (rh)));
+        // the first validationResponse
         vm.prank(probe);
         uint256 g0 = gasleft();
         VALIDATION.validationResponse(rh, 0, "warrantine:quarantine:v1", keccak256("r"), "warrant:v1");
         uint256 rec = 4 * (g0 - gasleft());
         vm.revertToState(snap); // reverts this contract's storage too, so assign after
-        G_REC = rec;
+        (G_ID, G_VAL, G_REC) = (4 * _max3(idFirst, gO, gW), 4 * (val > valFirst ? val : valFirst), rec);
     }
 
-    function _cost(address target, bytes memory data) internal view returns (uint256 used) {
+    /// @dev The cost of one successful read.
+    function _cost(address target, bytes memory data) internal view returns (uint256) {
+        return _cost(target, data, true);
+    }
+
+    /// @dev `mustSucceed = false` only for the first touch of an unfiled hash (getValidationStatus reverts there).
+    function _cost(address target, bytes memory data, bool mustSucceed) internal view returns (uint256 used) {
         uint256 g0 = gasleft();
         (bool ok,) = target.staticcall(data);
         used = g0 - gasleft();
-        ok; // a revert still measures the path the cap must cover (getValidationStatus of an unfiled hash)
+        require(ok || !mustSucceed, "cap probe: the measured read must succeed");
+    }
+
+    function _max3(uint256 a, uint256 b, uint256 c) internal pure returns (uint256 m) {
+        m = a > b ? a : b;
+        if (c > m) m = c;
+    }
+
+    /// @dev The cost of one successful read as in its own transaction: `vm.cool` makes the target and its storage
+    ///      cold, but not the implementation an EIP-1967 proxy delegatecalls (it stays warm, checked on this fork), so
+    ///      that account's cold surcharge (EIP-2929: 2600 - 100) is added when the target is such a proxy.
+    function _coldCost(address target, bytes memory data) internal returns (uint256) {
+        bytes32 implSlot = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+        bool proxy = vm.load(target, implSlot) != bytes32(0);
+        vm.cool(target);
+        return _cost(target, data) + (proxy ? 2500 : 0);
     }
 }

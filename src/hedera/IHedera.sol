@@ -64,6 +64,7 @@ interface IOracleSwap {
     function MAX_PRICE_AGE() external view returns (uint256);
     function END_TIME() external view returns (uint256);
     function G_FEED() external view returns (uint256);
+    function SPREAD_BPS() external view returns (uint256);
     function swap(uint8 side, uint256 amountIn, uint256 minOut)
         external
         payable

@@ -174,8 +174,9 @@ contract HederaWarrant is IWarrant {
         // 1. [MU-290]
         if (t.bindTime == 0) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);
         Book memory b = FUND.book(agentId);
-        // 2. [MU-291]
+        // 2. [MU-291] [MU-371]
         if (b.qBlock != 0) return (WarrantCore.Status.QUARANTINED, b.qReason, b.qBlock);
+        // [MU-372]
         uint64 since = t.bindBlock;
         // 3. a LATE book shows before anyone latches it (a live unlatched VOID is judged as if latched now)
         // [MU-292] [MU-293]

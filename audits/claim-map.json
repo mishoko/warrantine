@@ -306,7 +306,8 @@
     "test_A9_nft_transfer_voids"
    ],
    "invariants": [
-    "I_SOLV"
+    "I_SOLV",
+    "I_SOLV_trade_path"
    ],
    "mutants": [
     "MU-200",
@@ -456,7 +457,8 @@
     "MU-306",
     "MU-307",
     "MU-308",
-    "MU-309"
+    "MU-309",
+    "MU-373"
    ],
    "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
   },
@@ -492,7 +494,8 @@
    ],
    "invariants": [
     "I_SOLV",
-    "I_MONO"
+    "I_MONO",
+    "I_SOLV_trade_path"
    ],
    "mutants": [
     "MU-222",
@@ -680,7 +683,9 @@
     "MU-366",
     "MU-367",
     "MU-369",
-    "MU-370"
+    "MU-370",
+    "MU-371",
+    "MU-372"
    ],
    "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
   }

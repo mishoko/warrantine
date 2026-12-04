@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import {WarrantCore} from "../WarrantCore.sol";
 import {IIdentityRegistry} from "../interfaces/IERC8004.sol";
 import {PriceRead} from "./PriceRead.sol";
@@ -128,12 +129,14 @@ contract WarrantFund {
         }
         // [MU-331] [MU-332] [MU-333]
         if (c.endTime <= block.timestamp || c.maxNotional == 0 || c.checkInterval == 0) revert BadDeploy();
-        // the venue was deployed first, naming this address; a mismatch fails closed here (GH1 item 2)
-        // [MU-334] [MU-335] [MU-336] [MU-337] [MU-338] [MU-339] [MU-340]
+        // the venue was deployed first, naming this address; a mismatch fails closed here (GH1 item 2), and so does a
+        // venue reporting a spread other than the 100 bps the spec fixes (gh1-fix r1 f3)
+        // [MU-334] [MU-335] [MU-336] [MU-337] [MU-338] [MU-339] [MU-340] [MU-373]
         IOracleSwap v = IOracleSwap(c.venue);
         if (
             v.FUND() != address(this) || v.FEED() != c.feed || v.MAX_PRICE_AGE() != c.maxPriceAge
                 || v.END_TIME() != c.endTime || v.TUSD() != c.tusd || v.OPS() != c.ops || v.G_FEED() != c.gFeed
+                || v.SPREAD_BPS() != 100
         ) revert BadVenue();
         (IDENTITY, FEED, VENUE, TUSD, OPS, ALLOCATOR) = (c.identity, c.feed, c.venue, c.tusd, c.ops, c.allocator);
         (END_TIME, MAX_PRICE_AGE, CHECK_INTERVAL, MAX_NOTIONAL) =
@@ -185,7 +188,7 @@ contract WarrantFund {
             if (amountIn > b.hbar) revert Holding();
             (out, price, roundId) = IOracleSwap(VENUE).swap{value: amountIn}(SELL, amountIn, minOut);
             notional = (amountIn * price + 1e10 - 1) / 1e10; // rounded UP (h-m3)
-            (b.hbar, b.tusd) = (b.hbar - uint128(amountIn), b.tusd + uint128(out));
+            (b.hbar, b.tusd) = (b.hbar - SafeCast.toUint128(amountIn), b.tusd + SafeCast.toUint128(out));
             (bookHbar, bookTusd) = (bookHbar - amountIn, bookTusd + out);
         } else {
             // [MU-224]
@@ -193,7 +196,7 @@ contract WarrantFund {
             IERC20(TUSD).approve(VENUE, amountIn);
             (out, price, roundId) = IOracleSwap(VENUE).swap(BUY, amountIn, minOut);
             notional = amountIn;
-            (b.tusd, b.hbar) = (b.tusd - uint128(amountIn), b.hbar + uint128(out));
+            (b.tusd, b.hbar) = (b.tusd - SafeCast.toUint128(amountIn), b.hbar + SafeCast.toUint128(out));
             (bookTusd, bookHbar) = (bookTusd - amountIn, bookHbar + out);
         }
         // [MU-225]
@@ -330,10 +333,10 @@ contract WarrantFund {
     function _mint(uint256 agentId, uint256 usd, uint256 shares) internal {
         Book storage b = _books[agentId];
         idleTusd -= usd;
-        (b.tusd, bookTusd) = (b.tusd + uint128(usd), bookTusd + usd);
+        (b.tusd, bookTusd) = (b.tusd + SafeCast.toUint128(usd), bookTusd + usd);
         // [MU-242] [MU-359]
         if (b.shares == 0 && shares > 0) b.lastHeartbeat = uint64(block.timestamp);
-        (b.shares, totalShares) = (b.shares + uint128(shares), totalShares + shares);
+        (b.shares, totalShares) = (b.shares + SafeCast.toUint128(shares), totalShares + shares);
     }
 
     /// @notice Burns `shares` and moves their pro-rata holdings, in kind, out of the book into idle.
@@ -346,7 +349,8 @@ contract WarrantFund {
         if (shares == 0) return;
         uint256 tOut = uint256(b.tusd) * shares / s;
         uint256 hOut = uint256(b.hbar) * shares / s;
-        (b.tusd, b.hbar, b.shares) = (b.tusd - uint128(tOut), b.hbar - uint128(hOut), uint128(s - shares));
+        (b.tusd, b.hbar, b.shares) =
+            (b.tusd - SafeCast.toUint128(tOut), b.hbar - SafeCast.toUint128(hOut), SafeCast.toUint128(s - shares));
         (bookTusd, bookHbar, totalShares) = (bookTusd - tOut, bookHbar - hOut, totalShares - shares);
         (idleTusd, idleHbar) = (idleTusd + tOut, idleHbar + hOut);
     }

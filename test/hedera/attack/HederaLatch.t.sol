@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Vm} from "forge-std/Vm.sol";
-import {HederaBase} from "../HederaBase.sol";
+import {HederaBase, IFeed} from "../HederaBase.sol";
 import {WarrantCore} from "../../../src/WarrantCore.sol";
 import {WarrantFund} from "../../../src/hedera/WarrantFund.sol";
 import {HederaWarrant} from "../../../src/hedera/HederaWarrant.sol";
@@ -78,6 +78,14 @@ contract HederaLatchTest is HederaBase {
         _fundBook(0, 10e6);
         t0 = vm.getBlockTimestamp();
         assertEq(_book(0).lastHeartbeat, t0, "fixture: minted at bind");
+    }
+
+    /// @dev Every state but a latched quarantine reports `since` = the bind block (item 10; gh1-fix r1 f1).
+    function _assertSinceBind(string memory m) internal view {
+        (,, uint64 since) = hw.status(ids[0]);
+        uint64 bb = hw.terms(ids[0]).bindBlock;
+        assertTrue(bb != 0, "fixture: bound");
+        assertEq(since, bb, string.concat(m, ": since is the bind block"));
     }
 
     function _late() internal {
@@ -844,6 +852,7 @@ contract HederaLatchTest is HederaBase {
         _live();
         _late();
         _assertStatus(WarrantCore.Status.QUARANTINED, R_UNLATCHED, "shown before anyone latches it");
+        _assertSinceBind("unlatched heartbeat");
         vm.warp(END - 1);
         _assertStatus(WarrantCore.Status.QUARANTINED, R_UNLATCHED, "until END");
     }
@@ -866,6 +875,7 @@ contract HederaLatchTest is HederaBase {
         fund.latchVoid(ids[0]);
         vm.clearMockedCalls(); // the live read agrees with bind again: only the latch remains
         _assertStatus(WarrantCore.Status.VOID, WarrantCore.R_VOID_WALLET, "VOID latched");
+        _assertSinceBind("VOID latched");
         // a VOID latched before the deadline is never LATE, however long after
         vm.warp(t0 + 20 hours);
         _assertStatus(WarrantCore.Status.VOID, WarrantCore.R_VOID_WALLET, "VOID latched, frozen terms");
@@ -876,6 +886,7 @@ contract HederaLatchTest is HederaBase {
         vm.warp(t0 + 1 hours);
         _transferNft();
         _assertStatus(WarrantCore.Status.VOID, WarrantCore.R_VOID_OWNER, "VOID live (owner)");
+        _assertSinceBind("VOID live");
         assertEq(_book(0).voidAt, 0);
     }
 
@@ -887,6 +898,7 @@ contract HederaLatchTest is HederaBase {
         _assertStatus(WarrantCore.Status.LAPSED, R_ENDED, "LAPSED/ENDED at END");
         vm.warp(END + 2 days);
         _assertStatus(WarrantCore.Status.LAPSED, R_ENDED, "after END");
+        _assertSinceBind("LAPSED");
     }
 
     function test_ST_stale_check() public {
@@ -895,6 +907,7 @@ contract HederaLatchTest is HederaBase {
         _assertStatus(WarrantCore.Status.ACTIVE, 0, "exactly 2*CHECK_INTERVAL: still ACTIVE");
         vm.warp(t0 + 2 * CHECK_INTERVAL + 1);
         _assertStatus(WarrantCore.Status.STALE, R_STALE_CHECK, "no checkpoint within 2*CHECK_INTERVAL");
+        _assertSinceBind("STALE check");
     }
 
     function test_ST_stale_identity_unknown() public {
@@ -902,6 +915,7 @@ contract HederaLatchTest is HederaBase {
         vm.warp(t0 + 1 hours);
         bytes memory orig = _etchIdentityDown();
         _assertStatus(WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, "outage");
+        _assertSinceBind("STALE identity");
         vm.etch(address(IDENTITY), orig);
         _assertStatus(WarrantCore.Status.ACTIVE, 0, "back");
     }
@@ -917,8 +931,11 @@ contract HederaLatchTest is HederaBase {
     function test_PC_ST_active() public {
         _live();
         _assertStatus(WarrantCore.Status.ACTIVE, 0, "ACTIVE");
+        _assertSinceBind("ACTIVE at bind");
         vm.warp(t0 + 1 hours);
+        vm.roll(vm.getBlockNumber() + 5);
         _assertStatus(WarrantCore.Status.ACTIVE, 0, "ACTIVE");
+        _assertSinceBind("ACTIVE later");
     }
 
     function test_ST_end_exception_unlatched_becomes_lapsed() public {
@@ -1222,11 +1239,17 @@ contract HederaLatchTest is HederaBase {
         uint256 k;
     }
 
+    /// @dev Moves to slot time `t` and serves the fork's HBAR/USD answer as fresh at `t`, so an on-time trade fills
+    ///      at the venue and every trade is held to the model (gh1-fix r1 f4: no assertion is skipped).
     function _goto(uint256 t) internal {
         if (vm.getBlockTimestamp() != t) {
             vm.warp(t);
             vm.roll(vm.getBlockNumber() + 7);
         }
+        (uint256 a,) = _price();
+        vm.mockCall(
+            FEED, abi.encodeWithSelector(IFeed.latestRoundData.selector), abi.encode(uint80(7), int256(a), t, t, uint80(7))
+        );
     }
 
     /// @notice One sequence: ops in order `o`, a wallet reset before slot `p` (p == 5: after the last op), then the
@@ -1244,11 +1267,9 @@ contract HederaLatchTest is HederaBase {
             if (j == 5) break;
             bool mok = _mOp(m, o[j]);
             bool ok = _op(o[j]);
-            if (o[j] == OP_TRADE && mok && !ok && m.qBlock == 0) {
-                // the model's fill path may fail at the venue (a stale feed at a warped time): undo the raise
-                m.lastHb = _book(0).lastHeartbeat;
-            } else {
-                assertEq(ok, mok, "call result vs the spec model");
+            assertEq(ok, mok, "call result vs the spec model");
+            if (o[j] == OP_TRADE && ok && _book(0).qBlock == 0) {
+                assertEq(_book(0).lastTrade, vm.getBlockTimestamp(), "an unlatched trade that succeeds filled");
             }
         }
         // settle
