@@ -19,7 +19,7 @@ Usage: claim_map.py [selftest]
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REACHED = {'G1', 'GH1', 'G2'}  # gates whose rows must be complete now; later rows stay "pending gate"
+REACHED = {'G1', 'GH1', 'G2', 'GF'}  # gates whose rows must be complete now; later rows stay "pending gate"
 GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH'}  # spec §8
 HEDERA_GATES = {'GH1', 'GF', 'GH'}
 SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/WarrantResolver.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',

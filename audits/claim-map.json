@@ -1,5 +1,5 @@
 {
- "_doc": "Spec \u00a79.4 claim map, machine-readable. Checked by script/lint/claim_map.py: every gated row names cells, invariants and mutants that exist; each killed mutant is killed by a test of its row; every mutant belongs to a row; every guard clause in src has a mutant (or a whole-guard equivalent).",
+ "_doc": "Spec §9.4 claim map, machine-readable. Checked by script/lint/claim_map.py: every gated row names cells, invariants and mutants that exist; each killed mutant is killed by a test of its row; every mutant belongs to a row; every guard clause in src has a mutant (or a whole-guard equivalent).",
  "rows": [
   {
    "id": "C1",
@@ -216,7 +216,7 @@
   {
    "id": "C6",
    "gate": "G1",
-   "claim": "The status shows the first state that applies in the \u00a73.1 order, a holding predicate before anyone latches it",
+   "claim": "The status shows the first state that applies in the §3.1 order, a holding predicate before anyone latches it",
    "cells": [
     "test_TQ_",
     "test_A15_no_predicate",
@@ -265,29 +265,145 @@
    "id": "C7",
    "gate": "GF",
    "claim": "An ended or idle agent is not quarantined, and nobody escapes a crossed floor or a missed heartbeat (Hedera)",
-   "status": "pending gate",
-   "note": "spec \u00a74.3 item 14: the checkpoint halves (H1-H3, H5/H6 checkpoint halves, H7, H11, H12/H13 checkpoint halves, H14, T-Q2) are GF cells; the live run is gate GH"
+   "note": "GF (s8): the real checkpoint steps 1-5 (feed read, step(i) self-call, DRAWDOWN, MISSED_HEARTBEAT on the snapshot, the fixed-cap record, recall); the live run is gate GH. On the 296 fork with the real ERC-8004 registries and the real feed (a price move is a mock of the same feed)",
+   "cells": [
+    "test_(PC_)?H5_(the_check|a_fresh_answer)",
+    "test_(PC_)?H6_(a_stale_feed|a_fresh_price)",
+    "test_(PC_)?H10_(reentrant|a_normal_checkpoint)",
+    "test_GF_step_is_the_checkpoints_own_self_call",
+    "test_H11_exits_settle",
+    "test_PC_H11_a_normal_check",
+    "test_(PC_)?H12_checkpoint",
+    "test_H13_latched_book_with_a_pending",
+    "test_PC_H13_a_normal_quarantine",
+    "test_(PC_)?H14_",
+    "test_TQ2_",
+    "test_GF_(staleRun|recordQuarantine|first_latch|void_on_time|late_book_with|C_STEP)",
+    "test_PC_H1_a_real_loss"
+   ],
+   "invariants": [
+    "I_MONO",
+    "I_WRITE"
+   ],
+   "mutants": [
+    "MU-448",
+    "MU-449",
+    "MU-450",
+    "MU-451",
+    "MU-460",
+    "MU-520",
+    "MU-463",
+    "MU-464",
+    "MU-465",
+    "MU-467",
+    "MU-468",
+    "MU-523",
+    "MU-469",
+    "MU-473",
+    "MU-474",
+    "MU-475",
+    "MU-476",
+    "MU-477",
+    "MU-479",
+    "MU-480",
+    "MU-481",
+    "MU-482",
+    "MU-483",
+    "MU-485",
+    "MU-486",
+    "MU-487",
+    "MU-488",
+    "MU-489",
+    "MU-490",
+    "MU-491",
+    "MU-526",
+    "MU-492",
+    "MU-493",
+    "MU-535"
+   ]
   },
   {
    "id": "C8",
    "gate": "GF",
    "claim": "Capital only to ACTIVE; exits never gated",
-   "status": "pending gate",
-   "note": "spec \u00a79.4 \"Capital only to ACTIVE\" spans two gates: this row holds the Hedera allocation cells (H2, H11) at GF; C8s holds the Sepolia allocator (A13) at G3"
+   "note": "GF (s8): setWeights over ACTIVE agents only, step 0 exit settled in kind to the OPS bucket before the deposit, step 6 allocation to snapshot-ACTIVE books under the cumulative cap, withdrawExit never gated (C8s holds the Sepolia allocator A13 at G3); the live run is gate GH. On the 296 fork with the real ERC-8004 registries and the real feed (a price move is a mock of the same feed)",
+   "cells": [
+    "test_(PC_)?H2_",
+    "test_(PC_)?H3_",
+    "test_H16_(identity_outage_checkpoint|burning_feed_checkpoint)",
+    "test_PC_H16_honest_callees_checkpoint",
+    "test_(PC_)?EXIT_",
+    "test_GF_withdrawExit",
+    "test_H13_latched_book_with_a_pending",
+    "test_H14_a_refunded_empty_book",
+    "test_H1_deposit_and_exit",
+    "test_PC_H10_a_normal_checkpoint",
+    "test_H10_reentrant_checkpoint_inside_withdrawExit"
+   ],
+   "invariants": [
+    "I_EXIT",
+    "I_ALLOC",
+    "I_SOLV"
+   ],
+   "mutants": [
+    "MU-452",
+    "MU-453",
+    "MU-454",
+    "MU-455",
+    "MU-456",
+    "MU-457",
+    "MU-458",
+    "MU-459",
+    "MU-461",
+    "MU-521",
+    "MU-522",
+    "MU-498",
+    "MU-527",
+    "MU-503",
+    "MU-528",
+    "MU-529",
+    "MU-530",
+    "MU-532",
+    "MU-504",
+    "MU-505",
+    "MU-506",
+    "MU-507",
+    "MU-533"
+   ]
   },
   {
    "id": "C8s",
    "gate": "G3",
    "claim": "Capital only to ACTIVE; exits never gated (the Sepolia allocator)",
    "status": "pending gate",
-   "note": "A13, I-EXIT, I-ALLOC and the Sepolia allocator mutants (spec \u00a79.4, with C8 at GF)"
+   "note": "A13, I-EXIT, I-ALLOC and the Sepolia allocator mutants (spec §9.4, with C8 at GF)"
   },
   {
    "id": "C9",
    "gate": "GF",
    "claim": "Peak and NAV cannot be gamed by flows or stale prices",
-   "status": "pending gate",
-   "note": "spec \u00a74.3 item 14: the checkpoint halves (H1-H3, H5/H6 checkpoint halves, H7, H11, H12/H13 checkpoint halves, H14, T-Q2) are GF cells; the live run is gate GH"
+   "note": "GF (s8): navPerShare at one final floor, mints at the step-2 navPerShare (floor), the peak moves only at a fresh step 7 after step 6; the live run is gate GH. On the 296 fork with the real ERC-8004 registries and the real feed (a price move is a mock of the same feed)",
+   "cells": [
+    "test_(PC_)?H1_",
+    "test_GF_(peak_never_moves|stale_checkpoints_leave_no_pending)",
+    "test_H14_a_refunded_empty_book",
+    "test_EXIT_almost_full_exit_of_an_hbar_only_book_keeps_nps",
+    "test_EXIT_three_shares_at_half",
+    "test_H6_a_stale_feed"
+   ],
+   "invariants": [
+    "I_PEAK",
+    "I_SOLV"
+   ],
+   "mutants": [
+    "MU-470",
+    "MU-471",
+    "MU-472",
+    "MU-524",
+    "MU-525",
+    "MU-531",
+    "MU-494"
+   ]
   },
   {
    "id": "C10",
@@ -348,14 +464,38 @@
     "MU-324",
     "MU-325"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C11",
    "gate": "GF",
    "claim": "The clock cannot be hijacked or killed by checkpoint",
-   "status": "pending gate",
-   "note": "spec \u00a74.3 item 14: the checkpoint halves (H1-H3, H5/H6 checkpoint halves, H7, H11, H12/H13 checkpoint halves, H14, T-Q2) are GF cells; the live run is gate GH"
+   "note": "GF (s8): FundClock reschedules first, only from currentSeq, an outsider only past nextCheck + GRACE; HSS 0x16b is the HssMock model (the fork has a reverting stub): fees, timing and the scheduled sender are proven only by labelled live 296 runs at GH. the live run is gate GH",
+   "cells": [
+    "test_(PC_)?CLK_",
+    "test_H11_clock_reschedules",
+    "test_H11_reverting_or_burning",
+    "test_(PC_)?H7_",
+    "test_GF_scheduled_gas_limit"
+   ],
+   "invariants": [
+    "I_CLOCK"
+   ],
+   "mutants": [
+    "MU-508",
+    "MU-509",
+    "MU-510",
+    "MU-511",
+    "MU-534",
+    "MU-512",
+    "MU-513",
+    "MU-514",
+    "MU-515",
+    "MU-516",
+    "MU-517",
+    "MU-518",
+    "MU-519"
+   ]
   },
   {
    "id": "C12",
@@ -497,7 +637,7 @@
     "MU-221",
     "MU-343"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C14",
@@ -538,7 +678,7 @@
     "MU-309",
     "MU-373"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C15",
@@ -595,7 +735,7 @@
     "MU-347",
     "MU-348"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C16",
@@ -626,7 +766,7 @@
     "MU-358",
     "MU-374"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C17",
@@ -690,7 +830,7 @@
     "MU-364",
     "MU-365"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C18",
@@ -728,7 +868,7 @@
     "MU-289",
     "MU-368"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C19",
@@ -766,14 +906,14 @@
     "MU-371",
     "MU-372"
    ],
-   "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+   "note": "re-run on the real checkpoint at GF (s8): every fixture funds a book through WarrantFund.checkpoint (deposit, setWeights, a fresh checkpoint); the harness hooks remain only where a cell crafts a state no checkpoint can reach (an unbound book holding shares, three shares at a half exit, the trade invariant's direct mint and burn)"
   },
   {
    "id": "C20",
    "gate": "G4",
    "claim": "No admin can rewrite a name or status: the live lock (X2) and the lock predicate in warrant-check",
    "status": "pending gate",
-   "note": "spec \u00a79.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025)"
+   "note": "spec §9.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025)"
   }
  ]
 }

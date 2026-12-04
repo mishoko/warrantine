@@ -44,6 +44,27 @@ contract GFFalseToken is ERC20 {
     }
 }
 
+/// @dev An OPS stand-in that, when paid by withdrawExit, tries to run a checkpoint inside it (and records the result).
+contract GFReenterOps {
+    WarrantFund public f;
+    bool public tried;
+    bool public ran;
+
+    function setFund(WarrantFund f_) external {
+        f = f_;
+    }
+
+    function pull() external {
+        f.withdrawExit();
+    }
+
+    receive() external payable {
+        if (tried) return;
+        tried = true;
+        (ran,) = address(f).call(abi.encodeCall(WarrantFund.checkpoint, ()));
+    }
+}
+
 /// @dev Failure injection: reverts every call.
 contract GFReverter {
     fallback() external payable {
@@ -57,6 +78,7 @@ contract GFReverter {
 contract GFReenterValidation {
     bytes32 internal constant OK_SLOT = keccak256("gf.reenter.ok");
     bytes32 internal constant TRIED_SLOT = keccak256("gf.reenter.tried");
+    bytes32 internal constant SEEN_SLOT = keccak256("gf.reenter.seen");
     WarrantFund internal immutable F;
     HederaWarrant internal immutable W;
     uint256 internal immutable ID;
@@ -71,12 +93,26 @@ contract GFReenterValidation {
         assembly {
             sstore(b, add(sload(b), 1))
         }
+        // set-first: while the registry is being written, the warrant already reads the request as answered
+        if (msg.data.length >= 36) {
+            (bool okR, bytes memory r) =
+                address(W).staticcall(abi.encodeWithSignature("responded(bytes32)", bytes32(msg.data[4:36])));
+            if (okR && r.length == 32 && abi.decode(r, (bool))) {
+                bytes32 sn = SEEN_SLOT;
+                assembly {
+                    sstore(sn, 1)
+                }
+            }
+        }
         // the open record for the book being recorded: set-first makes it a no-op (no second entry here)
         (bool s0,) = address(W).call(abi.encodeCall(HederaWarrant.recordQuarantine, (ID0)));
         s0;
         uint256 ok;
         // first the most expensive: an outsider's step(1) at a fake price of 1 (a DRAWDOWN on book 1 if it ran)
         (bool s,) = address(F).call(abi.encodeCall(WarrantFund.step, (1, 1)));
+        if (s) ++ok;
+        // and one that would latch nothing (a stale price): only the self-only clause refuses it
+        (s,) = address(F).call(abi.encodeCall(WarrantFund.step, (1, 0)));
         if (s) ++ok;
         (s,) = address(F).call(abi.encodeCall(WarrantFund.latchVoid, (ID)));
         if (s) ++ok;
@@ -105,6 +141,7 @@ contract HederaCheckpointTest is HederaBase {
     uint256 internal constant HB = 6 hours;
     bytes32 internal constant OK_SLOT = keccak256("gf.reenter.ok");
     bytes32 internal constant TRIED_SLOT = keccak256("gf.reenter.tried");
+    bytes32 internal constant SEEN_SLOT = keccak256("gf.reenter.seen");
     bytes32 internal constant STEP_FAILED = keccak256("StepFailed(uint256,bytes)");
     bytes32 internal constant ALLOCATED = keccak256("Allocated(uint256,uint256,uint256,uint256)");
     bytes32 internal constant RECORDED = keccak256("Recorded(uint256,bytes32,bytes32)");
@@ -559,11 +596,19 @@ contract HederaCheckpointTest is HederaBase {
         fund.checkpoint();
         assertEq(uint256(vm.load(address(VALIDATION), TRIED_SLOT)), 1, "the record call reached the mock exactly once");
         assertEq(uint256(vm.load(address(VALIDATION), OK_SLOT)), 0, "every re-entrant call reverted");
+        assertEq(uint256(vm.load(address(VALIDATION), SEEN_SLOT)), 1, "responded is set before the registry call");
         Book memory b1b = _book(1);
         assertEq(b1b.qBlock, 0, "book 1 not latched by a fake-price step");
         assertEq(b1b.voidAt, b1.voidAt);
         (uint64 q, uint8 r) = _q(0);
         assertTrue(q != 0 && r == R_MHB, "PC: book 0 latched by the checkpoint");
+    }
+
+    /// H10 with a record cap large enough that the re-entrant registry could run a whole step(i) at a fake price: the
+    /// self-only clause, not the cap, refuses it.
+    function test_H10_reentrant_calls_with_a_large_record_cap_revert() public {
+        _redeployWith(C_STEP, G_ID, 3_000_000);
+        test_H10_reentrant_calls_during_a_checkpoint_revert();
     }
 
     /// An outsider's step(i) reverts, inside or outside a checkpoint; PC: the checkpoint's own step runs.
@@ -646,6 +691,27 @@ contract HederaCheckpointTest is HederaBase {
         assertEq(r, hw.R_ENDED());
     }
 
+    /// A VOID latched late just before END stays LATE (frozen), but a checkpoint at END latches nothing on it (§9.2:
+    /// no new latch at or after END). PC: the same book at END - 1 is latched by a checkpoint.
+    function test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void() public {
+        _liveWithHbar(0, 0);
+        vm.warp(END - 1);
+        vm.roll(vm.getBlockNumber() + 1);
+        vm.prank(CURATOR[0]);
+        IDENTITY.unsetAgentWallet(ids[0]);
+        fund.latchVoid(ids[0]);
+        assertTrue(_book(0).voidAt != 0 && _book(0).qBlock == 0, "fixture: VOID, not latched");
+        assertTrue(fund.isLate(ids[0]), "fixture: a late VOID");
+        uint256 snap = vm.snapshotState();
+        vm.warp(END);
+        vm.roll(vm.getBlockNumber() + 1);
+        fund.checkpoint();
+        assertEq(_book(0).qBlock, 0, "no latch at END");
+        _restore(snap);
+        fund.checkpoint();
+        assertEq(_book(0).qReason, R_MHB, "PC: before END the checkpoint latches it");
+    }
+
     function test_H12_checkpoint_never_latches_a_zero_share_book() public {
         _bindOpen(0);
         _at(HB + 1);
@@ -685,7 +751,8 @@ contract HederaCheckpointTest is HederaBase {
 
     /// H13: a latched book whose record fails is still recalled and receives no capital (the latch alone decides).
     function test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital() public {
-        _liveWithHbar(0, 0);
+        _bindOpen(0);
+        _fundBook(0, 5e6); // room under the cap: the refusal is the latch's, not the cap's
         _bindOpen(1);
         _weights(5_000, 5_000, 0);
         _late(0);
@@ -699,9 +766,9 @@ contract HederaCheckpointTest is HederaBase {
         assertFalse(hw.responded(hw.terms(ids[0]).requestHash));
         assertEq(_book(0).shares, 0, "recalled on the latch alone");
         assertEq(_book(0).tusd, 0, "and no capital");
-        // step 6's base is idle after steps 0 AND 5: the deposit plus book 0's recalled 10 tUSD
-        assertEq(_book(1).tusd, 10e6, "PC: the ACTIVE book got half of (deposit + recall), at its cap");
-        assertEq(fund.idleTusd(), 10e6, "book 0's share stays idle");
+        // step 6's base is idle after steps 0 AND 5: the deposit plus book 0's recalled 5 tUSD
+        assertEq(_book(1).tusd, 7.5e6, "PC: the ACTIVE book got half of (deposit + recall)");
+        assertEq(fund.idleTusd(), 7.5e6, "book 0's half stays idle");
         // the next checkpoint retries the record (still pending), and still funds nobody new
         _at(5 minutes);
         _serve(P0);
@@ -978,38 +1045,103 @@ contract HederaCheckpointTest is HederaBase {
     /// cost (cStep = 0): at some gas limit the record's guard fires inside the step, and the checkpoint must revert
     /// GasGuard rather than report a failed step.
     function test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint() public {
-        _redeployWithCStep(0);
+        // no step cost and the smallest read caps (the feed is a cheap mock), so the slack G_MIN keeps for the reads is
+        // smaller than the step's own work before the record: the record's guard is reachable inside step(i)
+        postOverride = 2_000;
+        _redeployWith(0, G_ID / 4, G_REC, 20_000);
+        postOverride = 0;
         _tq2Fixture();
-        uint256 g0 = gasleft();
+        _etch(address(IDENTITY), address(new GFBurner()).code); // the reads before the record spend their whole caps
         uint256 snap = vm.snapshotState();
+        // the least gas that completes, found by bisection: just below it the starved record's guard fires inside
+        // step(i); the checkpoint must revert GasGuard there, never complete with that step reported failed
+        (uint256 lo, uint256 hi) = (0, 30_000_000);
+        uint256 guards;
+        while (hi - lo > 1) {
+            uint256 g = (lo + hi) / 2;
+            (bool ok, bytes memory ret) = _tryCheckpoint(g);
+            if (ok) {
+                hi = g;
+            } else {
+                lo = g;
+                if (ret.length == 4 && bytes4(ret) == WarrantCore.GasGuard.selector) ++guards;
+                assertEq(fund.pendingExitWad(), 5e17, "a revert changes nothing");
+            }
+            _restore(snap);
+        }
+        assertGt(guards, 0, "a starved checkpoint reverts GasGuard");
+        (bool okHi,) = _tryCheckpoint(hi);
+        assertTrue(okHi, "PC: the least sufficient gas completes");
+    }
+
+    /// One checkpoint at gas `g`; fails the test if any step reported a swallowed GasGuard.
+    function _tryCheckpoint(uint256 g) internal returns (bool ok, bytes memory ret) {
+        vm.recordLogs();
+        (ok, ret) = address(fund).call{gas: g}(abi.encodeCall(WarrantFund.checkpoint, ()));
+        Vm.Log[] memory l = vm.getRecordedLogs();
+        for (uint256 k; k < l.length; ++k) {
+            if (l[k].topics.length == 0 || l[k].topics[0] != STEP_FAILED) continue;
+            bytes memory reason = abi.decode(l[k].data, (bytes));
+            assertFalse(reason.length == 4 && bytes4(reason) == WarrantCore.GasGuard.selector, "GasGuard swallowed by a catch");
+            assertTrue(false, "a step reported failed at a completing checkpoint");
+        }
+    }
+
+    /// T-Q2 (the G_MIN floor): with Identity reads capped high and a burning Identity registry, a caller who starves a
+    /// step could make a capped read fail part-way and the step run out of gas while the checkpoint finishes on the
+    /// 1/64 it kept. G_MIN before each step(i) refuses that: at every gas limit the checkpoint either reverts or runs
+    /// every step (no StepFailed). PC: enough gas completes.
+    function test_TQ2_starving_a_capped_read_never_skips_a_step() public {
+        _redeployWith(C_STEP, 1_500_000, G_REC);
+        _bindOpen(0);
+        _fundBook(0, 5e6);
+        _at(10 minutes);
+        _heartbeat(0);
+        _serve(P0);
+        _etch(address(IDENTITY), address(new GFBurner()).code);
+        uint256 snap = vm.snapshotState();
+        uint256 g0 = gasleft();
         fund.checkpoint();
         uint256 used = g0 - gasleft();
         _restore(snap);
-        uint256 guards;
-        for (uint256 g = used; g > used / 3; g -= 1_000) {
+        uint256 hi = used + 2 * fund.G_MIN();
+        uint256 stepG = (hi - used / 4) / 150;
+        (uint256 oks, uint256 fails) = (0, 0);
+        for (uint256 g = hi; g >= used / 4; g -= stepG) {
+            uint256 sn = vm.snapshotState();
             vm.recordLogs();
-            (bool ok, bytes memory ret) = address(fund).call{gas: g}(abi.encodeCall(WarrantFund.checkpoint, ()));
+            (bool ok,) = address(fund).call{gas: g}(abi.encodeCall(WarrantFund.checkpoint, ()));
             Vm.Log[] memory l = vm.getRecordedLogs();
-            for (uint256 k; k < l.length; ++k) {
-                if (l[k].topics.length == 0 || l[k].topics[0] != STEP_FAILED) continue;
-                bytes memory reason = abi.decode(l[k].data, (bytes));
-                assertFalse(
-                    reason.length == 4 && bytes4(reason) == WarrantCore.GasGuard.selector, "GasGuard swallowed by a catch"
-                );
-            }
             if (ok) {
-                _restore(snap);
-                continue;
+                ++oks;
+                assertEq(_count(l, STEP_FAILED), 0, "a starved step is never skipped silently");
+            } else {
+                ++fails;
             }
-            if (ret.length == 4 && bytes4(ret) == WarrantCore.GasGuard.selector) ++guards;
-            assertEq(fund.pendingExitWad(), 5e17);
+            _restore(sn);
+            if (g < used / 4 + stepG) break;
         }
-        assertGt(guards, 0, "a starved checkpoint reverts GasGuard");
+        assertGt(oks, 0, "PC: enough gas completes");
+        assertGt(fails, 0, "too little gas reverts");
     }
 
     /// A second deployment of the GH1 item 2 pair whose fund has step(i)'s own cost `cStep` (test-only sizing).
+    uint256 internal postOverride; // a test-only G_POST for _redeploy (0: the fixture's)
+
     function _redeployWithCStep(uint256 cStep) internal {
         _redeploy(address(new TUSD(OPS, 1_000_000e6)), cStep);
+    }
+
+    /// A second pair with test-only caps (a large cap makes a capped callee's re-entry or starvation reachable).
+    function _redeployWith(uint256 cStep, uint256 gId, uint256 gRec) internal {
+        _redeployWith(cStep, gId, gRec, G_FEED);
+    }
+
+    function _redeployWith(uint256 cStep, uint256 gId, uint256 gRec, uint256 gFeed) internal {
+        (uint256 i0, uint256 r0, uint256 f0) = (G_ID, G_REC, G_FEED);
+        (G_ID, G_REC, G_FEED) = (gId, gRec, gFeed);
+        _redeploy(address(new TUSD(OPS, 1_000_000e6)), cStep);
+        (G_ID, G_REC, G_FEED) = (i0, r0, f0);
     }
 
     function _redeploy(address token, uint256 cStep) internal {
@@ -1018,6 +1150,7 @@ contract HederaCheckpointTest is HederaBase {
         OracleSwap v = new OracleSwap(predicted, FEED, address(t), OPS, MAX_PRICE_AGE, END, G_FEED);
         WarrantFund.Config memory c = _config(address(v), address(t), END);
         c.cStep = cStep;
+        if (postOverride != 0) c.gPost = postOverride;
         fund = new WarrantFundHarness(c);
         assertEq(address(fund), predicted);
         (tusd, venue, hw) = (t, v, fund.WARRANT());
@@ -1174,16 +1307,31 @@ contract HederaCheckpointTest is HederaBase {
     }
 
     /// A book of 3 shares at wad = 5e17: 1 share burned, a third of each holding paid out (rounded down).
+    /// A 3-share book (crafted by the harness; the REAL checkpoint settles the exit and values it): a half exit burns
+    /// floor(3/2) = 1 share and pays floor(1/3) of each asset (never from wad, never rounded up); step 2 values the
+    /// snapshot with ONE final floor.
     function test_EXIT_three_shares_at_half() public {
         _bindOpen(0);
-        _deposit(3);
-        fund.h_settleDeposits(); // the harness crafts a 3-share book; the REAL checkpoint settles the exit
-        fund.h_mint(ids[0], 3, 3);
+        _deposit(3e6);
+        fund.h_settleDeposits();
+        fund.h_mint(ids[0], 3e6, 3);
+        _trade(0, BUY, 1e6);
+        (uint256 t0, uint256 h0) = (_book(0).tusd, _book(0).hbar);
+        assertEq(t0 % 3, 2, "fixture: tUSD not a multiple of 3");
+        assertTrue(h0 % 3 != 0, "fixture: HBAR not a multiple of 3");
+        // a fresh answer p with (t0 mod 3) + (h0 p mod 3) >= 3, so one final floor and two floors differ by 1
+        int256 p = P0;
+        while ((h0 * uint256(p)) % 3 != 2) ++p;
+        _serve(p);
         _exit(5e17);
         fund.checkpoint();
         assertEq(_book(0).shares, 2, "1 burned");
-        assertEq(_book(0).tusd, 2, "1/3 of 3 paid out");
-        assertEq(fund.exitTusd(), 1);
+        assertEq(_book(0).tusd, t0 - t0 / 3, "tUSD paid out: floor(t0 / 3)");
+        assertEq(_book(0).hbar, h0 - h0 / 3, "HBAR paid out: floor(h0 / 3), by the shares burned");
+        assertEq(fund.exitTusd(), t0 / 3);
+        assertEq(fund.exitHbar(), h0 / 3);
+        assertEq(fund.mark(ids[0]).nps, _nps(t0, h0, 3, p), "one final floor");
+        assertEq(_nps(t0, h0, 3, p), t0 * 1e30 / 3 + h0 * uint256(p) * 1e20 / 3 + 1, "fixture: the floors differ");
     }
 
     // ================================================================== misc guards
@@ -1340,5 +1488,25 @@ contract HederaCheckpointTest is HederaBase {
         vm.prank(OPS);
         fund.withdrawExit();
         assertEq(tok.balanceOf(OPS) - b0, t);
+    }
+
+    /// H10: a checkpoint cannot run inside another locked entry (here withdrawExit, re-entered from the HBAR payee),
+    /// so step 0 never runs while a lock-holding call is half-way. PC: the same payee's checkpoint runs outside.
+    function test_H10_reentrant_checkpoint_inside_withdrawExit_reverts() public {
+        GFReenterOps ops = new GFReenterOps();
+        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        OracleSwap v = new OracleSwap(predicted, FEED, address(tusd), address(ops), MAX_PRICE_AGE, END, G_FEED);
+        WarrantFund.Config memory c = _config(address(v), address(tusd), END);
+        c.ops = address(ops);
+        WarrantFund f = new WarrantFundHarness(c);
+        assertEq(address(f), predicted);
+        ops.setFund(f);
+        ops.pull();
+        assertTrue(ops.tried(), "fixture: the payee was called");
+        assertFalse(ops.ran(), "the re-entrant checkpoint reverted");
+        // PC: outside a locked call, the same caller's checkpoint runs
+        vm.prank(address(ops));
+        f.checkpoint();
+        assertEq(f.lastCheck(), vm.getBlockTimestamp());
     }
 }
