@@ -8,11 +8,11 @@ import {WarrantCore} from "../../../src/WarrantCore.sol";
 import {Book, Terms} from "../../../src/hedera/IHedera.sol";
 import {console2} from "forge-std/console2.sol";
 
-/// @notice GH1 invariants (spec §4.3 GH1 item 14, "Invariants in GH1"): I-SOLV over the trade path, I-EXIT (item 13),
+/// @notice GH1 invariants re-run on the REAL checkpoint (GF), plus GF's I-PEAK and I-ALLOC (spec §4.3 GH1 item 14, "Invariants in GH1"): I-SOLV over the trade path, I-EXIT (item 13),
 ///         I-MONO over the served `status()` with wallet resets and NFT transfers (§3.1; item 8a's disclosed END
 ///         exception), I-WRITE (one terminal 0 per book) and I-BIND, over random sequences on the 296 fork with the
 ///         real ERC-8004 registries and the real Chainlink feed (a bounded mock of the same feed serves price moves).
-///         Share moves go through the test harness: harness; re-run on the real checkpoint at GF.
+///         Share moves go through the real checkpoint (GF): settlement, mint, burn, recall and the record (step 4b).
 contract HederaInvariantTest is HederaBase {
     HederaHandler internal h;
     bytes32[3] internal rhs;
@@ -24,10 +24,10 @@ contract HederaInvariantTest is HederaBase {
         for (uint256 i; i < 3; ++i) {
             (owner0[i], wallet0[i]) = (IDENTITY.ownerOf(ids[i]), IDENTITY.getAgentWallet(ids[i]));
             rhs[i] = _bindOpen(i);
-            _fundBook(i, 20e6); // harness; re-run on the real checkpoint at GF
+            _fundBook(i, 10e6); // the real checkpoint (GF)
         }
-        h = new HederaHandler(fund, FEED, OPS, ids, CURATOR, rhs);
-        bytes4[] memory sel = new bytes4[](15);
+        h = new HederaHandler(fund, FEED, OPS, ALLOCATOR, ids, CURATOR, rhs);
+        bytes4[] memory sel = new bytes4[](16);
         sel[0] = HederaHandler.trade.selector;
         sel[1] = HederaHandler.trade.selector; // trades weighted x2
         sel[2] = HederaHandler.heartbeat.selector;
@@ -40,9 +40,10 @@ contract HederaInvariantTest is HederaBase {
         sel[9] = HederaHandler.deposit.selector;
         sel[10] = HederaHandler.requestExit.selector;
         sel[11] = HederaHandler.movePrice.selector;
-        sel[12] = HederaHandler.settleDeposits.selector;
-        sel[13] = HederaHandler.mint.selector;
-        sel[14] = HederaHandler.burn.selector;
+        sel[12] = HederaHandler.checkpoint.selector;
+        sel[13] = HederaHandler.checkpoint.selector; // checkpoints weighted x2
+        sel[14] = HederaHandler.setWeights.selector;
+        sel[15] = HederaHandler.withdrawExit.selector;
         targetSelector(FuzzSelector({addr: address(h), selectors: sel}));
         targetContract(address(h));
     }
@@ -60,9 +61,11 @@ contract HederaInvariantTest is HederaBase {
         assertEq(sh, fund.bookHbar(), "sum of book HBAR");
         assertEq(ss, fund.totalShares(), "sum of book shares");
         assertGe(
-            tusd.balanceOf(address(fund)), fund.bookTusd() + fund.idleTusd() + fund.pendingDeposit(), "fund tUSD"
+            tusd.balanceOf(address(fund)),
+            fund.bookTusd() + fund.idleTusd() + fund.pendingDeposit() + fund.exitTusd(),
+            "fund tUSD"
         );
-        assertGe(address(fund).balance, fund.bookHbar() + fund.idleHbar(), "fund HBAR");
+        assertGe(address(fund).balance, fund.bookHbar() + fund.idleHbar() + fund.exitHbar(), "fund HBAR");
         assertGe(tusd.balanceOf(address(venue)), venue.tusdInventory(), "venue tUSD");
         assertGe(address(venue).balance, venue.hbarInventory(), "venue HBAR");
     }
@@ -71,6 +74,8 @@ contract HederaInvariantTest is HederaBase {
     /// not revert now.
     function invariant_I_EXIT() public {
         assertEq(h.exitReverts(), 0, "requestExit reverted in the handler");
+        assertEq(h.withdrawReverts(), 0, "withdrawExit reverted in the handler");
+        assertEq(h.withdrawShort(), 0, "OPS was paid less than the bucket");
         uint256 snap = vm.snapshotState();
         vm.prank(OPS);
         try fund.requestExit(1) {}
@@ -82,7 +87,37 @@ contract HederaInvariantTest is HederaBase {
         catch {
             fail("requestExit(1e18) reverted");
         }
+        // the settlement: a full exit at the next checkpoint, then OPS receives every unit of the bucket
+        vm.prank(OPS);
+        fund.requestExit(1e18);
+        try fund.checkpoint() {}
+        catch {
+            fail("the checkpoint reverted");
+        }
+        assertEq(fund.pendingExitWad(), 0, "the exit settled");
+        (uint256 t, uint256 hb) = (fund.exitTusd(), fund.exitHbar());
+        (uint256 t0, uint256 h0) = (tusd.balanceOf(OPS), OPS.balance);
+        vm.prank(OPS);
+        fund.withdrawExit();
+        assertEq(tusd.balanceOf(OPS) - t0, t, "OPS received the tUSD");
+        assertEq(OPS.balance - h0, hb, "OPS received the HBAR");
+        for (uint256 i; i < 3; ++i) {
+            assertEq(fund.book(ids[i]).shares, 0, "a full exit empties every book");
+        }
         vm.revertToState(snap);
+    }
+
+    /// I-PEAK: the peak changes only at a checkpoint, only at a fresh price, and never falls.
+    function invariant_I_PEAK() public view {
+        assertEq(h.peakViolations(), 0, h.firstPeakViolation());
+    }
+
+    /// I-ALLOC: no allocation to a non-ACTIVE or latched book, none at a stale price, none past the cap.
+    function invariant_I_ALLOC() public view {
+        assertEq(h.allocViolations(), 0, h.firstAllocViolation());
+        for (uint256 i; i < 3; ++i) {
+            assertLe(fund.mark(ids[i]).allocated, CAP, "cumulative cap");
+        }
     }
 
     /// I-MONO (§3.1; GH1 item 8a): over the served status after every action, a latched QUARANTINED never changes, VOID
@@ -167,7 +202,9 @@ contract HederaInvariantTest is HederaBase {
         console2.log("cov missedLatch voidLatch quarantine", h.missedLatches(), h.voidLatches(), h.quarantines());
         console2.log("cov records endActions endTransitions", h.records(), h.endActions(), h.endTransitions());
         console2.log("cov resets nft deposits", h.walletResets(), h.nftTransfers(), h.deposits());
-        console2.log("cov exits mints burns", h.exits(), h.mints(), h.burns());
+        console2.log("cov exits checkpoints fresh", h.exits(), h.checkpoints(), h.freshCheckpoints());
+        console2.log("cov allocations peakRaises ddLatches", h.allocations(), h.peakRaises(), h.drawdownLatches());
+        console2.log("cov withdrawals weightSets", h.withdrawals(), h.weightSets());
         console2.log("cov latchedBooks priceMoves", h.latchedBooks(), h.priceMoves());
         if (h.calls() < 48) return;
         uint256 runs = _acc("HINV_RUNS", 1);
@@ -176,6 +213,10 @@ contract HederaInvariantTest is HederaBase {
         uint256 qs = _acc("HINV_QUARANTINES", h.quarantines());
         uint256 ends = _acc("HINV_ENDS", h.endActions());
         uint256 endT = _acc("HINV_END_TRANSITIONS", h.endTransitions());
+        uint256 allocs = _acc("HINV_ALLOCATIONS", h.allocations());
+        uint256 peaks = _acc("HINV_PEAK_RAISES", h.peakRaises());
+        uint256 cps = _acc("HINV_FRESH_CHECKPOINTS", h.freshCheckpoints());
+        console2.log("cum allocations peakRaises freshCheckpoints", allocs, peaks, cps);
         console2.log("cum runs trades latches", runs, trades, latches);
         console2.log("cum quarantines endActions endTransitions", qs, ends, endT);
         if (runs < 16) return;
@@ -183,6 +224,9 @@ contract HederaInvariantTest is HederaBase {
         assertGt(latches, 0, "coverage: no latch");
         assertGt(qs, 0, "coverage: no quarantine");
         assertGt(ends, 0, "coverage: END_TIME never crossed");
+        assertGt(allocs, 0, "coverage: no allocation");
+        assertGt(peaks, 0, "coverage: the peak never moved");
+        assertGt(cps, 0, "coverage: no fresh checkpoint");
     }
 
     function _acc(string memory key, uint256 add) internal returns (uint256 sum) {

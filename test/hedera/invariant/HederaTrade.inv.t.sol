@@ -167,7 +167,7 @@ contract HederaTradeInvariantTest is HederaBase {
         vm.stopPrank();
         for (uint256 i; i < 3; ++i) {
             _bindOpen(i);
-            _fundBook(i, 20e6); // harness; re-run on the real checkpoint at GF
+            _fundBook(i, 10e6); // the real checkpoint (GF); the handler below keeps the harness for trade-path share moves
         }
         h = new HederaTradeHandler(fund, FEED, OPS, ids, CURATOR);
         bytes4[] memory sel = new bytes4[](11);

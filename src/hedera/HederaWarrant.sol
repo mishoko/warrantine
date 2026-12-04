@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {WarrantCore} from "../WarrantCore.sol";
 import {IWarrant} from "../interfaces/IWarrant.sol";
 import {IIdentityRegistry} from "../interfaces/IERC8004.sol";
-import {Terms, Book, IWarrantFund, REASON_MISSED_HEARTBEAT} from "./IHedera.sol";
+import {Terms, Book, IWarrantFund, REASON_MISSED_HEARTBEAT, REASON_DRAWDOWN} from "./IHedera.sol";
 
 /// @notice The Hedera warrant (spec §4.3; GH1 items 1, 3, 4, 9, 10): binds an ERC-8004 agent to its book of
 ///         `WarrantFund` under a hashed policy the owner filed as a Validation request, serves its status from the
@@ -25,7 +25,7 @@ contract HederaWarrant is IWarrant {
         uint32 version;
     }
 
-    uint8 public constant R_DRAWDOWN = 12;
+    uint8 public constant R_DRAWDOWN = REASON_DRAWDOWN;
     uint8 public constant R_MISSED_HEARTBEAT = REASON_MISSED_HEARTBEAT;
     uint8 public constant R_UNLATCHED_HEARTBEAT = 14;
     uint8 public constant R_ENDED = 15;
@@ -161,6 +161,29 @@ contract HederaWarrant is IWarrant {
         } else {
             // [MU-289]
             responded[rh] = false;
+            emit RecordPending(agentId, rh);
+        }
+    }
+
+    /// @notice The checkpoint's step 4b (spec §2; GH1 item 9.3): for a latched book not yet recorded, the terminal 0
+    ///         with the FIXED cap `G_REC`, so a burning Validation registry cannot take the checkpoint's gas from the
+    ///         other books or the exits (h2-m2). Idempotent; a callee failure leaves the record pending (retried by every
+    ///         checkpoint and by anyone's `quarantine`). Open: it writes only what `quarantine` would write for a latch.
+    function recordQuarantine(uint256 agentId) external {
+        Book memory b = FUND.book(agentId);
+        bytes32 rh = _t[agentId].requestHash;
+        // only a latched book, once [MU-448] [MU-449]
+        if (b.qBlock == 0 || responded[rh]) return;
+        bytes32 resp = keccak256(abi.encode(agentId, address(FUND), b.qReason, b.qBlock));
+        // set first [MU-450]
+        responded[rh] = true;
+        // the fixed cap; writeZero's guard reverts GasGuard() if the caller starved it (re-raised by the checkpoint)
+        bool ok = WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST);
+        // [MU-451]
+        if (ok) {
+            emit Recorded(agentId, rh, resp);
+        } else {
+            delete responded[rh];
             emit RecordPending(agentId, rh);
         }
     }

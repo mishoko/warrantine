@@ -7,17 +7,21 @@ import {WarrantCore} from "../WarrantCore.sol";
 import {IIdentityRegistry} from "../interfaces/IERC8004.sol";
 import {PriceRead} from "./PriceRead.sol";
 import {HederaWarrant} from "./HederaWarrant.sol";
-import {Terms, Book, IOracleSwap, REASON_MISSED_HEARTBEAT} from "./IHedera.sol";
+import {Terms, Book, IOracleSwap, REASON_MISSED_HEARTBEAT, REASON_DRAWDOWN} from "./IHedera.sol";
 
 /// @notice The Hedera referee and custody (spec §4.3; GH1 items 5-8, 13, 14): one book per agentId fixed at
 ///         construction, traded only by that book's curator key through `OracleSwap`, with the VOID and quarantine
-///         latches the warrant reads. GH1 ships the trade path; the checkpoint (allocation, settlement, DRAWDOWN,
-///         recall, the record from the checkpoint) arrives at GF and is the only external caller of `_mint`/`_burn`.
-///         No owner, no proxy, no setter: every parameter is an immutable fixed at deploy.
+///         latches the warrant reads, and the checkpoint (spec §2 steps 0-7; GF): exits and deposits settled first on
+///         a snapshot, DRAWDOWN and MISSED_HEARTBEAT judged on it, the record retried, latched books recalled in kind,
+///         new tUSD allocated by the allocator's weights to ACTIVE books, the peak raised, all only at a fresh price.
+///         No owner, no proxy, no setter: every parameter is an immutable fixed at deploy; `setWeights` (ALLOCATOR,
+///         immutable) is the documented exception (R3-D2) and touches only the next allocations.
 contract WarrantFund {
     uint8 public constant BUY = 0; // tUSD -> HBAR
     uint8 public constant SELL = 1; // HBAR -> tUSD
     uint256 internal constant WAD = 1e18;
+    uint256 internal constant BPS = 1e4;
+    uint8 internal constant IN_CHECKPOINT = 2; // the lock's value while a checkpoint runs (step(i)'s flag)
 
     /// @notice Constructor arguments; every gas cap is written by script from a measurement (GH1 item 12).
     struct Config {
@@ -38,6 +42,8 @@ contract WarrantFund {
         uint256 gRec;
         uint256 gPost;
         uint256 cFrame;
+        uint256 cStep; // step(i)'s own cost, written by script (G_MIN's first term)
+        uint256 cap; // cumulative tUSD allocated per book, 6 dp (§3.6)
         uint256[] agentIds;
     }
 
@@ -56,6 +62,8 @@ contract WarrantFund {
     uint256 public immutable MAX_NOTIONAL;
     uint256 public immutable G_ID;
     uint256 public immutable G_FEED;
+    uint256 public immutable G_MIN; // checked before each step(i): 64/63 x (own cost + sum over capped calls)
+    uint256 public immutable CAP;
     uint256 internal immutable A0;
     uint256 internal immutable A1;
     uint256 internal immutable A2;
@@ -73,6 +81,32 @@ contract WarrantFund {
     uint256 public bookTusd; // sum of the books' tUSD
     uint256 public bookHbar; // sum of the books' HBAR (tinybars)
     uint256 public totalShares;
+    uint256 public exitTusd; // settled exits owed to OPS (the exit bucket), paid by withdrawExit
+    uint256 public exitHbar;
+    uint16[3] public weights; // bps per agent slot, set by ALLOCATOR; used only by step 6 of later checkpoints
+
+    /// @notice What only the checkpoint writes, per book.
+    struct Mark {
+        uint128 peak; // the highest navPerShare taken at a fresh checkpoint (step 7)
+        uint128 nps; // the last measured navPerShare (0 = never minted); 1e18 = 1 USD per 1e18 shares
+        uint128 allocated; // cumulative tUSD allocated (the cap)
+        bool pending; // a pending observation (pTusd, pHbar, pShares), valued at the first fresh checkpoint
+        uint128 pTusd;
+        uint128 pHbar;
+        uint128 pShares;
+    }
+
+    /// @notice The step-0 snapshot and step(i)'s verdict, per agent slot; read only while a checkpoint runs.
+    struct Snap {
+        uint128 tusd;
+        uint128 hbar;
+        uint128 shares;
+        uint8 st; // 0 = step(i) failed or not run; else the book's status + 1
+        bool alloc; // step 6 may fund this book
+    }
+
+    mapping(uint256 agentId => Mark) internal _marks;
+    Snap[3] internal _snap;
 
     // ------------------------------------------------------------------ events and errors
 
@@ -86,6 +120,12 @@ contract WarrantFund {
     event IdentityUnknown(uint256 indexed agentId);
     event DepositQueued(uint256 amount);
     event ExitQueued(uint256 shareWad);
+    event ExitSettled(uint256 wad, uint256[3] burned, uint256 tOut, uint256 hOut);
+    event ExitPaid(uint256 tusd, uint256 hbar);
+    event WeightsSet(uint16[3] bps);
+    event StepFailed(uint256 indexed agentId, bytes reason);
+    event Allocated(uint256 indexed agentId, uint256 usd, uint256 shares, uint256 navPerShare);
+    event Checked(uint256 indexed agentId, bool fresh, uint256 navPerShare, uint256 peak, uint8 status);
 
     error BadDeploy();
     error BadVenue();
@@ -106,6 +146,9 @@ contract WarrantFund {
     error NotOps();
     error NotVenue();
     error BadAmount();
+    error NotAllocator();
+    error BadWeights();
+    error NotActive();
 
     modifier nonReentrant() {
         // [MU-326]
@@ -141,7 +184,11 @@ contract WarrantFund {
         (IDENTITY, FEED, VENUE, TUSD, OPS, ALLOCATOR) = (c.identity, c.feed, c.venue, c.tusd, c.ops, c.allocator);
         (END_TIME, MAX_PRICE_AGE, CHECK_INTERVAL, MAX_NOTIONAL) =
             (c.endTime, c.maxPriceAge, c.checkInterval, c.maxNotional);
-        (G_ID, G_FEED) = (c.gId, c.gFeed);
+        (G_ID, G_FEED, CAP) = (c.gId, c.gFeed, c.cap);
+        // [MU-523] G_MIN from the caps, never from honest costs (§2, r8-M2, r9-m1): step(i)'s capped calls are latchVoid's two
+        // Identity reads and its feed read, status's two Identity reads, and the record's write at G_REC
+        G_MIN = (c.cStep + 4 * (c.gId * 64 / 63 + c.gPost) + (c.gFeed * 64 / 63 + c.gPost) + (c.gRec * 64 / 63 + c.gPost))
+            * 64 / 63;
         A0 = c.agentIds[0];
         // [MU-341] [MU-342]
         A1 = n > 1 ? c.agentIds[1] : 0;
@@ -236,7 +283,7 @@ contract WarrantFund {
         if (block.timestamp >= END_TIME) revert Ended();
         // 4. lateness, judged before lastHeartbeat is raised (the book is not VOID here)
         // [MU-232]
-        if (_lateUnlatched(b, t)) {
+        if (_lateUnlatched(b, t, b.shares)) {
             (b.qBlock, b.qReason) = (uint64(block.number), REASON_MISSED_HEARTBEAT);
             emit Latched(agentId, b.qReason);
             late = true;
@@ -320,6 +367,217 @@ contract WarrantFund {
         emit ExitQueued(shareWad);
     }
 
+    /// @notice Pays the whole exit bucket to OPS (GH1 item 13): a pull, never gated by a latch, VOID, identity or feed
+    ///         state (I-EXIT), so a payee can never make a checkpoint revert.
+    function withdrawExit() external nonReentrant {
+        // [MU-452]
+        if (msg.sender != OPS) revert NotOps();
+        (uint256 t, uint256 h) = (exitTusd, exitHbar);
+        (exitTusd, exitHbar) = (0, 0);
+        // [MU-453]
+        if (!IERC20(TUSD).transfer(OPS, t)) revert BadAmount();
+        (bool sent,) = OPS.call{value: h}("");
+        // [MU-454]
+        if (!sent) revert BadAmount();
+        emit ExitPaid(t, h);
+    }
+
+    // ------------------------------------------------------------------ the allocator (R3-D2, the documented exception)
+
+    /// @notice The allocator's split of new tUSD, one weight per agent slot in bps (sum <= 10,000). Affects only step 6
+    ///         of later checkpoints; reverts if any non-zero weight targets an agent whose status is not ACTIVE. Never
+    ///         touches status, recalls or withdrawals (H3).
+    function setWeights(uint16[] calldata bps) external nonReentrant {
+        // [MU-455]
+        if (msg.sender != ALLOCATOR) revert NotAllocator();
+        // [MU-456]
+        if (bps.length != 3) revert BadWeights();
+        uint256[3] memory ids = [A0, A1, A2];
+        uint256 sum;
+        for (uint256 i; i < 3; ++i) {
+            sum += bps[i];
+            // [MU-457]
+            if (bps[i] == 0) continue;
+            (WarrantCore.Status st,,) = WARRANT.status(ids[i]);
+            // [MU-458]
+            if (st != WarrantCore.Status.ACTIVE) revert NotActive();
+        }
+        // [MU-459]
+        if (sum > BPS) revert BadWeights();
+        weights = [bps[0], bps[1], bps[2]];
+        emit WeightsSet(weights);
+    }
+
+    // ------------------------------------------------------------------ the checkpoint (spec §2 steps 0-7)
+
+    /// @notice Open to anyone; also run by FundClock. Holds the fund lock for its whole run, so no latch, trade, exit
+    ///         or re-entrant quarantine can interleave. Nothing in steps 1-5 can block step 0 or the clock (W-B2/W-M3).
+    function checkpoint() external {
+        // the checkpoint lock, whose value 2 is step(i)'s flag [MU-460]
+        if (_lock > 0) revert Locked();
+        // [MU-520]
+        _lock = IN_CHECKPOINT;
+        uint256[3] memory ids = [A0, A1, A2];
+        // 0. snapshot every book first; then the exit, in kind, on the snapshot; THEN the deposit
+        for (uint256 i; i < 3; ++i) {
+            Book storage b = _books[ids[i]];
+            // cast bound: the Book fields are uint128 already, so the copy is exact
+            _snap[i] = Snap(b.tusd, b.hbar, b.shares, 0, false);
+        }
+        uint256 wad = pendingExitWad;
+        // [MU-461] [MU-521] [MU-522]
+        if (wad != 0) _settleExit(ids, wad);
+        (idleTusd, pendingDeposit) = (idleTusd + pendingDeposit, 0);
+        // 1. the feed, under the isolation rule; this checkpoint's time and freshness
+        // (a failed read returns answer 0, which is never fresh)
+        (,, int256 answer, uint256 updatedAt) = PriceRead.read(FEED, G_FEED);
+        // cast bound: fresh implies answer > 0, so the cast is exact [MU-463]
+        uint256 price = PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE) ? uint256(answer) : 0;
+        lastCheck = uint64(block.timestamp);
+        // [MU-464] [MU-465]
+        if (price != 0) staleRun = 0;
+        else if (staleRun < type(uint8).max) ++staleRun;
+        // 2-5 per bound book, each in its own frame under try/catch; G_MIN before each, or the whole checkpoint reverts
+        for (uint256 i; i < 3; ++i) {
+            // only bound books (an empty slot reads unbound) [MU-467]
+            if (WARRANT.terms(ids[i]).bindTime == 0) continue;
+            // [MU-468]
+            if (gasleft() < G_MIN) revert WarrantCore.GasGuard();
+            try this.step(i, price) {}
+            catch (bytes memory e) {
+                // GasGuard is the only error re-raised: the caller cannot starve a step into a skip (r9-m1) [MU-469]
+                // cast bound: bytes4(e) reads the selector only (an empty reason reads 0, never GasGuard)
+                if (bytes4(e) == WarrantCore.GasGuard.selector) revert WarrantCore.GasGuard();
+                emit StepFailed(ids[i], e);
+            }
+        }
+        // 6. only at a fresh price: new tUSD (idle after steps 0 and 5) by weight to the books step(i) cleared
+        // [MU-470]
+        if (price != 0) _allocate(ids);
+        for (uint256 i; i < 3; ++i) {
+            Snap storage s = _snap[i];
+            // [MU-471]
+            if (s.st == 0) continue;
+            Mark storage m = _marks[ids[i]];
+            // 7. only at a fresh price, after steps 2 and 6: the peak [MU-472] [MU-524] [MU-525]
+            if (price != 0 && m.nps > m.peak) m.peak = m.nps;
+            emit Checked(ids[i], price != 0, m.nps, m.peak, s.st - 1);
+        }
+        _lock = 0;
+    }
+
+    /// @notice One book's steps 2-5 (and its step-6 verdict), run only by the checkpoint's own self-call while it
+    ///         runs; `price` is this checkpoint's fresh answer, 0 = stale.
+    function step(uint256 i, uint256 price) external {
+        // [MU-473] [MU-474]
+        if (msg.sender != address(this) || _lock != IN_CHECKPOINT) revert Locked();
+        uint256 id = [A0, A1, A2][i];
+        Book storage b = _books[id];
+        Mark storage m = _marks[id];
+        Snap memory s = _snap[i];
+        // VOID first, on the step-0 snapshot (GH1 item 8b; gh1 r3 h3-M1) [MU-475]
+        _latchVoid(id, s.shares);
+        Terms memory t = WARRANT.terms(id);
+        bool ended = block.timestamp >= END_TIME;
+        bool valued;
+        // 2. DRAWDOWN on the snapshot, or on a pending observation; a VOID book once, as of voidAt (its step 5 below
+        //    empties it in the same step, so it is never valued again) [MU-476] [MU-477]
+        if (s.shares > 0 || m.pending) {
+            uint256 p = price;
+            // a VOID book: the answer stored at voidAt, if it was fresh then (voidUpdatedAt is written only with voidAt,
+            // and only for a fresh answer > 0, so the cast is exact) [MU-479]
+            if (b.voidUpdatedAt != 0) p = uint256(b.voidAnswer);
+            // [MU-480]
+            if (p != 0) {
+                // a pending observation, else the snapshot [MU-535]
+                (uint256 vT, uint256 vH, uint256 vS) = m.pending ? (m.pTusd, m.pHbar, m.pShares) : (s.tusd, s.hbar, s.shares);
+                // one final floor after every multiplication (gh1-fix r3-b): tUSD 6 dp -> 16, HBAR 8 dp x answer 8 dp
+                // [MU-531]
+                uint256 nps = (vT * 1e10 + vH * p) * 1e20 / vS;
+                // [MU-481] [MU-482] [MU-483]
+                if (!ended && b.qBlock == 0 && nps * BPS < uint256(m.peak) * (BPS - t.maxDrawdownBps)) {
+                    (b.qBlock, b.qReason) = (uint64(block.number), REASON_DRAWDOWN);
+                    emit Latched(id, REASON_DRAWDOWN);
+                }
+                (m.nps, m.pending, valued) = (SafeCast.toUint128(nps), false, true);
+            }
+        }
+        // 3. MISSED_HEARTBEAT on the snapshot: a VOID book on voidShares and voidAt; never at or after END
+        // [MU-485] [MU-486] [MU-487] [MU-488]
+        if (!ended && b.qBlock == 0 && (b.voidAt != 0 ? _isLate(b, t) : _lateUnlatched(b, t, s.shares))) {
+            (b.qBlock, b.qReason) = (uint64(block.number), REASON_MISSED_HEARTBEAT);
+            emit Latched(id, REASON_MISSED_HEARTBEAT);
+        }
+        // 4b. outside any filter: a latch not yet recorded is recorded (fixed cap G_REC), or stays pending [MU-489]
+        if (b.qBlock != 0) WARRANT.recordQuarantine(id);
+        // 5. the latch alone recalls, in kind, to idle [MU-490] [MU-491] [MU-526]
+        if (b.qBlock != 0 || b.voidAt != 0) _burn(id, b.shares);
+        // a book emptied unvalued keeps its snapshot as a pending observation (r4-m2; a VOID book until judged)
+        // (a pending book has 0 snapshot shares: nothing mints into it before it is valued)
+        // [MU-492] [MU-493] [MU-494]
+        if (!valued && s.shares > 0 && b.shares == 0) {
+            (m.pending, m.pTusd, m.pHbar, m.pShares) = (true, s.tusd, s.hbar, s.shares);
+        }
+        // step 6's verdict: ACTIVE (status() reads the latch alone as QUARANTINED). §2 step 6 also requires "valued at
+        // this fresh price in step 2, OR 0 shares, empty holdings and no pending observation": step 6 runs only at a
+        // fresh price, where step 2 values every non-VOID book with snapshot shares or a pending observation, and a
+        // book with 0 shares holds nothing (every burn of all shares moves all holdings), so an ACTIVE book whose
+        // step succeeded always meets it; a failed step leaves `alloc` false (r4-m2 case A).
+        (WarrantCore.Status st,,) = WARRANT.status(id);
+        // [MU-498] [MU-527]
+        (_snap[i].st, _snap[i].alloc) = (uint8(st) + 1, st == WarrantCore.Status.ACTIVE);
+    }
+
+    /// @dev Step 0's exit (GH1 item 13; gh1-fix r2 f2a, r3): from each book with snapshot shares, burn
+    ///      floor(shares x wad) and pay floor(holding x burned / shares) of each asset, plus floor(idle x wad); every
+    ///      amount rounds down and goes to the exit bucket owed to OPS, never to idle.
+    function _settleExit(uint256[3] memory ids, uint256 wad) internal {
+        uint256[3] memory burned;
+        (uint256 tOut, uint256 hOut) = (idleTusd * wad / WAD, idleHbar * wad / WAD);
+        (idleTusd, idleHbar) = (idleTusd - tOut, idleHbar - hOut);
+        for (uint256 i; i < 3; ++i) {
+            Snap memory s = _snap[i];
+            // a book with 0 snapshot shares is untouched [MU-503]
+            if (s.shares == 0) continue;
+            // every amount rounds down [MU-529] [MU-530] [MU-532]
+            uint256 sh = uint256(s.shares) * wad / WAD;
+            uint256 t = uint256(s.tusd) * sh / s.shares;
+            uint256 h = uint256(s.hbar) * sh / s.shares;
+            Book storage b = _books[ids[i]];
+            (b.tusd, b.hbar, b.shares) =
+                (b.tusd - SafeCast.toUint128(t), b.hbar - SafeCast.toUint128(h), b.shares - SafeCast.toUint128(sh));
+            (bookTusd, bookHbar, totalShares) = (bookTusd - t, bookHbar - h, totalShares - sh);
+            (burned[i], tOut, hOut) = (sh, tOut + t, hOut + h);
+        }
+        // owed to OPS, never idle [MU-528]
+        (exitTusd, exitHbar, pendingExitWad) = (exitTusd + tOut, exitHbar + hOut, 0);
+        emit ExitSettled(wad, burned, tOut, hOut);
+    }
+
+    /// @dev Step 6: `idleTusd` split by weight among the books step(i) cleared, each up to its cumulative cap, minted at
+    ///      the book's last navPerShare (1e18 only for a first mint); shares round down.
+    function _allocate(uint256[3] memory ids) internal {
+        uint256 base = idleTusd;
+        for (uint256 i; i < 3; ++i) {
+            // [MU-504]
+            if (!_snap[i].alloc) continue;
+            Mark storage m = _marks[ids[i]];
+            uint256 usd = base * weights[i] / BPS;
+            uint256 room = CAP - m.allocated;
+            // [MU-505]
+            if (usd > room) usd = room;
+            // [MU-506]
+            if (usd == 0) continue;
+            // [MU-507]
+            uint256 nps = m.nps == 0 ? WAD : m.nps;
+            // shares round down [MU-533]
+            uint256 shares = usd * 1e30 / nps;
+            (m.allocated, m.nps) = (m.allocated + SafeCast.toUint128(usd), SafeCast.toUint128(nps));
+            _mint(ids[i], usd, shares);
+            emit Allocated(ids[i], usd, shares, nps);
+        }
+    }
+
     /// @notice HBAR arrives only from the venue, through a contract call. A native HAPI transfer credits this
     ///         contract without running code, so book balances are internal counters (I-SOLV is `>=`).
     receive() external payable {
@@ -370,6 +628,10 @@ contract WarrantFund {
         return _books[agentId];
     }
 
+    function mark(uint256 agentId) external view returns (Mark memory) {
+        return _marks[agentId];
+    }
+
     /// @notice LATE (GH1 item 8a), the one lateness predicate.
     function isLate(uint256 agentId) external view returns (bool) {
         return _isLate(_books[agentId], WARRANT.terms(agentId));
@@ -377,18 +639,19 @@ contract WarrantFund {
 
     function _isLate(Book storage b, Terms memory t) internal view returns (bool) {
         // [MU-243]
-        if (b.voidAt == 0) return _lateUnlatched(b, t);
+        if (b.voidAt == 0) return _lateUnlatched(b, t, b.shares);
         // a VOID-latched book: every term frozen at the latch [MU-362]
         uint256 ref = b.lastHeartbeat > t.bindTime ? b.lastHeartbeat : t.bindTime;
         // [MU-244] [MU-245] [MU-246]
         return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;
     }
 
-    function _lateUnlatched(Book storage b, Terms memory t) internal view returns (bool) {
+    /// @dev `shares`: the live shares, or inside a checkpoint the step-0 snapshot's (§2 step 3; GH1 item 8a).
+    function _lateUnlatched(Book storage b, Terms memory t, uint256 shares) internal view returns (bool) {
         // [MU-363]
         uint256 ref = b.lastHeartbeat > t.bindTime ? b.lastHeartbeat : t.bindTime;
         // [MU-247] [MU-248] [MU-249] [MU-250]
-        return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;
+        return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;
     }
 
     /// @notice A live VOID read under the isolation rule: a successful read that differs from bind is VOID; a failed

@@ -10,6 +10,7 @@ import {WarrantCore} from "../../../src/WarrantCore.sol";
 import {HederaWarrant} from "../../../src/hedera/HederaWarrant.sol";
 import {OracleSwap} from "../../../src/hedera/OracleSwap.sol";
 import {Book} from "../../../src/hedera/IHedera.sol";
+import {WarrantFund} from "../../../src/hedera/WarrantFund.sol";
 import {WarrantFundHarness} from "../WarrantFundHarness.sol";
 
 interface IFeedH {
@@ -26,6 +27,8 @@ contract HederaHandler is CommonBase, StdUtils {
     uint8 internal constant SELL = 1;
     uint256 internal constant MAX_NOTIONAL = 5e6;
     bytes32 internal constant RECORDED = keccak256("Recorded(uint256,bytes32,bytes32)");
+    bytes32 internal constant ALLOCATED = keccak256("Allocated(uint256,uint256,uint256,uint256)");
+    uint256 internal constant CAP = 10e6;
 
     WarrantFundHarness public fund;
     HederaWarrant public hw;
@@ -34,6 +37,7 @@ contract HederaHandler is CommonBase, StdUtils {
     IIdentityRegistry public identity;
     address public feed;
     address public ops;
+    address public allocator;
     address public outsider;
     address public stranger;
     uint256 public end;
@@ -61,6 +65,17 @@ contract HederaHandler is CommonBase, StdUtils {
     uint256[3] public recordedEvents;
     uint256[3] public respondedFlips;
     uint256 public recordWithoutLatch;
+    uint256 public withdrawReverts; // withdrawExit by OPS reverted
+    uint256 public withdrawShort; // OPS received less than the bucket
+
+    // ------------------------------------------------------------------ ghosts: I-PEAK, I-ALLOC (GF)
+    uint256[3] public lastPeak;
+    bool internal inCheckpoint;
+    bool internal checkpointFresh;
+    uint256 public peakViolations;
+    string public firstPeakViolation;
+    uint256 public allocViolations;
+    string public firstAllocViolation;
 
     // ------------------------------------------------------------------ ghosts: coverage
     uint256 public calls;
@@ -80,8 +95,13 @@ contract HederaHandler is CommonBase, StdUtils {
     uint256 public nftTransfers;
     uint256 public deposits;
     uint256 public exits;
-    uint256 public mints;
-    uint256 public burns;
+    uint256 public checkpoints;
+    uint256 public freshCheckpoints;
+    uint256 public allocations;
+    uint256 public peakRaises;
+    uint256 public drawdownLatches;
+    uint256 public withdrawals;
+    uint256 public weightSets;
     uint256 public priceMoves;
     uint256 public latchedBooks; // books with a quarantine latch at the end of the run, by any path
 
@@ -89,6 +109,7 @@ contract HederaHandler is CommonBase, StdUtils {
         WarrantFundHarness f,
         address feed_,
         address ops_,
+        address allocator_,
         uint256[3] memory ids_,
         address[3] memory cur,
         bytes32[3] memory rhs_
@@ -96,10 +117,12 @@ contract HederaHandler is CommonBase, StdUtils {
         (fund, hw, venue, tusd) = (f, f.WARRANT(), OracleSwap(payable(f.VENUE())), IERC20(f.TUSD()));
         identity = IIdentityRegistry(hw.IDENTITY());
         (feed, ops, end, ids, curators, rhs) = (feed_, ops_, f.END_TIME(), ids_, cur, rhs_);
+        allocator = allocator_;
         outsider = address(uint160(uint256(keccak256("inv outsider"))));
         stranger = address(uint160(uint256(keccak256("inv stranger"))));
         for (uint256 i; i < 3; ++i) {
             (lastS[i], lastR[i],) = hw.status(ids[i]);
+            lastPeak[i] = f.mark(ids_[i]).peak;
         }
     }
 
@@ -181,18 +204,21 @@ contract HederaHandler is CommonBase, StdUtils {
         try hw.quarantine(ids[i]) {
             ++quarantines;
         } catch {}
-        Vm.Log[] memory logs = vm.getRecordedLogs();
+        _records(vm.getRecordedLogs());
+        if (!r0 && hw.responded(rhs[i])) {
+            ++respondedFlips[i];
+            if (fund.book(ids[i]).qBlock == 0) ++recordWithoutLatch;
+        }
+        _post();
+    }
+
+    function _records(Vm.Log[] memory logs) internal {
         for (uint256 k; k < logs.length; ++k) {
             if (logs[k].emitter == address(hw) && logs[k].topics[0] == RECORDED) {
                 ++recordedEvents[_idx(uint256(logs[k].topics[1]))];
                 ++records;
             }
         }
-        if (!r0 && hw.responded(rhs[i])) {
-            ++respondedFlips[i];
-            if (fund.book(ids[i]).qBlock == 0) ++recordWithoutLatch;
-        }
-        _post();
     }
 
     /// A wallet reset by the curator (the agent's owner in our fleet): VOID from then on (A4).
@@ -251,48 +277,101 @@ contract HederaHandler is CommonBase, StdUtils {
         _post();
     }
 
-    // ------------------------------------------------------------------ harness; re-run on the real checkpoint at GF
-    // The harness moves shares the way GF's checkpoint will (spec §4.3 GH1 item 14): the checkpoint runs `_latchVoid`
-    // and judges lateness (step 3) on its step-0 snapshot BEFORE it settles or recalls, and allocates only to a book
-    // that is neither latched nor VOID nor LATE, and only before END_TIME. The handler reproduces that order with the
-    // open latches, so a harness share move never skips a judgement the real checkpoint makes.
+    // ------------------------------------------------------------------ the real checkpoint (GF)
 
-    function settleDeposits(uint16 dtMin) external {
+    /// The allocator's weights (refused for a non-ACTIVE agent; the handler never reverts on a refusal).
+    function setWeights(uint16 a, uint16 b, uint16 dtMin) external {
         _pre(0, dtMin);
-        fund.h_settleDeposits();
+        uint16[] memory w = new uint16[](3);
+        w[0] = uint16(_bound(a, 0, 10_000));
+        w[1] = uint16(_bound(b, 0, 10_000 - w[0]));
+        w[2] = uint16(10_000 - w[0] - w[1]);
+        // weight only the books that read ACTIVE now, so some vectors pass
+        for (uint256 k; k < 3; ++k) {
+            (WarrantCore.Status s,,) = hw.status(ids[k]);
+            if (s != WarrantCore.Status.ACTIVE && (a + k) % 2 == 0) w[k] = 0;
+        }
+        vm.prank(allocator);
+        try fund.setWeights(w) {
+            ++weightSets;
+        } catch {}
         _post();
     }
 
-    function mint(uint8 which, uint256 usd, uint16 dtMin) external {
-        uint256 i = _pre(which, dtMin);
-        _checkpointJudge(i);
-        uint256 idle = fund.idleTusd();
-        Book memory b = fund.book(ids[i]);
-        (WarrantCore.Status s,,) = hw.status(ids[i]);
-        if (
-            idle == 0 || b.qBlock != 0 || b.voidAt != 0 || s == WarrantCore.Status.VOID
-                || s == WarrantCore.Status.QUARANTINED || vm.getBlockTimestamp() >= end
-        ) return _post();
-        usd = _bound(usd, 1, idle);
-        fund.h_mint(ids[i], usd, usd * 1e12);
-        ++mints;
+    /// Anyone's checkpoint, at a fresh moved price, the current feed, or a stale one.
+    function checkpoint(int16 moveBps, uint8 priceMode, uint16 dtMin) external {
+        _pre(0, dtMin);
+        if (priceMode % 4 == 0) _mockPrice(moveBps);
+        else if (priceMode % 4 == 1) _mockStale();
+        bool[3] memory r0;
+        for (uint256 k; k < 3; ++k) {
+            r0[k] = hw.responded(rhs[k]);
+        }
+        vm.recordLogs();
+        inCheckpoint = true;
+        vm.prank(outsider);
+        try fund.checkpoint() {
+            ++checkpoints;
+            checkpointFresh = fund.staleRun() == 0;
+            if (checkpointFresh) ++freshCheckpoints;
+        } catch {
+            checkpointFresh = false;
+        }
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        _records(logs);
+        for (uint256 k; k < 3; ++k) {
+            if (!r0[k] && hw.responded(rhs[k])) {
+                ++respondedFlips[k];
+                if (fund.book(ids[k]).qBlock == 0) ++recordWithoutLatch;
+            }
+        }
+        _allocCheck(logs);
+        _post();
+        inCheckpoint = false;
+    }
+
+    /// I-EXIT (GF): OPS's pull of the exit bucket never reverts and pays every unit.
+    function withdrawExit(uint16 dtMin) external {
+        _pre(0, dtMin);
+        (uint256 t, uint256 h) = (fund.exitTusd(), fund.exitHbar());
+        (uint256 t0, uint256 h0) = (tusd.balanceOf(ops), ops.balance);
+        vm.prank(ops);
+        try fund.withdrawExit() {
+            ++withdrawals;
+            if (tusd.balanceOf(ops) - t0 != t || ops.balance - h0 != h) ++withdrawShort;
+        } catch {
+            ++withdrawReverts;
+        }
         _post();
     }
 
-    function burn(uint8 which, uint256 shares, uint16 dtMin) external {
-        uint256 i = _pre(which, dtMin);
-        _checkpointJudge(i);
-        uint256 s = fund.book(ids[i]).shares;
-        if (s == 0) return _post();
-        fund.h_burn(ids[i], _bound(shares, 1, s));
-        ++burns;
-        _post();
+    /// I-ALLOC: every allocation goes to a book that is ACTIVE, unlatched and not VOID, at a fresh checkpoint, within
+    /// its cumulative cap.
+    function _allocCheck(Vm.Log[] memory logs) internal {
+        for (uint256 k; k < logs.length; ++k) {
+            if (logs[k].emitter != address(fund) || logs[k].topics[0] != ALLOCATED) continue;
+            ++allocations;
+            uint256 id = uint256(logs[k].topics[1]);
+            Book memory b = fund.book(id);
+            (WarrantCore.Status s,,) = hw.status(id);
+            string memory why;
+            if (!checkpointFresh) why = "an allocation at a stale checkpoint";
+            else if (b.qBlock != 0 || b.voidAt != 0) why = "an allocation to a latched book";
+            else if (s != WarrantCore.Status.ACTIVE) why = "an allocation to a non-ACTIVE book";
+            else if (fund.mark(id).allocated > CAP) why = "an allocation past the cap";
+            if (bytes(why).length != 0) {
+                if (allocViolations == 0) firstAllocViolation = why;
+                ++allocViolations;
+            }
+        }
     }
 
-    /// The checkpoint's own judgements before any share move: VOID latch, then the lateness latch (step 3).
-    function _checkpointJudge(uint256 i) internal {
-        try fund.latchVoid(ids[i]) {} catch {}
-        try fund.latchMissedHeartbeat(ids[i]) {} catch {}
+    function _mockStale() internal {
+        (uint80 r0, int256 a,,,) = IFeedH(feed).latestRoundData();
+        if (mockAnswer != 0) a = mockAnswer;
+        uint256 t = vm.getBlockTimestamp() - fund.MAX_PRICE_AGE() - 1;
+        ++r0;
+        vm.mockCall(feed, abi.encodeWithSelector(IFeedH.latestRoundData.selector), abi.encode(r0, a, t, t, r0));
     }
 
     // ================================================================== observation (I-MONO)
@@ -317,8 +396,24 @@ contract HederaHandler is CommonBase, StdUtils {
             if (firstQBlock[i] == 0 && b.qBlock != 0) {
                 (firstQBlock[i], firstQReason[i]) = (b.qBlock, b.qReason);
                 ++latchedBooks;
+                if (b.qReason == hw.R_DRAWDOWN()) ++drawdownLatches;
             }
             if (firstVoidAt[i] == 0 && b.voidAt != 0) (firstVoidAt[i], firstVoidReason[i]) = (b.voidAt, b.voidReason);
+            uint256 pk = fund.mark(ids[i]).peak;
+            if (pk != lastPeak[i]) {
+                string memory pv;
+                if (!inCheckpoint) pv = "the peak moved outside a checkpoint";
+                else if (!checkpointFresh) pv = "the peak moved at a stale checkpoint";
+                else if (pk < lastPeak[i]) pv = "the peak fell";
+                if (bytes(pv).length != 0) {
+                    if (peakViolations == 0) firstPeakViolation = pv;
+                    ++peakViolations;
+                } else {
+                    ++peakRaises;
+                }
+                lastPeak[i] = pk;
+            }
+
             WarrantCore.Status s;
             uint8 r;
             try hw.status(ids[i]) returns (WarrantCore.Status s_, uint8 r_, uint64) {

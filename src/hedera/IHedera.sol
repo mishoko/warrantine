@@ -3,6 +3,8 @@ pragma solidity 0.8.26;
 
 // The reason code the fund writes on a missed heartbeat; `HederaWarrant.R_MISSED_HEARTBEAT` is this value.
 uint8 constant REASON_MISSED_HEARTBEAT = 13;
+// The reason code the fund's checkpoint writes on a crossed floor; `HederaWarrant.R_DRAWDOWN` is this value.
+uint8 constant REASON_DRAWDOWN = 12;
 
 /// @notice What `HederaWarrant` stores at bind (spec §4.3 GH1 item 4), read by the fund through a view.
 struct Terms {
@@ -54,6 +56,12 @@ interface IWarrantFund {
     function staleRun() external view returns (uint8);
     function latchVoid(uint256 agentId) external;
     function latchMissedHeartbeat(uint256 agentId) external;
+}
+
+/// @notice What `FundClock` calls (spec §4.3 FundClock).
+interface IFundCheckpoint {
+    function CHECK_INTERVAL() external view returns (uint256);
+    function checkpoint() external;
 }
 
 interface IOracleSwap {

@@ -34,6 +34,8 @@ abstract contract HederaBase is Test {
     uint256 internal constant RUN = 60 hours;
     uint256 internal constant G_POST = 40_000;
     uint256 internal constant C_FRAME = 20_000;
+    uint256 internal constant C_STEP = 700_000; // >= 2x the measured worst step(i) (325,319 gas; test_GF_C_STEP_covers_twice_the_measured_worst_step)
+    uint256 internal constant CAP = 10e6; // $10 per book (§3.6)
     uint8 internal constant BUY = 0;
     uint8 internal constant SELL = 1;
 
@@ -94,6 +96,8 @@ abstract contract HederaBase is Test {
             gRec: G_REC,
             gPost: G_POST,
             cFrame: C_FRAME,
+            cStep: C_STEP,
+            cap: CAP,
             agentIds: a
         });
     }
@@ -154,14 +158,58 @@ abstract contract HederaBase is Test {
         fund.openBook(ids[i]);
     }
 
-    /// @notice Funds book i with `usd` tUSD through the harness (GF's checkpoint is the real caller).
+    /// @notice Funds book i with `usd` tUSD through the REAL checkpoint (GF): OPS deposits, the allocator weights
+    ///         book i alone, and a checkpoint at a fresh price settles the deposit and mints (§2 steps 0 and 6).
     function _fundBook(uint256 i, uint256 usd) internal {
+        _catchUp();
+        _deposit(usd);
+        _weigh(i);
+        uint256 s0 = fund.book(ids[i]).shares;
+        fund.checkpoint();
+        assertGt(fund.book(ids[i]).shares, s0, "fixture: the checkpoint minted");
+    }
+
+    /// @notice What the live clock would have done before a cell funds a book after a long warp: the feed is re-served
+    ///         fresh at its current answer (a cell that serves its own price keeps it if fresh), and, if no checkpoint ran
+    ///         for 2 x CHECK_INTERVAL (the status would read STALE and refuse weights), one runs with all weights at 0.
+    function _catchUp() internal {
+        (bool ok, bytes memory r) = FEED.staticcall(abi.encodeWithSignature("latestRoundData()"));
+        if (ok && r.length >= 160) {
+            (uint80 id, int256 a,, uint256 u,) = abi.decode(r, (uint80, int256, uint256, uint256, uint80));
+            if (a > 0 && block.timestamp > u + MAX_PRICE_AGE) {
+                uint256 t = block.timestamp;
+                vm.mockCall(FEED, abi.encodeWithSignature("latestRoundData()"), abi.encode(id, a, t, t, id));
+            }
+        }
+        uint256 last = fund.lastCheck();
+        if (last != 0 ? block.timestamp > last + 2 * CHECK_INTERVAL : block.timestamp > 2 * CHECK_INTERVAL + _firstBind()) {
+            vm.prank(ALLOCATOR);
+            fund.setWeights(new uint16[](3));
+            fund.checkpoint();
+        }
+    }
+
+    /// @notice The earliest bindTime among the three slots (0 if none is bound).
+    function _firstBind() internal view returns (uint256 first) {
+        for (uint256 k; k < 3; ++k) {
+            uint256 bt = hw.terms(ids[k]).bindTime;
+            if (bt != 0 && (first == 0 || bt < first)) first = bt;
+        }
+    }
+
+    function _deposit(uint256 usd) internal {
         vm.startPrank(OPS);
         tusd.approve(address(fund), usd);
         fund.deposit(usd);
         vm.stopPrank();
-        fund.h_settleDeposits();
-        fund.h_mint(ids[i], usd, usd * 1e12);
+    }
+
+    /// @notice All weight on book i.
+    function _weigh(uint256 i) internal {
+        uint16[] memory w = new uint16[](3);
+        w[i] = 10_000;
+        vm.prank(ALLOCATOR);
+        fund.setWeights(w);
     }
 
     function _trade(uint256 i, uint8 side, uint256 amountIn) internal returns (uint256) {

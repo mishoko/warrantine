@@ -1,5 +1,5 @@
 {
- "_note": "The documented exceptions to the no-admin rule (spec \u00a74) and each contract's reviewed state-writing entries. A new entry here is a spec change.",
+ "_note": "The documented exceptions to the no-admin rule (spec §4) and each contract's reviewed state-writing entries. A new entry here is a spec change.",
  "WarrantRegistry": {
   "senderGates": [
    {
@@ -21,16 +21,20 @@
   "stateWriters": []
  },
  "_senderGateReasons": {
-  "WarrantRegistry.bind": "The gate is the agent's own ERC-8004 owner, read live from the Identity registry for that agent id; no address of ours, no immutable key and no role. Only the owner can withdraw a filed request, so only the owner redeems one (spec \u00a73.2, \u00a74; g1-code r6 c-M1, r7 c-M1). Pinned to this exact statement: any other sender comparison in bind is still R4.",
-  "HederaWarrant.bind": "As WarrantRegistry.bind: the agent's own ERC-8004 owner, read live for that agent id (spec \u00a74.3 GH1 item 4.6; decision 23).",
-  "OracleSwap.swap": "Only the paired fund trades the venue, so outsiders cannot trade our inventory against a lagging feed (spec \u00a74.3 OracleSwap; GH1 item 11; cell H8). FUND is an immutable checked by the fund's constructor.",
-  "OracleSwap.stock": "The inventory is ours and disclosed; only OPS (immutable) stocks it (spec \u00a74.3 GH1 item 11).",
-  "OracleSwap.withdraw": "Only OPS, only to OPS, only at or after the immutable END_TIME, so the inventory cannot be pulled to starve a side (spec \u00a74.3 OracleSwap, r1 W-M4).",
-  "WarrantFund.openBook": "The bound wallet, read from the warrant's bind record, proves the curator key can act (spec \u00a74.3 GH1 item 5); trader is fixed once.",
-  "WarrantFund._gate": "Only the book's trader trades or heartbeats its own book (spec \u00a74.3 GH1 item 6.1; cell H4).",
-  "WarrantFund.deposit": "The depositor is our ops key, immutable (spec \u00a74.3 deposit/requestExit; GH1 item 13).",
+  "WarrantRegistry.bind": "The gate is the agent's own ERC-8004 owner, read live from the Identity registry for that agent id; no address of ours, no immutable key and no role. Only the owner can withdraw a filed request, so only the owner redeems one (spec §3.2, §4; g1-code r6 c-M1, r7 c-M1). Pinned to this exact statement: any other sender comparison in bind is still R4.",
+  "HederaWarrant.bind": "As WarrantRegistry.bind: the agent's own ERC-8004 owner, read live for that agent id (spec §4.3 GH1 item 4.6; decision 23).",
+  "OracleSwap.swap": "Only the paired fund trades the venue, so outsiders cannot trade our inventory against a lagging feed (spec §4.3 OracleSwap; GH1 item 11; cell H8). FUND is an immutable checked by the fund's constructor.",
+  "OracleSwap.stock": "The inventory is ours and disclosed; only OPS (immutable) stocks it (spec §4.3 GH1 item 11).",
+  "OracleSwap.withdraw": "Only OPS, only to OPS, only at or after the immutable END_TIME, so the inventory cannot be pulled to starve a side (spec §4.3 OracleSwap, r1 W-M4).",
+  "WarrantFund.openBook": "The bound wallet, read from the warrant's bind record, proves the curator key can act (spec §4.3 GH1 item 5); trader is fixed once.",
+  "WarrantFund._gate": "Only the book's trader trades or heartbeats its own book (spec §4.3 GH1 item 6.1; cell H4).",
+  "WarrantFund.deposit": "The depositor is our ops key, immutable (spec §4.3 deposit/requestExit; GH1 item 13).",
   "WarrantFund.requestExit": "The depositor is our ops key, immutable; the exit is never blocked for it (I-EXIT; GH1 item 13).",
-  "WarrantFund.receive": "HBAR arrives only from the paired venue and does nothing else (spec \u00a74.3 GH1 item 6; cell H10 receive half)."
+  "WarrantFund.receive": "HBAR arrives only from the paired venue and does nothing else (spec §4.3 GH1 item 6; cell H10 receive half).",
+  "WarrantFund.withdrawExit": "Only OPS (immutable) pulls the exit bucket it is owed, never gated by a latch, VOID, identity or feed state (spec §4.3 GH1 item 13; I-EXIT).",
+  "WarrantFund.setWeights": "The documented no-setter exception (R3-D2): only ALLOCATOR (immutable); affects only step 6 of later checkpoints and never touches status, recalls or withdrawals (spec §4.3 setWeights; cell H3).",
+  "WarrantFund.step": "step(i) is the checkpoint's own external self-call under try/catch, run only while the checkpoint holds the lock (spec §2 'step(i) requires msg.sender == address(this) and the checkpoint-in-progress flag'; gh1 r4 h4-m2).",
+  "FundClock.tick": "Only the scheduled call itself (msg.sender == address(this)) reschedules; an outsider may restart a dead loop only at currentSeq past nextCheck + GRACE (spec §4.3 FundClock; m1 seq cell)."
  },
  "HederaWarrant": {
   "senderGates": [
@@ -42,7 +46,8 @@
   "setters": [],
   "stateWriters": [
    "bind",
-   "quarantine"
+   "quarantine",
+   "recordQuarantine"
   ]
  },
  "OracleSwap": {
@@ -88,9 +93,23 @@
    {
     "fn": "receive",
     "gate": "if (msg.sender != VENUE) revert NotVenue();"
+   },
+   {
+    "fn": "withdrawExit",
+    "gate": "if (msg.sender != OPS) revert NotOps();"
+   },
+   {
+    "fn": "setWeights",
+    "gate": "if (msg.sender != ALLOCATOR) revert NotAllocator();"
+   },
+   {
+    "fn": "step",
+    "gate": "if (msg.sender != address(this) || _lock != IN_CHECKPOINT) revert Locked();"
    }
   ],
-  "setters": [],
+  "setters": [
+   "setWeights"
+  ],
   "stateWriters": [
    "nonReentrant",
    "openBook",
@@ -102,7 +121,13 @@
    "deposit",
    "requestExit",
    "_mint",
-   "_burn"
+   "_burn",
+   "withdrawExit",
+   "setWeights",
+   "checkpoint",
+   "step",
+   "_settleExit",
+   "_allocate"
   ]
  },
  "TUSD": {
@@ -114,5 +139,18 @@
   "senderGates": [],
   "setters": [],
   "stateWriters": []
+ },
+ "FundClock": {
+  "senderGates": [
+   {
+    "fn": "tick",
+    "gate": "if (msg.sender != address(this) && (seq != currentSeq || block.timestamp <= nextCheck + GRACE)) revert NotDue();"
+   }
+  ],
+  "setters": [],
+  "stateWriters": [
+   "tick",
+   "_schedule"
+  ]
  }
 }
