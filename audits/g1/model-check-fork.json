@@ -1,6 +1,9 @@
 {
  "fork_block": 12266140,
  "registry_on_fork": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+ "registry_runtime_codehash": "0xb23c1fb1390a288f2d1cc6cbe04b3463e24d03d07f1c59634a02054d35fa53c4",
+ "source_commit": "b56a623",
+ "source_dirty": false,
  "comparisons": 30,
  "matches": 30,
  "pairs_compared": [
