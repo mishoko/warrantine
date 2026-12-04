@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warrantine: live licences</title>
   <link rel="stylesheet" href="tokens.css">
+  <!-- app.js imports ./vendor/viem.js (built from the locked viem); the browser refuses it unless its sha384 matches. -->
   <script type="importmap">
-    { "imports": { "viem": "https://esm.sh/viem@2.58.8" } }
+    { "integrity": { "./vendor/viem.js": "sha384-R0L2GnngkTFL5Sa9m0mK59QoKpNH4J2JWyYcdiOU73IoTbtpQRp4cVXwrlzUU2tY" } }
   </script>
   <style>
     body { margin: 0; background: var(--stone); color: var(--ink); font-family: var(--font-display); line-height: 1.5; }
@@ -38,8 +39,9 @@
 
   <section aria-labelledby="agents-h">
     <h2 id="agents-h">Agents on Ethereum Sepolia</h2>
+    <p id="deploy-warning" class="alert" role="alert" hidden></p>
     <p id="sepolia-state" aria-live="polite">Reading Sepolia…</p>
-    <p class="lede">Each card reads the agent's name through the ENS Universal Resolver (the <code>warrant</code> text record, computed by the resolver) and the registry's <code>status()</code>, both at the same block. If they differ, the card says so.</p>
+    <p class="lede">Each card reads the agent's name through the ENS Universal Resolver (the <code>warrant</code> text record, computed by the resolver) and the registry's <code>status()</code>, both at the same block, a little behind the latest. A card agrees only if the name resolves through the resolver in the deploy record, that resolver's code is the recorded code, its entry for the name is the recorded one, and the two values are equal. If any of these fails, the card says which.</p>
     <div id="cards" class="cards"></div>
   </section>
 
@@ -47,7 +49,7 @@
     <h2 id="hedera-h">Hedera testnet (chain 296)</h2>
     <div class="panel">
       <p id="hedera-state" aria-live="polite">Reading Hedera testnet…</p>
-      <p>The Hedera fund is not deployed yet, so there is nothing of ours to show on this chain.</p>
+      <p id="hedera-entries" aria-live="polite">Reading the deploy record…</p>
     </div>
   </section>
 
@@ -59,9 +61,9 @@
   <section aria-labelledby="limits-h">
     <h2 id="limits-h">What this does not claim</h2>
     <ul>
-      <li>The names are not locked yet. Until the lock, we (the fleet owner) can still repoint them.</li>
+      <li id="lock-limit" aria-live="polite">Reading whether the names are locked…</li>
       <li>Every status here is on test networks, with test capital that is ours.</li>
-      <li>A status says how an agent has behaved under its rules so far. It does not say how it will behave next.</li>
+      <li>A status says what the contracts observed of an agent under its rules so far. It does not say how it will behave next.</li>
       <li>This page reads public RPC endpoints. If one is down or wrong, the page shows an error or a mismatch; it does not check the endpoint.</li>
     </ul>
   </section>

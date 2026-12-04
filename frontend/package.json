@@ -2,7 +2,15 @@
   "name": "warrantine-page",
   "private": true,
   "type": "module",
-  "description": "The live page's Node check dependencies (the browser loads the same viem version from esm.sh).",
-  "scripts": { "check": "node check.mjs" },
-  "dependencies": { "viem": "2.58.8" }
+  "description": "Builds vendor/viem.js from the locked viem (npm run vendor) and runs the headless check (npm run check). The page and the check load the same vendored file.",
+  "scripts": {
+    "check": "node check.mjs",
+    "vendor": "esbuild vendor/viem.entry.js --bundle --format=esm --platform=browser --target=es2022 --legal-comments=eof --outfile=vendor/viem.js"
+  },
+  "dependencies": {
+    "viem": "2.58.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }
