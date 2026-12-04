@@ -214,7 +214,7 @@
    "find": "        if (n > cur - e) n = cur - e;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "8e75af66616e3676"
+   "basis": "cd7b0a0d621efc99"
   },
   {
    "id": "MU-019",
@@ -226,7 +226,7 @@
    "find": "        uint128 acc = uint128(w.acc + add);",
    "replace": "        uint128 acc = uint128(w.acc + add - uint128(uint256(v[0])));",
    "status": "KILLED",
-   "basis": "e4da3a164214b5c1"
+   "basis": "19160b6ac0f141be"
   },
   {
    "id": "MU-020",
@@ -286,7 +286,7 @@
    "find": "if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "replace": "if (ITsHook(w.hook).obs().breachSeq > w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "status": "KILLED",
-   "basis": "7ae4a20a0d22780a"
+   "basis": "4ae1b835b6d9be95"
   },
   {
    "id": "MU-025",
@@ -298,7 +298,7 @@
    "find": "else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;",
    "replace": "else if (false) r = WarrantCore.R_BOND_BURN;",
    "status": "KILLED",
-   "basis": "7ae4a20a0d22780a"
+   "basis": "4ae1b835b6d9be95"
   },
   {
    "id": "MU-026",
@@ -310,7 +310,7 @@
    "find": "        if (w.qBlock == 0) {",
    "replace": "        if (w.qBlock == 0 && w.voidBlock == 0) {",
    "status": "KILLED",
-   "basis": "7ae4a20a0d22780a"
+   "basis": "4ae1b835b6d9be95"
   },
   {
    "id": "MU-027",
@@ -322,7 +322,7 @@
    "find": "        if (responded[rh]) return;",
    "replace": "",
    "status": "KILLED",
-   "basis": "7ae4a20a0d22780a"
+   "basis": "4ae1b835b6d9be95"
   },
   {
    "id": "MU-028",
@@ -334,7 +334,7 @@
    "find": "            responded[rh] = false;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "7ae4a20a0d22780a"
+   "basis": "4ae1b835b6d9be95"
   },
   {
    "id": "MU-029",
@@ -346,7 +346,7 @@
    "find": "if (gasleft() < cap * 64 / 63 + post) revert GasGuard();",
    "replace": "if (false) revert GasGuard();",
    "status": "KILLED",
-   "basis": "a0b6553a5a0aa74d"
+   "basis": "9871df587a158403"
   },
   {
    "id": "MU-030",
@@ -358,7 +358,7 @@
    "find": "if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "replace": "if (false) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-031",
@@ -370,7 +370,7 @@
    "find": "if (o.breachSeq >= w.maxBreaches) return",
    "replace": "if (o.breachSeq > w.maxBreaches) return",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-032",
@@ -382,7 +382,7 @@
    "find": "        if (_lowerBound(w) >= w.maxBondBurn) {",
    "replace": "        if (false) {",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-033",
@@ -394,7 +394,7 @@
    "find": "if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "replace": "if (false) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-034",
@@ -406,7 +406,7 @@
    "find": "if (vr != 0) return (WarrantCore.Status.VOID, vr, since);",
    "replace": "if (false) return (WarrantCore.Status.VOID, vr, since);",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-035",
@@ -418,7 +418,7 @@
    "find": "if (!o.refFresh) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-036",
@@ -430,7 +430,7 @@
    "find": "if (_lag(w) > K) return",
    "replace": "if (_lag(w) > K + 1) return",
    "status": "KILLED",
-   "basis": "59b05394fb1e542a"
+   "basis": "7dc11c1bf7ff5d6e"
   },
   {
    "id": "MU-037",
@@ -442,7 +442,7 @@
    "find": "if (_mode(w.vault) == MODE_EXITED) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-038",
@@ -454,7 +454,7 @@
    "find": "if (_bond(w.vault) < w.minBond) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-039",
@@ -466,7 +466,7 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "if (false) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "4edb0b856c29cea0"
+   "basis": "71dd77b9ebc93db5"
   },
   {
    "id": "MU-040",
@@ -478,7 +478,7 @@
    "find": "        slots[n] = _burnSlot(cur); // the open record",
    "replace": "        slots[n] = _burnSlot(cur + 1); // the open record",
    "status": "KILLED",
-   "basis": "e52b18f0474978aa"
+   "basis": "d57e99c66b0de960"
   },
   {
    "id": "MU-041",
@@ -490,7 +490,7 @@
    "find": "abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "abi.encode(DOMAIN_TAG, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "0274758076e33ef5"
+   "basis": "9155d730b6e31331"
   },
   {
    "id": "MU-042",
@@ -602,7 +602,142 @@
    "find": "        if (n > K) n = K;",
    "replace": "        if (n > K) n = n;",
    "status": "KILLED",
-   "basis": "e52b18f0474978aa"
+   "basis": "d57e99c66b0de960"
+  },
+  {
+   "id": "MU-050",
+   "area": "quarantine",
+   "desc": "a retire (mode EXITED) quarantines as breaches",
+   "killer_id": null,
+   "kill": "test_retire_in_range_is_lapsed_retired",
+   "file": "src/WarrantRegistry.sol",
+   "find": "            else revert NotBreached();",
+   "replace": "            else if (_mode(w.vault) == MODE_EXITED) r = WarrantCore.R_BREACHES;\n            else revert NotBreached();",
+   "status": "KILLED",
+   "basis": "4ae1b835b6d9be95"
+  },
+  {
+   "id": "MU-051",
+   "area": "status",
+   "desc": "a retire shows QUARANTINED",
+   "killer_id": null,
+   "kill": "test_retire_in_range_is_lapsed_retired",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);",
+   "replace": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BREACHES, since);",
+   "status": "KILLED",
+   "basis": "71dd77b9ebc93db5"
+  },
+  {
+   "id": "MU-052",
+   "area": "bind",
+   "desc": "the request hash drops the domain tag",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(\"\", block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-053",
+   "area": "bind",
+   "desc": "the request hash drops this registry",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(0), validation, agentId, subject, policyHash, salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-054",
+   "area": "bind",
+   "desc": "the request hash drops the validation registry",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), address(0), agentId, subject, policyHash, salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-055",
+   "area": "bind",
+   "desc": "the request hash drops the agent id",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, uint256(0), subject, policyHash, salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-056",
+   "area": "bind",
+   "desc": "the request hash drops the subject vault",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, address(0), policyHash, salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-057",
+   "area": "bind",
+   "desc": "the request hash drops the policy hash",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, bytes32(0), salt)",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-058",
+   "area": "bind",
+   "desc": "the request hash drops the salt",
+   "killer_id": null,
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "file": "src/WarrantCore.sol",
+   "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, bytes32(0))",
+   "status": "KILLED",
+   "basis": "9155d730b6e31331"
+  },
+  {
+   "id": "MU-059",
+   "area": "quarantine",
+   "desc": "a voidAt snapshot of the predicate (post-VOID conduct ignored)",
+   "killer_id": null,
+   "kill": "test_VS_void_by_wallet_reset_then_two_breaches_writes_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "            uint8 r;\n            // post-VOID",
+   "replace": "            uint8 r;\n            if (w.voidBlock != 0 && w.voidBlock < block.number) revert NotBreached();\n            // post-VOID",
+   "status": "KILLED",
+   "basis": "4ae1b835b6d9be95"
+  },
+  {
+   "id": "MU-060",
+   "area": "quarantine",
+   "desc": "the terminal write forwards all gas, not the cap",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it on Sepolia: the guard still requires G_REC*64/63 + G_POST before the call, so an honest registry succeeds either way, and a callee that burns everything forwarded still leaves gasleft/64 >= (G_REC*64/63 + G_POST)/64 (~26k) for the post-call work (responded reset + RecordPending), shown at single-gas resolution by the burner cell. The cap matters on Hedera (step(i) budget), where its removal is a wired mutant.",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "success := call(cap, validation, 0, add(data, 0x20), mload(data), 0, 0)"
+    }
+   ]
   }
  ]
 }

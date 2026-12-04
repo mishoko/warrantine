@@ -45,7 +45,7 @@ library WarrantCore {
         returns (bytes32)
     {
         return keccak256(
-            // [MU-041]
+            // [MU-041] [MU-052] [MU-053] [MU-054] [MU-055] [MU-056] [MU-057] [MU-058]
             abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)
         );
     }

@@ -211,12 +211,15 @@ contract AccumulatorTest is RegistryBase {
         vm.cool(M_VAULT);
         vm.cool(M_HOOK);
         vm.cool(address(IDENTITY));
+        vm.cool(0x7274e874CA62410a93Bd8bf61c69d8045E399c02); // the Identity implementation
+        vm.cool(POOL_MANAGER); // the hook's slot0 read
         vm.cool(address(reg));
         uint256 g = gasleft();
         (WarrantCore.Status s, uint8 r,) = reg.status(a.id);
         uint256 used = g - gasleft();
         assertEq(uint8(s), uint8(WarrantCore.Status.STALE));
         assertEq(r, WarrantCore.R_STALE_LAG);
-        assertLt(used, 300_000, "K + 1 record reads, not lag");
+        emit log_named_uint("status() gas, cold, lag ~2000", used);
+        assertLt(used, 300_000, "K + 1 record reads, not lag (s2: 177,040 cold)");
     }
 }

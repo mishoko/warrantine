@@ -131,6 +131,21 @@ contract RegistryGasTest is RegistryBase {
             else lo = mid;
         }
         assertGe(hi, reg.G_REC() * 64 / 63 + reg.G_POST(), "the guard is the threshold, not the callee");
+        // r3 c-m2: the post-call work W, measured at the threshold. There gasleft at the guard is the threshold
+        // (within a gas: hi is minimal); the callee burns exactly G_REC; the frame returns
+        // G_POST + G_REC*64/63 - G_REC - W. `used` includes this test's own CALL overhead, so W is an upper bound.
+        {
+            uint256 snap = vm.snapshotState();
+            uint256 b = gasleft();
+            (bool okT,) = address(reg).call{gas: hi}(call_);
+            uint256 used = b - gasleft();
+            vm.revertToState(snap);
+            assertTrue(okT);
+            uint256 leftover = hi > used ? hi - used : 0;
+            uint256 w = reg.G_POST() + reg.G_REC() * 64 / 63 - reg.G_REC() - leftover;
+            emit log_named_uint("post-call work at the threshold (upper bound)", w);
+            assertGe(reg.G_POST(), 2 * w, "G_POST >= 2x the measured post-call work");
+        }
         uint256 pending;
         for (uint256 g = hi - 400; g <= hi + 400; ++g) {
             uint256 snap = vm.snapshotState();

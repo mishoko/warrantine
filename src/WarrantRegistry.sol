@@ -293,10 +293,12 @@ contract WarrantRegistry is IWarrant {
         if (w.qBlock == 0) {
             // only on proof: (a) latched breaches, or (c) a lower bound of the bond burned
             uint8 r;
+            // post-VOID conduct counts: no voidAt snapshot of the predicate (rule r5-m4) [MU-059]
             // [MU-024]
             if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;
             // [MU-025]
             else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;
+            // a retire is not a breach: no mode-based predicate (spec §9.4) [MU-050]
             else revert NotBreached();
             (w.qBlock, w.qReason) = (uint64(block.number), r);
             quarantinedSubject[w.vault] = true;
@@ -341,7 +343,7 @@ contract WarrantRegistry is IWarrant {
         if (!o.refFresh) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_REF, since);
         // [MU-036]
         if (_lag(w) > K) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_LAG, since);
-        // [MU-037]
+        // [MU-037] [MU-051]
         if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);
         // [MU-038]
         if (_bond(w.vault) < w.minBond) return (WarrantCore.Status.LAPSED, WarrantCore.R_BOND, since);
