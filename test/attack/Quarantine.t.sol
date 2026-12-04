@@ -12,6 +12,13 @@ import {Vm} from "forge-std/Vm.sol";
 ///         and quarantine, r5-m4), A4 (operator revoke), A11 (retiring), on the live vaults through the real
 ///         keeper path and the real ERC-8004 Validation registry. Each cell asserts the attack fails AND has a
 ///         positive control.
+interface IApprovals {
+    function setApprovalForAll(address op, bool ok) external;
+    function approve(address to, uint256 id) external;
+    function isApprovedForAll(address owner, address op) external view returns (bool);
+    function getApproved(uint256 id) external view returns (address);
+}
+
 contract QuarantineTest is RegistryBase {
     bytes32 internal constant T_RESPONSE =
         keccak256("ValidationResponse(address,uint256,bytes32,uint8,string,bytes32,string)");
@@ -125,7 +132,7 @@ contract QuarantineTest is RegistryBase {
         _breach(M_HOOK, 2);
         uint256 recorded;
         uint256 reverted;
-        for (uint256 g = 1_400_000; g >= 200_000; g -= 25_000) {
+        for (uint256 g = 2_400_000; g >= 200_000; g -= 25_000) {
             uint256 snap = vm.snapshotState();
             vm.recordLogs();
             (bool ok,) = address(reg).call{gas: g}(abi.encodeCall(WarrantRegistry.quarantine, (a.id)));
@@ -231,10 +238,21 @@ contract QuarantineTest is RegistryBase {
 
     function test_A4_revoking_operators_does_not_stop_the_zero() public {
         Agent memory a = _bound(false);
-        vm.prank(a.owner);
-        IDENTITY.setApprovalForAll(address(reg), false);
-        vm.prank(a.owner);
-        IDENTITY.setApprovalForAll(address(0x0BE7), false);
+        IApprovals id721 = IApprovals(address(IDENTITY));
+        // grant first, so the revocations change something (c-m3)
+        vm.startPrank(a.owner);
+        id721.setApprovalForAll(address(reg), true);
+        id721.setApprovalForAll(address(0x0BE7), true);
+        id721.approve(address(reg), a.id);
+        assertTrue(id721.isApprovedForAll(a.owner, address(reg)));
+        assertEq(id721.getApproved(a.id), address(reg));
+        id721.setApprovalForAll(address(reg), false);
+        id721.setApprovalForAll(address(0x0BE7), false);
+        id721.approve(address(0), a.id);
+        vm.stopPrank();
+        assertFalse(id721.isApprovedForAll(a.owner, address(reg)), "revoked");
+        assertFalse(id721.isApprovedForAll(a.owner, address(0x0BE7)), "revoked");
+        assertEq(id721.getApproved(a.id), address(0), "revoked");
         _breach(M_HOOK, 2);
         reg.quarantine(a.id); // the named validator answers; no approval is needed or consulted
         _assertZeroRecorded(a);

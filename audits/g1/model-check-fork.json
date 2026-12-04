@@ -1,0 +1,234 @@
+{
+ "fork_block": 12266140,
+ "registry_on_fork": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+ "comparisons": 26,
+ "matches": 26,
+ "statuses_covered": [
+  "('ACTIVE', 'NONE', 12266144)",
+  "('ACTIVE', 'NONE', 12266147)",
+  "('LAPSED', 'BOND', 12266147)",
+  "('LAPSED', 'RETIRED', 12266147)",
+  "('QUARANTINED', 'BOND_BURN', 12271308)",
+  "('QUARANTINED', 'BREACHES', 12271792)",
+  "('QUARANTINED', 'UNLATCHED_BOND_BURN', 12266144)",
+  "('QUARANTINED', 'UNLATCHED_BREACHES', 12266147)",
+  "('STALE', 'IDENTITY_UNKNOWN', 12266144)",
+  "('STALE', 'IDENTITY_UNKNOWN', 12266147)",
+  "('STALE', 'STALE_LAG', 12266144)",
+  "('STALE', 'STALE_LAG', 12266147)",
+  "('STALE', 'STALE_REF', 12266144)",
+  "('STALE', 'STALE_REF', 12266147)",
+  "('VOID', 'VOID_WALLET', 12266147)",
+  "('VOID', 'VOID_WALLET', 12271310)"
+ ],
+ "results": [
+  {
+   "state": "bound",
+   "agent": "kestrel",
+   "model": "('ACTIVE', 'NONE', 12266144)",
+   "chain": "('ACTIVE', 'NONE', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "bound",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "Identity outage (injected)",
+   "agent": "kestrel",
+   "model": "('STALE', 'IDENTITY_UNKNOWN', 12266144)",
+   "chain": "('STALE', 'IDENTITY_UNKNOWN', 12266144)",
+   "match": true,
+   "injected": true
+  },
+  {
+   "state": "Identity outage (injected)",
+   "agent": "magpie",
+   "model": "('STALE', 'IDENTITY_UNKNOWN', 12266147)",
+   "chain": "('STALE', 'IDENTITY_UNKNOWN', 12266147)",
+   "match": true,
+   "injected": true
+  },
+  {
+   "state": "magpie retired",
+   "agent": "kestrel",
+   "model": "('ACTIVE', 'NONE', 12266144)",
+   "chain": "('ACTIVE', 'NONE', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie retired",
+   "agent": "magpie",
+   "model": "('LAPSED', 'RETIRED', 12266147)",
+   "chain": "('LAPSED', 'RETIRED', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie bond below the minimum (injected)",
+   "agent": "kestrel",
+   "model": "('ACTIVE', 'NONE', 12266144)",
+   "chain": "('ACTIVE', 'NONE', 12266144)",
+   "match": true,
+   "injected": true
+  },
+  {
+   "state": "magpie bond below the minimum (injected)",
+   "agent": "magpie",
+   "model": "('LAPSED', 'BOND', 12266147)",
+   "chain": "('LAPSED', 'BOND', 12266147)",
+   "match": true,
+   "injected": true
+  },
+  {
+   "state": "45 blocks, no keeper",
+   "agent": "kestrel",
+   "model": "('STALE', 'STALE_REF', 12266144)",
+   "chain": "('STALE', 'STALE_REF', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "45 blocks, no keeper",
+   "agent": "magpie",
+   "model": "('STALE', 'STALE_REF', 12266147)",
+   "chain": "('STALE', 'STALE_REF', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "42 epochs, unsynced",
+   "agent": "kestrel",
+   "model": "('STALE', 'STALE_LAG', 12266144)",
+   "chain": "('STALE', 'STALE_LAG', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "42 epochs, unsynced",
+   "agent": "magpie",
+   "model": "('STALE', 'STALE_LAG', 12266147)",
+   "chain": "('STALE', 'STALE_LAG', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "synced",
+   "agent": "kestrel",
+   "model": "('ACTIVE', 'NONE', 12266144)",
+   "chain": "('ACTIVE', 'NONE', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "synced",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel burned past its limit",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'UNLATCHED_BOND_BURN', 12266144)",
+   "chain": "('QUARANTINED', 'UNLATCHED_BOND_BURN', 12266144)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel burned past its limit",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel quarantined",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "kestrel quarantined",
+   "agent": "magpie",
+   "model": "('ACTIVE', 'NONE', 12266147)",
+   "chain": "('ACTIVE', 'NONE', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie wallet cleared",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie wallet cleared",
+   "agent": "magpie",
+   "model": "('VOID', 'VOID_WALLET', 12266147)",
+   "chain": "('VOID', 'VOID_WALLET', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie VOID latched",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie VOID latched",
+   "agent": "magpie",
+   "model": "('VOID', 'VOID_WALLET', 12271310)",
+   "chain": "('VOID', 'VOID_WALLET', 12271310)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie 2 breaches after VOID",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie 2 breaches after VOID",
+   "agent": "magpie",
+   "model": "('QUARANTINED', 'UNLATCHED_BREACHES', 12266147)",
+   "chain": "('QUARANTINED', 'UNLATCHED_BREACHES', 12266147)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie quarantined",
+   "agent": "kestrel",
+   "model": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "chain": "('QUARANTINED', 'BOND_BURN', 12271308)",
+   "match": true,
+   "injected": false
+  },
+  {
+   "state": "magpie quarantined",
+   "agent": "magpie",
+   "model": "('QUARANTINED', 'BREACHES', 12271792)",
+   "chain": "('QUARANTINED', 'BREACHES', 12271792)",
+   "match": true,
+   "injected": false
+  }
+ ]
+}

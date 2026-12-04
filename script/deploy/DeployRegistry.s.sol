@@ -6,9 +6,16 @@ import {WarrantRegistry} from "../../src/WarrantRegistry.sol";
 import {Tier} from "touchstone/types/Tier.sol";
 import {Tiers} from "../../lib/touchstone/script/Tiers.sol";
 
-/// @notice Deploys WarrantRegistry with every referee constant fixed (spec §3.3, §4.2 decisions 1, 2, 8).
-///         Env: REF_INIT_BLOCK (the reference pool's Initialize block, read from chain by the caller).
-///         Refuses unless the masked code of BOTH live bundlers hashes to the constant it deploys with.
+/// @notice Deploys WarrantRegistry with every referee constant fixed (spec §3.3, §4.2 decisions 1, 2, 8). Refuses
+///         unless: the chain is Sepolia; the masked code of BOTH live bundlers hashes to the constant it deploys with;
+///         the floor epoch (from the reference pool's Initialize block, pinned below and re-checked against an optional
+///         env REF_INIT_BLOCK) is at or below each live vault's first record, with nothing recorded under it.
+///         Live gas is priced above forge's local simulation (a ~19M deploy, s2): run script/ops/gas_caps.py first
+///         and broadcast with an explicit gas limit of at least 22M (spec §4.2 decision 5; TRAPS).
+interface IExtsload {
+    function extsload(bytes32 slot) external view returns (bytes32);
+}
+
 contract DeployRegistry is Script {
     address internal constant FACTORY = 0x2A8F5c8B455aacDCB4Aeddf41986f4A60B24a05d;
     address internal constant IDENTITY = 0x8004A818BFB912233c491871b3d84c89A494BD9e;
@@ -16,6 +23,10 @@ contract DeployRegistry is Script {
     address internal constant REF_POOL = 0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12;
     address internal constant K_BUNDLER = 0x35AB2086dE43a305Ce8aD1a9A8796b4c2629f446;
     address internal constant M_BUNDLER = 0x8946919A41f3298441565292575d599Cc9Af5a4F;
+    address internal constant K_VAULT = 0x731aD0fCA264f784C812d91580bE4c747f54F1b9;
+    address internal constant M_VAULT = 0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1;
+    // the reference pool's Initialize log: block 12,265,249, tx 0x5fd6129e…bdba95f (checked by cast logs, s2)
+    uint256 internal constant REF_INIT_BLOCK = 12_265_249;
     bytes32 internal constant BUNDLER_CODE_HASH = 0xb3c5eb11aabd864c3e89226891eec4b0c3d7b816b32de89fd788c1e2d35d7d87;
     uint24 internal constant FEE = 500;
     int24 internal constant SPACING = 10;
@@ -33,15 +44,34 @@ contract DeployRegistry is Script {
         return keccak256(c);
     }
 
+    function ld(address v, uint256 slot) internal view returns (uint256) {
+        return uint256(IExtsload(v).extsload(bytes32(slot)));
+    }
+
+    /// nothing recorded below the floor, and the vault's epoch at or above it (c-M2; the fork test's check, live)
+    function floorBelowRecords(address v, uint32 floor_) internal view {
+        require(uint32(ld(v, 8) >> 40) >= floor_, "vault epoch below the floor");
+        for (uint32 e = floor_ - 200; e < floor_; ++e) {
+            uint256 r = uint256(keccak256(abi.encode(uint256(e), uint256(29))));
+            require(uint40(ld(v, r)) == 0 && uint128(ld(v, r + 4)) == 0, "a record below the floor");
+        }
+    }
+
     function run() external returns (WarrantRegistry reg) {
+        require(block.chainid == 11_155_111, "Sepolia only");
+        require(vm.envOr("REF_INIT_BLOCK", REF_INIT_BLOCK) == REF_INIT_BLOCK, "REF_INIT_BLOCK differs from the log");
         require(masked(K_BUNDLER) == BUNDLER_CODE_HASH && masked(M_BUNDLER) == BUNDLER_CODE_HASH, "bundler hash");
         (Tier memory t,) = Tiers.testing();
         t.REF_POOL = REF_POOL;
         t.REF_SQRT_PRICE = 0;
-        uint256 init = vm.envUint("REF_INIT_BLOCK");
+        uint32 floor_ = uint32(REF_INIT_BLOCK / t.EPOCH);
+        floorBelowRecords(K_VAULT, floor_);
+        floorBelowRecords(M_VAULT, floor_);
         vm.startBroadcast();
-        reg = new WarrantRegistry(FACTORY, IDENTITY, VALIDATION, t, init, BUNDLER_CODE_HASH, FEE, SPACING);
+        reg = new WarrantRegistry(FACTORY, IDENTITY, VALIDATION, t, REF_INIT_BLOCK, BUNDLER_CODE_HASH, FEE, SPACING);
         vm.stopBroadcast();
+        require(reg.EPOCH_FLOOR() == floor_ && reg.G_REC() == 1_600_000, "deployed constants");
         console2.log("WarrantRegistry", address(reg));
+        console2.log("EPOCH_FLOOR", floor_);
     }
 }

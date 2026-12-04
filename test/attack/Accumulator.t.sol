@@ -157,4 +157,61 @@ contract AccumulatorTest is RegistryBase {
             assertGe(first, floor_, "the first record is at or after the floor");
         }
     }
+
+    /// @notice c-M3 (decision 4, 9): the bound counts the OLDEST min(lag, K) unsynced closed epochs and the open record;
+    ///         a burn in a later closed epoch is not counted until someone syncs, so the status is STALE, not
+    ///         QUARANTINED, and quarantine reverts. PC: after sync the same burn quarantines.
+    function test_bound_counts_only_the_oldest_K_unsynced_epochs() public {
+        Agent memory a = _live(false);
+        a.p.maxBondBurn = 12e18; // above the window's own records (~4.4e18), below one off-reference placement
+        a.salt = keccak256("window");
+        a.rh = _file(a.owner, reg, a.id, a.vault, a.p, a.salt);
+        _bind(a);
+        uint32 floor_ = reg.EPOCH_FLOOR();
+        uint32 target = floor_ + uint32(reg.K()) + 1;
+        while (_epochOf(M_VAULT) < target) {
+            _keep(1);
+        }
+        assertEq(_epochOf(M_VAULT), target);
+        uint256 b = _burnAction(false, false);
+        assertGe(_bondBurned(M_VAULT, target), 12e18, "the burn is in epoch floor + K + 1 alone");
+        assertGe(b, 12e18);
+        while (_epochOf(M_VAULT) < target + 2) {
+            _keep(1);
+        }
+        (uint256 lb, uint256 lag) = reg.bondBurnedLowerBound(a.id);
+        assertGe(lag, reg.K() + 3);
+        assertLt(lb, 12e18, "outside the window: not counted");
+        (WarrantCore.Status s, uint8 r) = _status(a.id);
+        assertEq(uint8(s), uint8(WarrantCore.Status.STALE), "never shown as warranted");
+        assertEq(r, WarrantCore.R_STALE_LAG);
+        vm.expectRevert(WarrantRegistry.NotBreached.selector);
+        reg.quarantine(a.id);
+        // PC: anyone syncs; the same burn now proves the predicate
+        reg.sync(a.id, 1000);
+        (s, r) = _status(a.id);
+        assertEq(uint8(s), uint8(WarrantCore.Status.QUARANTINED));
+        assertEq(r, WarrantCore.R_UNLATCHED_BOND_BURN);
+        reg.quarantine(a.id);
+        (, r) = _status(a.id);
+        assertEq(r, WarrantCore.R_BOND_BURN);
+    }
+
+    /// @notice c-M3: the view's cost is bounded by K whatever the lag (the resolver serves it through eth_call).
+    function test_status_gas_is_bounded_at_a_large_lag() public {
+        Agent memory a = _live(false);
+        _bind(a);
+        uint256 e = reg.EPOCH();
+        vm.roll(vm.getBlockNumber() + e * 2000);
+        vm.warp(vm.getBlockTimestamp() + e * 2000 * 12);
+        _keep(1);
+        (, uint256 lag) = reg.bondBurnedLowerBound(a.id);
+        assertGe(lag, 1900, "a real lag of ~2000 epochs");
+        uint256 g = gasleft();
+        (WarrantCore.Status s, uint8 r,) = reg.status(a.id);
+        uint256 used = g - gasleft();
+        assertEq(uint8(s), uint8(WarrantCore.Status.STALE));
+        assertEq(r, WarrantCore.R_STALE_LAG);
+        assertLt(used, 300_000, "K + 1 record reads, not lag");
+    }
 }

@@ -8,7 +8,7 @@ import {WarrantCore} from "../../src/WarrantCore.sol";
 ///         or a broken one: spec §2 isolation rule, H16).
 contract Callee {
     bytes public ret;
-    uint8 public mode; // 0 return `ret`, 1 revert with `ret`, 2 burn all gas
+    uint8 public mode; // 0 return `ret`, 1 revert with `ret`, 2 burn all gas, 3 return 200,000 bytes of memory
 
     function set(bytes calldata r, uint8 m) external {
         (ret, mode) = (r, m);
@@ -19,6 +19,11 @@ contract Callee {
         uint8 m = mode;
         if (m == 2) {
             while (true) {}
+        }
+        if (m == 3) {
+            assembly {
+                return(0, 200000) // a real return bomb: cheap for the callee, costly to copy
+            }
         }
         assembly {
             switch m
@@ -91,10 +96,18 @@ contract WarrantCoreTest is Test {
         (ok,) = h.readAddress(address(c), 50_000);
         assertFalse(ok);
         assertLt(g - gasleft(), 50_000 + 20_000, "at most the cap and the call's own cost");
-        c.set(new bytes(200_000), 0); // a return bomb: never copied
+        c.set("", 3); // a return bomb from memory (c-m1): refused and never copied
         g = gasleft();
         (ok,) = h.readAddress(address(c), 3_000_000);
+        uint256 bombA = g - gasleft();
         assertFalse(ok);
+        g = gasleft();
+        (bool okU,,) = h.readUnanswered(address(c), 3_000_000);
+        uint256 bombU = g - gasleft();
+        assertFalse(okU);
+        // the callee's own memory expansion is ~95k; copying its 200,000 bytes would add ~110k more
+        assertLt(bombA, 130_000, "the bomb was not copied (readAddress)");
+        assertLt(bombU, 130_000, "the bomb was not copied (readUnanswered)");
         (ok,) = h.readAddress(address(0xdead), 50_000); // no code: an empty return
         assertFalse(ok);
     }

@@ -1,0 +1,35 @@
+{
+ "block": 12266621,
+ "chain": 11155111,
+ "method": "Forge's fork runs a `cancun` gas schedule; live Sepolia does not (a plain transfer's intrinsic cost is 15,000, and a\nfirst ERC-8004 validation write costs ~4x the fork). So each capped call is measured live, read-only:",
+ "measured": {
+  "validationResponse": {
+   "execution": 351410,
+   "estimate": 385456,
+   "same_calldata_to_codeless": 34046
+  },
+  "getValidationStatus": {
+   "execution": 20073,
+   "estimate": 37539,
+   "same_calldata_to_codeless": 17466
+  },
+  "ownerOf": {
+   "execution": 6094,
+   "estimate": 23560,
+   "same_calldata_to_codeless": 17466
+  },
+  "getAgentWallet": {
+   "execution": 6244,
+   "estimate": 23710,
+   "same_calldata_to_codeless": 17466
+  }
+ },
+ "caps": {
+  "G_ID": 43000,
+  "G_VAL": 99000,
+  "G_REC": 1600000
+ },
+ "source": "src/WarrantRegistry.sol",
+ "margin": 4,
+ "ok": true
+}

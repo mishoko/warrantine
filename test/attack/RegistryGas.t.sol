@@ -4,6 +4,16 @@ pragma solidity 0.8.26;
 import {RegistryBase} from "../fork/RegistryBase.sol";
 import {WarrantRegistry} from "../../src/WarrantRegistry.sol";
 import {Vm} from "forge-std/Vm.sol";
+import {WarrantCore} from "../../src/WarrantCore.sol";
+
+/// @dev Failure injection (like vm.mockCallRevert): a Validation registry that burns every unit of gas it is given.
+contract Burner {
+    fallback() external {
+        assembly {
+            invalid()
+        }
+    }
+}
 
 /// @notice The isolation caps (spec §4.2 decision 5) against the fork-measured cost of each ERC-8004 call, cold, and
 ///         the gas guard at single-gas resolution around its threshold: no caller-chosen gas limit yields a latch with
@@ -11,6 +21,10 @@ import {Vm} from "forge-std/Vm.sol";
 contract RegistryGasTest is RegistryBase {
     address internal constant IDENTITY_IMPL = 0x7274e874CA62410a93Bd8bf61c69d8045E399c02;
     address internal constant VALIDATION_IMPL = 0xDB31f5d9167f8ebc8B30FbBF814c4d297c2D7F99;
+    // live Sepolia execution costs (eth_estimateGas - the same calldata to a codeless address), s2
+    uint256 internal constant LIVE_REC = 351_410;
+    uint256 internal constant LIVE_VAL = 20_073;
+    uint256 internal constant LIVE_ID = 6_244;
 
     function _cool() internal {
         vm.cool(address(IDENTITY));
@@ -39,12 +53,17 @@ contract RegistryGasTest is RegistryBase {
         vm.prank(address(reg));
         VALIDATION.validationResponse(a.rh, 0, "warrantine:quarantine:v1", keccak256("r"), "warrant:v1");
         uint256 resp = g - gasleft();
-        assertGe(reg.G_ID(), 4 * (wallet > owner_ ? wallet : owner_), "G_ID");
-        assertGe(reg.G_VAL(), 4 * st, "G_VAL");
-        assertGe(reg.G_REC(), 4 * resp, "G_REC");
-        // the caps were set at 4x the WORST cold cost measured (validationResponse 111,990 on a first write, s2); here
-        // the costs only have to fit under them with the 4x margin, and the whole quarantine under 1M gas
-        assertLe(reg.G_REC() + reg.G_VAL() + 2 * reg.G_ID() + reg.G_POST(), 1_000_000, "bounded");
+        // the fork (cancun) costs: a floor only; live Sepolia prices a first state write ~4x higher (c-M1)
+        assertGe(reg.G_ID(), 4 * (wallet > owner_ ? wallet : owner_), "G_ID (fork)");
+        assertGe(reg.G_VAL(), 4 * st, "G_VAL (fork)");
+        assertGe(reg.G_REC(), 4 * resp, "G_REC (fork)");
+        // the LIVE costs, pinned from script/ops/gas_caps.py (audits/g1/gas-caps.json, s2); that script refuses a
+        // deploy below 4x and is re-run at G4
+        assertGe(reg.G_ID(), 4 * LIVE_ID, "G_ID (live)");
+        assertGe(reg.G_VAL(), 4 * LIVE_VAL, "G_VAL (live)");
+        assertGe(reg.G_REC(), 4 * LIVE_REC, "G_REC (live)");
+        // a whole quarantine stays far under the per-transaction gas cap (EIP-7825: 2^24)
+        assertLe(reg.G_REC() + reg.G_VAL() + 2 * reg.G_ID() + reg.G_POST(), 2_000_000, "bounded");
     }
 
     function test_TQ2_single_gas_resolution_around_the_guard() public {
@@ -52,9 +71,9 @@ contract RegistryGasTest is RegistryBase {
         _bind(a);
         _breach(M_HOOK, 2);
         bytes memory call_ = abi.encodeCall(WarrantRegistry.quarantine, (a.id));
-        // coarse: the lowest succeeding limit, in 1,000s
+        // the lowest succeeding limit, by bisection
         uint256 lo = 300_000;
-        uint256 hi = 1_400_000;
+        uint256 hi = 4_000_000;
         while (hi - lo > 1) {
             uint256 mid = (lo + hi) / 2;
             uint256 snap = vm.snapshotState();
@@ -75,5 +94,67 @@ contract RegistryGasTest is RegistryBase {
             if (ok) assertTrue(reg.responded(a.rh), "a success records");
             vm.revertToState(snap);
         }
+    }
+
+    /// @notice c-M4: a callee that burns its whole cap, at every gas limit around the guard's threshold (single-gas
+    ///         resolution): a call either reverts with nothing latched, or latches with RecordPending and
+    ///         responded == false; the callee can never make a quarantine revert once the guard passed. Then the
+    ///         honest registry is restored and anyone's retry writes exactly one 0.
+    function test_TQ2_a_burning_callee_never_blocks_the_latch() public {
+        Agent memory a = _live(false);
+        _bind(a);
+        _breach(M_HOOK, 2);
+        bytes memory honest = address(VALIDATION).code;
+        vm.etch(address(VALIDATION), type(Burner).runtimeCode);
+        bytes memory call_ = abi.encodeCall(WarrantRegistry.quarantine, (a.id));
+        uint256 lo = 300_000;
+        uint256 hi = 4_000_000;
+        while (hi - lo > 1) {
+            uint256 mid = (lo + hi) / 2;
+            uint256 snap = vm.snapshotState();
+            (bool ok,) = address(reg).call{gas: mid}(call_);
+            vm.revertToState(snap);
+            if (ok) hi = mid;
+            else lo = mid;
+        }
+        assertGe(hi, reg.G_REC() * 64 / 63 + reg.G_POST(), "the guard is the threshold, not the callee");
+        uint256 pending;
+        for (uint256 g = hi - 400; g <= hi + 400; ++g) {
+            uint256 snap = vm.snapshotState();
+            vm.recordLogs();
+            (bool ok,) = address(reg).call{gas: g}(call_);
+            Vm.Log[] memory logs = vm.getRecordedLogs();
+            (, uint8 r) = _status(a.id);
+            if (ok) {
+                ++pending;
+                assertEq(r, WarrantCore.R_BREACHES, "latched");
+                assertFalse(reg.responded(a.rh), "not recorded");
+                bool sawPending;
+                for (uint256 i; i < logs.length; ++i) {
+                    if (logs[i].topics[0] == WarrantRegistry.RecordPending.selector) sawPending = true;
+                }
+                assertTrue(sawPending, "RecordPending");
+            } else {
+                assertEq(r, WarrantCore.R_UNLATCHED_BREACHES, "a revert latched nothing");
+            }
+            vm.revertToState(snap);
+        }
+        assertGt(pending, 0, "PC: above the threshold the latch is taken despite the callee");
+        // ample gas: latch + pending; then the honest registry is back and a retry writes exactly one 0
+        reg.quarantine(a.id);
+        assertFalse(reg.responded(a.rh));
+        vm.etch(address(VALIDATION), honest);
+        vm.recordLogs();
+        reg.quarantine(a.id);
+        Vm.Log[] memory l2 = vm.getRecordedLogs();
+        uint256 n;
+        for (uint256 i; i < l2.length; ++i) {
+            if (l2[i].emitter == address(VALIDATION)) ++n;
+        }
+        assertEq(n, 1, "exactly one write");
+        assertTrue(reg.responded(a.rh));
+        (,, uint8 resp,, string memory tag,) = VALIDATION.getValidationStatus(a.rh);
+        assertEq(resp, 0);
+        assertEq(tag, "warrant:v1");
     }
 }

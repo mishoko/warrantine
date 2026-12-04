@@ -87,10 +87,11 @@ contract WarrantRegistry is IWarrant {
     uint256 public constant MAX_BOND_BURN = SEED_BOND * 5 / 100;
     uint8 internal constant MODE_EXITED = 2; // Touchstone Ladder.EXITED
 
-    // isolation caps: 4x the fork-measured cost (spec §4.2 decision 5)
+    // isolation caps: >= 4x the LIVE Sepolia execution cost (spec §4.2 decision 5; script/ops/gas_caps.py,
+    // audits/g1/gas-caps.json): a first validationResponse 351,410; getValidationStatus 20,073; Identity reads 6,244
     uint256 public constant G_ID = 43_000;
     uint256 public constant G_VAL = 99_000;
-    uint256 public constant G_REC = 448_000;
+    uint256 public constant G_REC = 1_600_000;
     uint256 public constant G_POST = 40_000;
 
     // Touchstone vault storage (lib/touchstone/test/storage/TouchstoneVault.txt; asserted by the fork tests)
@@ -380,6 +381,7 @@ contract WarrantRegistry is IWarrant {
         uint32 e = w.synced;
         uint32 cur = _epochOf(w.vault);
         uint256 n = cur > e ? cur - e : 0;
+        // the window is the OLDEST min(lag, K) unsynced closed epochs (decision 4, 9) [MU-049]
         if (n > K) n = K;
         bytes32[] memory slots = new bytes32[](n + 1);
         for (uint256 i; i < n; ++i) {

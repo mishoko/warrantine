@@ -206,15 +206,28 @@ contract RegistryInvariantTest is RegistryBase {
         }
     }
 
-    /// The predicate rule: once a predicate is provable, the status is never ACTIVE or LAPSED.
+    /// The predicate rule, from the vault's own records (not the registry's bound; c-m2): once a predicate holds, the
+    /// status is never ACTIVE or LAPSED; and it is QUARANTINED whenever the breaches hold, or the true burned sum
+    /// crosses the limit with lag <= K (then the bound's window covers every unsynced record).
     function invariant_predicate_never_warranted() public view {
         for (uint256 i; i < 2; ++i) {
             Agent memory a = _agent(i);
             WarrantRegistry.Warrant memory w = reg.warrant(a.id);
-            (uint256 lb,) = reg.bondBurnedLowerBound(a.id);
-            bool holds = _obs(a.hook).breachSeq >= w.maxBreaches || lb >= w.maxBondBurn;
+            uint32 cur = _epochOf(a.vault);
+            uint256 truth;
+            for (uint32 e = reg.EPOCH_FLOOR(); e <= cur; ++e) {
+                truth += _bondBurned(a.vault, e);
+            }
+            bool breaches = _obs(a.hook).breachSeq >= w.maxBreaches;
+            bool burned = truth >= w.maxBondBurn;
+            uint256 lag = cur > w.synced ? cur - w.synced : 0;
             (WarrantCore.Status s,,) = reg.status(a.id);
-            if (holds) assertEq(uint8(s), uint8(WarrantCore.Status.QUARANTINED), "a proven breach is shown");
+            if (breaches || burned) {
+                assertTrue(s != WarrantCore.Status.ACTIVE && s != WarrantCore.Status.LAPSED, "never warranted");
+            }
+            if (breaches || (burned && lag <= reg.K())) {
+                assertEq(uint8(s), uint8(WarrantCore.Status.QUARANTINED), "a provable predicate is shown");
+            }
         }
     }
 

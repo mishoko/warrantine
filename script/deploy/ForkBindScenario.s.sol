@@ -21,12 +21,14 @@ contract ForkBindScenario is Script {
     address internal constant MUSDC = 0xdDe7E4F51fA544dd3F23e60E8c258fA6868ebcfE;
     address internal constant MWETH = 0xE47C05E3c8013221508eAe78628DfCf623DC93fb;
 
-    function one(WarrantRegistry reg, address owner, address vault, address hook, int24 refTick) internal {
+    function one(WarrantRegistry reg, address owner, address vault, address hook, int24 refTick, uint128 maxBurn)
+        internal
+    {
         (Tier memory t,) = Tiers.testing();
         t.REF_POOL = REF_POOL;
         t.REF_SQRT_PRICE = TickMath.getSqrtPriceAtTick(refTick);
         WarrantRegistry.Policy memory p = WarrantRegistry.Policy({
-            maxBreaches: 2, maxBondBurn: uint128(reg.MAX_BOND_BURN()), minBond: uint128(reg.SEED_BOND() / 2), version: 1, tier: t
+            maxBreaches: 2, maxBondBurn: maxBurn, minBond: uint128(reg.SEED_BOND() / 2), version: 1, tier: t
         });
         PoolKey memory key = PoolKey(Currency.wrap(MUSDC), Currency.wrap(MWETH), 500, 10, IHooks(hook));
         bytes32 salt = keccak256(abi.encode("fork-model", owner));
@@ -47,8 +49,8 @@ contract ForkBindScenario is Script {
         require(block.chainid == 11_155_111, "a Sepolia fork");
         WarrantRegistry reg = WarrantRegistry(vm.envAddress("REGISTRY"));
         one(reg, 0x04039D5CE50180f638D267a70B9D1e1425B72799, 0x731aD0fCA264f784C812d91580bE4c747f54F1b9,
-            0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0, 202_544);
+            0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0, 202_544, 12e18); // small: one placement crosses it
         one(reg, 0x47b62112fb9dc5f51738bbD44d6395AF51b5D168, 0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1,
-            0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0, 202_423);
+            0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0, 202_423, uint128(reg.MAX_BOND_BURN()));
     }
 }

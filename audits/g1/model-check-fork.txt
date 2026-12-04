@@ -1,4 +1,0 @@
-# model/warrant.py check vs WarrantRegistry.status on a local anvil fork of Sepolia at block 12266140 (s2)
-# registry deployed by script/deploy/DeployRegistry.s.sol (REF_INIT_BLOCK=12265249); both live vaults bound by script/deploy/ForkBindScenario.s.sol; fork-local transactions only
-states: ACTIVE x2 -> magpie wallet cleared (VOID unlatched) -> latchVoid (VOID latched) -> 45 blocks with no keeper (kestrel STALE_REF; magpie VOID outranks STALE)
-result: 8 comparisons, 8 MATCH, 0 differences

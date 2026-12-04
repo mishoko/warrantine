@@ -5,8 +5,9 @@ import {ForkBase} from "./ForkBase.sol";
 import {console2} from "forge-std/console2.sol";
 
 /// @notice Measures the ERC-8004 calls the registry makes, cold (first touch in a transaction, as in a real call),
-///         through the fork's real proxies. The isolation caps G_ID, G_VAL and G_REC are set to 4x these
-///         (spec §2 isolation rule) and asserted in RegistryGas.t.sol.
+///         through the fork's real proxies. These are the fork (cancun) costs: a floor. The isolation
+///         caps are set to >= 4x the LIVE costs (script/ops/gas_caps.py), which a first state write makes ~4x higher
+///         than here (spec §4.2 decision 5); both are asserted in RegistryGas.t.sol.
 contract Gas8004Test is ForkBase {
     function test_measure_8004_costs() public {
         uint256 id = _registerAgent(M_OWNER);
