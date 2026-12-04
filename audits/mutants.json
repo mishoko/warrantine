@@ -738,6 +738,73 @@
      "find": "success := call(cap, validation, 0, add(data, 0x20), mload(data), 0, 0)"
     }
    ]
+  },
+  {
+   "id": "MU-061",
+   "area": "bind",
+   "desc": "agent id 0 may bind (the unbound sentinel)",
+   "killer_id": null,
+   "kill": "test_agent_id_zero_never_binds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
+   "replace": "if (agentOf[vault] != 0) revert VaultBound();",
+   "status": "KILLED",
+   "basis": "127218d7ef21e7d9"
+  },
+  {
+   "id": "MU-062",
+   "area": "bind",
+   "desc": "a foreign tick spacing accepted",
+   "killer_id": null,
+   "kill": "test_A2_own_tick_spacing_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
+   "replace": "if (key.fee != FEE) revert BadKey();",
+   "status": "KILLED",
+   "basis": "127218d7ef21e7d9"
+  },
+  {
+   "id": "MU-063",
+   "area": "bind",
+   "desc": "maxBreaches 0 accepted",
+   "killer_id": null,
+   "kill": "test_policy_bounds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
+   "replace": "p.maxBreaches < 0 || p.maxBreaches > 2 ||",
+   "status": "KILLED",
+   "basis": "127218d7ef21e7d9"
+  },
+  {
+   "id": "MU-064",
+   "area": "bind",
+   "desc": "maxBondBurn 0 accepted",
+   "killer_id": null,
+   "kill": "test_policy_bounds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "p.maxBondBurn == 0 || p.maxBondBurn > MAX_BOND_BURN)",
+   "replace": "p.maxBondBurn > MAX_BOND_BURN)",
+   "status": "KILLED",
+   "basis": "127218d7ef21e7d9"
+  },
+  {
+   "id": "MU-065",
+   "area": "bind",
+   "desc": "the zero-wallet clause dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the wallet must equal the pinned bundler's OWNER, and a bundler whose OWNER is address(0) can never deploy a vault (deployAndPlace is onlyOwner, whose check `msg.sender != OWNER` no call from address(0) can pass), so a bound vault's bundler always has a non-zero OWNER. Kept as defence in depth.",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();"
+    },
+    {
+     "file": "lib/touchstone/src/periphery/CuratorBundler.sol",
+     "find": "if (msg.sender != OWNER) revert OnlyOwner();"
+    }
+   ]
   }
  ]
 }

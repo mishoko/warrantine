@@ -187,9 +187,9 @@ contract WarrantRegistry is IWarrant {
     {
         // [MU-001]
         if (_w[agentId].vault != address(0)) revert AgentBound();
-        // [MU-002]
+        // [MU-002] [MU-061]
         if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();
-        // the mandate's bounds (spec §3.3) [MU-003] [MU-004]
+        // the mandate's bounds (spec §3.3) [MU-003] [MU-004] [MU-063] [MU-064]
         if (p.maxBreaches < 1 || p.maxBreaches > 2 || p.maxBondBurn == 0 || p.maxBondBurn > MAX_BOND_BURN)
             revert BadPolicy();
         // [MU-005]
@@ -210,7 +210,7 @@ contract WarrantRegistry is IWarrant {
         if (keccak256(abi.encode(t)) != EXPECTED_TIER_MASKED) revert BadTier();
         address hook = ITsVault(vault).HOOK();
         if (address(key.hooks) != hook || ITsHook(hook).VAULT() != vault) revert BadKey();
-        // [MU-010]
+        // [MU-010] [MU-062]
         if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();
         if (
             ITsExtension(ITsVault(vault).EXTENSION()).CONFIG_HASH()

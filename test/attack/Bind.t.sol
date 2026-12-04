@@ -13,6 +13,10 @@ import {CuratorBundler} from "touchstone/periphery/CuratorBundler.sol";
 import {ITouchstoneFactory} from "touchstone/interfaces/ITouchstoneFactory.sol";
 
 /// @notice An outsider's bundler: the pinned CuratorBundler plus one extra function (any code change).
+interface IWalletSet {
+    function setAgentWallet(uint256 agentId, address newWallet, uint256 deadline, bytes calldata signature) external;
+}
+
 contract EvilBundler is CuratorBundler {
     constructor(address o, ITouchstoneFactory f) CuratorBundler(o, f) {}
 
@@ -269,6 +273,61 @@ contract BindTest is RegistryBase {
         reg.bind(id, d.vault, SV, p, d.key, salt);
         (Agent memory pc,) = _fresh(address(0xB0B)); // PC: our fee binds
         _bind(pc);
+    }
+
+    function test_A2_own_tick_spacing_reverts() public {
+        // r4 c-M1: a REAL factory vault with our tier, our fee and a pinned bundler, on a pool with spacing 20 (the
+        // factory accepts it: 2000 % 40 == 0): its configuration hash matches its own key, so only the spacing check
+        // refuses it
+        address owner = address(0x5ACE);
+        kitSpacing = 20;
+        Deployed memory d = _deploy(owner, _testTier(REF_POOL));
+        (kitFee, kitSpacing) = (FEE, SPACING);
+        assertEq(d.key.tickSpacing, 20);
+        assertEq(d.key.fee, FEE);
+        uint256 id = _registerAgent(owner);
+        WarrantRegistry.Policy memory p = _policy(d.tier);
+        bytes32 salt = keccak256("spacing");
+        _file(owner, reg, id, d.vault, p, salt);
+        vm.expectRevert(WarrantRegistry.BadKey.selector);
+        reg.bind(id, d.vault, SV, p, d.key, salt);
+        (Agent memory pc,) = _fresh(address(0xB0B)); // PC: our spacing binds
+        _bind(pc);
+    }
+
+    /// @notice r4 c-M1: agent id 0 exists on Sepolia (ownerOf(0) != 0), and `agentOf[vault] == 0` is the unbound
+    ///         sentinel, so id 0 must never bind: otherwise its vault could be bound again by another id. Full valid
+    ///         setup: a pinned-bundler vault owned by a key we sign with, agent 0's wallet set to it by EIP-712, a filed
+    ///         request. PC: the same vault and wallet under a fresh id binds.
+    function test_agent_id_zero_never_binds() public {
+        uint256 pk = uint256(keccak256("warrantine/test/agent-0-wallet"));
+        address w = vm.addr(pk);
+        Deployed memory d = _deploy(w, _testTier(REF_POOL));
+        address o0 = IDENTITY.ownerOf(0);
+        assertTrue(o0 != address(0), "agent 0 exists on the fork");
+        uint256 dl = vm.getBlockTimestamp() + 60;
+        bytes32 digest = keccak256(
+            abi.encodePacked(
+                "\x19\x01",
+                bytes32(0x4df9eabda5b6ac3ea8e1409dbeedcd742a92769edeb22bb6f8d66475d06f3a07), // G0: the registry's domain
+                keccak256(abi.encode(bytes32(0x678b53cd718d595370ab070ebf48edfdcd834beac116bf23e625fc7f4d5b7d32), uint256(0), w, o0, dl))
+            )
+        );
+        (uint8 v, bytes32 r, bytes32 sg) = vm.sign(pk, digest);
+        vm.prank(o0);
+        IWalletSet(address(IDENTITY)).setAgentWallet(0, w, dl, abi.encodePacked(r, sg, v));
+        assertEq(IDENTITY.getAgentWallet(0), w, "agent 0's wallet is the bundler owner");
+        WarrantRegistry.Policy memory p = _policy(d.tier);
+        bytes32 salt = keccak256("zero");
+        _file(o0, reg, 0, d.vault, p, salt);
+        vm.expectRevert(WarrantRegistry.VaultBound.selector);
+        reg.bind(0, d.vault, SV, p, d.key, salt);
+        // PC: the same vault, wallet and policy under a fresh id
+        uint256 id = _registerAgent(w);
+        bytes32 salt2 = keccak256("zero-pc");
+        _file(w, reg, id, d.vault, p, salt2);
+        reg.bind(id, d.vault, SV, p, d.key, salt2);
+        assertEq(reg.agentOf(d.vault), id);
     }
 
     function test_bind_refuses_during_an_identity_outage() public {
