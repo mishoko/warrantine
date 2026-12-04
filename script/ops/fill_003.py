@@ -17,18 +17,38 @@ FLEET = ROOT / 'agents' / 'fleet.json'
 NAMES = ('kestrel', 'magpie')
 STATUS = ['UNBOUND', 'ACTIVE', 'LAPSED', 'STALE', 'QUARANTINED', 'VOID']
 SEED = 10 ** 24 - 10 ** 15
-AGENT_LOGS = ('kestrel', 'magpie', 'mirror')
+import re  # noqa: E402
 
 
-def planned_stops(name):
-    """The planned `stopped` entries registry_live.py wrote for this run (deviation 003)."""
-    p = ROOT / 'output' / 'agents' / f'{name}.jsonl'
-    out = []
-    for line in (p.read_text().splitlines() if p.exists() else []):
-        e = json.loads(line)
-        if e.get('kind') == 'stopped' and e.get('planned') is True:
-            out.append({'utc': e['utc'], 'pid': e.get('pid'), 'why': e.get('why')})
-    return out
+def runs():
+    return json.loads(wt.RUNS.read_text())
+
+
+def the_stop(name):
+    """The curator's planned stop before its key's first 003 transaction: the last planned `stopped` entry (not a
+    refused start) before the first `003 <name> ...` entry in audits/runs.json. Refuses if none, or if the curator
+    started again after it (a restart under 002 would make "stays stopped" false)."""
+    first = min((r['utc'] for r in runs() if r.get('purpose', '').startswith(f'003 {name} ')), default=None)
+    if first is None:
+        wt.refuse(f'no 003 transaction of {name} is recorded')
+    log = [json.loads(x) for x in (ROOT / 'output' / 'agents' / f'{name}.jsonl').read_text().splitlines()]
+    stops = [e for e in log if e.get('kind') == 'stopped' and e.get('planned') is True
+             and not str(e.get('why', '')).startswith('start refused') and e['utc'] <= first]
+    if not stops:
+        wt.refuse(f'{name} has no planned stop before its first 003 transaction')
+    st = stops[-1]
+    if any(e.get('kind') == 'start' and e['utc'] > st['utc'] for e in log):
+        wt.refuse(f'{name} started again after its planned stop ({st["utc"]})')
+    return st
+
+
+def first_commit_utc(path):
+    out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%cI', '--', path], cwd=ROOT, capture_output=True,
+                         text=True).stdout.split()
+    if not out:
+        wt.refuse(f'{path} is not committed')
+    import datetime as dt
+    return dt.datetime.fromisoformat(out[-1]).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def curator_vault(name):
@@ -53,19 +73,24 @@ def main():
         if int(b['maxBondBurn']) != SEED * 5 // 100 or int(b['minBond']) != SEED // 2:
             wt.refuse(f'{n}: the plan terms differ from the record literals')
     t = d['warrant_terms']
-    if str(SEED * 5 // 100) not in t['maxBondBurn'] or str(SEED // 2) not in t['minBond'] or t['maxBreaches'] != 2:
+    nums = lambda txt: [int(x) for x in re.findall(r'\d{6,}', txt)]  # parsed values, never substrings (r2 d-m1)
+    if nums(t['maxBondBurn']) != [SEED * 5 // 100] or nums(t['minBond']) != [SEED // 2] or t['maxBreaches'] != 2:
         wt.refuse('the record states other terms than the ones bound')
     t['checked'] = ('script/ops/fill_003.py: these numbers equal the terms each bind stored, which registry_live.py bind '
                     'verify read at the bind block')
-    stops = {n: planned_stops(n) for n in AGENT_LOGS}
-    for n in NAMES:
-        if not stops[n]:
-            wt.refuse(f'{n} has no planned stop entry: it must be stopped before its key sends')
     d['the_stopped_window']['intervals'] = {
-        n: {'stopped': stops[n][-1]['utc'] if stops[n] else None,
-            'restart': 'its first start entry bound to "003" in output/agents/' + n + '.jsonl (published with the run)'}
-        for n in AGENT_LOGS}
+        n: {'stopped': the_stop(n)['utc'],
+            'restart': f'its first start entry bound to "003" in output/agents/{n}.jsonl (published with the run)'}
+        for n in NAMES}
+    d['the_stopped_window']['intervals']['mirror'] = ('stopped just before its own restart under this record, after '
+                                                      'the anchor; both times are in output/agents/mirror.jsonl')
+    d['transactions_before_this_record'] = [
+        {'purpose': r['purpose'], 'tx': r['tx'], 'status': r.get('status')}
+        for r in runs() if r.get('purpose', '').startswith('003 ')]
+    d['utc_drafted'] = first_commit_utc('audits/deviations/003.json')  # the draft's first commit (r2 d-B1)
     d['utc_filled'] = wt.now_utc()
+    if not d['utc_drafted'] <= d['utc_filled']:
+        wt.refuse('utc_drafted is later than the fill')
     d['the_registry'] = {
         'address': dep['address'], 'deploy_tx': dep['tx'], 'block': dep['block'], 'gasUsed': dep['gasUsed'],
         'source_commit': p['commit'], 'runtime_codehash': dep['codehash'],
