@@ -71,6 +71,34 @@ The 11 instances are:
 | `pragma` | 1 | — |
 | `solc-version` | 1 | The pinned compiler is 0.8.26. |
 
-## Not yet run
+## cpg-solidity: storage writers, entries and guards
 
-The `cpg-solidity` graph analysis has not been run on this build yet. Its graph store was not running when this triage was done, so it is still to be done.
+**Build.** The graph was built from `src/WarrantCore.sol`, `src/WarrantRegistry.sol` and `src/interfaces/` exactly as at `d5ff94b`, the deployed build (`git diff d5ff94b -- src/` is empty). It was compiled with solc 0.8.26 and holds 18 contracts and 3,814 nodes. The tool is sol-contract-2-graph-db `998da1edf`, with saved graph `cpg_3368f02f_1796373894679`.
+
+**How to read the results.** "Complete" means the tool proved there is no other row: no other writer exists in the build. Every reader list is open, because the capped `staticcall` in `WarrantCore.readUnanswered` and `readAddress` is a route the tool does not follow. That gap affects readers only, never writers.
+
+### Every writer of each storage cell (all writer sets complete)
+
+| Cell | Its only writers (line) | Note |
+|---|---|---|
+| `_w` (the warrant) | `bind` (245–249), `sync` (278), `latchVoid` (295), `quarantine` (316) | `bind` writes vault, bindBlock, synced, hook, maxBreaches, owner, wallet, maxBondBurn, minBond, requestHash and policyHash. `sync` writes acc and synced. `latchVoid` writes voidBlock and voidReason. `quarantine` writes qBlock and qReason, and voidBlock and voidReason through its own `latchVoid` call. `quarantine` never writes a `bind` field. |
+| `agentOf` | `bind` (250) | Set once per vault. `bind` refuses a vault that already has an entry, and no other code writes it. |
+| `quarantinedSubject` | `quarantine` (317) | No function in the code reads it; only its public getter does. Rebinding a quarantined vault is refused by `agentOf` (one bind per vault, ever: spec §4.2 decision 7), so this flag is only for display. |
+| `responded` | `quarantine` (326 sets it, 332 clears it on a failed write) | Nothing else can set or clear the record flag. |
+
+No external entry is restricted by the tool's caller classes. `quarantine`, `sync` and `latchVoid` are open by design. `bind` is shown as "undecided": its caller check compares against `ownerOf(agentId)`, which is read from another contract at call time, and the tool cannot classify that. The owner-only gate is tested by the bind cells and killed by mutants MU-090 and MU-092.
+
+### Guards that run before the terminal write
+
+- **The Validation `call`** (`WarrantCore.sol:110`) is always preceded by exactly one guard (complete): the `GasGuard` check at `WarrantCore.sol:108` (`gasleft() < cap·64/63 + post`). Nothing else in `writeZero` runs before the call.
+- **The `responded[rh] = true` write** (`WarrantRegistry.sol:326`), which leads into that call, is always preceded by one guard (complete): `latchVoid`'s `NotBound` check (`:289`).
+  - The breach check, which reverts with `NotBreached`, sits on the branch taken only when the quarantine latch is not yet set. When the latch is already set, that branch is skipped. The tool looks for guards that run before the write on every path, so it correctly does not list the breach check.
+  - What each path requires is covered by the T-Q and A15 cells and by mutants MU-024, MU-025 and MU-026.
+
+### Reentry windows of `quarantine` (42 rows)
+
+- **Read-only windows (38 rows).** They come from the capped reads (`obs()`, `extsload`, `ownerOf`/`getAgentWallet`). A read-only call cannot write state, so these windows are harmless.
+- **The one write window: the Validation registry `call`.** Here `responded[rh] = false` (the failure path) is still pending. A re-entrant `quarantine` or `bind` reads `responded` in that window. `responded[rh]` is already `true` (set at `:326`, before the call), so a re-entrant `quarantine` of the same agent returns without writing. A re-entrant `bind` cannot redeem this request, because its agent is already bound.
+- **Tests.** This is the "set first" rule pinned by MU-106 and tested by the burner and quarantine cells. The callee is the ERC-8004 Validation registry, an immutable address of the registry.
+
+**Outcome.** The pass found nothing that changes the code. One cell has no reader in the code (`quarantinedSubject`), which was already the intent. Before X2 the pass runs again over the Hedera contracts, the resolver (no write outside the constructor) and H3 (the allocator has no route to status, recall or withdrawals).
