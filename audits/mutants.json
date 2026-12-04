@@ -5307,12 +5307,15 @@
    "area": "resolver-ctor",
    "desc": "a Sepolia entry is taken down the Hedera branch (the chain dispatch)",
    "killer_id": null,
-   "kill": "test_A7_constructor_refuses_bad_entries",
+   "kill": "test_A7_constructor_accepts_a_sepolia_entry",
    "file": "src/WarrantResolver.sol",
    "find": "if (e.chain == SEPOLIA) {",
    "replace": "if (false) {",
    "status": "KILLED",
-   "basis": "f1fb66c43e33c0e7"
+   "basis": "78274256fb7bd555",
+   "killed_by": [
+    "test_A7_constructor_accepts_a_sepolia_entry"
+   ]
   }
  ]
 }

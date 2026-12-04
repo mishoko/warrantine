@@ -19,10 +19,10 @@ Usage: claim_map.py [selftest]
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REACHED = {'G1', 'GH1'}  # gates whose rows must be complete now; later rows stay "pending gate"
+REACHED = {'G1', 'GH1', 'G2'}  # gates whose rows must be complete now; later rows stay "pending gate"
 GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH'}  # spec §8
 HEDERA_GATES = {'GH1', 'GF', 'GH'}
-SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
+SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/WarrantResolver.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
        'src/hedera/OracleSwap.sol', 'src/hedera/PriceRead.sol', 'src/hedera/IHedera.sol', 'src/hedera/TUSD.sol']
 # symbolic checks that run on a COPY of a src expression (no src entry point exposes it): the copy must stay
 # textually equal to the src expression, or the check proves nothing about src (g1-evidence e-M2)

@@ -1,4 +1,4 @@
-# Static analysis: WarrantRegistry and WarrantCore
+# Static analysis: WarrantRegistry, WarrantCore and WarrantResolver
 
 Tools run on source `f2dbb21`, solc 0.8.26, `cancun`, `via_ir`. Line numbers below are those of `f2dbb21`; each entry also quotes the code it means, because later commits only add `// [MU-xx]` tag lines and the line numbers move. Raw outputs are stored beside this file:
 - `audits/static/slither-WarrantRegistry.json`
@@ -102,3 +102,18 @@ No external entry is restricted by the tool's caller classes. `quarantine`, `syn
 - **Tests.** This is the "set first" rule pinned by MU-106 and tested by the burner and quarantine cells. The callee is the ERC-8004 Validation registry, an immutable address of the registry.
 
 **Outcome.** The pass found nothing that changes the code. One cell has no reader in the code (`quarantinedSubject`), which was already the intent. Before X2 the pass runs again over the Hedera contracts, the resolver (no write outside the constructor) and H3 (the allocator has no route to status, recall or withdrawals).
+
+## cpg-solidity: WarrantResolver writes storage only in its constructor (A8)
+
+**Build.** The graph `cpg_69c205ec_1796412599413` was built from `src/` exactly as at `5dec6f9` (`git diff 5dec6f9 -- src/` is empty). The staged `WarrantResolver.sol` is byte-identical to `src/WarrantResolver.sol`. The query session found the graph already loaded and checked that it is this one (5,388 nodes and 22 contracts, equal to the snapshot's metadata), because `load_cpg` is disabled in the server. Rows and heads are in `output/cpg/g2/` (not tracked); the facts that carry the claim are below.
+
+**Writers.** `_table`, the resolver's only state variable, has `writersComplete: true` and no writer reachable from an entry. Its one write site is line 117, inside the constructor (deployment phase, a definite SET).
+
+**Entries.** The resolver has six entries: `addr(bytes32)`, `addr(bytes32,uint256)`, `entry`, `resolve`, `supportsInterface` and `text`. Each has `writes: []` with `writesComplete: true` and no write-side incompleteness reason. There is no fallback, receive, base contract or modifier.
+
+**Sinks.** The sink inventory is complete (21 sinks). It holds one state write (the constructor's), no `delegatecall`, and no computed-slot or assembly write.
+
+**Limits.**
+- Read-side completeness is false. The open routes are staticcalls into the registry and the ERC-8004 registries through `WarrantCore`'s read helpers, and a staticcall cannot write.
+- The contract summary carries an "unattributed storage (derived)" abstention marker at `addr`. That entry's own row reports a complete, empty write set.
+- This is a fact about this build. It applies to a deployed address once that address's runtime code is shown to equal this build's.

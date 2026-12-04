@@ -270,9 +270,10 @@
   },
   {
    "id": "C8",
-   "gate": "G2",
+   "gate": "GF",
    "claim": "Capital only to ACTIVE; exits never gated",
-   "status": "pending gate"
+   "status": "pending gate",
+   "note": "the Hedera allocation halves (H2, H11) are GF cells; the Sepolia allocator half (A13) is gate G3 and joins this row there"
   },
   {
    "id": "C9",
@@ -351,10 +352,80 @@
   },
   {
    "id": "C12",
-   "gate": "G3",
-   "claim": "No admin can rewrite a name or status",
-   "status": "pending gate",
-   "note": "the no-admin lint already runs on src/ (script/lint/no_admin.py)"
+   "gate": "G2",
+   "claim": "No admin can rewrite a name or status: the resolver side (a constructor-only table, computed keys, isolated addr reads)",
+   "cells": [
+    "test_A7_",
+    "test_A8_",
+    "testFuzz_A8_",
+    "test_KEYS_",
+    "test_ADDR_",
+    "test_ADDR60_",
+    "test_TLOCK_",
+    "test_PC_A7_",
+    "test_PC_A8_",
+    "test_PC_ADDR_",
+    "test_PC_TLOCK_",
+    "test_PC_I_LOCK_"
+   ],
+   "invariants": [
+    "I_LOCK"
+   ],
+   "mutants": [
+    "MU-400",
+    "MU-401",
+    "MU-402",
+    "MU-403",
+    "MU-404",
+    "MU-405",
+    "MU-406",
+    "MU-407",
+    "MU-408",
+    "MU-409",
+    "MU-410",
+    "MU-411",
+    "MU-412",
+    "MU-413",
+    "MU-414",
+    "MU-415",
+    "MU-416",
+    "MU-417",
+    "MU-418",
+    "MU-419",
+    "MU-420",
+    "MU-421",
+    "MU-422",
+    "MU-423",
+    "MU-424",
+    "MU-425",
+    "MU-426",
+    "MU-427",
+    "MU-428",
+    "MU-429",
+    "MU-430",
+    "MU-431",
+    "MU-432",
+    "MU-433",
+    "MU-434",
+    "MU-435",
+    "MU-436",
+    "MU-437",
+    "MU-438",
+    "MU-439",
+    "MU-440",
+    "MU-441",
+    "MU-442",
+    "MU-443",
+    "MU-444",
+    "MU-445",
+    "MU-446",
+    "MU-447"
+   ],
+   "static": [
+    "A12: script/lint/no_admin.py over src/ (0 findings)",
+    "A8: cpg-solidity, no storage write outside WarrantResolver's constructor (audits/STATIC.md)"
+   ],
+   "note": "the live lock (X2) and the warrant-check lock-predicate mutants (F-025) are row C20 at G4"
   },
   {
    "id": "C13",
@@ -689,6 +760,13 @@
     "MU-372"
    ],
    "note": "harness; re-run on the real checkpoint at GF (the 296-fork fixture deploys the fund as WarrantFundHarness; shares and settled deposits come from h_settleDeposits/h_mint/h_burn until GF's checkpoint exists)"
+  },
+  {
+   "id": "C20",
+   "gate": "G4",
+   "claim": "No admin can rewrite a name or status: the live lock (X2) and the lock predicate in warrant-check",
+   "status": "pending gate",
+   "note": "spec \u00a79.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025)"
   }
  ]
 }
