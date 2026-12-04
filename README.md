@@ -174,8 +174,8 @@ Once it's running:
 |---|---|
 | WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
 | WarrantResolver (ENS) | 🟦 |
-| Price mirror | ✅ running since [deviation 002](audits/deviations/002.json): 44 mirror swaps and 42 keeper calls recorded (the keeper refreshes each vault hook's reference) |
-| Curator agents (Ethereum) | 🟨 `kestrel` running since [deviation 001](audits/deviations/001.json): 1 ask since that start (10 in [its log](audits/logs/kestrel.jsonl)), 0 curator transactions; `magpie` running since [deviation 002](audits/deviations/002.json): 1 ask since that start (1 in [its log](audits/logs/magpie.jsonl)), 0 curator transactions |
+| Price mirror | ✅ running since [deviation 002](audits/deviations/002.json): 50 mirror swaps and 50 keeper calls recorded in total (the keeper refreshes each vault hook's reference) |
+| Curator agents (Ethereum) | 🟨 `kestrel` running since [deviation 001](audits/deviations/001.json): 2 asks since that start (11 in [its log](audits/logs/kestrel.jsonl)), 0 setPositions transactions; `magpie` running since [deviation 002](audits/deviations/002.json): 1 ask since that start (1 in [its log](audits/logs/magpie.jsonl)), 0 setPositions transactions |
 | Allocator (Ethereum) | 🟦 |
 | Swap venue, fund and scheduled checks (Hedera) | 🟦 |
 | Curator and allocator agents (Hedera) | 🟦 |

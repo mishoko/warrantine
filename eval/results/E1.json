@@ -3,16 +3,22 @@
  "passRule": "100% within the threshold; 0 foreign",
  "window": {
   "fromBlock": 12265249,
-  "toBlock": 12266125,
+  "toBlock": 12266092,
   "preregistrationAnchorBlock": 12265813
  },
- "swaps": 44,
- "withinThreshold": 44,
+ "swaps": 40,
+ "withinThreshold": 40,
  "foreign": 0,
  "foreignTxs": [],
  "swapsBeforeAnchor": [],
  "recordedButMissingOnChain": [],
  "pass": true,
+ "extraCheck": {
+  "rule": "declared after the pre-registration, reported beside it: every recorded swap's mainnet read is 0 to 120 s older than the swap's Sepolia block, and mainnet blocks never go backwards",
+  "maxLagS": 25,
+  "flagged": [],
+  "pass": true
+ },
  "rows": [
   {
    "tx": "0x4e5aeeb32b7ece156f52779f33b7637aa0290146c1bb1c03ddd60069f807b369",
@@ -29,8 +35,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x249ea02b7cd711860667228796cd5d738741f41478b00d211754077c7dd3f24d",
@@ -47,8 +55,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x5431c2160c3e61dc3e674e321da5647f0bdadf8849ecac7d73ebed18e43ed0c3",
@@ -65,8 +75,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xd615b687ea54c86242493f859cba087c5564b4e4982684376f7e59f6423a8c66",
@@ -83,8 +95,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x4de7991948e8ef2916351d0dcf54e1bdaca16721d9dcd0d3d9976b0d6eb2f3a3",
@@ -101,8 +115,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x4c87590b77183f219d4039128f0522a35a4157492e12b3bc6f155627a801797b",
@@ -119,8 +135,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x9ef18c7d3ec198f65ba6606936549f03f2622c4769862c651c9577868a5fd31c",
@@ -137,8 +155,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x44f4f418637fd653bbabbfa24c07c24c11c58c9e5125d59228f26fc8ade68b02",
@@ -155,8 +175,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xf7747d346a50bc6ae2adb8788a781964682e2b5adbd713282f5ff3c6fd7514af",
@@ -173,8 +195,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x6451a8358f7469dd8bd0f5057edb88ad8c33ca5c9687f553eb8debecbae83725",
@@ -191,8 +215,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x27660f86e6554f436464cd7a69d9f0e2eea53a43e2e8dadc06a6cc947570724a",
@@ -209,8 +235,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x69df12c6e5f5e7b19ddc7cb776dfed190f0a6f2d8c1f1c5a84a4e94935deb394",
@@ -227,8 +255,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x742c46ef5eb34f96ea8d0c5cae23cccbfc49bc20bb5b1b019cb112347c8cb581",
@@ -245,8 +275,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xf7ad5f359da77d54462bcfa0e22157da413ab12835022a9c3c07ff5f747d20df",
@@ -263,8 +295,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xb44b9b2d7a9c76eadb356f7ca3b25a4a66bb64eeac4f06f4ef8dbc0fb1682c68",
@@ -281,8 +315,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x8a39db989106d94275246b5a2950e14d8ee7cf5cd66b7fa2b1934417b3628642",
@@ -299,8 +335,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x79ee51d8f8119723914dc09b99e3aa63dada02e9432204a46fc1969d93d05b73",
@@ -317,8 +355,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x3ea1d43025844d2d2580a6e8ad25a4f02d3e6f16e108569a1924964f848a6270",
@@ -335,8 +375,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x63d8d57ba09f23dfd711d9f2307d61d81762aa365f55cab1e387a32d2b1e615f",
@@ -353,8 +395,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xc073aa27e8e528833792371ee0daa74fb2aebe500724eff149db643ac754672c",
@@ -371,8 +415,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xceb040ca5df1193748e427bc2ee008c824a7691f36e2b6bb34ad1c853924216c",
@@ -389,8 +435,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xb7d559c7adccb8455489c704f653df37278fab8fff2e2d68e3c7ae0bb08fc7e8",
@@ -407,8 +455,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xa625829254aa11041e5fe8008ed7430b95cce9ee2ce801c356912f4be22e695e",
@@ -425,8 +475,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x29abff374367ed8270cba19a1f5e2d6d368909cf3fcd945394579b56c6596395",
@@ -443,8 +495,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x6c486324a435a09ba63ec27213106c350b4b38c7396383cd80d38635948f311e",
@@ -461,8 +515,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xd1d889053e5be033908eaeb9184899ef40fda349a79ff72ea87afdb63b10ebb3",
@@ -479,8 +535,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x2d678681b0afe07aace105bb796bf642e1af1c27427b26809984ce22ce23b063",
@@ -497,8 +555,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xec78ad1a2b3acb20047c04eefa04d7e240c710d4478d324505bdd292619667a6",
@@ -515,8 +575,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xb55ca4ccfb85dc4d3db53dbf859f0898dce2814f3e53fa45c0c4b207723ba7e5",
@@ -533,8 +595,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x23d483bd3649f48c9fd32eb2b284b6ee6d71fb4ba78b036709212c082f2e38d0",
@@ -551,8 +615,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x2dfd4e7d1f9f3c3fbaf625855c5669ba74288a15ad193721007d1a19c56a3bf9",
@@ -569,8 +635,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x658e5dc515454d6d064d6b82275cc6f3d8a476b161f39e965d267df381018037",
@@ -587,8 +655,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x0c33bac05e9ef2852b5e80d69e73254eadb9d286ac6a212390ed07499ea70dec",
@@ -605,8 +675,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x797d7b7fc620bb011fc13c20b19e2c9c952a4dde65159d6316ea8fe4bae35dad",
@@ -623,8 +695,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x396f2bb331a71a13845d8100e129567fe29af65a87be843ddc49ebd6d68a76d1",
@@ -641,8 +715,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x1ce26d2a069be6af4dc3ec9f47eaf47ed47afd40ec4aeb9690b4e8b2ebac91a2",
@@ -659,8 +735,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0xc1aeaf0738bbf039852b1b33e6902b08ed4208148674f8dc58b3c13498bbee32",
@@ -677,8 +755,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x1cfb9ca56303b2c5c23619cdd15d7855679e549d15d684ff97c78c5bd221d9d6",
@@ -695,8 +775,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x3a6fca878c8a609f6bdacafd8e4d232e81794c0e708b77e39493685cca497f34",
@@ -713,8 +795,10 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 13,
    "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   },
   {
    "tx": "0x0311926c9af12cea7d3ad142720f4346ace7537576336538fdf08a1e6d433fe6",
@@ -731,82 +815,12 @@
    "target": true,
    "fidelity": true,
    "recordBlockMatches": true,
+   "mainnetLagS": 25,
    "foreign": false,
-   "pass": true
-  },
-  {
-   "tx": "0xeeaf38f58aca9a3a44381801d7a74111c0b7de292c5f180be1d4e1ed58c98052",
-   "block": 12266104,
-   "tickAfter": 202442,
-   "poolSender": "0x5c79950039a5ee6551dd430078f8735504dc83c3",
-   "from": "0x8c53ddcd411e7a6ff2a8cc061329aabc4ebfdc81",
-   "recorded": true,
-   "ours": true,
-   "beforeAnchor": false,
-   "mainnetBlock": 26553052,
-   "loggedTarget": 202442,
-   "mainnetTarget": 202442,
-   "target": true,
-   "fidelity": true,
-   "recordBlockMatches": true,
-   "foreign": false,
-   "pass": true
-  },
-  {
-   "tx": "0xd0ad6b470431f4e398286d86fe64bd093119daa875db3dbfe316c8baa2cf23db",
-   "block": 12266108,
-   "tickAfter": 202444,
-   "poolSender": "0x5c79950039a5ee6551dd430078f8735504dc83c3",
-   "from": "0x8c53ddcd411e7a6ff2a8cc061329aabc4ebfdc81",
-   "recorded": true,
-   "ours": true,
-   "beforeAnchor": false,
-   "mainnetBlock": 26553054,
-   "loggedTarget": 202444,
-   "mainnetTarget": 202444,
-   "target": true,
-   "fidelity": true,
-   "recordBlockMatches": true,
-   "foreign": false,
-   "pass": true
-  },
-  {
-   "tx": "0xe2d48349858f5bc246de2535b13d390b817fa8c6772eb180c91bc3123e9560a0",
-   "block": 12266118,
-   "tickAfter": 202459,
-   "poolSender": "0x5c79950039a5ee6551dd430078f8735504dc83c3",
-   "from": "0x8c53ddcd411e7a6ff2a8cc061329aabc4ebfdc81",
-   "recorded": true,
-   "ours": true,
-   "beforeAnchor": false,
-   "mainnetBlock": 26553066,
-   "loggedTarget": 202459,
-   "mainnetTarget": 202459,
-   "target": true,
-   "fidelity": true,
-   "recordBlockMatches": true,
-   "foreign": false,
-   "pass": true
-  },
-  {
-   "tx": "0xbf5dc926d2934419131255754e3576f2cbfe7789cfb87ca52132ba573b7b8441",
-   "block": 12266125,
-   "tickAfter": 202455,
-   "poolSender": "0x5c79950039a5ee6551dd430078f8735504dc83c3",
-   "from": "0x8c53ddcd411e7a6ff2a8cc061329aabc4ebfdc81",
-   "recorded": true,
-   "ours": true,
-   "beforeAnchor": false,
-   "mainnetBlock": 26553075,
-   "loggedTarget": 202455,
-   "mainnetTarget": 202455,
-   "target": true,
-   "fidelity": true,
-   "recordBlockMatches": true,
-   "foreign": false,
-   "pass": true
+   "pass": true,
+   "fresh": true
   }
  ],
- "computedUtc": "2026-12-04T00:03:20Z",
+ "computedUtc": "2026-12-04T00:13:26Z",
  "method": "script/evals/e1.py (Swap events from chain; senders from chain; targets re-derived from mainnet StateView at each logged block)"
 }

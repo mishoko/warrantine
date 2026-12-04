@@ -44,15 +44,18 @@ MAINNET_POOL_ID = '0x21c67e77068de97969ba93d4aab21826d33ca12bb9f565d8496e8fda8a8
 T_SWAP = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'  # v3 Swap(address,address,int256,int256,uint160,uint128,int24)
 THRESHOLD = 2
 TARGET_TOL = 1
+MAX_LAG_S = 120  # declared extra check (not part of the pre-registered pass rule): mainnet read at most this old
 CHUNK = 10
 Q192 = 2 ** 192
 
 
 # ------------------------------------------------------------------ the rule (pure; the selftest drives it)
 
-def evaluate(swaps, records, senders, mainnet_ticks, anchor_block, window):
+def evaluate(swaps, records, senders, mainnet_ticks, anchor_block, window, times=None):
     """swaps: [{tx, block, logIndex, sender, tick}] from the pool's Swap events; records: runs.json entries;
-    senders: {tx: from}; mainnet_ticks: {mainnetBlock: target tick re-derived from mainnet}; window: (from, to)."""
+    senders: {tx: from}; mainnet_ticks: {mainnetBlock: target tick re-derived from mainnet}; window: (from, to);
+    times: {'s<block>': Sepolia block timestamp, 'm<block>': mainnet block timestamp} for the freshness check."""
+    times = times or {}
     mirror = {r['tx'].lower(): r for r in records
               if r.get('purpose') == 'mirror swap' and r.get('status') == 'ok' and r.get('chain', 'sepolia') == 'sepolia'}
     rows, foreign = [], []
@@ -75,6 +78,8 @@ def evaluate(swaps, records, senders, mainnet_ticks, anchor_block, window):
             row['target'] = mt is not None and rec.get('targetTick') is not None and abs(mt - rec['targetTick']) <= TARGET_TOL
             row['fidelity'] = mt is not None and abs(s['tick'] - mt) < THRESHOLD
             row['recordBlockMatches'] = rec.get('block') == s['block']
+            ts_s, ts_m = times.get(f's{s["block"]}'), times.get(f'm{rec.get("mainnetBlock")}')
+            row['mainnetLagS'] = None if ts_s is None or ts_m is None else ts_s - ts_m
         else:
             row['target'] = row['fidelity'] = row['recordBlockMatches'] = False
         row['foreign'] = not (row['recorded'] and row['ours'])
@@ -84,8 +89,31 @@ def evaluate(swaps, records, senders, mainnet_ticks, anchor_block, window):
             foreign.append(tx)
         rows.append(row)
     seen = {r['tx'] for r in rows}
+    # a recorded ok swap with no block is missing too (it claims a swap the chain cannot place)
     missing = sorted(t for t, r in mirror.items()
-                     if window[0] <= (r.get('block') or -1) <= window[1] and t not in seen)
+                     if t not in seen and (r.get('block') is None or window[0] <= r['block'] <= window[1]))
+    # declared extra check (reported next to the pre-registered rule, not inside it): each swap's mainnet read is
+    # not from the future, not older than MAX_LAG_S, and mainnet blocks never go backwards from swap to swap
+    flagged, last_mb = [], None
+    for r in rows:
+        if not r['recorded']:
+            continue
+        why = []
+        lag = r.get('mainnetLagS')
+        if lag is None:
+            why.append('no timestamp')
+        elif lag < 0:
+            why.append('mainnet block after the swap')
+        elif lag > MAX_LAG_S:
+            why.append(f'mainnet read {lag} s old')
+        mb = r.get('mainnetBlock')
+        if last_mb is not None and mb is not None and mb < last_mb:
+            why.append('mainnet block went backwards')
+        last_mb = mb if mb is not None else last_mb
+        r['fresh'] = not why
+        if why:
+            flagged.append({'tx': r['tx'], 'why': why})
+    lags = [r['mainnetLagS'] for r in rows if r.get('mainnetLagS') is not None]
     before = [r['tx'] for r in rows if r['beforeAnchor']]
     n = len(rows)
     within = sum(1 for r in rows if r['pass'])
@@ -96,6 +124,9 @@ def evaluate(swaps, records, senders, mainnet_ticks, anchor_block, window):
         'swaps': n, 'withinThreshold': within, 'foreign': len(foreign), 'foreignTxs': foreign,
         'swapsBeforeAnchor': before, 'recordedButMissingOnChain': missing,
         'pass': n == within and not foreign and not missing and not before,
+        'extraCheck': {'rule': f'declared after the pre-registration, reported beside it: every recorded swap\'s mainnet read is '
+                                f'0 to {MAX_LAG_S} s older than the swap\'s Sepolia block, and mainnet blocks never go backwards',
+                       'maxLagS': max(lags) if lags else None, 'flagged': flagged, 'pass': not flagged},
         'rows': rows,
     }
 
@@ -170,10 +201,11 @@ def run(args):
         wt.refuse('ETH_SEPOLIA_RPC_URL and MAINNET_RPC_URL are needed')
     runs = json.loads(pathlib.Path(args.get('--runs') or ROOT / 'audits' / 'runs.json').read_text())
     anchor = json.loads((ROOT / 'audits' / 'preregistration.anchor.json').read_text())['block']
-    head = int(rpc_call(sep, 'eth_blockNumber', []), 16)
-    to = int(args['--to']) if args.get('--to') else head - 2
+    # default end: the finalized block, so no reorg can change what was scanned (and cached)
+    fin = int(rpc_call(sep, 'eth_getBlockByNumber', ['finalized', False])['number'], 16)
+    to = int(args['--to']) if args.get('--to') else fin
     local = args.get('--rpc') is not None
-    cache = None if local else ROOT / 'output' / 'e1' / 'scan.json'
+    cache = None if local or to > fin else ROOT / 'output' / 'e1' / 'scan.json'
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
     frm = int(args.get('--from') or POOL_INIT_BLOCK)
@@ -188,13 +220,22 @@ def run(args):
         r = mirror_recs.get(s['tx'])
         if r and r.get('mainnetBlock') is not None and r['mainnetBlock'] not in mt:
             mt[r['mainnetBlock']] = mainnet_target_tick(main_url, r['mainnetBlock'])
-    res = evaluate(swaps, runs, senders, mt, anchor, (frm, to))
+    times = {}
+    for s in swaps:
+        r = mirror_recs.get(s['tx'])
+        if r and r.get('mainnetBlock') is not None:
+            for k, url, b in (('s', sep, s['block']), ('m', main_url, r['mainnetBlock'])):
+                if f'{k}{b}' not in times:
+                    times[f'{k}{b}'] = int(rpc_call(url, 'eth_getBlockByNumber', [hex(b), False])['timestamp'], 16)
+    res = evaluate(swaps, runs, senders, mt, anchor, (frm, to), times)
     res['computedUtc'] = wt.now_utc()
     res['method'] = 'script/evals/e1.py (Swap events from chain; senders from chain; targets re-derived from mainnet StateView at each logged block)'
     out = pathlib.Path(args.get('--out') or ROOT / 'eval' / 'results' / 'E1.json')
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1) + '\n')
     print(json.dumps({k: v for k, v in res.items() if k != 'rows'}, indent=1))
+    if not res['extraCheck']['pass']:
+        print('the declared freshness check flags rows (see extraCheck)')
     return res
 
 
@@ -241,6 +282,22 @@ def selftest():
     # a failed (status FAILED) record does not make a swap recorded
     r = evaluate([good], [{**rec, 'status': 'FAILED'}], senders, mt, anchor, win)
     assert not r['pass'] and r['foreign'] == 1, r
+    # the declared freshness check: a fresh read passes; a stale, a future and a backwards mainnet block are flagged
+    t_ok = {'s120': 1000, 'm7': 970}
+    r = evaluate([good], [rec], senders, mt, anchor, win, t_ok)
+    assert r['pass'] and r['extraCheck']['pass'] and r['extraCheck']['maxLagS'] == 30, r
+    r = evaluate([good], [rec], senders, mt, anchor, win, {'s120': 1000, 'm7': 1000 - MAX_LAG_S - 1})
+    assert r['pass'] and not r['extraCheck']['pass'], r  # the pre-registered rule passes; the extra check flags it
+    r = evaluate([good], [rec], senders, mt, anchor, win, {'s120': 1000, 'm7': 1001})
+    assert not r['extraCheck']['pass'], r
+    good2 = {**good, 'tx': '0xdd', 'block': 150}
+    rec2 = {**rec, 'tx': '0xdd', 'block': 150, 'mainnetBlock': 6}
+    r = evaluate([good, good2], [rec, rec2], {**senders, '0xdd': RELAYER}, {7: 202359, 6: 202359}, anchor, win,
+                 {'s120': 1000, 'm7': 990, 's150': 1400, 'm6': 1390})
+    assert r['pass'] and [f['tx'] for f in r['extraCheck']['flagged']] == ['0xdd'], r
+    # a recorded ok swap with no block number is counted missing
+    r = evaluate([good], [rec, {**rec, 'tx': '0xee', 'block': None}], senders, mt, anchor, win, t_ok)
+    assert not r['pass'] and r['recordedButMissingOnChain'] == ['0xee'], r
     print('e1 selftest OK')
 
 

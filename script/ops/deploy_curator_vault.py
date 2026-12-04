@@ -85,17 +85,29 @@ def main(name, mode):
         return
     if c.get('vault'):
         wt.refuse(f'{name} already has a vault in fleet.json')
-    res = out / 'result.json'
-    if res.exists():
-        wt.refuse(f'{res} exists: a deploy already ran; inspect it before anything else')
+    res, started = out / 'result.json', out / 'started.json'
+    if res.exists() or started.exists():
+        wt.refuse(f'{out} holds an earlier deploy (result.json or started.json): inspect it before anything else')
+    # 0. a full simulation first: every field the deploy needs must parse, or nothing is broadcast
+    plan = parse(forge(me, out, broadcast=False))
+    if any(v is None for v in (plan['bundler'], plan['vault'], plan['hook'], plan['tierHash'], plan['calldata'],
+                               plan['bundlerOWNER'], *plan['range'])):
+        wt.refuse(f'the simulation did not yield every field: {[k for k, v in plan.items() if v is None]}')
+    started.write_text(json.dumps({'utc': wt.now_utc(), 'curator': name}) + '\n')  # a rerun refuses from here on
     # 1. deployer: bundler + seed transfers (one broadcast; forge waits for each receipt with --slow)
     p = parse(forge(me, out, broadcast=True))
+    if any(v is None for v in (p['bundler'], p['vault'], p['hook'], p['tierHash'], p['calldata'], p['bundlerOWNER'])):
+        wt.refuse('the broadcast run did not yield every field (its transactions are in the forge broadcast file)')
     if p['bundlerOWNER'] is None or p['bundlerOWNER'].lower() != me.lower():
         wt.refuse('bundler OWNER is not the curator key')
     bc = json.loads((ROOT / 'broadcast' / 'WtTsDeploy.s.sol' / '11155111' / 'run-latest.json').read_text())
     labels = ['CuratorBundler(owner=%s)' % key, 'seed transfer mUSDC', 'seed transfer mWETH']
+    if len(bc['transactions']) != 3 or len(bc['receipts']) != 3:
+        wt.refuse(f'expected 3 deployer transactions, got {len(bc["transactions"])} (see the forge broadcast file)')
+    by_hash = {r['transactionHash'].lower(): r for r in bc['receipts']}
     txs = []
-    for label, t, rc in zip(labels, bc['transactions'], bc['receipts']):
+    for label, t in zip(labels, bc['transactions']):
+        rc = by_hash[t['hash'].lower()]
         ok = int(rc['status'], 16) == 1
         wt.record('sepolia', f'M3 {name} {label}', t['hash'], status='ok' if ok else 'FAILED', signer='DEPLOYER',
                   to=(t.get('contractAddress') or t['transaction'].get('to') or '').lower(),
@@ -104,8 +116,6 @@ def main(name, mode):
                     'status': 'ok' if ok else 'FAILED', 'signer': 'DEPLOYER'})
         if not ok:
             wt.refuse(f'{label} failed on chain: {t["hash"]}')
-    if len(txs) != 3:
-        wt.refuse(f'expected 3 deployer transactions, got {len(txs)}')
     (out / 'deployAndPlace.calldata').write_text(p['calldata'])
     # 2. curator key: deployAndPlace, dry run first (the exact call, from the curator, at the explicit limit)
     data = p['calldata']
@@ -114,8 +124,13 @@ def main(name, mode):
     except RuntimeError as e:
         wt.refuse(f'deployAndPlace dry run reverts: {e}')
     nonce = int(wt.run(['cast', 'nonce', '--block', 'pending', me], chain='sepolia'))
-    h = wt.run(['cast', 'send', '--async', *wt.wallet(key), '--nonce', str(nonce), '--gas-limit', str(DEPLOY_GAS),
-                p['bundler'], data], chain='sepolia').split()[-1]
+    try:
+        h = wt.run(['cast', 'send', '--async', *wt.wallet(key), '--nonce', str(nonce), '--gas-limit', str(DEPLOY_GAS),
+                    p['bundler'], data], chain='sepolia').split()[-1]
+    except RuntimeError as e:  # the broadcast may have happened: record the nonce, as wt.send does
+        wt.record('sepolia', f'M3 {name} deployAndPlace', f'unknown:{me.lower()}:nonce{nonce}', status='send-error',
+                  signer=key, to=p['bundler'].lower(), function='deployAndPlace', error=str(e)[:200])
+        wt.refuse(f'cast send failed for {key} nonce {nonce} (recorded): check it before anything else')
     wt.record('sepolia', f'M3 {name} deployAndPlace', h, status='pending', signer=key, to=p['bundler'].lower(),
               function='deployAndPlace', gasLimit=DEPLOY_GAS)
     r = wt.receipt('sepolia', h, tries=60)

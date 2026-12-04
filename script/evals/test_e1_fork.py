@@ -8,8 +8,10 @@ Attack: on the same fork, two swaps the record does not list are made on the ref
 Then `e1.py run` over the same window must FAIL, name exactly A and B as foreign, and still pass every real swap.
 
 The fork's RPC is the foundry.toml alias `sepolia`, so the provider URL never appears on a command line.
-Writes eval/results/E1-attacktest.json (fork transaction hashes are local to the fork). Exit 0 = the attack is caught
-and the positive control passes.
+C. a relayer swap recorded like a mirror swap, but to the price of a mainnet block hours old (a stale-price replay):
+   the pre-registered rule cannot see it; the declared freshness check must flag exactly it.
+Writes output/e1/attacktest.json, and with --publish eval/results/E1-attacktest.json (fork transaction hashes are local
+to the fork). Exit 0 = every attack is caught and the positive control passes.
 """
 import json, os, pathlib, subprocess, sys, time
 
@@ -40,9 +42,10 @@ def send_unlocked(frm, to, sig, *args):
     return out['transactionHash'].lower()
 
 
-def e1_run(frm, to, out):
+def e1_run(frm, to, out, runs=None):
+    extra = ['--runs', str(runs)] if runs else []
     r = subprocess.run([sys.executable, str(ROOT / 'script' / 'evals' / 'e1.py'), 'run', '--rpc', FORK, '--from', str(frm),
-                        '--to', str(to), '--out', str(out)], capture_output=True, text=True, cwd=ROOT)
+                        '--to', str(to), '--out', str(out), *extra], capture_output=True, text=True, cwd=ROOT)
     return r.returncode, json.loads(out.read_text())
 
 
@@ -82,17 +85,36 @@ def main():
         assert rc == 1 and not at['pass'], ('attack not caught', at)
         assert sorted(at['foreignTxs']) == sorted([tx_a, tx_b]), ('wrong foreign set', at['foreignTxs'], tx_a, tx_b)
         assert real and all(r['pass'] for r in real) and len(real) == pc['swaps'], ('real swaps changed verdict', real)
+        # attack C: a stale-price replay, recorded like a mirror swap (a copy of the record plus one forged entry)
+        main_url = os.environ['MAINNET_RPC_URL']
+        latest_mb = max(r['mainnetBlock'] for r in runs if r.get('purpose') == 'mirror swap' and r.get('mainnetBlock'))
+        old_mb = latest_mb - 600  # about two hours earlier
+        out = e1.rpc_call(main_url, 'eth_call', [{'to': e1.STATE_VIEW, 'data': '0xc815641c' + e1.MAINNET_POOL_ID[2:]}, hex(old_mb)])
+        target_sqrt = e1.Q192 // int(out[2:66], 16)
+        (s0, cur) = [int(x, 0) if isinstance(x, str) else x for x in json.loads(c('call', '--json', e1.REF_POOL, 'slot0()(uint160,int24,uint16,uint16,uint16,uint8,bool)'))[:2]]
+        up = target_sqrt > s0
+        tx_c = send_unlocked(e1.RELAYER, e1.DRIVER, 'swap(bool,uint256,uint160)', 'false' if up else 'true',
+                             str(1000 * 10**18 if up else 2_000_000 * 10**6), str(target_sqrt))
+        blk_c = int(json.loads(c('receipt', '--json', tx_c))['blockNumber'], 16)
+        forged = runs + [{'chain': 'sepolia', 'purpose': 'mirror swap', 'status': 'ok', 'tx': tx_c, 'block': blk_c,
+                          'mainnetBlock': old_mb, 'targetTick': wt.tick_at(target_sqrt)}]
+        (tmp / 'fork-runs.json').write_text(json.dumps(forged))
+        rc, st = e1_run(blk_c, blk_c, tmp / 'fork-stale.json', runs=tmp / 'fork-runs.json')
+        assert st['swaps'] == 1 and st['pass'], ('the pre-registered rule should not see a stale replay', st)
+        assert [f['tx'] for f in st['extraCheck']['flagged']] == [tx_c], ('stale replay not flagged', st['extraCheck'])
         result = {
             'test': 'E1 attack test on an anvil fork of Sepolia (fork transactions are local to the fork, not on Sepolia)',
             'forkBlock': fb, 'window': [frm, head],
             'positiveControl': {'pass': pc['pass'], 'swaps': pc['swaps'], 'foreign': pc['foreign']},
             'attack': {'unrecordedRelayerSwap': tx_a, 'foreignDriverSwap': tx_b, 'caught': sorted(at['foreignTxs']),
                        'verdict': 'FAIL (as required)', 'realSwapsStillPass': len(real)},
+            'staleReplay': {'tx': tx_c, 'mainnetBlock': old_mb, 'preRegisteredRule': 'passes (it cannot see time)',
+                            'declaredFreshnessCheck': 'flags it', 'lagS': st['rows'][0].get('mainnetLagS')},
             'utc': wt.now_utc(),
         }
-        out = ROOT / 'eval' / 'results' / 'E1-attacktest.json'
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(result, indent=1) + '\n')
+        (tmp / 'attacktest.json').write_text(json.dumps(result, indent=1) + '\n')
+        if '--publish' in sys.argv:
+            (ROOT / 'eval' / 'results' / 'E1-attacktest.json').write_text(json.dumps(result, indent=1) + '\n')
         print(json.dumps(result, indent=1))
         print('e1 fork attack test OK: the attack is caught, the positive control passes')
     finally:

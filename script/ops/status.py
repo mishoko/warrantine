@@ -43,7 +43,10 @@ def secrets():
             if len(bare) == 40 and all(ch in '0123456789abcdefABCDEF' for ch in bare):
                 continue  # an address: public
             if len(v) >= 16:  # RPC URLs (they carry a provider key) and private keys, with or without 0x
-                vals += [v, bare]
+                vals += [v.lower(), bare.lower()]
+                if '://' in v:  # a provider key alone (in a path or query segment) is a secret too
+                    import re
+                    vals += [seg.lower() for seg in re.split(r'[/?&=:]', v.split('://', 1)[1]) if len(seg) >= 16]
     return vals
 
 
@@ -51,12 +54,14 @@ def publish():
     LOGS.mkdir(parents=True, exist_ok=True)
     sec = secrets()
     done = []
+    if any(s in (ROOT / 'audits' / 'runs.json').read_text().lower() for s in sec):
+        sys.exit('refused: audits/runs.json contains a value from .env')
     for a in agents():
         src = OUT / f'{a}.jsonl'
         if not src.exists():
             continue
         data = src.read_text()
-        if any(s in data for s in sec):
+        if any(s in data.lower() for s in sec):
             sys.exit(f'refused: {src.name} contains a value from .env; nothing published')
         (LOGS / src.name).write_text(data)
         done.append(src.name)
@@ -72,16 +77,46 @@ def runs():
     return json.loads((ROOT / 'audits' / 'runs.json').read_text())
 
 
-def live(a, now=None):
-    p = OUT / f'{a}.alive'
+def utc_ts(u):
+    import datetime as dt
+    return dt.datetime.strptime(u, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def pid_alive(a):
+    """The operator's pid file (output/agents/pids, `<agent> <pid>` lines) names a live process running this agent."""
+    import subprocess
+    p = OUT / 'pids'
     if not p.exists():
         return False
-    return (now or time.time()) - json.loads(p.read_text())['ts'] < LIVE_S
+    for line in p.read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == a:
+            r = subprocess.run(['ps', '-o', 'command=', '-p', parts[1]], capture_output=True, text=True)
+            cmd = r.stdout.strip()
+            return r.returncode == 0 and f'agents/' in cmd and (a in cmd or (a == 'mirror' and 'mirror.py' in cmd)
+                                                                 or (a == 'watchdog' and 'watchdog.py' in cmd))
+    return False
+
+
+PID_ALIVE = pid_alive
 
 
 def last_start(a):
     s = [e for e in log(a) if e.get('kind') == 'start' and not e.get('dry')]
     return s[-1] if s else None
+
+
+def running(a, now=None):
+    """Running only if the LAST lifecycle entry (start or stopped, dry or not) is a real start, the liveness file is
+    fresh and written after that start, and the pid file names a live process for the agent."""
+    life = [e for e in log(a) if e.get('kind') in ('start', 'stopped')]
+    if not life or life[-1].get('kind') != 'start' or life[-1].get('dry'):
+        return False
+    p = OUT / f'{a}.alive'
+    if not p.exists():
+        return False
+    ts = json.loads(p.read_text())['ts']
+    return (now or time.time()) - ts < LIVE_S and ts >= utc_ts(life[-1]['utc']) and PID_ALIVE(a)
 
 
 def dev_link(b):
@@ -96,13 +131,13 @@ def curator_cell(c, rs, now=None):
     ok_tx = sum(1 for r in rs if r.get('purpose') == f'{n} setPositions' and r.get('status') == 'ok')
     entries = log(n)
     asks = sum(1 for e in entries if e.get('kind') == 'ask')
-    tx_word = 'curator transaction' if ok_tx == 1 else 'curator transactions'
+    tx_word = 'setPositions transaction' if ok_tx == 1 else 'setPositions transactions'
     if st is None:
         return f'`{n}` vault deployed, not started', 'built'
     since = sum(1 for e in entries[entries.index(st):] if e.get('kind') == 'ask')
     counts = (f'{since} {"ask" if since == 1 else "asks"} since that start ({asks} in [its log](audits/logs/{n}.jsonl)), '
               f'{ok_tx} {tx_word}')
-    if live(n, now):
+    if running(n, now):
         return f'`{n}` running since {dev_link(st.get("boundTo"))}: {counts}', 'tx' if ok_tx else 'running'
     return f'`{n}` stopped (last start {st["utc"]}): {counts}', 'built'
 
@@ -116,11 +151,12 @@ def rows(now=None):
     swaps = sum(1 for r in rs if r.get('purpose') == 'mirror swap' and r.get('status') == 'ok')
     keeper = sum(1 for r in rs if r.get('purpose', '').startswith('keeper ') and r.get('status') == 'ok')
     st = last_start('mirror')
-    if st and live('mirror', now) and swaps:
-        mir = (f'{ROW_MIRROR} ✅ running since {dev_link(st.get("boundTo"))}: {swaps} mirror swaps and {keeper} keeper '
-               f'calls recorded (the keeper refreshes each vault hook\'s reference) |')
+    total = (f'{swaps} mirror swaps and {keeper} keeper calls recorded in total (the keeper refreshes each vault '
+             f'hook\'s reference)')
+    if st and running('mirror', now):
+        mir = f'{ROW_MIRROR} {"✅" if swaps else "🟨"} running since {dev_link(st.get("boundTo"))}: {total} |'
     else:
-        mir = (f'{ROW_MIRROR} 🟨 stopped: {swaps} mirror swaps and {keeper} keeper calls recorded |')
+        mir = f'{ROW_MIRROR} 🟨 stopped: {total} |'
     return {ROW_MIRROR: mir, ROW_CURATORS: cur}
 
 
@@ -136,12 +172,13 @@ def apply(text, want):
 
 def selftest():
     import tempfile
-    global OUT, LOGS
-    o, l = OUT, LOGS
+    global OUT, LOGS, PID_ALIVE
+    o, l, pa = OUT, LOGS, PID_ALIVE
+    PID_ALIVE = lambda a: True  # noqa: E731
     with tempfile.TemporaryDirectory() as d:
         OUT, LOGS = pathlib.Path(d) / 'out', pathlib.Path(d) / 'logs'
         OUT.mkdir(); LOGS.mkdir()
-        now = 1_000_000
+        now = utc_ts('2026-12-04T00:00:00Z')
         c = {'name': 'k', 'vault': '0x1'}
         # planned / deployed, never started
         assert curator_cell({'name': 'k', 'vault': None}, [], now)[1] == 'planned'
@@ -150,14 +187,30 @@ def selftest():
         (LOGS / 'k.jsonl').write_text(json.dumps({'utc': 'u0', 'kind': 'start', 'dry': True, 'boundTo': '001'}) + '\n')
         assert curator_cell(c, [], now)[1] == 'built'
         (LOGS / 'k.jsonl').write_text('\n'.join(json.dumps(e) for e in [
-            {'utc': 'u1', 'kind': 'start', 'dry': False, 'boundTo': '002'}, {'kind': 'ask'}, {'kind': 'ask'}]) + '\n')
+            {'utc': '2026-12-03T23:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '002'}, {'kind': 'ask'}, {'kind': 'ask'}]) + '\n')
         # fresh liveness -> running; stale -> stopped (status is never written from intent)
         (OUT / 'k.alive').write_text(json.dumps({'ts': now - 30}))
         t, k = curator_cell(c, [], now)
-        assert k == 'running' and 'deviation 002' in t and '2 asks since' in t and '0 curator transactions' in t, t
+        assert k == 'running' and 'deviation 002' in t and '2 asks since' in t and '0 setPositions transactions' in t, t
+        # a dry start after the real one, with a fresh liveness file: not running
+        base = (LOGS / 'k.jsonl').read_text()
+        (LOGS / 'k.jsonl').write_text(base + json.dumps({'utc': '2026-12-03T23:30:00Z', 'kind': 'start', 'dry': True}) + '\n')
+        assert curator_cell(c, [], now)[1] == 'built', 'a dry run is not running'
+        # a stop after the start, with a fresh liveness file: stopped
+        (LOGS / 'k.jsonl').write_text(base + json.dumps({'utc': '2026-12-03T23:30:00Z', 'kind': 'stopped'}) + '\n')
+        assert curator_cell(c, [], now)[1] == 'built', 'a stopped agent is not running'
+        (LOGS / 'k.jsonl').write_text(base)
+        # a liveness file older than the start (left from an earlier run): not running
+        (OUT / 'k.alive').write_text(json.dumps({'ts': utc_ts('2026-12-03T22:59:00Z')}))
+        assert curator_cell(c, [], utc_ts('2026-12-03T23:01:00Z'))[1] == 'built'
+        # no live process (a --once run that exited): not running
+        (OUT / 'k.alive').write_text(json.dumps({'ts': now - 30}))
+        PID_ALIVE = lambda a: False  # noqa: E731
+        assert curator_cell(c, [], now)[1] == 'built', 'no live pid: not running'
+        PID_ALIVE = lambda a: True  # noqa: E731
         # asks before the latest start are counted in the log total, not since the start
         (LOGS / 'k.jsonl').write_text('\n'.join(json.dumps(e) for e in [{'kind': 'ask'},
-            {'utc': 'u1', 'kind': 'start', 'dry': False, 'boundTo': '002'}, {'kind': 'ask'}]) + '\n')
+            {'utc': '2026-12-03T23:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '002'}, {'kind': 'ask'}]) + '\n')
         t, k = curator_cell(c, [], now)
         assert '1 ask since that start (2 in' in t, t
         (OUT / 'k.alive').write_text(json.dumps({'ts': now - LIVE_S - 1}))
@@ -170,7 +223,7 @@ def selftest():
         txt = 'a\n| Price mirror | x |\nb\n| Curator agents (Ethereum) | y |\nc'
         new = apply(txt, {ROW_MIRROR: '| Price mirror | X |', ROW_CURATORS: '| Curator agents (Ethereum) | Y |'})
         assert new == 'a\n| Price mirror | X |\nb\n| Curator agents (Ethereum) | Y |\nc', new
-    OUT, LOGS = o, l
+    OUT, LOGS, PID_ALIVE = o, l, pa
     print('status selftest OK')
 
 

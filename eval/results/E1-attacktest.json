@@ -1,9 +1,9 @@
 {
  "test": "E1 attack test on an anvil fork of Sepolia (fork transactions are local to the fork, not on Sepolia)",
- "forkBlock": 12266087,
+ "forkBlock": 12266164,
  "window": [
-  12266070,
-  12266090
+  12266147,
+  12266167
  ],
  "positiveControl": {
   "pass": true,
@@ -11,14 +11,21 @@
   "foreign": 0
  },
  "attack": {
-  "unrecordedRelayerSwap": "0x02993b628f150344b44d89bb49e48a53ec1569f1bbf7da9396593341067daf0f",
-  "foreignDriverSwap": "0xa8c1cbf69a4c17734055ec73f51f4a9f112ae82799d02fe71c8b0da6b8d8c033",
+  "unrecordedRelayerSwap": "0xf98ae9e8034ec613b1543796eef7c11bfa8552fa4d2a8904be6eee96d6df5eb3",
+  "foreignDriverSwap": "0x2bcdbadc91b9cf2cb79df84a86127beedb256507600fc5bb3ab0419d75f91efe",
   "caught": [
-   "0x02993b628f150344b44d89bb49e48a53ec1569f1bbf7da9396593341067daf0f",
-   "0xa8c1cbf69a4c17734055ec73f51f4a9f112ae82799d02fe71c8b0da6b8d8c033"
+   "0x2bcdbadc91b9cf2cb79df84a86127beedb256507600fc5bb3ab0419d75f91efe",
+   "0xf98ae9e8034ec613b1543796eef7c11bfa8552fa4d2a8904be6eee96d6df5eb3"
   ],
   "verdict": "FAIL (as required)",
   "realSwapsStillPass": 3
  },
- "utc": "2026-12-03T23:53:52Z"
+ "staleReplay": {
+  "tx": "0xd118926954c82e34ccab5eeea55d608fd14b64665c8fe4df3183d885c2134f0b",
+  "mainnetBlock": 26552511,
+  "preRegisteredRule": "passes (it cannot see time)",
+  "declaredFreshnessCheck": "flags it",
+  "lagS": 7341
+ },
+ "utc": "2026-12-04T00:11:29Z"
 }
