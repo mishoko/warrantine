@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fills deviation 003 from the live tool's state (output/registry-live/), never by hand: the registry and the binds
 into audits/deviations/003.json, and sepolia.registry, each curator's agentId and sepolia.keeper.quarantine = true into
-agents/fleet.json; then recomputes the record's file hashes (script/ops/deviation_hashes.py 003). Refuses unless the
-deploy and both binds passed their read-back checks (registry_live.py deploy verify / bind <name> verify), and on an
+agents/fleet.json, and the registry with the bound agents into deployments/sepolia.json; then recomputes the
+record's file hashes (script/ops/deviation_hashes.py 003). Refuses unless the deploy and both binds passed their read-back checks (registry_live.py deploy verify / bind <name> verify), and on an
 anchored record. Usage: fill_003.py
 """
 import json, pathlib, subprocess, sys
@@ -47,6 +47,18 @@ def main():
         'checked_by': 'script/ops/registry_live.py bind verify: every stored warrant field against the pre-registered '
                       'terms as literals, the fleet file and the curator key'} for n, b in binds.items()}
     REC.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n')
+    dp = ROOT / 'deployments' / 'sepolia.json'
+    dj = json.loads(dp.read_text())
+    dj['registry'] = {
+        'note': 'Deviation 003: WarrantRegistry and the two bound agents; values copied from the live tool\'s checked '
+                'state (output/registry-live/) by script/ops/fill_003.py',
+        'address': dep['address'], 'deploy_tx': dep['tx'], 'block': dep['block'], 'runtime_codehash': dep['codehash'],
+        'source_commit': p['commit'], 'EPOCH_FLOOR': p['floor'],
+        'agents': {n: {'agentId': b['agentId'], 'owner': b['owner'], 'register_tx': b['registerTx'],
+                       'validationRequest_tx': b['requestTx'], 'bind_tx': b['bindTx'], 'bind_block': b['bindBlock']}
+                   for n, b in binds.items()}}
+    end = '\n' if dp.read_text().endswith('\n') else ''
+    dp.write_text(json.dumps(dj, indent=1) + end)  # the file's own format (indent 1, ASCII escapes)
     f = json.loads(FLEET.read_text())
     s = f['sepolia']
     s['registry'] = dep['address']

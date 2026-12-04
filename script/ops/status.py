@@ -26,6 +26,7 @@ README = ROOT / 'README.md'
 LIVE_S = 600
 ROW_MIRROR = '| Price mirror |'
 ROW_CURATORS = '| Curator agents (Ethereum) |'
+ROW_REGISTRY = '| WarrantCore + WarrantRegistry (Ethereum) |'
 
 
 def fleet():
@@ -154,6 +155,21 @@ def curator_cell(c, rs, now=None):
     return f'`{n}` stopped (last start {st["utc"]}): {counts}', 'built'
 
 
+def registry_row(dep=None, rs=None):
+    """The registry row from public records only: deployments/sepolia.json `registry` and its deploy and bind
+    transactions landed in audits/runs.json. None until a deploy is recorded (the README row is then left as it is)."""
+    dep = dep if dep is not None else json.loads((ROOT / 'deployments' / 'sepolia.json').read_text()).get('registry')
+    rs = rs if rs is not None else runs()
+    ok = lambda purpose, tx: any(r.get('purpose') == purpose and r.get('tx') == tx and r.get('status') == 'ok' for r in rs)
+    if not dep or not ok('003 WarrantRegistry deploy', dep.get('deploy_tx')):
+        return None
+    bound = [(n, a['agentId']) for n, a in dep.get('agents', {}).items() if ok(f'003 {n} bind', a.get('bind_tx'))]
+    names = ', '.join(f'`{n}` (ERC-8004 agent {i})' for n, i in bound)
+    return (f"{ROW_REGISTRY} ✅ deployed at `{dep['address']}` ([deployments/sepolia.json](deployments/sepolia.json)) "
+            f"under {dev_link('003')}; {len(bound)} agent{'' if len(bound) == 1 else 's'} bound under the pre-registered terms, each by its own key"
+            + (f': {names}' if bound else '') + ' |')
+
+
 def rows(now=None):
     rs = runs()
     cells = [curator_cell(c, rs, now) for c in fleet()['sepolia']['curators']]
@@ -169,7 +185,11 @@ def rows(now=None):
         mir = f'{ROW_MIRROR} {"✅" if swaps else "🟨"} running since {dev_link(st.get("boundTo"))}: {total} |'
     else:
         mir = f'{ROW_MIRROR} 🟨 stopped: {total} |'
-    return {ROW_MIRROR: mir, ROW_CURATORS: cur}
+    out = {ROW_MIRROR: mir, ROW_CURATORS: cur}
+    reg = registry_row()
+    if reg:
+        out[ROW_REGISTRY] = reg
+    return out
 
 
 def apply(text, want):
@@ -182,8 +202,20 @@ def apply(text, want):
     return '\n'.join(lines)
 
 
+def selftest_registry_row():
+    d = {'address': '0xR', 'deploy_tx': '0xd', 'agents': {'kestrel': {'agentId': 7, 'bind_tx': '0xb1'},
+                                                         'magpie': {'agentId': 8, 'bind_tx': '0xb2'}}}
+    ok = lambda p, t: {'purpose': p, 'tx': t, 'status': 'ok'}
+    assert registry_row(d, []) is None, 'no recorded deploy: no row'
+    assert registry_row(None or {}, [ok('003 WarrantRegistry deploy', '0xd')]) is None
+    r = registry_row(d, [ok('003 WarrantRegistry deploy', '0xd'), ok('003 kestrel bind', '0xb1'),
+                         dict(ok('003 magpie bind', '0xb2'), status='pending')])
+    assert '✅' in r and '1 agent bound' in r and 'kestrel' in r and 'magpie' not in r, r
+
+
 def selftest():
     import tempfile
+    selftest_registry_row()
     global OUT, LOGS, PID_ALIVE
     o, l, pa = OUT, LOGS, PID_ALIVE
     PID_ALIVE = lambda a: True  # noqa: E731
