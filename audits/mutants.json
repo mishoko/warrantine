@@ -692,7 +692,7 @@
    "area": "bind",
    "desc": "bundler FACTORY/vault back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec \u00a74.2 decision 8).",
+   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec §4.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -708,7 +708,7 @@
    "area": "bind",
    "desc": "hook back-pointers dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec \u00a74.2 decision 8).",
+   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec §4.2 decision 8).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -724,7 +724,7 @@
    "area": "bind",
    "desc": "responded[rh] at bind dropped",
    "status": "EQUIVALENT",
-   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec \u00a73.2).",
+   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec §3.2).",
    "kill": "pending",
    "file": null,
    "anchors": [
@@ -788,13 +788,14 @@
    "area": "bind",
    "desc": "the request hash drops the domain tag",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(\"\", block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -804,13 +805,14 @@
    "area": "bind",
    "desc": "the request hash drops this registry",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(0), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -820,13 +822,14 @@
    "area": "bind",
    "desc": "the request hash drops the validation registry",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), address(0), agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -836,13 +839,14 @@
    "area": "bind",
    "desc": "the request hash drops the agent id",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, uint256(0), subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -852,13 +856,14 @@
    "area": "bind",
    "desc": "the request hash drops the subject vault",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, address(0), policyHash, salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -868,13 +873,14 @@
    "area": "bind",
    "desc": "the request hash drops the policy hash",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, bytes32(0), salt)",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -884,13 +890,14 @@
    "area": "bind",
    "desc": "the request hash drops the salt",
    "killer_id": null,
-   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds",
+   "kill": "test_PC_both_live_vaults_bind|test_PC_fresh_vault_with_another_owner_binds|test_PC_B1_committed_policy_binds",
    "file": "src/WarrantCore.sol",
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, bytes32(0))",
    "status": "KILLED",
-   "basis": "0ce77991d9abdc86",
+   "basis": "6a617adb8715a447",
    "killed_by": [
+    "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
     "test_PC_fresh_vault_with_another_owner_binds"
    ]
@@ -1147,6 +1154,28 @@
    ]
   },
   {
+   "id": "MU-075",
+   "area": "bind",
+   "desc": "the !okR clause dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: a failed read returns (false, address(0), 0), and address(0) != address(this), so the validator clause refuses it with the same error.",
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ],
+   "covers": [
+    "!okR"
+   ]
+  },
+  {
    "id": "MU-076",
    "area": "status",
    "desc": "a wallet-only outage shows ACTIVE (the !okW clause dropped)",
@@ -1189,6 +1218,28 @@
    "basis": "7e613167358a6ee7",
    "killed_by": [
     "test_identity_outage_owner_half_never_latches_void"
+   ]
+  },
+  {
+   "id": "MU-079",
+   "area": "core",
+   "desc": "the !success clause of the 224-byte read dropped",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the words are copied only when the call succeeded with 224 bytes (`if and(success, eq(size, 224))`), so after a failed call they stay 0 and the tag-offset check (w[4] != 0xc0) refuses.",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ],
+   "covers": [
+    "!success"
    ]
   },
   {
@@ -1283,50 +1334,6 @@
    "basis": "6b351362d5db854b",
    "killed_by": [
     "test_readAddress_revert_burn_and_bomb_are_soft_and_capped"
-   ]
-  },
-  {
-   "id": "MU-075",
-   "area": "bind",
-   "desc": "the !okR clause dropped",
-   "status": "EQUIVALENT",
-   "kill": "pending",
-   "file": null,
-   "reason": "No input distinguishes it: a failed read returns (false, address(0), 0), and address(0) != address(this), so the validator clause refuses it with the same error.",
-   "anchors": [
-    {
-     "file": "src/WarrantRegistry.sol",
-     "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();"
-    },
-    {
-     "file": "src/WarrantCore.sol",
-     "find": "if (!success || size != 224) return (false, address(0), 0);"
-    }
-   ],
-   "covers": [
-    "!okR"
-   ]
-  },
-  {
-   "id": "MU-079",
-   "area": "core",
-   "desc": "the !success clause of the 224-byte read dropped",
-   "status": "EQUIVALENT",
-   "kill": "pending",
-   "file": null,
-   "reason": "No input distinguishes it: the words are copied only when the call succeeded with 224 bytes (`if and(success, eq(size, 224))`), so after a failed call they stay 0 and the tag-offset check (w[4] != 0xc0) refuses.",
-   "anchors": [
-    {
-     "file": "src/WarrantCore.sol",
-     "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }"
-    },
-    {
-     "file": "src/WarrantCore.sol",
-     "find": "if (!success || size != 224) return (false, address(0), 0);"
-    }
-   ],
-   "covers": [
-    "!success"
    ]
   },
   {
@@ -1714,6 +1721,2797 @@
    ],
    "covers": [
     "success"
+   ]
+  },
+  {
+   "id": "MU-200",
+   "area": "price",
+   "desc": "the feed copy guard drops `success`",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: with `success` dropped from the assembly copy guard, a FAILED call whose revert data is exactly 160 bytes is copied into `w`; the Solidity guard just below, `if (!success || size != 160) return (false, 0, 0, 0);`, returns first on any failed call, so the copied words are never read (as MU-107 for WarrantCore).",
+   "anchors": [
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (!success || size != 160) return (false, 0, 0, 0);"
+    }
+   ],
+   "covers": [
+    "success"
+   ]
+  },
+  {
+   "id": "MU-201",
+   "area": "price",
+   "desc": "a failed feed call is not refused (`!success` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the words are copied only when the call succeeded with 160 bytes (`if and(success, eq(size, 160))`), so after a failed call they stay 0 and the returned answer 0 is refused by every caller through `PriceRead.fresh` (`if (answer <= 0) return false;`): OracleSwap reverts StalePrice and the VOID latch stores (0, 0), as for a refused read (as MU-079).",
+   "anchors": [
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (!success || size != 160) return (false, 0, 0, 0);"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (answer <= 0) return false;"
+    }
+   ],
+   "covers": [
+    "!success"
+   ]
+  },
+  {
+   "id": "MU-202",
+   "area": "price",
+   "desc": "a non-positive answer is fresh (the sign guard dropped)",
+   "killer_id": null,
+   "kill": "test_H5_|test_PC_H5_|test_venue_|test_MK_venue_|test_MK_void_latch_with_a_stale_feed|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_OL_|test_smoke_",
+   "file": "src/hedera/PriceRead.sol",
+   "find": "if (answer <= 0) return false;",
+   "replace": "if (false) return false;",
+   "status": "KILLED",
+   "basis": "4458a747110116bc",
+   "killed_by": [
+    "test_H5_zero_and_negative_answer_revert"
+   ]
+  },
+  {
+   "id": "MU-203",
+   "area": "price",
+   "desc": "an answer from the future is fresh (the +2 s guard dropped)",
+   "killer_id": null,
+   "kill": "test_H5_|test_PC_H5_|test_venue_|test_MK_venue_|test_MK_void_latch_with_a_stale_feed|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_OL_|test_smoke_",
+   "file": "src/hedera/PriceRead.sol",
+   "find": "if (updatedAt > block.timestamp + 2) return false;",
+   "replace": "if (false) return false;",
+   "status": "KILLED",
+   "basis": "4458a747110116bc",
+   "killed_by": [
+    "test_H5_future_updatedAt_edges"
+   ]
+  },
+  {
+   "id": "MU-204",
+   "area": "price",
+   "desc": "an answer older than MAX_PRICE_AGE is fresh (the staleness guard dropped)",
+   "killer_id": null,
+   "kill": "test_H5_|test_PC_H5_|test_venue_|test_MK_venue_|test_MK_void_latch_with_a_stale_feed|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_OL_|test_smoke_",
+   "file": "src/hedera/PriceRead.sol",
+   "find": "if (updatedAt + maxAge < block.timestamp) return false;",
+   "replace": "if (false) return false;",
+   "status": "KILLED",
+   "basis": "4458a747110116bc",
+   "killed_by": [
+    "test_H5_older_than_max_price_age_reverts",
+    "test_MK_void_latch_with_a_stale_feed_stores_no_price"
+   ]
+  },
+  {
+   "id": "MU-210",
+   "area": "venue",
+   "desc": "anyone can swap (the FUND gate dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (msg.sender != FUND) revert NotFund();",
+   "replace": "if (false) revert NotFund();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_H8_outsider_swap_reverts"
+   ]
+  },
+  {
+   "id": "MU-211",
+   "area": "venue",
+   "desc": "the venue fills at or after END_TIME (the END gate dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (block.timestamp >= END_TIME) revert Ended();",
+   "replace": "if (false) revert Ended();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_venue_ended"
+   ]
+  },
+  {
+   "id": "MU-212",
+   "area": "venue",
+   "desc": "the venue fills at a stale, future or non-positive answer (`!fresh` dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) revert StalePrice();",
+   "replace": "if (!ok || false) revert StalePrice();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_H5_future_updatedAt_edges",
+    "test_H5_older_than_max_price_age_reverts",
+    "test_H5_zero_and_negative_answer_revert"
+   ]
+  },
+  {
+   "id": "MU-213",
+   "area": "venue",
+   "desc": "the inventory can be withdrawn before END_TIME (the gate dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (block.timestamp < END_TIME) revert NotEnded();",
+   "replace": "if (false) revert NotEnded();",
+   "status": "KILLED",
+   "basis": "a0bb32ce3dea1b4e",
+   "killed_by": [
+    "test_venue_withdraw_only_ops_only_after_end"
+   ]
+  },
+  {
+   "id": "MU-214",
+   "area": "venue",
+   "desc": "a zero output fills (the out == 0 guard dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (out == 0) revert ZeroOut();",
+   "replace": "if (false) revert ZeroOut();",
+   "status": "KILLED",
+   "basis": "b0f83c6cdb0e41d4",
+   "killed_by": [
+    "test_venue_zero_out"
+   ]
+  },
+  {
+   "id": "MU-215",
+   "area": "venue",
+   "desc": "an output beyond the inventory counter is attempted (the inventory guard dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (out > inventory) revert Inventory();",
+   "replace": "if (false) revert Inventory();",
+   "status": "KILLED",
+   "basis": "b0f83c6cdb0e41d4",
+   "killed_by": [
+    "test_venue_inventory"
+   ]
+  },
+  {
+   "id": "MU-220",
+   "area": "open",
+   "desc": "anyone opens the book (the wallet gate dropped)",
+   "killer_id": null,
+   "kill": "test_openBook_|test_PC_openBook_|test_H4_|test_PC_H4_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (msg.sender != t.wallet) revert NotWallet();",
+   "replace": "if (false) revert NotWallet();",
+   "status": "KILLED",
+   "basis": "8d926f67e795e5e3",
+   "killed_by": [
+    "test_openBook_not_the_wallet"
+   ]
+  },
+  {
+   "id": "MU-221",
+   "area": "open",
+   "desc": "the trader can be replaced (the once-only gate dropped)",
+   "killer_id": null,
+   "kill": "test_openBook_|test_PC_openBook_|test_H4_|test_PC_H4_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.trader != address(0)) revert BookOpen();",
+   "replace": "if (false) revert BookOpen();",
+   "status": "KILLED",
+   "basis": "8d926f67e795e5e3",
+   "killed_by": [
+    "test_H4_curator_has_no_withdrawal_path",
+    "test_openBook_only_once"
+   ]
+  },
+  {
+   "id": "MU-222",
+   "area": "trade",
+   "desc": "trades closer than minTradeInterval fill (the interval gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (block.timestamp < uint256(b.lastTrade) + t.minTradeInterval) revert TooSoon();",
+   "replace": "if (false) revert TooSoon();",
+   "status": "KILLED",
+   "basis": "0e3e9e02833ec9dc",
+   "killed_by": [
+    "test_H6_min_trade_interval"
+   ]
+  },
+  {
+   "id": "MU-223",
+   "area": "trade",
+   "desc": "a SELL beyond the book is attempted (the holding gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (amountIn > b.hbar) revert Holding();",
+   "replace": "if (false) revert Holding();",
+   "status": "KILLED",
+   "basis": "0e3e9e02833ec9dc",
+   "killed_by": [
+    "test_H10_codeless_credit_leaves_counters"
+   ]
+  },
+  {
+   "id": "MU-224",
+   "area": "trade",
+   "desc": "a BUY beyond the book is attempted (the holding gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (amountIn > b.tusd) revert Holding();",
+   "replace": "if (false) revert Holding();",
+   "status": "KILLED",
+   "basis": "0e3e9e02833ec9dc",
+   "killed_by": [
+    "test_MK_buy_beyond_the_book_reverts_holding"
+   ]
+  },
+  {
+   "id": "MU-225",
+   "area": "trade",
+   "desc": "a trade above maxNotionalUsd fills (the notional gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (notional > t.maxNotionalUsd) revert Notional();",
+   "replace": "if (false) revert Notional();",
+   "status": "KILLED",
+   "basis": "0e3e9e02833ec9dc",
+   "killed_by": [
+    "test_H6_max_notional",
+    "test_H9_sell_notional_rounds_up"
+   ]
+  },
+  {
+   "id": "MU-226",
+   "area": "trade",
+   "desc": "anyone trades or heartbeats a book (the trader gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (msg.sender != b.trader) revert NotTrader();",
+   "replace": "if (false) revert NotTrader();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H4_curator_trades_or_heartbeats_another_book",
+    "test_H4_outsider_trades"
+   ]
+  },
+  {
+   "id": "MU-227",
+   "area": "trade",
+   "desc": "a live VOID book trades (the VOID gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (vr != 0) revert Void();",
+   "replace": "if (false) revert Void();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H15_heartbeat_after_nft_transfer_reverts_void",
+    "test_H15_heartbeat_after_void_latch_reverts",
+    "test_H15_heartbeat_after_wallet_reset_reverts_void",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2"
+   ]
+  },
+  {
+   "id": "MU-228",
+   "area": "trade",
+   "desc": "a BUY fills while identity is unknown (the buy gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (buy) revert IdentityRead();",
+   "replace": "if (false) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts"
+   ]
+  },
+  {
+   "id": "MU-229",
+   "area": "trade",
+   "desc": "a quarantine-latched book trades (`qBlock != 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.qBlock != 0 || b.voidAt != 0) revert IsLatched();",
+   "replace": "if (false || b.voidAt != 0) revert IsLatched();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_mhb_latch_without_record_stops_trade",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2"
+   ]
+  },
+  {
+   "id": "MU-230",
+   "area": "trade",
+   "desc": "a VOID-latched book trades (`voidAt != 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.qBlock != 0 || b.voidAt != 0) revert IsLatched();",
+   "replace": "if (b.qBlock != 0 || false) revert IsLatched();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H13_void_latch_alone_stops_trade"
+   ]
+  },
+  {
+   "id": "MU-231",
+   "area": "trade",
+   "desc": "trades and heartbeats at or after END_TIME (the END gate dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (block.timestamp >= END_TIME) revert Ended();",
+   "replace": "if (false) revert Ended();",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H12_no_latch_at_or_after_end",
+    "test_ORD_all_after_end_same_terminal",
+    "test_ORD_at_end_exactly_same_terminal",
+    "test_ORD_cross_end_k1"
+   ]
+  },
+  {
+   "id": "MU-232",
+   "area": "trade",
+   "desc": "trade and heartbeat never latch a LATE book (the lateness check dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (_lateUnlatched(b, t)) {",
+   "replace": "if (false) {",
+   "status": "KILLED",
+   "basis": "eaa85e966672c8e5",
+   "killed_by": [
+    "test_H15_late_heartbeat_latches_and_does_not_raise",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_H12_late_book_latches_through_heartbeat",
+    "test_PC_H12_late_book_latches_through_trade"
+   ]
+  },
+  {
+   "id": "MU-233",
+   "area": "latch",
+   "desc": "latchMissedHeartbeat latches at or after END_TIME (the END gate dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
+   "replace": "if (false || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
+   "status": "KILLED",
+   "basis": "30baa01f8d8fac09",
+   "killed_by": [
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3"
+   ]
+  },
+  {
+   "id": "MU-234",
+   "area": "latch",
+   "desc": "latchMissedHeartbeat re-latches a latched book (`qBlock != 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
+   "replace": "if (block.timestamp >= END_TIME || false || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
+   "status": "KILLED",
+   "basis": "30baa01f8d8fac09",
+   "killed_by": [
+    "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2"
+   ]
+  },
+  {
+   "id": "MU-235",
+   "area": "latch",
+   "desc": "a VOID latch is re-taken and moves (the once-only guard dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.voidAt != 0) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "8ffb41cc85139704",
+   "killed_by": [
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_OL_latchVoid_noop_on_already_latched",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_on_time_then_late_k2"
+   ]
+  },
+  {
+   "id": "MU-236",
+   "area": "latch",
+   "desc": "an unbound book can be VOID-latched (the bind guard dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (t.bindTime == 0) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "8ffb41cc85139704",
+   "killed_by": [
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_OL_latchVoid_noop_on_unbound_and_never_reverts"
+   ]
+  },
+  {
+   "id": "MU-237",
+   "area": "latch",
+   "desc": "a VOID latch is taken without a VOID read (the vr guard dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (vr == 0) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "8ffb41cc85139704",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_ORD_all_after_end_same_terminal",
+    "test_ORD_at_end_exactly_same_terminal",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A4_no_change_active_and_fills"
+   ]
+  },
+  {
+   "id": "MU-238",
+   "area": "latch",
+   "desc": "a stale price is stored at voidAt as usable (`!fresh` dropped)",
+   "killer_id": null,
+   "kill": "test_H5_|test_PC_H5_|test_venue_|test_MK_venue_|test_MK_void_latch_with_a_stale_feed|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_OL_|test_smoke_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) (answer, updatedAt) = (0, 0);",
+   "replace": "if (!ok || false) (answer, updatedAt) = (0, 0);",
+   "status": "KILLED",
+   "basis": "15b4ad5245f95f1d",
+   "killed_by": [
+    "test_MK_void_latch_with_a_stale_feed_stores_no_price"
+   ]
+  },
+  {
+   "id": "MU-239",
+   "area": "latch",
+   "desc": "voidShares is true at 0 shares (the snapshot dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "(uint64(block.timestamp), sharesAtLatch > 0, vr);",
+   "replace": "(uint64(block.timestamp), true, vr);",
+   "status": "KILLED",
+   "basis": "8ffb41cc85139704",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_MK_void_latched_at_zero_shares_is_never_late"
+   ]
+  },
+  {
+   "id": "MU-240",
+   "area": "flow",
+   "desc": "a deposit is queued while a bound identity is unknown (the outage gate dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (unknown) revert IdentityRead();",
+   "replace": "if (false) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "ae2c8b6ea1a9f0bb",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_MK_deposit_skips_unbound_books_during_identity_outage"
+   ]
+  },
+  {
+   "id": "MU-241",
+   "area": "flow",
+   "desc": "anyone can send HBAR to the fund (the receive gate dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (msg.sender != VENUE) revert NotVenue();",
+   "replace": "if (false) revert NotVenue();",
+   "status": "KILLED",
+   "basis": "bcd17905e59e7c59",
+   "killed_by": [
+    "test_H10_eoa_and_contracts_cannot_send_hbar",
+    "test_H4_curator_has_no_withdrawal_path"
+   ]
+  },
+  {
+   "id": "MU-242",
+   "area": "shares",
+   "desc": "a top-up mint restarts the heartbeat clock (`b.shares == 0` dropped)",
+   "killer_id": null,
+   "kill": "test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_H12_|test_PC_H12_|test_LATE_|testFuzz_LATE_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.shares == 0 && shares > 0) b.lastHeartbeat",
+   "replace": "if (true && shares > 0) b.lastHeartbeat",
+   "status": "KILLED",
+   "basis": "7d93ad5f79d115f5",
+   "killed_by": [
+    "test_MK_topup_mint_does_not_restart_the_heartbeat"
+   ]
+  },
+  {
+   "id": "MU-243",
+   "area": "late",
+   "desc": "an unlatched book is judged on the VOID-frozen terms (the VOID split dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.voidAt == 0) return _lateUnlatched(b, t);",
+   "replace": "if (false) return _lateUnlatched(b, t);",
+   "status": "KILLED",
+   "basis": "35060345a2274818",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_mhb_latch_without_record_stops_trade",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_LATE_end_boundary",
+    "test_MK_topup_mint_does_not_restart_the_heartbeat",
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A15_late_latched_then_void_writes_exactly_one_zero",
+    "test_PC_H12_late_book_latches_through_latchMissedHeartbeat",
+    "test_PC_H16_honest_callees_record",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_latched_quarantined",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
+    "test_ST_unlatched_heartbeat_before_end_while_late"
+   ]
+  },
+  {
+   "id": "MU-244",
+   "area": "late",
+   "desc": "a VOID-latched book with no shares at voidAt is LATE (`voidShares` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
+   "replace": "return true && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
+   "status": "KILLED",
+   "basis": "35060345a2274818",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_MK_void_latched_at_zero_shares_is_never_late"
+   ]
+  },
+  {
+   "id": "MU-245",
+   "area": "late",
+   "desc": "a VOID latched at or after END_TIME is LATE (`voidAt < END_TIME` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
+   "replace": "return b.voidShares && true && b.voidAt > ref + t.heartbeat;",
+   "status": "KILLED",
+   "basis": "35060345a2274818",
+   "killed_by": [
+    "test_LATE_void_latched_end_boundary"
+   ]
+  },
+  {
+   "id": "MU-246",
+   "area": "late",
+   "desc": "any VOID-latched funded book is LATE (the deadline dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
+   "replace": "return b.voidShares && b.voidAt < END_TIME && true;",
+   "status": "KILLED",
+   "basis": "35060345a2274818",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_ST_void_latched"
+   ]
+  },
+  {
+   "id": "MU-247",
+   "area": "late",
+   "desc": "an unbound book with shares is LATE (`bindTime != 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "replace": "return true && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "status": "KILLED",
+   "basis": "16fd9739f73ad51f",
+   "killed_by": [
+    "test_MK_unbound_book_with_shares_is_never_late"
+   ]
+  },
+  {
+   "id": "MU-248",
+   "area": "late",
+   "desc": "a book with 0 shares is LATE (`shares > 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "replace": "return t.bindTime != 0 && true && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "status": "KILLED",
+   "basis": "16fd9739f73ad51f",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_H12_no_latch_at_zero_shares"
+   ]
+  },
+  {
+   "id": "MU-249",
+   "area": "late",
+   "desc": "a book is LATE at or after END_TIME (`now < END_TIME` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "replace": "return t.bindTime != 0 && b.shares > 0 && true && block.timestamp > ref + t.heartbeat;",
+   "status": "KILLED",
+   "basis": "16fd9739f73ad51f",
+   "killed_by": [
+    "test_H12_no_latch_at_or_after_end",
+    "test_LATE_end_boundary"
+   ]
+  },
+  {
+   "id": "MU-250",
+   "area": "late",
+   "desc": "any funded book is LATE (the deadline dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
+   "replace": "return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && true;",
+   "status": "KILLED",
+   "basis": "16fd9739f73ad51f",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_no_latch_right_after_bind",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_LATE_fuzz_counterexample_1",
+    "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchMissedHeartbeat_reverts_when_not_late",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A4_no_change_active_and_fills",
+    "test_PC_H13_unlatched_book_trades",
+    "test_PC_H15_on_time_heartbeat_raises",
+    "test_PC_H16_honest_callees",
+    "test_PC_ST_active",
+    "test_ST_lapsed_ended",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
+    "test_ST_stale_check",
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_void_live"
+   ]
+  },
+  {
+   "id": "MU-251",
+   "area": "void",
+   "desc": "a failed owner read is VOID (`okO` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (okO && o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
+   "replace": "if (o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
+   "status": "KILLED",
+   "basis": "baa5f6bbd6bc5c47",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_OL_failed_identity_read_latches_nothing"
+   ]
+  },
+  {
+   "id": "MU-252",
+   "area": "void",
+   "desc": "a failed wallet read is VOID (`okW` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (okW && w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
+   "replace": "if (w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
+   "status": "KILLED",
+   "basis": "baa5f6bbd6bc5c47",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_OL_failed_identity_read_latches_nothing"
+   ]
+  },
+  {
+   "id": "MU-260",
+   "area": "bind",
+   "desc": "a non-fund agent binds (the isAgent check dropped)",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (!FUND.isAgent(agentId)) revert NotAgent();",
+   "replace": "if (false) revert NotAgent();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_not_an_agent_of_the_fund"
+   ]
+  },
+  {
+   "id": "MU-261",
+   "area": "bind",
+   "desc": "an agent binds twice (the once-only check dropped)",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (_t[agentId].bindTime != 0) revert AgentBound();",
+   "replace": "if (false) revert AgentBound();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_already_bound",
+    "test_bind_once_per_agent_ever_after_quarantine",
+    "test_bind_once_per_agent_ever_after_transfer"
+   ]
+  },
+  {
+   "id": "MU-262",
+   "area": "bind",
+   "desc": "the referee check skips `p.fund != address(FUND)`",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.fund != address(FUND)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_referee_fields_refused"
+   ]
+  },
+  {
+   "id": "MU-263",
+   "area": "bind",
+   "desc": "the referee check skips `p.venue != FUND.VENUE()`",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.venue != FUND.VENUE()",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_referee_fields_refused"
+   ]
+  },
+  {
+   "id": "MU-264",
+   "area": "bind",
+   "desc": "the referee check skips `p.priceFeed != FUND.FEED()`",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.priceFeed != FUND.FEED()",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_referee_fields_refused"
+   ]
+  },
+  {
+   "id": "MU-265",
+   "area": "bind",
+   "desc": "the referee check skips `p.maxPriceAge != FUND.MAX_PRICE_AGE()`",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.maxPriceAge != FUND.MAX_PRICE_AGE()",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_referee_fields_refused"
+   ]
+  },
+  {
+   "id": "MU-266",
+   "area": "bind",
+   "desc": "the mandate bound `p.maxDrawdownBps < MIN_DRAWDOWN_BPS` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.maxDrawdownBps < MIN_DRAWDOWN_BPS",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-267",
+   "area": "bind",
+   "desc": "the mandate bound `p.maxDrawdownBps > MAX_DRAWDOWN_BPS` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.maxDrawdownBps > MAX_DRAWDOWN_BPS",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-268",
+   "area": "bind",
+   "desc": "the mandate bound `p.heartbeat == 0` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.heartbeat == 0",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-269",
+   "area": "bind",
+   "desc": "the mandate bound `p.heartbeat > MAX_HEARTBEAT` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.heartbeat > MAX_HEARTBEAT",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-270",
+   "area": "bind",
+   "desc": "the mandate bound `p.maxNotionalUsd == 0` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.maxNotionalUsd == 0",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-271",
+   "area": "bind",
+   "desc": "the mandate bound `p.maxNotionalUsd > FUND.MAX_NOTIONAL()` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.maxNotionalUsd > FUND.MAX_NOTIONAL()",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-272",
+   "area": "bind",
+   "desc": "the mandate bound `p.minTradeInterval < MIN_TRADE_INTERVAL` dropped",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "p.minTradeInterval < MIN_TRADE_INTERVAL",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_bounds_refused"
+   ]
+  },
+  {
+   "id": "MU-273",
+   "area": "bind",
+   "desc": "a failed owner read binds (`!okO` dropped)",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (!okO || !okW) revert IdentityRead();",
+   "replace": "if (false || !okW) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_identity_read_failure"
+   ]
+  },
+  {
+   "id": "MU-274",
+   "area": "bind",
+   "desc": "a failed wallet read binds (`!okW` dropped)",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (!okO || !okW) revert IdentityRead();",
+   "replace": "if (!okO || false) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_identity_read_failure"
+   ]
+  },
+  {
+   "id": "MU-275",
+   "area": "bind",
+   "desc": "a zero wallet binds",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (wallet == address(0)) revert BadWallet();",
+   "replace": "if (false) revert BadWallet();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_zero_wallet"
+   ]
+  },
+  {
+   "id": "MU-276",
+   "area": "bind",
+   "desc": "a failed request read binds (`!okR` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: WarrantCore.readUnanswered returns (false, address(0), 0) on every refusal, and address(0) != address(this), so the validator clause refuses it with the same error (as MU-075 on Sepolia).",
+   "anchors": [
+    {
+     "file": "src/hedera/HederaWarrant.sol",
+     "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ],
+   "covers": [
+    "!okR"
+   ]
+  },
+  {
+   "id": "MU-277",
+   "area": "bind",
+   "desc": "a request naming another validator binds",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "validator != address(this) ||",
+   "replace": "false ||",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_request_names_another_validator"
+   ]
+  },
+  {
+   "id": "MU-278",
+   "area": "bind",
+   "desc": "a request naming another agent binds",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "|| rid != agentId ||",
+   "replace": "|| false ||",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_A5_squatted_by_another_owner_naming_hw",
+    "test_bind_request_names_another_agent"
+   ]
+  },
+  {
+   "id": "MU-279",
+   "area": "bind",
+   "desc": "a responded request binds (`responded[rh]` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: responded[rh] is true only while this warrant has written the 0 for rh (quarantine sets it and clears it again on a failed write), and that needs the agent bound under rh, so the earlier `if (_t[agentId].bindTime != 0) revert AgentBound();` refuses first; and a written 0 carries the tag `warrant:v1`, which readUnanswered refuses too (as MU-048 on Sepolia).",
+   "anchors": [
+    {
+     "file": "src/hedera/HederaWarrant.sol",
+     "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();"
+    },
+    {
+     "file": "src/hedera/HederaWarrant.sol",
+     "find": "if (_t[agentId].bindTime != 0) revert AgentBound();"
+    },
+    {
+     "file": "src/hedera/HederaWarrant.sol",
+     "find": "responded[rh] = false;"
+    }
+   ],
+   "covers": [
+    "responded[rh]"
+   ]
+  },
+  {
+   "id": "MU-280",
+   "area": "bind",
+   "desc": "anyone but the owner binds (the owner check dropped)",
+   "killer_id": null,
+   "kill": "test_PC_B1_committed_policy_binds|test_B1_another_|test_PC_bind_edges_bind|test_bind_not_an_agent|test_bind_already_bound|test_bind_referee_fields|test_bind_bounds_refused|test_bind_identity_read_failure|test_bind_zero_wallet|test_bind_unfiled_request|test_bind_request_|test_bind_sender_|test_bind_once_per_agent|test_A5_squatted_by|test_A5_squatted_naming|test_A5_pre_answered|test_PC_A5_clean|test_H16_identity_(reverts|burns|returns|return_bomb|dirty)|test_PC_H16_honest_callees",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (msg.sender != owner_) revert NotOwner();",
+   "replace": "if (false) revert NotOwner();",
+   "status": "KILLED",
+   "basis": "5c39b822c23b4998",
+   "killed_by": [
+    "test_bind_sender_is_wallet_not_owner",
+    "test_bind_sender_not_owner_outsider"
+   ]
+  },
+  {
+   "id": "MU-281",
+   "area": "quarantine",
+   "desc": "quarantine of an unbound agent is not refused as NotBound",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (t.bindTime == 0) revert NotBound();",
+   "replace": "if (false) revert NotBound();",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_MK_quarantine_of_an_unbound_agent_reverts_not_bound"
+   ]
+  },
+  {
+   "id": "MU-282",
+   "area": "quarantine",
+   "desc": "an unlatched book is recorded without a latch (the latch split dropped)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (b.qBlock == 0) {",
+   "replace": "if (false) {",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_no_latch_at_or_after_end",
+    "test_H12_no_latch_at_zero_shares",
+    "test_H12_no_latch_right_after_bind",
+    "test_H16_burning_validation_is_pending_and_latch_persists",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_reverting_validation_is_pending_and_latch_persists",
+    "test_MK_quarantine_of_an_unbound_agent_reverts_not_bound",
+    "test_ORD_all_after_end_same_terminal",
+    "test_ORD_at_end_exactly_same_terminal",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A15_late_then_void_writes_exactly_one_zero",
+    "test_PC_A15_void_by_transfer_then_late_writes_exactly_one_zero",
+    "test_PC_A15_void_then_late_writes_exactly_one_zero",
+    "test_PC_H16_honest_callees_record",
+    "test_TQ_callee_failure_is_pending_then_retry_records_once",
+    "test_TQ_gas_sweep_reverts_or_records_up_to_15M",
+    "test_TQ_pending_retry_after_end_records",
+    "test_TQ_richer_retry_cures_pending_record",
+    "test_TQ_terminal_zero_is_idempotent"
+   ]
+  },
+  {
+   "id": "MU-283",
+   "area": "quarantine",
+   "desc": "a missed heartbeat is latched by quarantine at or after END_TIME (END dropped)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine|test_LATE_void_latched_end_boundary",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp >= END_TIME || !FUND.isLate(agentId)) revert NotBreached();",
+   "replace": "if (false || !FUND.isLate(agentId)) revert NotBreached();",
+   "status": "KILLED",
+   "basis": "2d534bca5ba83570",
+   "killed_by": [
+    "test_LATE_void_latched_end_boundary"
+   ]
+  },
+  {
+   "id": "MU-284",
+   "area": "quarantine",
+   "desc": "quarantine of a book that is not LATE is not refused as NotBreached (`!isLate` dropped)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp >= END_TIME || !FUND.isLate(agentId)) revert NotBreached();",
+   "replace": "if (block.timestamp >= END_TIME || false) revert NotBreached();",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_no_latch_at_zero_shares",
+    "test_H12_no_latch_right_after_bind"
+   ]
+  },
+  {
+   "id": "MU-285",
+   "area": "quarantine",
+   "desc": "a recorded 0 is written again (the idempotency guard dropped)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (responded[rh]) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_MK_reentrant_quarantine_from_the_record_writes_nothing_more",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A15_void_then_late_writes_exactly_one_zero",
+    "test_TQ_callee_failure_is_pending_then_retry_records_once",
+    "test_TQ_terminal_zero_is_idempotent"
+   ]
+  },
+  {
+   "id": "MU-286",
+   "area": "quarantine",
+   "desc": "responded is set only after the write succeeds (a re-entrant quarantine is no longer stopped by it)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "        responded[rh] = true;\n        uint256 g = gasleft();\n        // forward the spare gas, saturating at 0, with G_REC as the floor (F-013's fix, Hedera only)\n        // [MU-287]\n        uint256 spare = g > G_POST + C_FRAME ? g - G_POST - C_FRAME : 0;\n        uint256 cap = spare * 63 / 64;\n        // [MU-288]\n        if (cap < G_REC) cap = G_REC;\n        // [MU-368]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {\n",
+   "replace": "        uint256 g = gasleft();\n        // forward the spare gas, saturating at 0, with G_REC as the floor (F-013's fix, Hedera only)\n        // [MU-287]\n        uint256 spare = g > G_POST + C_FRAME ? g - G_POST - C_FRAME : 0;\n        uint256 cap = spare * 63 / 64;\n        // [MU-288]\n        if (cap < G_REC) cap = G_REC;\n        // [MU-368]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {\n            responded[rh] = true;\n",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_MK_reentrant_quarantine_from_the_record_writes_nothing_more"
+   ]
+  },
+  {
+   "id": "MU-287",
+   "area": "quarantine",
+   "desc": "the forwarded gas does not saturate at 0 (underflow below G_POST + C_FRAME)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "uint256 spare = g > G_POST + C_FRAME ?",
+   "replace": "uint256 spare = true ?",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_MK_quarantine_low_gas_never_underflows"
+   ]
+  },
+  {
+   "id": "MU-288",
+   "area": "quarantine",
+   "desc": "the record cap has no G_REC floor",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (cap < G_REC) cap = G_REC;",
+   "replace": "if (false) cap = G_REC;",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_TQ_C_FRAME_covers_twice_the_measured_frame",
+    "test_TQ_gas_sweep_reverts_or_records_up_to_15M"
+   ]
+  },
+  {
+   "id": "MU-289",
+   "area": "quarantine",
+   "desc": "a failed write keeps responded set (no retry can record)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "            responded[rh] = false;\n",
+   "replace": "",
+   "status": "KILLED",
+   "basis": "65796f292378cef7",
+   "killed_by": [
+    "test_H16_burning_validation_is_pending_and_latch_persists",
+    "test_H16_reverting_validation_is_pending_and_latch_persists",
+    "test_TQ_callee_failure_is_pending_then_retry_records_once",
+    "test_TQ_pending_retry_after_end_records",
+    "test_TQ_richer_retry_cures_pending_record"
+   ]
+  },
+  {
+   "id": "MU-290",
+   "area": "status",
+   "desc": "an unbound agent is not UNBOUND",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (t.bindTime == 0) return (WarrantCore.Status.UNBOUND",
+   "replace": "if (false) return (WarrantCore.Status.UNBOUND",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_ST_unbound"
+   ]
+  },
+  {
+   "id": "MU-291",
+   "area": "status",
+   "desc": "a latched book is not shown QUARANTINED from its latch",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (b.qBlock != 0) return (WarrantCore.Status.QUARANTINED",
+   "replace": "if (false) return (WarrantCore.Status.QUARANTINED",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_latched_quarantined"
+   ]
+  },
+  {
+   "id": "MU-292",
+   "area": "status",
+   "desc": "a LATE book shows QUARANTINED at or after END_TIME (`now < END_TIME` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp < END_TIME && FUND.isLate(agentId)) {",
+   "replace": "if (true && FUND.isLate(agentId)) {",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_ST_end_exception_void_latched_late_becomes_void"
+   ]
+  },
+  {
+   "id": "MU-293",
+   "area": "status",
+   "desc": "every unlatched book before END shows QUARANTINED (`isLate` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp < END_TIME && FUND.isLate(agentId)) {",
+   "replace": "if (block.timestamp < END_TIME && true) {",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_MK_status_void_latch_shows_during_identity_outage",
+    "test_PC_ST_active",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
+    "test_ST_stale_check",
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_void_latched",
+    "test_ST_void_live"
+   ]
+  },
+  {
+   "id": "MU-294",
+   "area": "status",
+   "desc": "a VOID latch is not shown (only the live read)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (b.voidAt != 0) return (WarrantCore.Status.VOID",
+   "replace": "if (false) return (WarrantCore.Status.VOID",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_MK_status_void_latch_shows_during_identity_outage",
+    "test_ST_void_latched"
+   ]
+  },
+  {
+   "id": "MU-295",
+   "area": "status",
+   "desc": "a failed owner read shows VOID (`okO` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (okO && o != t.owner) return",
+   "replace": "if (o != t.owner) return",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_ST_stale_identity_unknown"
+   ]
+  },
+  {
+   "id": "MU-296",
+   "area": "status",
+   "desc": "a failed wallet read shows VOID (`okW` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (okW && w != t.wallet) return",
+   "replace": "if (w != t.wallet) return",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only"
+   ]
+  },
+  {
+   "id": "MU-297",
+   "area": "status",
+   "desc": "an ended warrant is not LAPSED",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp >= END_TIME) return (WarrantCore.Status.LAPSED",
+   "replace": "if (false) return (WarrantCore.Status.LAPSED",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_H12_no_latch_at_or_after_end",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_lapsed_ended"
+   ]
+  },
+  {
+   "id": "MU-298",
+   "area": "status",
+   "desc": "N_STALE stale checkpoints do not show STALE",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (FUND.staleRun() >= N_STALE) return",
+   "replace": "if (false) return",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_MK_status_stale_price_after_N_STALE_stale_checks"
+   ]
+  },
+  {
+   "id": "MU-299",
+   "area": "status",
+   "desc": "a missed checkpoint does not show STALE",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (block.timestamp > last + 2 * FUND.CHECK_INTERVAL()) {",
+   "replace": "if (false) {",
+   "status": "KILLED",
+   "basis": "d17e05ce7ef01cec",
+   "killed_by": [
+    "test_ST_stale_check"
+   ]
+  },
+  {
+   "id": "MU-300",
+   "area": "status",
+   "desc": "a failed owner read shows ACTIVE (`!okO` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity|test_MK_status_owner_read_alone",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (!okO || !okW) return (WarrantCore.Status.STALE",
+   "replace": "if (false || !okW) return (WarrantCore.Status.STALE",
+   "status": "KILLED",
+   "basis": "48b3534757d01b45",
+   "killed_by": [
+    "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown"
+   ]
+  },
+  {
+   "id": "MU-301",
+   "area": "price",
+   "desc": "a short successful feed return is copied (and reverts) instead of refused softly",
+   "killer_id": null,
+   "kill": "test_H5_|test_PC_H5_|test_venue_|test_MK_venue_|test_MK_void_latch_with_a_stale_feed|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_OL_|test_smoke_",
+   "file": "src/hedera/PriceRead.sol",
+   "find": "if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }",
+   "replace": "if success { returndatacopy(w, 0, 160) }",
+   "status": "KILLED",
+   "basis": "36606749e492c04b",
+   "killed_by": [
+    "test_H5_hostile_feed_reverts_stale",
+    "test_H5_short_and_long_returns_revert"
+   ]
+  },
+  {
+   "id": "MU-302",
+   "area": "price",
+   "desc": "a feed return of the wrong size is not refused (`size != 160` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the words are copied only on a 160-byte return (`if and(success, eq(size, 160))`), so on any other size they stay 0 and the answer 0 is refused by every caller through `PriceRead.fresh` (`if (answer <= 0) return false;`), exactly as the refused read (as MU-043).",
+   "anchors": [
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (!success || size != 160) return (false, 0, 0, 0);"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (answer <= 0) return false;"
+    }
+   ],
+   "covers": [
+    "size != 160"
+   ]
+  },
+  {
+   "id": "MU-303",
+   "area": "venue",
+   "desc": "the venue constructor accepts fund = 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "fund == address(0)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-304",
+   "area": "venue",
+   "desc": "the venue constructor accepts feed = 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "feed == address(0)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-305",
+   "area": "venue",
+   "desc": "the venue constructor accepts tusd = 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "tusd == address(0)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-306",
+   "area": "venue",
+   "desc": "the venue constructor accepts ops = 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "ops == address(0)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-307",
+   "area": "venue",
+   "desc": "the venue constructor accepts maxPriceAge == 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "maxPriceAge == 0",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-308",
+   "area": "venue",
+   "desc": "the venue constructor accepts endTime in the past (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "endTime <= block.timestamp",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-309",
+   "area": "venue",
+   "desc": "the venue constructor accepts gFeed == 0 (clause dropped)",
+   "killer_id": null,
+   "kill": "test_MK_venue_constructor",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "gFeed == 0",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "b19ef1568e2360c2",
+   "killed_by": [
+    "test_MK_venue_constructor_refuses_each_zero_or_past_field"
+   ]
+  },
+  {
+   "id": "MU-310",
+   "area": "venue",
+   "desc": "a failed feed read is not refused by the venue (`!ok` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: PriceRead.read returns (false, 0, 0, 0) on every failure, and `PriceRead.fresh` refuses the answer 0 (`if (answer <= 0) return false;`), so the `!PriceRead.fresh(...)` clause reverts StalePrice on the same inputs.",
+   "anchors": [
+    {
+     "file": "src/hedera/OracleSwap.sol",
+     "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) revert StalePrice();"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (!success || size != 160) return (false, 0, 0, 0);"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (answer <= 0) return false;"
+    }
+   ],
+   "covers": [
+    "!ok"
+   ]
+  },
+  {
+   "id": "MU-311",
+   "area": "venue",
+   "desc": "a SELL takes the BUY branch (the side test dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "        if (side == SELL) {\n            // [MU-312]",
+   "replace": "        if (false) {\n            // [MU-312]",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_H4_curator_has_no_withdrawal_path",
+    "test_H6_round_trip_at_unchanged_price_loses",
+    "test_H9_sell_notional_rounds_up",
+    "test_MK_venue_sell_failed_token_transfer_reverts",
+    "test_MK_venue_sell_value_must_equal_amount",
+    "test_PC_H9_exact_values_at_fixed_prices",
+    "test_smoke_bind_open_fund_buy_sell",
+    "test_venue_ended",
+    "test_venue_inventory",
+    "test_venue_zero_out"
+   ]
+  },
+  {
+   "id": "MU-312",
+   "area": "venue",
+   "desc": "a SELL whose value differs from amountIn fills (the value check dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (msg.value != amountIn) revert BadValue();",
+   "replace": "if (false) revert BadValue();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_sell_value_must_equal_amount"
+   ]
+  },
+  {
+   "id": "MU-313",
+   "area": "venue",
+   "desc": "a SELL's failed tUSD transfer is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (!IERC20(TUSD).transfer(FUND, out)) revert TransferFailed();",
+   "replace": "if (!(IERC20(TUSD).transfer(FUND, out) || true)) revert TransferFailed();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_sell_failed_token_transfer_reverts"
+   ]
+  },
+  {
+   "id": "MU-314",
+   "area": "venue",
+   "desc": "an unknown side fills as a BUY (the BUY test dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "} else if (side == BUY) { // [MU-314]",
+   "replace": "} else if (true) { // [MU-314]",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_unknown_side_reverts"
+   ]
+  },
+  {
+   "id": "MU-315",
+   "area": "venue",
+   "desc": "a BUY carrying value fills (the value check dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (msg.value != 0) revert BadValue();",
+   "replace": "if (false) revert BadValue();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_buy_carries_no_value"
+   ]
+  },
+  {
+   "id": "MU-316",
+   "area": "venue",
+   "desc": "a BUY's failed tUSD pull is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (!IERC20(TUSD).transferFrom(FUND, address(this), amountIn)) revert TransferFailed();",
+   "replace": "if (!(IERC20(TUSD).transferFrom(FUND, address(this), amountIn) || true)) revert TransferFailed();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_buy_failed_token_pull_reverts"
+   ]
+  },
+  {
+   "id": "MU-317",
+   "area": "venue",
+   "desc": "a BUY's failed HBAR send is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "            // [MU-317]\n            if (!sent) revert TransferFailed();",
+   "replace": "            // [MU-317]\n            if (false) revert TransferFailed();",
+   "status": "KILLED",
+   "basis": "8cf56436e8f12acf",
+   "killed_by": [
+    "test_MK_venue_buy_rejected_hbar_reverts"
+   ]
+  },
+  {
+   "id": "MU-318",
+   "area": "venue",
+   "desc": "anyone can stock (the OPS gate dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "        // [MU-318]\n        if (msg.sender != OPS) revert NotOps();",
+   "replace": "        // [MU-318]\n        if (false) revert NotOps();",
+   "status": "KILLED",
+   "basis": "4d216fa74284157d",
+   "killed_by": [
+    "test_venue_stock_only_ops"
+   ]
+  },
+  {
+   "id": "MU-319",
+   "area": "venue",
+   "desc": "stock pulls tUSD even for 0 (the `tusd != 0` skip dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (tusd != 0 && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
+   "replace": "if (true && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
+   "status": "KILLED",
+   "basis": "4d216fa74284157d",
+   "killed_by": [
+    "test_MK_venue_stock_failed_pull_reverts_and_zero_skips_it"
+   ]
+  },
+  {
+   "id": "MU-320",
+   "area": "venue",
+   "desc": "stock's failed tUSD pull is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (tusd != 0 && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
+   "replace": "if (tusd != 0 && !(IERC20(TUSD).transferFrom(OPS, address(this), tusd) || true))",
+   "status": "KILLED",
+   "basis": "ead588359ff43afb",
+   "killed_by": [
+    "test_MK_venue_stock_failed_pull_reverts_and_zero_skips_it"
+   ]
+  },
+  {
+   "id": "MU-321",
+   "area": "venue",
+   "desc": "anyone can withdraw (the OPS gate dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "        // [MU-321]\n        if (msg.sender != OPS) revert NotOps();",
+   "replace": "        // [MU-321]\n        if (false) revert NotOps();",
+   "status": "KILLED",
+   "basis": "13f9c83141fe37a9",
+   "killed_by": [
+    "test_H4_curator_has_no_withdrawal_path",
+    "test_venue_withdraw_only_ops_only_after_end"
+   ]
+  },
+  {
+   "id": "MU-322",
+   "area": "venue",
+   "desc": "withdraw transfers tUSD even for 0 (the `t != 0` skip dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (t != 0 && !IERC20(TUSD).transfer(OPS, t))",
+   "replace": "if (true && !IERC20(TUSD).transfer(OPS, t))",
+   "status": "KILLED",
+   "basis": "13f9c83141fe37a9",
+   "killed_by": [
+    "test_MK_venue_withdraw_with_no_tusd_skips_the_token"
+   ]
+  },
+  {
+   "id": "MU-323",
+   "area": "venue",
+   "desc": "withdraw's failed tUSD transfer is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (t != 0 && !IERC20(TUSD).transfer(OPS, t))",
+   "replace": "if (t != 0 && !(IERC20(TUSD).transfer(OPS, t) || true))",
+   "status": "KILLED",
+   "basis": "13f9c83141fe37a9",
+   "killed_by": [
+    "test_MK_venue_withdraw_failed_transfers_revert",
+    "test_MK_venue_withdraw_with_no_tusd_skips_the_token"
+   ]
+  },
+  {
+   "id": "MU-324",
+   "area": "venue",
+   "desc": "withdraw's failed HBAR send is ignored",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "        // [MU-324]\n        if (!sent) revert TransferFailed();",
+   "replace": "        // [MU-324]\n        if (false) revert TransferFailed();",
+   "status": "KILLED",
+   "basis": "13f9c83141fe37a9",
+   "killed_by": [
+    "test_MK_venue_withdraw_failed_transfers_revert"
+   ]
+  },
+  {
+   "id": "MU-325",
+   "area": "venue",
+   "desc": "an output below minOut fills (the slippage guard dropped)",
+   "killer_id": null,
+   "kill": "test_venue_|test_H8_|test_PC_H8_|test_H5_|test_PC_H5_|test_H6_|test_PC_H6_|test_H9_|test_PC_H9_|test_MK_venue_|test_smoke_|test_H4_curator_has_no_withdrawal",
+   "file": "src/hedera/OracleSwap.sol",
+   "find": "if (out < minOut) revert Slippage();",
+   "replace": "if (false) revert Slippage();",
+   "status": "KILLED",
+   "basis": "e8c40b8349591fc8",
+   "killed_by": [
+    "test_venue_slippage"
+   ]
+  },
+  {
+   "id": "MU-326",
+   "area": "fund",
+   "desc": "no reentrancy lock (the Locked guard dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (_lock != 0) revert Locked();",
+   "replace": "if (false) revert Locked();",
+   "status": "KILLED",
+   "basis": "cba2b0925a7af5c0",
+   "killed_by": [
+    "test_MK_reentrant_call_into_the_fund_reverts_locked"
+   ]
+  },
+  {
+   "id": "MU-327",
+   "area": "deploy",
+   "desc": "an empty agent list deploys (`n == 0` dropped)",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (n == 0 || n > 3) revert BadDeploy();",
+   "replace": "if (false || n > 3) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_agent_lists"
+   ]
+  },
+  {
+   "id": "MU-328",
+   "area": "deploy",
+   "desc": "more than 3 agents deploy (`n > 3` dropped)",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (n == 0 || n > 3) revert BadDeploy();",
+   "replace": "if (n == 0 || false) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_agent_lists"
+   ]
+  },
+  {
+   "id": "MU-329",
+   "area": "deploy",
+   "desc": "agent id 0 deploys",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (c.agentIds[i] == 0) revert BadDeploy();",
+   "replace": "if (false) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_agent_lists"
+   ]
+  },
+  {
+   "id": "MU-330",
+   "area": "deploy",
+   "desc": "a duplicate agent id deploys",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (c.agentIds[i] == c.agentIds[j]) revert BadDeploy();",
+   "replace": "if (false) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_agent_lists"
+   ]
+  },
+  {
+   "id": "MU-331",
+   "area": "deploy",
+   "desc": "a fund whose END_TIME has passed deploys",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (c.endTime <= block.timestamp || c.maxNotional == 0",
+   "replace": "if (false || c.maxNotional == 0",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
+   ]
+  },
+  {
+   "id": "MU-332",
+   "area": "deploy",
+   "desc": "a zero MAX_NOTIONAL deploys",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "|| c.maxNotional == 0 ||",
+   "replace": "|| false ||",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
+   ]
+  },
+  {
+   "id": "MU-333",
+   "area": "deploy",
+   "desc": "a zero CHECK_INTERVAL deploys",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "|| c.checkInterval == 0) revert BadDeploy();",
+   "replace": "|| false) revert BadDeploy();",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
+   ]
+  },
+  {
+   "id": "MU-334",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.FUND() != address(this)`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.FUND() != address(this)",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-335",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.FEED() != c.feed`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.FEED() != c.feed",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-336",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.MAX_PRICE_AGE() != c.maxPriceAge`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.MAX_PRICE_AGE() != c.maxPriceAge",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-337",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.END_TIME() != c.endTime`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.END_TIME() != c.endTime",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-338",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.TUSD() != c.tusd`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.TUSD() != c.tusd",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-339",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.OPS() != c.ops`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.OPS() != c.ops",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-340",
+   "area": "deploy",
+   "desc": "the venue pairing skips `v.G_FEED() != c.gFeed`",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "v.G_FEED() != c.gFeed",
+   "replace": "false",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_deploy_bad_venue_each_field"
+   ]
+  },
+  {
+   "id": "MU-341",
+   "area": "deploy",
+   "desc": "A1 is read past a 1-agent list (the ternary forced)",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "A1 = n > 1 ?",
+   "replace": "A1 = true ?",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_PC_deploy_correct_pairing"
+   ]
+  },
+  {
+   "id": "MU-342",
+   "area": "deploy",
+   "desc": "A2 is read past a 2-agent list (the ternary forced)",
+   "killer_id": null,
+   "kill": "test_deploy_|test_PC_deploy_|test_MK_deploy_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "A2 = n > 2 ?",
+   "replace": "A2 = true ?",
+   "status": "KILLED",
+   "basis": "76c841b53c5585bf",
+   "killed_by": [
+    "test_PC_deploy_correct_pairing"
+   ]
+  },
+  {
+   "id": "MU-343",
+   "area": "open",
+   "desc": "openBook on an unbound agent is not refused as NotBound",
+   "killer_id": null,
+   "kill": "test_openBook_|test_PC_openBook_|test_H4_|test_PC_H4_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (t.bindTime == 0) revert NotBound();",
+   "replace": "if (false) revert NotBound();",
+   "status": "KILLED",
+   "basis": "8d926f67e795e5e3",
+   "killed_by": [
+    "test_openBook_before_bind"
+   ]
+  },
+  {
+   "id": "MU-344",
+   "area": "trade",
+   "desc": "a side above SELL trades (as a BUY)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (side > SELL) revert BadSide();",
+   "replace": "if (false) revert BadSide();",
+   "status": "KILLED",
+   "basis": "706f8d5641989c5b",
+   "killed_by": [
+    "test_MK_trade_side_out_of_range_reverts"
+   ]
+  },
+  {
+   "id": "MU-345",
+   "area": "trade",
+   "desc": "a LATE book trades after latching (the late return dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (late) return 0;",
+   "replace": "if (false) return 0;",
+   "status": "KILLED",
+   "basis": "706f8d5641989c5b",
+   "killed_by": [
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_H12_late_book_latches_through_trade"
+   ]
+  },
+  {
+   "id": "MU-346",
+   "area": "trade",
+   "desc": "a SELL is booked as a BUY (the side test dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "        // [MU-346]\n        if (side == SELL) {",
+   "replace": "        // [MU-346]\n        if (false) {",
+   "status": "KILLED",
+   "basis": "706f8d5641989c5b",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_H4_curator_has_no_withdrawal_path",
+    "test_H6_round_trip_at_unchanged_price_loses",
+    "test_H9_sell_notional_rounds_up",
+    "test_PC_H16_honest_callees",
+    "test_PC_H9_exact_values_at_fixed_prices",
+    "test_smoke_bind_open_fund_buy_sell"
+   ]
+  },
+  {
+   "id": "MU-347",
+   "area": "heartbeat",
+   "desc": "a LATE heartbeat raises lastHeartbeat after latching (the late return dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (late) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "15625eaa2745ac87",
+   "killed_by": [
+    "test_H15_late_heartbeat_latches_and_does_not_raise",
+    "test_PC_H12_late_book_latches_through_heartbeat"
+   ]
+  },
+  {
+   "id": "MU-348",
+   "area": "trade",
+   "desc": "an unknown identity does not restrict the book (the unknown branch dropped)",
+   "killer_id": null,
+   "kill": "test_H4_|test_PC_H4_|test_H6_|test_PC_H6_|test_H9_sell|test_PC_H9_|test_H10_|test_PC_H10_|test_H13_|test_PC_H13_|test_H15_|test_PC_H15_|test_H16_identity|test_PC_H16_honest_callees|test_H12_|test_PC_H12_|test_MK_trade_|test_MK_buy_|test_MK_reentrant_call|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_smoke_|test_ORD_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "        // [MU-348]\n        if (unknown) {",
+   "replace": "        // [MU-348]\n        if (false) {",
+   "status": "KILLED",
+   "basis": "b13a0e50b3b604dc",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts"
+   ]
+  },
+  {
+   "id": "MU-349",
+   "area": "latch",
+   "desc": "latchMissedHeartbeat latches a book that is not LATE (`!_isLate` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
+   "replace": "if (block.timestamp >= END_TIME || b.qBlock != 0 || false) revert NotLate();",
+   "status": "KILLED",
+   "basis": "0a17a8cb1c5d675d",
+   "killed_by": [
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_no_latch_at_zero_shares",
+    "test_H12_no_latch_right_after_bind",
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchMissedHeartbeat_reverts_when_not_late",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2"
+   ]
+  },
+  {
+   "id": "MU-350",
+   "area": "latch",
+   "desc": "a failed feed read is stored at voidAt (`!ok` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: PriceRead.read returns (false, 0, 0, 0) on every failure, so the stored (answer, updatedAt) is (0, 0) either way, and `PriceRead.fresh` refuses the answer 0, so the `!PriceRead.fresh(...)` clause takes the same branch.",
+   "anchors": [
+    {
+     "file": "src/hedera/WarrantFund.sol",
+     "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) (answer, updatedAt) = (0, 0);"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (!success || size != 160) return (false, 0, 0, 0);"
+    },
+    {
+     "file": "src/hedera/PriceRead.sol",
+     "find": "if (answer <= 0) return false;"
+    }
+   ],
+   "covers": [
+    "!ok"
+   ]
+  },
+  {
+   "id": "MU-351",
+   "area": "flow",
+   "desc": "anyone queues a deposit from OPS (the OPS gate dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "        // [MU-351]\n        if (msg.sender != OPS) revert NotOps();",
+   "replace": "        // [MU-351]\n        if (false) revert NotOps();",
+   "status": "KILLED",
+   "basis": "b318ddc28a9243f8",
+   "killed_by": [
+    "test_MK_deposit_only_ops"
+   ]
+  },
+  {
+   "id": "MU-352",
+   "area": "flow",
+   "desc": "a zero deposit is queued",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (amount == 0) revert BadAmount();",
+   "replace": "if (false) revert BadAmount();",
+   "status": "KILLED",
+   "basis": "b318ddc28a9243f8",
+   "killed_by": [
+    "test_MK_deposit_zero_reverts"
+   ]
+  },
+  {
+   "id": "MU-353",
+   "area": "flow",
+   "desc": "deposit does not skip an empty agent slot (`ids[i] == 0` dropped)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: agent id 0 is never bound (bind reverts NotAgent through `isAgent`, which refuses 0, `return agentId != 0 && ...`), so for an empty slot `WARRANT.terms(0).bindTime == 0` and the next line `if (t.bindTime == 0) continue;` skips it the same way; only gas differs.",
+   "anchors": [
+    {
+     "file": "src/hedera/WarrantFund.sol",
+     "find": "if (ids[i] == 0) continue;"
+    },
+    {
+     "file": "src/hedera/WarrantFund.sol",
+     "find": "if (t.bindTime == 0) continue;"
+    },
+    {
+     "file": "src/hedera/WarrantFund.sol",
+     "find": "return agentId != 0 && (agentId == A0 || agentId == A1 || agentId == A2);"
+    },
+    {
+     "file": "src/hedera/HederaWarrant.sol",
+     "find": "if (!FUND.isAgent(agentId)) revert NotAgent();"
+    }
+   ],
+   "covers": "guard"
+  },
+  {
+   "id": "MU-354",
+   "area": "flow",
+   "desc": "deposit judges unbound books (refused during an outage with no bound book)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (t.bindTime == 0) continue;",
+   "replace": "if (false) continue;",
+   "status": "KILLED",
+   "basis": "b318ddc28a9243f8",
+   "killed_by": [
+    "test_MK_deposit_skips_unbound_books_during_identity_outage"
+   ]
+  },
+  {
+   "id": "MU-355",
+   "area": "flow",
+   "desc": "deposit's failed tUSD pull is ignored",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (!IERC20(TUSD).transferFrom(OPS, address(this), amount)) revert BadAmount();",
+   "replace": "if (!(IERC20(TUSD).transferFrom(OPS, address(this), amount) || true)) revert BadAmount();",
+   "status": "KILLED",
+   "basis": "b318ddc28a9243f8",
+   "killed_by": [
+    "test_MK_deposit_failed_token_pull_reverts"
+   ]
+  },
+  {
+   "id": "MU-356",
+   "area": "flow",
+   "desc": "anyone queues the exit (the OPS gate dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "        // [MU-356]\n        if (msg.sender != OPS) revert NotOps();",
+   "replace": "        // [MU-356]\n        if (false) revert NotOps();",
+   "status": "KILLED",
+   "basis": "3b55b69102d85037",
+   "killed_by": [
+    "test_H4_curator_has_no_withdrawal_path",
+    "test_MK_requestExit_only_ops_and_well_formed"
+   ]
+  },
+  {
+   "id": "MU-357",
+   "area": "flow",
+   "desc": "a zero exit is queued (`shareWad == 0` dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (shareWad == 0 || shareWad > WAD) revert BadAmount();",
+   "replace": "if (false || shareWad > WAD) revert BadAmount();",
+   "status": "KILLED",
+   "basis": "3b55b69102d85037",
+   "killed_by": [
+    "test_MK_requestExit_only_ops_and_well_formed"
+   ]
+  },
+  {
+   "id": "MU-358",
+   "area": "flow",
+   "desc": "an exit above 100% is queued (`shareWad > WAD` dropped)",
+   "killer_id": null,
+   "kill": "test_H16_|test_PC_H16_|test_MK_deposit_|test_MK_requestExit|test_H4_curator_has_no_withdrawal|test_H10_|test_PC_H10_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (shareWad == 0 || shareWad > WAD) revert BadAmount();",
+   "replace": "if (shareWad == 0 || false) revert BadAmount();",
+   "status": "KILLED",
+   "basis": "3b55b69102d85037",
+   "killed_by": [
+    "test_MK_requestExit_only_ops_and_well_formed"
+   ]
+  },
+  {
+   "id": "MU-359",
+   "area": "shares",
+   "desc": "a zero-share mint starts the heartbeat clock (`shares > 0` dropped)",
+   "killer_id": null,
+   "kill": "test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_H12_|test_PC_H12_|test_LATE_|testFuzz_LATE_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (b.shares == 0 && shares > 0) b.lastHeartbeat",
+   "replace": "if (b.shares == 0 && true) b.lastHeartbeat",
+   "status": "KILLED",
+   "basis": "68bc7ef5cb1a1b13",
+   "killed_by": [
+    "test_MK_zero_share_mint_does_not_start_the_heartbeat"
+   ]
+  },
+  {
+   "id": "MU-360",
+   "area": "shares",
+   "desc": "a burn beyond the book is attempted (the BadAmount guard dropped)",
+   "killer_id": null,
+   "kill": "test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_H12_|test_PC_H12_|test_LATE_|testFuzz_LATE_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (shares > s) revert BadAmount();",
+   "replace": "if (false) revert BadAmount();",
+   "status": "KILLED",
+   "basis": "de4b8da2d92110eb",
+   "killed_by": [
+    "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop"
+   ]
+  },
+  {
+   "id": "MU-361",
+   "area": "shares",
+   "desc": "a zero burn divides by the book (the zero return dropped)",
+   "killer_id": null,
+   "kill": "test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_H12_|test_PC_H12_|test_LATE_|testFuzz_LATE_",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (shares == 0) return;",
+   "replace": "if (false) return;",
+   "status": "KILLED",
+   "basis": "de4b8da2d92110eb",
+   "killed_by": [
+    "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop"
+   ]
+  },
+  {
+   "id": "MU-362",
+   "area": "late",
+   "desc": "a VOID-latched book ignores its heartbeats (ref forced to bindTime)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "at the latch [MU-362]\n        uint256 ref = b.lastHeartbeat > t.bindTime ?",
+   "replace": "at the latch [MU-362]\n        uint256 ref = false ?",
+   "status": "KILLED",
+   "basis": "7bdace7f4e7f1f36",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula"
+   ]
+  },
+  {
+   "id": "MU-363",
+   "area": "late",
+   "desc": "an unlatched book ignores its heartbeats (ref forced to bindTime)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "        // [MU-363]\n        uint256 ref = b.lastHeartbeat > t.bindTime ?",
+   "replace": "        // [MU-363]\n        uint256 ref = false ?",
+   "status": "KILLED",
+   "basis": "834f61e64cd5b3e3",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_LATE_fuzz_counterexample_1",
+    "test_PC_H15_on_time_heartbeat_raises"
+   ]
+  },
+  {
+   "id": "MU-364",
+   "area": "void",
+   "desc": "every successful owner read is VOID (`o != t.owner` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (okO && o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
+   "replace": "if (okO) return (WarrantCore.R_VOID_OWNER, false);",
+   "status": "KILLED",
+   "basis": "f06a942454a9495c",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_H12_no_latch_at_or_after_end",
+    "test_H12_no_latch_at_zero_shares",
+    "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_mhb_latch_without_record_stops_trade",
+    "test_H13_void_latch_alone_stops_trade",
+    "test_H15_late_heartbeat_latches_and_does_not_raise",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_OL_latchVoid_runs_at_and_after_end",
+    "test_ORD_all_after_end_same_terminal",
+    "test_ORD_at_end_exactly_same_terminal",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A4_no_change_active_and_fills",
+    "test_PC_H12_late_book_latches_through_heartbeat",
+    "test_PC_H12_late_book_latches_through_trade",
+    "test_PC_H13_unlatched_book_trades",
+    "test_PC_H15_on_time_heartbeat_raises",
+    "test_PC_H16_honest_callees",
+    "test_ST_end_exception_void_latched_late_becomes_void",
+    "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_void_latched"
+   ]
+  },
+  {
+   "id": "MU-365",
+   "area": "void",
+   "desc": "every successful wallet read is VOID (`w != t.wallet` dropped)",
+   "killer_id": null,
+   "kill": "test_H12_|test_PC_H12_|test_OL_|test_LATE_|testFuzz_LATE_|test_ORD_|test_A15_void|test_PC_A15_|test_H15_|test_PC_H15_|test_H13_|test_PC_H13_|test_ST_|test_PC_ST_|test_MK_void_|test_MK_unbound_|test_MK_topup_|test_MK_zero_share_|test_MK_burn_|test_A4_wallet_reset_voids|test_PC_A4_no_change|test_A9_nft_transfer_voids|test_H16_identity|test_PC_H16_honest_callees",
+   "file": "src/hedera/WarrantFund.sol",
+   "find": "if (okW && w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
+   "replace": "if (okW) return (WarrantCore.R_VOID_WALLET, false);",
+   "status": "KILLED",
+   "basis": "f06a942454a9495c",
+   "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_H12_no_latch_at_or_after_end",
+    "test_H12_no_latch_at_zero_shares",
+    "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_mhb_latch_without_record_stops_trade",
+    "test_H13_void_latch_alone_stops_trade",
+    "test_H15_late_heartbeat_latches_and_does_not_raise",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A4_no_change_active_and_fills",
+    "test_PC_H12_late_book_latches_through_heartbeat",
+    "test_PC_H12_late_book_latches_through_trade",
+    "test_PC_H13_unlatched_book_trades",
+    "test_PC_H15_on_time_heartbeat_raises",
+    "test_PC_H16_honest_callees",
+    "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end"
+   ]
+  },
+  {
+   "id": "MU-366",
+   "area": "status",
+   "desc": "every successful owner read shows VOID (`o != t.owner` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (okO && o != t.owner) return",
+   "replace": "if (okO) return",
+   "status": "KILLED",
+   "basis": "48b3534757d01b45",
+   "killed_by": [
+    "test_A4_wallet_reset_voids",
+    "test_H12_no_latch_at_or_after_end",
+    "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
+    "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_PC_ST_active",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_lapsed_ended",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
+    "test_ST_stale_check",
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only"
+   ]
+  },
+  {
+   "id": "MU-367",
+   "area": "status",
+   "desc": "every successful wallet read shows VOID (`w != t.wallet` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (okW && w != t.wallet) return",
+   "replace": "if (okW) return",
+   "status": "KILLED",
+   "basis": "48b3534757d01b45",
+   "killed_by": [
+    "test_H12_no_latch_at_or_after_end",
+    "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
+    "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_PC_ST_active",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_lapsed_ended",
+    "test_ST_stale_check",
+    "test_ST_stale_identity_unknown"
+   ]
+  },
+  {
+   "id": "MU-368",
+   "area": "quarantine",
+   "desc": "a recorded write is taken as failed and a failed one as recorded (the condition negated)",
+   "killer_id": null,
+   "kill": "test_A15_void|test_PC_A15_|test_TQ_terminal|test_TQ_callee|test_TQ_pending|test_TQ_gas_sweep|test_TQ_C_FRAME|test_TQ_richer|test_H16_identity_outage_quarantine|test_H16_burning|test_H16_reverting|test_PC_H16_honest_callees_record|test_H12_|test_PC_H12_|test_OL_latchMissed|test_ORD_|test_MK_quarantine|test_MK_reentrant_quarantine",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {",
+   "replace": "if (!WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {",
+   "status": "KILLED",
+   "basis": "2d534bca5ba83570",
+   "killed_by": [
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H16_burning_validation_is_pending_and_latch_persists",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_reverting_validation_is_pending_and_latch_persists",
+    "test_MK_quarantine_low_gas_never_underflows",
+    "test_MK_quarantine_of_an_unbound_agent_reverts_not_bound",
+    "test_MK_reentrant_quarantine_from_the_record_writes_nothing_more",
+    "test_ORD_cross_end_k1",
+    "test_ORD_cross_end_k2",
+    "test_ORD_cross_end_k3",
+    "test_ORD_cross_end_k4",
+    "test_ORD_late_before_end_same_terminal",
+    "test_ORD_on_time_then_late_k2",
+    "test_PC_A15_late_latched_then_void_writes_exactly_one_zero",
+    "test_PC_A15_late_then_void_writes_exactly_one_zero",
+    "test_PC_A15_void_by_transfer_then_late_writes_exactly_one_zero",
+    "test_PC_A15_void_then_late_writes_exactly_one_zero",
+    "test_PC_H16_honest_callees_record",
+    "test_TQ_callee_failure_is_pending_then_retry_records_once",
+    "test_TQ_gas_sweep_reverts_or_records_up_to_15M",
+    "test_TQ_pending_retry_after_end_records",
+    "test_TQ_richer_retry_cures_pending_record",
+    "test_TQ_terminal_zero_is_idempotent"
+   ]
+  },
+  {
+   "id": "MU-369",
+   "area": "status",
+   "desc": "with no checkpoint yet the stale clock runs from 0, not from bind",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (last == 0) last = t.bindTime;",
+   "replace": "if (false) last = t.bindTime;",
+   "status": "KILLED",
+   "basis": "48b3534757d01b45",
+   "killed_by": [
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
+    "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
+    "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_PC_ST_active",
+    "test_ST_stale_check",
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only"
+   ]
+  },
+  {
+   "id": "MU-370",
+   "area": "status",
+   "desc": "a failed wallet read shows ACTIVE (`!okW` dropped)",
+   "killer_id": null,
+   "kill": "test_ST_|test_PC_ST_|test_A15_void|test_H12_no_latch_at_or_after_end|test_MK_status_|test_A4_wallet_reset_voids|test_A9_nft_transfer_voids|test_H16_identity",
+   "file": "src/hedera/HederaWarrant.sol",
+   "find": "if (!okO || !okW) return (WarrantCore.Status.STALE",
+   "replace": "if (!okO || false) return (WarrantCore.Status.STALE",
+   "status": "KILLED",
+   "basis": "48b3534757d01b45",
+   "killed_by": [
+    "test_ST_stale_identity_unknown_wallet_read_only"
    ]
   }
  ]

@@ -155,6 +155,7 @@ contract HederaWarrant is IWarrant {
         uint256 cap = spare * 63 / 64;
         // [MU-288]
         if (cap < G_REC) cap = G_REC;
+        // [MU-368]
         if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {
             emit Recorded(agentId, rh, resp);
         } else {
@@ -185,21 +186,22 @@ contract HederaWarrant is IWarrant {
         if (b.voidAt != 0) return (WarrantCore.Status.VOID, b.voidReason, since);
         (bool okO, address o) = _read(IIdentityRegistry.ownerOf.selector, agentId);
         (bool okW, address w) = _read(IIdentityRegistry.getAgentWallet.selector, agentId);
-        // [MU-295]
+        // [MU-295] [MU-366]
         if (okO && o != t.owner) return (WarrantCore.Status.VOID, WarrantCore.R_VOID_OWNER, since);
-        // [MU-296]
+        // [MU-296] [MU-367]
         if (okW && w != t.wallet) return (WarrantCore.Status.VOID, WarrantCore.R_VOID_WALLET, since);
         // 5. [MU-297]
         if (block.timestamp >= END_TIME) return (WarrantCore.Status.LAPSED, R_ENDED, since);
         // 6. [MU-298]
         if (FUND.staleRun() >= N_STALE) return (WarrantCore.Status.STALE, R_STALE_PRICE, since);
         uint256 last = FUND.lastCheck();
+        // [MU-369]
         if (last == 0) last = t.bindTime;
         // [MU-299]
         if (block.timestamp > last + 2 * FUND.CHECK_INTERVAL()) {
             return (WarrantCore.Status.STALE, R_STALE_CHECK, since);
         }
-        // 7. [MU-300]
+        // 7. [MU-300] [MU-370]
         if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);
         return (WarrantCore.Status.ACTIVE, WarrantCore.R_NONE, since);
     }

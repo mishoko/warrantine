@@ -19,10 +19,10 @@ library PriceRead {
             mstore(p, shl(224, 0xfeaf968c)) // latestRoundData()
             success := staticcall(cap, feed, p, 4, 0, 0)
             size := returndatasize()
-            // [MU-200]
+            // [MU-200] [MU-301]
             if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }
         }
-        // [MU-201]
+        // [MU-201] [MU-302]
         if (!success || size != 160) return (false, 0, 0, 0);
         return (true, uint80(w[0]), int256(w[1]), w[3]);
     }

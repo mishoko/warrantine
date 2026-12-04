@@ -7,6 +7,9 @@ For every row whose gate is reached (audits/claim-map.json):
     (its kill pattern names a test that one of the row's cell patterns or invariants also names).
 Across the map:
   - every mutant in audits/mutants.json belongs to at least one row;
+  - every row names a known gate; every Hedera mutant (its file or an EQUIVALENT anchor under src/hedera/) belongs to
+    a row of a Hedera gate, and every Hedera cell (a test in test/hedera/) is named by a row of a Hedera gate (spec
+    §4.3 item 14: h3-m2, h2-m3);
   - every guard in src/ (an `if (...)`) has at least as many mutants as top-level clauses. A mutant counts for a
     guard if its find string (or an EQUIVALENT entry's anchor) covers that statement; an EQUIVALENT entry marked
     `"covers": "guard"` covers every clause (if dropping the whole guard changes nothing, dropping one clause
@@ -16,17 +19,20 @@ Usage: claim_map.py [selftest]
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REACHED = {'G1'}  # gates whose rows must be complete now; later rows stay "pending gate"
-SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol']
+REACHED = {'G1', 'GH1'}  # gates whose rows must be complete now; later rows stay "pending gate"
+GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH'}  # spec §8
+HEDERA_GATES = {'GH1', 'GF', 'GH'}
+SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
+       'src/hedera/OracleSwap.sol', 'src/hedera/PriceRead.sol', 'src/hedera/IHedera.sol', 'src/hedera/TUSD.sol']
 # symbolic checks that run on a COPY of a src expression (no src entry point exposes it): the copy must stay
 # textually equal to the src expression, or the check proves nothing about src (g1-evidence e-M2)
 COPIES = [('check_policyHash_keeps_every_field', 'src/WarrantRegistry.sol', 'test/halmos/WarrantSymbolic.t.sol',
            'keccak256(abi.encode(POLICY_TYPEHASH, p))')]
 
 
-def test_names(root=ROOT):
+def test_names(root=ROOT, sub='test'):
     names = set()
-    for d, _, fs in os.walk(os.path.join(root, 'test')):
+    for d, _, fs in os.walk(os.path.join(root, sub)):
         for f in fs:
             if f.endswith('.sol'):
                 names |= set(re.findall(r'function ((?:test|invariant|check_)\w*)\s*\(', open(os.path.join(d, f)).read()))
@@ -258,9 +264,37 @@ def covering(muts, path, text, g):
     return orig, covered
 
 
-def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None):
-    """`copies`: (check, src file, copy file, expression); `files`: path -> text for those files."""
+def _hedera_mutant(m):
+    return (m.get('file') or '').startswith('src/hedera/') or \
+        any((a.get('file') or '').startswith('src/hedera/') for a in (m.get('anchors') or []))
+
+
+def gate_assignment(cmap, muts, hcells):
+    """Spec §4.3 item 14 (h3-m2, h2-m3): a Hedera cell or mutant not assigned to a Hedera gate is refused, and so is
+    a row without a known gate."""
     errs = []
+    hrows = []
+    for r in cmap['rows']:
+        if r.get('gate') not in GATES:
+            errs.append(f"{r.get('id', '?')}: unknown gate {r.get('gate')!r} (known: {sorted(GATES)})")
+        elif r.get('gate') in HEDERA_GATES:
+            hrows.append(r)
+    hmuts = {mid for r in hrows for mid in r.get('mutants', [])}
+    for m in muts:
+        if _hedera_mutant(m) and m['id'] not in hmuts:
+            errs.append(f"Hedera mutant {m['id']} is not assigned to a Hedera gate ({'/'.join(sorted(HEDERA_GATES))})")
+    pats = [p for r in hrows for p in r.get('cells', [])]
+    invs = {f'invariant_{i}' for r in hrows for i in r.get('invariants', [])}
+    for n in sorted(hcells):
+        if n not in invs and not any(re.search(p, n) for p in pats):
+            errs.append(f'Hedera cell {n} is not assigned to a gate')
+    return errs
+
+
+def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=()):
+    """`copies`: (check, src file, copy file, expression); `files`: path -> text for those files; `hcells`: the test
+    names defined under test/hedera/."""
+    errs = gate_assignment(cmap, muts, hcells)
     for chk, srcf, copyf, expr in copies:
         for f in (srcf, copyf):
             n = (files or {}).get(f, '').count(expr)
@@ -375,7 +409,7 @@ def selftest():
     src = 'function f() {\n if (c) revert A();\n}'
     m9 = K('MU-9', 'if (c)', 'if (true)')
     bad = {'rows': [{'id': 'R', 'gate': 'G1', 'cells': ['test_Z'], 'invariants': ['J'], 'mutants': [],
-                     'symbolic': ['check_nope']}, {'id': 'L', 'gate': 'G9'}]}
+                     'symbolic': ['check_nope']}, {'id': 'L', 'gate': 'G3'}]}
     e = lint(bad, [m9], names | {'test_Z'}, {'s.sol': src})
     for want in ('mutant in no claim row: MU-9', 'no invariant_J', 'pending gate', 'no symbolic check check_nope'):
         assert any(want in x for x in e), (want, e)
@@ -425,9 +459,26 @@ def selftest():
     assert lint(rows, [], names, {}, None, cp, {'a.sol': 'h(x)', 'b.sol': 'h(x)'}) == []
     e = lint(rows, [], names, {}, None, cp, {'a.sol': 'h(x) h(x)', 'b.sol': 'h(x)'})
     assert e == ['check_c: the copied expression occurs 2 times in a.sol (it must stay one exact copy)'], e
-    e = lint({'rows': [{'id': 'R', 'gate': 'G9', 'status': 'pending gate', 'symbolic': ['check_c']}]}, [], names, {},
+    e = lint({'rows': [{'id': 'R', 'gate': 'G3', 'status': 'pending gate', 'symbolic': ['check_c']}]}, [], names, {},
              None, cp, {'a.sol': 'h(x)', 'b.sol': 'h(x)'})
     assert e == ['check_c runs on a copy of a src expression: it is not row evidence'], e
+    # (h3-m2, h2-m3) a Hedera mutant or cell outside every Hedera-gated row is refused; inside a GH1 row it is not
+    hm = dict(K('MU-30', 'if (h)', 'if (false)'), file='src/hedera/h.sol')
+    heq = {'id': 'MU-31', 'status': 'EQUIVALENT', 'covers': 'guard', 'anchors': [{'file': 'src/hedera/h.sol', 'find': 'if (h)'}]}
+    g1 = {'rows': [{'id': 'R', 'gate': 'G1', 'cells': ['test_A_', 'test_H_'], 'invariants': ['I'], 'mutants': ['MU-30', 'MU-31']}]}
+    e = gate_assignment(g1, [hm, heq], {'test_H_x'})
+    for want in ('Hedera mutant MU-30 is not assigned', 'Hedera mutant MU-31 is not assigned',
+                 'Hedera cell test_H_x is not assigned'):
+        assert any(want in x for x in e), (want, e)
+    gh = {'rows': [{'id': 'H', 'gate': 'GH1', 'cells': ['test_H_'], 'invariants': ['I'], 'mutants': ['MU-30', 'MU-31']}]}
+    assert gate_assignment(gh, [hm, heq], {'test_H_x', 'invariant_I'}) == [], gate_assignment(gh, [hm, heq], {'test_H_x'})
+    e = gate_assignment({'rows': gh['rows'] + [{'id': 'P', 'gate': 'GZ', 'status': 'pending gate'}]}, [hm], {'test_H_x'})
+    assert e == ["P: unknown gate 'GZ' (known: " + str(sorted(GATES)) + ')'], e
+    e = gate_assignment({'rows': [dict(gh['rows'][0], cells=['test_Q_'])]}, [hm], {'test_H_x', 'test_H_y'})
+    assert e == ['Hedera cell test_H_x is not assigned to a gate', 'Hedera cell test_H_y is not assigned to a gate'], e
+    # and lint() runs it
+    e = lint(g1, [hm], names | {'test_H_x'}, {}, hcells={'test_H_x'})
+    assert any('Hedera cell test_H_x is not assigned' in x for x in e), e
     print('claim-map selftest OK')
 
 
@@ -441,7 +492,7 @@ if __name__ == '__main__':
     sp = os.path.join(ROOT, 'audits/g1/symbolic.json')
     sym = {r['check']: r['result'] for r in json.load(open(sp))['results']} if os.path.exists(sp) else {}
     files = {f: open(os.path.join(ROOT, f)).read() for c in COPIES for f in c[1:3]}
-    errs = lint(cmap, muts, test_names(), srcs, sym, COPIES, files)
+    errs = lint(cmap, muts, test_names(), srcs, sym, COPIES, files, test_names(sub=os.path.join('test', 'hedera')))
     for e in errs:
         print(e)
     gated = sum(1 for r in cmap['rows'] if r.get('gate') in REACHED)

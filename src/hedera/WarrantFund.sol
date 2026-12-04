@@ -107,6 +107,7 @@ contract WarrantFund {
     error BadAmount();
 
     modifier nonReentrant() {
+        // [MU-326]
         if (_lock != 0) revert Locked();
         _lock = 1;
         _;
@@ -115,15 +116,20 @@ contract WarrantFund {
 
     constructor(Config memory c) {
         uint256 n = c.agentIds.length;
+        // [MU-327] [MU-328]
         if (n == 0 || n > 3) revert BadDeploy();
         for (uint256 i; i < n; ++i) {
+            // [MU-329]
             if (c.agentIds[i] == 0) revert BadDeploy();
             for (uint256 j; j < i; ++j) {
+                // [MU-330]
                 if (c.agentIds[i] == c.agentIds[j]) revert BadDeploy();
             }
         }
+        // [MU-331] [MU-332] [MU-333]
         if (c.endTime <= block.timestamp || c.maxNotional == 0 || c.checkInterval == 0) revert BadDeploy();
         // the venue was deployed first, naming this address; a mismatch fails closed here (GH1 item 2)
+        // [MU-334] [MU-335] [MU-336] [MU-337] [MU-338] [MU-339] [MU-340]
         IOracleSwap v = IOracleSwap(c.venue);
         if (
             v.FUND() != address(this) || v.FEED() != c.feed || v.MAX_PRICE_AGE() != c.maxPriceAge
@@ -134,6 +140,7 @@ contract WarrantFund {
             (c.endTime, c.maxPriceAge, c.checkInterval, c.maxNotional);
         (G_ID, G_FEED) = (c.gId, c.gFeed);
         A0 = c.agentIds[0];
+        // [MU-341] [MU-342]
         A1 = n > 1 ? c.agentIds[1] : 0;
         A2 = n > 2 ? c.agentIds[2] : 0;
         WARRANT = new HederaWarrant(c.identity, c.validation, c.gId, c.gVal, c.gRec, c.gPost, c.cFrame, c.endTime);
@@ -144,6 +151,7 @@ contract WarrantFund {
     /// @notice Fixes the book's trader once: only after bind, only by the wallet bound for that agent.
     function openBook(uint256 agentId) external {
         Terms memory t = WARRANT.terms(agentId);
+        // [MU-343]
         if (t.bindTime == 0) revert NotBound();
         // [MU-220]
         if (msg.sender != t.wallet) revert NotWallet();
@@ -161,14 +169,17 @@ contract WarrantFund {
         nonReentrant
         returns (uint256 out)
     {
+        // [MU-344]
         if (side > SELL) revert BadSide();
         (Book storage b, Terms memory t, bool late) = _gate(agentId, side == BUY);
+        // [MU-345]
         if (late) return 0;
         // [MU-222]
         if (block.timestamp < uint256(b.lastTrade) + t.minTradeInterval) revert TooSoon();
         uint256 price;
         uint80 roundId;
         uint256 notional;
+        // [MU-346]
         if (side == SELL) {
             // [MU-223]
             if (amountIn > b.hbar) revert Holding();
@@ -194,6 +205,7 @@ contract WarrantFund {
     /// @notice The curator's liveness signal (GH1 item 7): the same gates as `trade`, then `lastHeartbeat = now`.
     function heartbeat(uint256 agentId) external nonReentrant {
         (Book storage b,, bool late) = _gate(agentId, false);
+        // [MU-347]
         if (late) return;
         b.lastHeartbeat = uint64(block.timestamp);
         emit Heartbeat(agentId);
@@ -209,6 +221,7 @@ contract WarrantFund {
         (uint8 vr, bool unknown) = _voidRead(agentId, t);
         // [MU-227]
         if (vr != 0) revert Void();
+        // [MU-348]
         if (unknown) {
             // [MU-228]
             if (buy) revert IdentityRead();
@@ -240,7 +253,7 @@ contract WarrantFund {
     function latchMissedHeartbeat(uint256 agentId) external nonReentrant {
         Book storage b = _books[agentId];
         _latchVoid(agentId, b.shares);
-        // [MU-233] [MU-234]
+        // [MU-233] [MU-234] [MU-349]
         if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();
         (b.qBlock, b.qReason) = (uint64(block.number), REASON_MISSED_HEARTBEAT);
         emit Latched(agentId, b.qReason);
@@ -259,7 +272,7 @@ contract WarrantFund {
         // a failed read latches nothing [MU-237]
         if (vr == 0) return;
         (bool ok,, int256 answer, uint256 updatedAt) = PriceRead.read(FEED, G_FEED);
-        // the stored price is usable only if it was fresh at voidAt; 0 = stale [MU-238]
+        // the stored price is usable only if it was fresh at voidAt; 0 = stale [MU-238] [MU-350]
         if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) (answer, updatedAt) = (0, 0);
         // [MU-239]
         (b.voidAt, b.voidShares, b.voidReason) = (uint64(block.timestamp), sharesAtLatch > 0, vr);
@@ -271,18 +284,23 @@ contract WarrantFund {
 
     /// @notice Queues a deposit of tUSD; refused while any bound book's identity cannot be read (GH1 item 13).
     function deposit(uint256 amount) external nonReentrant {
+        // [MU-351]
         if (msg.sender != OPS) revert NotOps();
+        // [MU-352]
         if (amount == 0) revert BadAmount();
         uint256[3] memory ids = [A0, A1, A2];
         for (uint256 i; i < 3; ++i) {
+            // [MU-353]
             if (ids[i] == 0) continue;
             Terms memory t = WARRANT.terms(ids[i]);
+            // [MU-354]
             if (t.bindTime == 0) continue;
             (, bool unknown) = _voidRead(ids[i], t);
             // [MU-240]
             if (unknown) revert IdentityRead();
         }
         pendingDeposit += amount;
+        // [MU-355]
         if (!IERC20(TUSD).transferFrom(OPS, address(this), amount)) revert BadAmount();
         emit DepositQueued(amount);
     }
@@ -290,7 +308,9 @@ contract WarrantFund {
     /// @notice Queues the depositor's exit: a fraction of every book, in kind, settled first at the next checkpoint.
     ///         Never blocked by a latch, VOID, identity or feed state (I-EXIT).
     function requestExit(uint256 shareWad) external nonReentrant {
+        // [MU-356]
         if (msg.sender != OPS) revert NotOps();
+        // [MU-357] [MU-358]
         if (shareWad == 0 || shareWad > WAD) revert BadAmount();
         pendingExitWad = shareWad;
         emit ExitQueued(shareWad);
@@ -311,7 +331,7 @@ contract WarrantFund {
         Book storage b = _books[agentId];
         idleTusd -= usd;
         (b.tusd, bookTusd) = (b.tusd + uint128(usd), bookTusd + usd);
-        // [MU-242]
+        // [MU-242] [MU-359]
         if (b.shares == 0 && shares > 0) b.lastHeartbeat = uint64(block.timestamp);
         (b.shares, totalShares) = (b.shares + uint128(shares), totalShares + shares);
     }
@@ -320,7 +340,9 @@ contract WarrantFund {
     function _burn(uint256 agentId, uint256 shares) internal {
         Book storage b = _books[agentId];
         uint256 s = b.shares;
+        // [MU-360]
         if (shares > s) revert BadAmount();
+        // [MU-361]
         if (shares == 0) return;
         uint256 tOut = uint256(b.tusd) * shares / s;
         uint256 hOut = uint256(b.hbar) * shares / s;
@@ -351,13 +373,14 @@ contract WarrantFund {
     function _isLate(Book storage b, Terms memory t) internal view returns (bool) {
         // [MU-243]
         if (b.voidAt == 0) return _lateUnlatched(b, t);
-        // a VOID-latched book: every term frozen at the latch
+        // a VOID-latched book: every term frozen at the latch [MU-362]
         uint256 ref = b.lastHeartbeat > t.bindTime ? b.lastHeartbeat : t.bindTime;
         // [MU-244] [MU-245] [MU-246]
         return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;
     }
 
     function _lateUnlatched(Book storage b, Terms memory t) internal view returns (bool) {
+        // [MU-363]
         uint256 ref = b.lastHeartbeat > t.bindTime ? b.lastHeartbeat : t.bindTime;
         // [MU-247] [MU-248] [MU-249] [MU-250]
         return t.bindTime != 0 && b.shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;
@@ -369,12 +392,12 @@ contract WarrantFund {
         (bool okO, address o) = WarrantCore.readAddress(
             IDENTITY, abi.encodeCall(IIdentityRegistry.ownerOf, (agentId)), G_ID
         );
-        // [MU-251]
+        // [MU-251] [MU-364]
         if (okO && o != t.owner) return (WarrantCore.R_VOID_OWNER, false);
         (bool okW, address w) = WarrantCore.readAddress(
             IDENTITY, abi.encodeCall(IIdentityRegistry.getAgentWallet, (agentId)), G_ID
         );
-        // [MU-252]
+        // [MU-252] [MU-365]
         if (okW && w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);
         return (0, !okO || !okW);
     }

@@ -51,6 +51,7 @@ contract OracleSwap {
         uint256 endTime,
         uint256 gFeed
     ) {
+        // [MU-303] [MU-304] [MU-305] [MU-306] [MU-307] [MU-308] [MU-309]
         if (
             fund == address(0) || feed == address(0) || tusd == address(0) || ops == address(0) || maxPriceAge == 0
                 || endTime <= block.timestamp || gFeed == 0
@@ -72,22 +73,28 @@ contract OracleSwap {
         // [MU-211]
         if (block.timestamp >= END_TIME) revert Ended();
         (bool ok, uint80 rid, int256 answer, uint256 updatedAt) = PriceRead.read(FEED, G_FEED);
-        // [MU-212]
+        // [MU-212] [MU-310]
         if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) revert StalePrice();
         (price, roundId) = (uint256(answer), rid);
+        // [MU-311]
         if (side == SELL) {
+            // [MU-312]
             if (msg.value != amountIn) revert BadValue();
             out = amountIn * price * (1e4 - SPREAD_BPS) / (1e10 * 1e4);
             _checkOut(out, minOut, tusdInventory);
             (hbarInventory, tusdInventory) = (hbarInventory + amountIn, tusdInventory - out);
+            // [MU-313]
             if (!IERC20(TUSD).transfer(FUND, out)) revert TransferFailed();
-        } else if (side == BUY) {
+        } else if (side == BUY) { // [MU-314]
+            // [MU-315]
             if (msg.value != 0) revert BadValue();
             out = amountIn * 1e10 * (1e4 - SPREAD_BPS) / (price * 1e4);
             _checkOut(out, minOut, hbarInventory);
             (hbarInventory, tusdInventory) = (hbarInventory - out, tusdInventory + amountIn);
+            // [MU-316]
             if (!IERC20(TUSD).transferFrom(FUND, address(this), amountIn)) revert TransferFailed();
             (bool sent,) = FUND.call{value: out}("");
+            // [MU-317]
             if (!sent) revert TransferFailed();
         } else {
             revert BadSide();
@@ -97,7 +104,9 @@ contract OracleSwap {
 
     /// @notice Stocks the inventory (OPS only). Sends `msg.value` tinybars and pulls `tusd` (approved first).
     function stock(uint256 tusd) external payable {
+        // [MU-318]
         if (msg.sender != OPS) revert NotOps();
+        // [MU-319] [MU-320]
         if (tusd != 0 && !IERC20(TUSD).transferFrom(OPS, address(this), tusd)) revert TransferFailed();
         (hbarInventory, tusdInventory) = (hbarInventory + msg.value, tusdInventory + tusd);
         emit Stocked(msg.value, tusd);
@@ -105,14 +114,17 @@ contract OracleSwap {
 
     /// @notice Returns everything the venue holds to OPS, only at or after END_TIME.
     function withdraw() external {
+        // [MU-321]
         if (msg.sender != OPS) revert NotOps();
         // [MU-213]
         if (block.timestamp < END_TIME) revert NotEnded();
         uint256 h = address(this).balance;
         uint256 t = IERC20(TUSD).balanceOf(address(this));
         (hbarInventory, tusdInventory) = (0, 0);
+        // [MU-322] [MU-323]
         if (t != 0 && !IERC20(TUSD).transfer(OPS, t)) revert TransferFailed();
         (bool sent,) = OPS.call{value: h}("");
+        // [MU-324]
         if (!sent) revert TransferFailed();
         emit Withdrawn(h, t);
     }
@@ -120,6 +132,7 @@ contract OracleSwap {
     function _checkOut(uint256 out, uint256 minOut, uint256 inventory) private pure {
         // [MU-214]
         if (out == 0) revert ZeroOut();
+        // [MU-325]
         if (out < minOut) revert Slippage();
         // [MU-215]
         if (out > inventory) revert Inventory();
