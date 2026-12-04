@@ -64,8 +64,11 @@ contract BindLive is Script {
 
         // the simulation: file, bind, and check (state here is never broadcast)
         vm.startPrank(owner);
-        (bool ok1,) = address(VALIDATION).call(reqData);
-        require(ok1, "validationRequest simulation");
+        // FILED: the request is on chain already (registry_live.py `send` re-simulates the bind just before sending it)
+        if (!vm.envOr("FILED", false)) {
+            (bool ok1,) = address(VALIDATION).call(reqData);
+            require(ok1, "validationRequest simulation");
+        }
         (bool ok2, bytes memory err) = address(reg).call(bindData);
         if (!ok2) {
             console2.logBytes(err);
@@ -79,6 +82,7 @@ contract BindLive is Script {
         require(s != WarrantCore.Status.UNBOUND, "status");
 
         console2.log("PLAN_STATUS", uint256(uint8(s)), uint256(r));
+        console2.log("PLAN_BLOCK", block.number);
         console2.log("PLAN_POLICY_HASH");
         console2.logBytes32(ph);
         console2.log("PLAN_REQUEST_HASH");

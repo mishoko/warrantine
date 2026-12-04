@@ -70,6 +70,9 @@ def asm_clauses(cond):
     """The operands of an assembly condition: `and(a, b)` and `or(a, b)` split (recursively) into their operands;
     anything else is one clause (g1-evidence r2 e-m6)."""
     c = ' '.join(cond.split())
+    n = re.match(r'iszero\s*\(', c)
+    if n and _balanced(c, n.end() - 1) == len(c):  # iszero(x): x's clauses (by De Morgan for and/or), each
+        return ['not ' + x for x in asm_clauses(c[n.end():-1])]  # marked negated: dropping the iszero changes all
     m = re.match(r'(and|or)\s*\(', c)
     if m:
         op = m.end() - 1
@@ -173,8 +176,8 @@ def guards(text):
                 if depth == 0:
                     break
                 depth -= 1
-            elif depth == 0 and (c in ',;{' or code[max(0, j - 5):j + 1] == 'return'):
-                break
+            elif depth == 0 and (c in ',;{?:' or code[max(0, j - 5):j + 1] == 'return'):
+                break  # `?` and `:` end the previous ternary's parts (a nested ternary: r3 e-m7)
             elif depth == 0 and c == '=' and code[j - 1] not in '=!<>' and code[j + 1] != '=':
                 break  # a lone `=` (an assignment), never `==`, `!=`, `<=` or `>=` (e-m6)
             j -= 1
@@ -407,6 +410,15 @@ def selftest():
         src = f'function f() {{ y = p && q {cmp} r ? 1 : 0; }}'
         e = errs(src, [K('MU-18', f'{cmp} r ?', f'{cmp} s ?')])
         assert e == ['s.sol:1 ternary clause 1 of 2 has no mutant: p'], (cmp, e)
+    # (r3 e-m7) an asm and() inside iszero: each operand is a clause; a nested ternary: each condition is its own
+    src = 'function f() { assembly { if iszero(and(a, z)) { revert(0, 0) } } }'
+    e = errs(src, [K('MU-20', 'iszero(and(a, z))', 'iszero(z)')])
+    assert e == ['s.sol:1 asm clause 2 of 2 has no mutant: not z'], e
+    assert errs(src, [K('MU-20', 'iszero(and(a, z))', 'and(a, z)')]) == []  # the iszero dropped: both
+    src = 'function f() { y = a ? b : c ? d : e; }'
+    e = errs(src, [K('MU-21', 'a ?', 'true ?')])
+    assert e == ['s.sol:1 ternary clause 1 of 1 has no mutant: c'], e
+    assert errs(src, [K('MU-21', 'a ?', 'true ?'), K('MU-22', 'c ?', 'false ?')]) == []
     # probe 4: the copy check runs inside lint()
     cp = [('check_c', 'a.sol', 'b.sol', 'h(x)')]
     rows = {'rows': []}
