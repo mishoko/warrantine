@@ -68,6 +68,13 @@ contract LockTest is ResolverBase {
     IReg internal fureg; // its UserRegistry clone
     string internal constant FA = "kestrel"; // the agent label under the fresh parent
     address internal alice2 = makeAddr("g2-lock-second-account");
+    // the commitment, fixed in setUp before any prank or attack (a reference predicate is always fed values frozen
+    // before the event it must detect): the ROOT and UR links, and the fresh path's full Commit
+    address internal cRoot;
+    bytes32 internal cRootCodeHash;
+    bytes32 internal cUrCodeHash;
+    bytes32 internal cEthCodeHash;
+    LockCheck.Commit internal fc;
 
     function setUp() public override {
         super.setUp();
@@ -77,7 +84,10 @@ contract LockTest is ResolverBase {
         UR_IMPL = address(uint160(uint256(vm.load(HOP1, EIP1967_IMPL))));
         require(HOP1 != address(0) && UR_IMPL != address(0), "two hops");
         require(vm.load(UR_IMPL, EIP1967_IMPL) == bytes32(0), "the final hop");
+        cRoot = UR.ROOT_REGISTRY();
+        (cRootCodeHash, cUrCodeHash, cEthCodeHash) = (cRoot.codehash, UR_IMPL.codehash, address(ETH_REGISTRY).codehash);
         _freshParent();
+        fc = _commit(fureg, fParent, FA);
     }
 
     // ------------------------------------------------------------------ fixture
@@ -101,24 +111,27 @@ contract LockTest is ResolverBase {
         vm.stopPrank();
     }
 
+    /// @notice A commitment for `u`'s `agent` name: the ROOT and UR links are the values frozen in setUp, and the
+    ///         resolver is ours (what is pre-registered); nothing here is read from the state under test.
     function _commit(IReg u, string memory parent, string memory agent) internal view returns (LockCheck.Commit memory c) {
         c.hops = new address[](3);
         (c.hops[0], c.hops[1], c.hops[2]) = (address(UR), HOP1, UR_IMPL);
-        c.urCodeHash = UR_IMPL.codehash;
-        c.root = UR.ROOT_REGISTRY();
-        c.rootCodeHash = c.root.codehash;
+        c.urCodeHash = cUrCodeHash;
+        c.root = cRoot;
+        c.rootCodeHash = cRootCodeHash;
         c.ethRegistry = address(ETH_REGISTRY);
-        c.ethRegistryCodeHash = address(ETH_REGISTRY).codehash;
+        c.ethRegistryCodeHash = cEthCodeHash;
         c.factory = address(VFACTORY);
         c.parentLabel = parent;
         c.userRegistry = address(u);
         c.userRegistryImpl = USER_REGISTRY_IMPL;
         c.agentLabel = agent;
-        c.resolver = u.getResolver(agent);
+        c.resolver = address(res);
     }
 
+    /// @notice The fresh path's commitment, built once in setUp.
     function _fc() internal view returns (LockCheck.Commit memory) {
-        return _commit(fureg, fParent, FA);
+        return fc;
     }
 
     /// @notice The lock (spec §2 steps 1-2), by `o`: every root role on the UserRegistry except REGISTRAR, RENEW and
@@ -422,6 +435,28 @@ contract LockTest is ResolverBase {
         _eq(_outcome(_fc()), LockCheck.Outcome.LOCKED, "PC: a second before");
         vm.warp(r.lockEnd);
         _eq(_outcome(_fc()), LockCheck.Outcome.LOCK_ENDED, "at the end");
+    }
+
+    /// @notice Outcome order (1) before (2): past the lock's end AND with `eth` repointed in the ENS root, the
+    ///         predicate reads "not locked (ENS root changed)", not "lock ended". PC: LOCKED before the end, and
+    ///         LOCK_ENDED past it while the root is untouched.
+    function test_TLOCK_lock_ended_then_root_changed_root_first() public {
+        _lockF();
+        LockCheck.Report memory r = lc.check(_fc(), vm.getBlockNumber());
+        _eq(r.outcome, LockCheck.Outcome.LOCKED, "PC: locked");
+        IReg root = IReg(UR.ROOT_REGISTRY());
+        address ethOwner = root.findOwner("eth");
+        address fresh = address(new Elsewhere());
+        vm.warp(r.lockEnd);
+        r = lc.check(_fc(), vm.getBlockNumber());
+        _eq(r.outcome, LockCheck.Outcome.LOCK_ENDED, "PC: lock ended, root untouched");
+        assertTrue(r.rootLinks);
+        vm.prank(ethOwner);
+        root.setSubregistry(uint256(keccak256("eth")), fresh);
+        r = lc.check(_fc(), vm.getBlockNumber());
+        _eq(r.outcome, LockCheck.Outcome.NOT_LOCKED_ROOT_CHANGED, "the root outcome comes first");
+        assertFalse(r.rootLinks);
+        assertGe(vm.getBlockTimestamp(), r.lockEnd, "and the lock has ended");
     }
 
     /// @notice Anyone renews the parent; at the agent name's own expiry the lock ends, the kept REGISTRAR can then
