@@ -20,3 +20,7 @@
 {"utc": "2026-12-03T23:39:55Z", "kind": "licence-baseline", "who": "kestrel", "value": [0, 0, "NORMAL", 999999998844674121547673], "block": 12266023}
 {"utc": "2026-12-04T00:01:14Z", "kind": "start", "boundTo": "002", "resumedFrom": {"block": 12266115, "mirrorLines": 82}}
 {"utc": "2026-12-04T00:01:28Z", "kind": "licence-baseline", "who": "magpie", "value": [0, 0, "NORMAL", 999995611896296762447305], "block": 12266121}
+{"utc": "2026-12-04T00:50:12Z", "kind": "alert", "subject": "watchdog:error:fidelity", "msg": "cast block-number failed: Error: Max retries exceeded HTTP error 429 with empty body", "notified": true}
+{"utc": "2026-12-04T03:18:12Z", "kind": "alert", "subject": "deciding:magpie:error", "msg": "magpie: error: cast call failed: Error: Max retries exceeded HTTP error 429 with empty body", "notified": true}
+{"utc": "2026-12-04T07:39:08Z", "kind": "stopped", "why": "restart onto deviation 003 (anchored in 0x49f1c6a0..., block 12268191)", "planned": true, "pid": 81610}
+{"utc": "2026-12-04T07:39:12Z", "kind": "start", "boundTo": "003", "resumedFrom": {"block": 12268205, "mirrorLines": 548}}
