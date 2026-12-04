@@ -10,7 +10,7 @@ via_ir = true
 optimizer = true
 optimizer_runs = 200
 extra_output = ["storageLayout"]
-fs_permissions = [{ access = "read", path = "./audits" }, { access = "read", path = "./deployments" }]
+fs_permissions = [{ access = "read", path = "./audits" }, { access = "read", path = "./deployments" }, { access = "read", path = "./test/fixtures" }]
 
 [profile.default.fuzz]
 # fixed seed: forge test is a regression check; exploration uses a fresh seed explicitly
