@@ -9,8 +9,10 @@
   python3 script/ops/status.py check      exit 1 if the README rows differ from the derivation (run before each
                                           public commit that touches status)
 
-Derivation, per agent: RUNNING when its liveness file (output/agents/<agent>.alive) is younger than LIVE_S and its
-log's last start entry ran (not dry); the record it is bound to is that start entry's boundTo; counts come from the
+Derivation, per agent: RUNNING only when the last lifecycle entry in its log (start or stopped, dry or not) is a real
+start, its liveness file (output/agents/<agent>.alive) is younger than LIVE_S and written after that start, and the
+operator's pid file (output/agents/pids) names a live process running exactly that agent; the record it is bound to
+is that start entry's boundTo; counts come from the
 published log (asks) and audits/runs.json (transactions, status ok, by purpose). A curator with no vault in
 agents/fleet.json is planned; with a vault and no start, deployed and not started; otherwise running or stopped.
 Ladder: 🟦 planned · 🟨 built and tested · ✅ running on testnet, with transaction hashes.
@@ -93,8 +95,10 @@ def pid_alive(a):
         if len(parts) == 2 and parts[0] == a:
             r = subprocess.run(['ps', '-o', 'command=', '-p', parts[1]], capture_output=True, text=True)
             cmd = r.stdout.strip()
-            return r.returncode == 0 and f'agents/' in cmd and (a in cmd or (a == 'mirror' and 'mirror.py' in cmd)
-                                                                 or (a == 'watchdog' and 'watchdog.py' in cmd))
+            want = {'mirror': 'agents/mirror.py', 'watchdog': 'agents/watchdog.py'}.get(a, f'agents/curator.py run {a}')
+            toks = cmd.split()
+            return r.returncode == 0 and (want in cmd) and any(t.endswith(want.split()[0]) for t in toks) and (
+                a in ('mirror', 'watchdog') or toks[-1] == a or f'run {a} ' in cmd + ' ')
     return False
 
 

@@ -74,6 +74,7 @@ def main():
         # positive control
         rc, pc = e1_run(frm, fb, tmp / 'fork-pc.json')
         assert rc == 0 and pc['pass'] and pc['swaps'] >= 3 and pc['foreign'] == 0, ('positive control failed', pc)
+        assert pc['extraCheck']['pass'], ('the freshness check flags real fresh swaps', pc['extraCheck'])
         # attack A: our relayer's driver, called outside the mirror (no record)
         tx_a = send_unlocked(e1.RELAYER, e1.DRIVER, 'swap(bool,uint256,uint160)', 'false', str(10**17), '0')
         # attack B: another driver on the same pool, funded by the minter

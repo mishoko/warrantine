@@ -143,7 +143,7 @@ Someone tries to quarantine it anyway. The transaction fails: *no breach holds*.
 | Piece | What it does | Why it exists |
 |---|---|---|
 | **Touchstone vault + hook** *(existing, used unmodified as a library)* | Measures each trade against a reference price, charges bad execution to the agent's bond, records breaches | The referee: an outside measurement nobody types in |
-| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run; every swap on the public pool is checked live by our watchdog, and over its full history by the pre-registered evaluation E1 |
+| **Price mirror** | Copies the mainnet Uniswap v4 ETH/USDC price into the testnet reference pool | So mainnet trading sets the price, not us. It's a relayer we run; every swap on the public pool is checked live by our watchdog, and over its full history by the pre-registered evaluation E1, plus a declared freshness check (`extraCheck` in E1's result) |
 | **WarrantRegistry** | WarrantCore reading Touchstone's measurements | Turns measurements into a licence |
 | **WarrantResolver** | Makes `name.warrantine.eth` return the licence, computed on lookup | A name anyone can check, with no record to edit |
 | **Allocator** | Deposits only into agents with an active licence; anyone can recall from a quarantined one | Capital follows the licence |
@@ -174,8 +174,8 @@ Once it's running:
 |---|---|
 | WarrantCore + WarrantRegistry (Ethereum) | 🟦 |
 | WarrantResolver (ENS) | 🟦 |
-| Price mirror | ✅ running since [deviation 002](audits/deviations/002.json): 50 mirror swaps and 50 keeper calls recorded in total (the keeper refreshes each vault hook's reference) |
-| Curator agents (Ethereum) | 🟨 `kestrel` running since [deviation 001](audits/deviations/001.json): 2 asks since that start (11 in [its log](audits/logs/kestrel.jsonl)), 0 setPositions transactions; `magpie` running since [deviation 002](audits/deviations/002.json): 1 ask since that start (1 in [its log](audits/logs/magpie.jsonl)), 0 setPositions transactions |
+| Price mirror | ✅ running since [deviation 002](audits/deviations/002.json): 54 mirror swaps and 54 keeper calls recorded in total (the keeper refreshes each vault hook's reference) |
+| Curator agents (Ethereum) | 🟨 `kestrel` running since [deviation 001](audits/deviations/001.json): 2 asks since that start (11 in [its log](audits/logs/kestrel.jsonl)), 0 setPositions transactions; `magpie` running since [deviation 002](audits/deviations/002.json): 2 asks since that start (2 in [its log](audits/logs/magpie.jsonl)), 0 setPositions transactions |
 | Allocator (Ethereum) | 🟦 |
 | Swap venue, fund and scheduled checks (Hedera) | 🟦 |
 | Curator and allocator agents (Hedera) | 🟦 |

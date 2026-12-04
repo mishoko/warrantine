@@ -8,7 +8,7 @@ reference-pool swap match its logged mainnet tick, with no foreign swapper?"; pa
 
 What it reads, all from chain except the published record of our own transactions:
 - every Swap event of the reference pool from the pool's initialisation block (so "no swap before the
-  pre-registration anchor" is checked too) to --to (default: the head minus 2), in 10-block chunks (the RPC's
+  pre-registration anchor" is checked too) to --to (default: the finalized block), in 10-block chunks (the RPC's
   eth_getLogs limit);
 - each swap transaction's sender (`from`), from chain;
 - `audits/runs.json`: the mirror's own record of each swap (purpose "mirror swap"), with its mainnet block and
@@ -28,6 +28,9 @@ pre-registration anchor block, and every recorded mirror swap in the window has 
 
 Output: eval/results/E1.json (the summary and every swap row). The log scan is cached in output/e1/ so a rerun reads
 only new blocks (--fresh rescans everything). Prints no secret: RPC URLs are read from .env and never printed.
+Beside the pre-registered rule (never inside it), a check declared after the pre-registration is reported as
+`extraCheck`: each recorded swap's mainnet read is 0 to MAX_LAG_S seconds older than the swap's Sepolia block, and
+mainnet blocks never go backwards (a stale-price replay passes the pre-registered rule and is flagged here).
 """
 import json, os, pathlib, sys, time, urllib.request
 

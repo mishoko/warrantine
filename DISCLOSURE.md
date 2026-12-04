@@ -23,7 +23,7 @@ Everything else: the shared licence rule (`WarrantCore`), the Ethereum registry,
 ## Pieces we operate (disclosed, not hidden)
 - The relayer that mirrors the mainnet Uniswap v4 ETH/USDC price into the Sepolia reference pool, through its own `RefDriver` (`0x5C79950039a5Ee6551dd430078F8735504Dc83C3`, owned by the relayer), with a token inventory we minted for it.
 - The same relayer, as a keeper, calls each vault hook's open `refreshRef()` and each vault's open `poke()` once per 20-block window. Touchstone counts only observed out-of-range time, so this cadence is ours; if it stops, the reference reads stale, and no breach can be counted while it is stale.
-- The Sepolia pair is two mock tokens (mUSDC, mWETH) that our deployer key mints without a cap. Their price is set by the mirror; the reference pool is public, and every swap on it is checked live by our watchdog, and over its full history by the pre-registered evaluation E1.
+- The Sepolia pair is two mock tokens (mUSDC, mWETH) that our deployer key mints without a cap. Their price is set by the mirror; the reference pool is public, and every swap on it is checked live by our watchdog, and over its full history by the pre-registered evaluation E1, plus a freshness check declared after the pre-registration (`extraCheck` in `eval/results/E1.json`).
 - The reference pool's full-range liquidity, which we provided (its depth sets how much it costs anyone to move the reference).
 - kestrel's `CuratorBundler` holds a small float of the same mock tokens that we minted (unused by the agent; returned at the end of the run); magpie's holds none.
 - Two deployment scripts under `script/spike/sepolia/` are adapted from Touchstone Reagent's scripts and credited in their headers.

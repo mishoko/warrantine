@@ -90,28 +90,35 @@ def main(name, mode):
         wt.refuse(f'{out} holds an earlier deploy (result.json or started.json): inspect it before anything else')
     # 0. a full simulation first: every field the deploy needs must parse, or nothing is broadcast
     plan = parse(forge(me, out, broadcast=False))
-    if any(v is None for v in (plan['bundler'], plan['vault'], plan['hook'], plan['tierHash'], plan['calldata'],
-                               plan['bundlerOWNER'], *plan['range'])):
+    need = ('bundler', 'vault', 'hook', 'tierHash', 'calldata', 'bundlerOWNER', 'referenceTick', 'seedA0', 'seedA1')
+    if any(plan.get(k) is None for k in need) or any(v is None for v in plan['range']):
         wt.refuse(f'the simulation did not yield every field: {[k for k, v in plan.items() if v is None]}')
     started.write_text(json.dumps({'utc': wt.now_utc(), 'curator': name}) + '\n')  # a rerun refuses from here on
     # 1. deployer: bundler + seed transfers (one broadcast; forge waits for each receipt with --slow)
     p = parse(forge(me, out, broadcast=True))
-    if any(v is None for v in (p['bundler'], p['vault'], p['hook'], p['tierHash'], p['calldata'], p['bundlerOWNER'])):
-        wt.refuse('the broadcast run did not yield every field (its transactions are in the forge broadcast file)')
-    if p['bundlerOWNER'] is None or p['bundlerOWNER'].lower() != me.lower():
-        wt.refuse('bundler OWNER is not the curator key')
     bc = json.loads((ROOT / 'broadcast' / 'WtTsDeploy.s.sol' / '11155111' / 'run-latest.json').read_text())
     labels = ['CuratorBundler(owner=%s)' % key, 'seed transfer mUSDC', 'seed transfer mWETH']
-    if len(bc['transactions']) != 3 or len(bc['receipts']) != 3:
-        wt.refuse(f'expected 3 deployer transactions, got {len(bc["transactions"])} (see the forge broadcast file)')
     by_hash = {r['transactionHash'].lower(): r for r in bc['receipts']}
+    # record EVERY broadcast transaction first, by hash, before any check can refuse
+    for i, t in enumerate(bc['transactions']):
+        rc = by_hash.get(t['hash'].lower())
+        lab = labels[i] if i < len(labels) else f'unexpected deployer transaction {i}'
+        if rc is None:
+            wt.record('sepolia', f'M3 {name} {lab}', t['hash'], status='pending', signer='DEPLOYER')
+        else:
+            wt.record('sepolia', f'M3 {name} {lab}', t['hash'], status='ok' if int(rc['status'], 16) == 1 else 'FAILED',
+                      signer='DEPLOYER', to=(t.get('contractAddress') or t['transaction'].get('to') or '').lower(),
+                      block=int(rc['blockNumber'], 16), gasUsed=int(rc['gasUsed'], 16))
+    if any(p.get(k) is None for k in need) or any(v is None for v in p['range']):
+        wt.refuse('the broadcast run did not yield every field (its transactions are recorded)')
+    if p['bundlerOWNER'].lower() != me.lower():
+        wt.refuse('bundler OWNER is not the curator key')
+    if len(bc['transactions']) != 3 or any(t['hash'].lower() not in by_hash for t in bc['transactions']):
+        wt.refuse(f'expected 3 deployer transactions with receipts, got {len(bc["transactions"])} (all recorded)')
     txs = []
     for label, t in zip(labels, bc['transactions']):
         rc = by_hash[t['hash'].lower()]
         ok = int(rc['status'], 16) == 1
-        wt.record('sepolia', f'M3 {name} {label}', t['hash'], status='ok' if ok else 'FAILED', signer='DEPLOYER',
-                  to=(t.get('contractAddress') or t['transaction'].get('to') or '').lower(),
-                  block=int(rc['blockNumber'], 16), gasUsed=int(rc['gasUsed'], 16))
         txs.append({'label': label, 'tx': t['hash'], 'block': int(rc['blockNumber'], 16), 'gasUsed': int(rc['gasUsed'], 16),
                     'status': 'ok' if ok else 'FAILED', 'signer': 'DEPLOYER'})
         if not ok:
