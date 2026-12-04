@@ -8,10 +8,10 @@
   "previous_record_anchor_tx": "0xc7feca7f4dedfea4b719756f994d9c1bb81b641577b0a48533097c1056b9a8d2"
  },
  "summary": "WarrantRegistry, the licence rule, is deployed on Sepolia, and both curators' agents are registered on ERC-8004 and bound to their vaults under the pre-registered warrant parameters. This record adds to agents/fleet.json the registry address, each curator's agent id, and the keeper's quarantine switch (on, by owner decision). It adds a referee pass to the keeper (agents/mirror.py) and the process id to the liveness file (agents/wt.py). No prompt, schema, mandate, model, warrant parameter, harness parameter, end time or evaluation changes.",
- "diff_since_previous_record": "git diff 3be2f79 -- agents/ prompts/ (the commit 002 was anchored from) touches three files: agents/mirror.py (the referee pass, 122 lines added), agents/wt.py (the beat line writes the pid) and agents/fleet.json (the fields below). Every other harness file is byte-identical to its hash in force.",
+ "diff_since_previous_record": "git diff 3be2f79 -- agents/ prompts/ (the commit 002 was anchored from) touches agents/mirror.py (121 lines added, 1 changed) and agents/wt.py (the beat line writes the pid); the fill adds agents/fleet.json's fields below. Every other harness file is byte-identical to its hash in force.",
  "changes": [
   {
-   "change": "agents/mirror.py: after the keeper calls of each GRID window, one referee pass over the bound agents. For each: sync(id) when the registry's accumulator lags the vault by 8 or more closed epochs; latchVoid(id) once, while the status is VOID and the chain shows no VOID latch; quarantine(id) while the status is QUARANTINED with an unlatched reason (3 or 4), only if sepolia.keeper.quarantine is true. All three functions are open to anyone; the keeper sends them from the RELAYER key, each after a dry run, and each is recorded in audits/runs.json. A read error or a refused send is logged and the next agent still runs; only a send with no receipt stops the keeper (as before).",
+   "change": "agents/mirror.py, hunk by hunk: (1) agents() reads sepolia.registry, each curator's agentId and sepolia.keeper.quarantine from the fleet file once at start, and refuses to start unless keeper.quarantine is the JSON literal true or false; (2) the start entry also logs the registry, the bound agents and whether the keeper quarantines; (3) after the keeper calls of each GRID window, one referee pass over the bound agents: sync(id) when the registry's running total lags the vault by 8 or more closed epochs; latchVoid(id) while the status is VOID and the chain shows no VOID latch (re-sent in later windows until a latch shows); quarantine(id) while the status is QUARANTINED with an unlatched reason (3 or 4), only if keeper.quarantine is true. All three functions are open to anyone; the keeper sends them from the RELAYER key, each after a dry run, each recorded in audits/runs.json. A read error or a refused dry run is logged and the next agent still runs. As before, a send the keeper cannot account for (no receipt, or a cast send failure) stops the keeper.",
    "files": [
     "agents/mirror.py"
    ]
@@ -30,21 +30,22 @@
   }
  ],
  "owner_decisions": {
-  "keeper_quarantines": "yes: when a vault's own measured record proves a breach, our keeper calls the open quarantine function itself, which writes the terminal ERC-8004 response of 0 within one GRID window. It is ours and disclosed; anyone else can make the same call first.",
+  "keeper_quarantines": "yes: when a vault's own measured record proves a breach, our keeper calls the open quarantine function itself. That latches the quarantine on the registry and writes the terminal ERC-8004 response of 0 in the same call. If the ERC-8004 write fails, the latch stands and the response stays pending until anyone calls quarantine again; our keeper does not retry it. The role is ours and disclosed; anyone else can make the same call first.",
   "bind_sender": "only the agent's owner (its ERC-8004 NFT holder) may bind it; each curator key registered its own agent, so it owns the NFT, is the agent wallet, and sent its own validation request and bind.",
-  "planned_stop": "both curators were stopped at a quiet point (no send or ask in flight) for the register, request and bind transactions, which use their keys, and restarted under this record."
+  "planned_stop": "each curator was stopped at a quiet point (no send or ask in flight) before the first transaction from its key, and stays stopped until it restarts under this record; the stop and restart times are below and in its log."
  },
  "the_registry": "<filled by script/ops/fill_003.py from output/registry-live/deploy.json>",
  "the_binds": "<filled by script/ops/fill_003.py from output/registry-live/<name>.json>",
  "warrant_terms": {
   "maxBreaches": 2,
-  "maxBondBurn": "5% of the seed bond = 49999950000000000000000 shares",
-  "minBond": "50% of the seed bond = 499999500000000000000000 shares",
+  "maxBondBurn": "5% of the seed bond = 49999999950000000000000 shares (the seed bond is 1e24 - 1e15 shares)",
+  "minBond": "50% of the seed bond = 499999999500000000000000 shares",
   "version": 1,
   "tier": "each vault's own TEST tier (REF_POOL = the reference pool; REF_SQRT_PRICE at kestrel's tick 202544, magpie's 202423)",
-  "as_pre_registered": "audits/preregistration.json warrant_parameters.sepolia"
+  "as_pre_registered": "audits/preregistration.json warrant_parameters.sepolia",
+  "checked": "<filled by script/ops/fill_003.py: these numbers equal each bound warrant's stored terms, read at its bind block>"
  },
- "conduct_before_the_bind": "The warrant judges the vault's whole measured record from EPOCH_FLOOR (the reference pool's first epoch), not only from the bind: breaches are the hook's lifetime count and the bond burn is summed from the floor. So conduct before this record counts. Both binds were simulated first and showed the status each would bind into; it is recorded below.",
+ "conduct_before_the_bind": "The warrant measures the vault's whole record from EPOCH_FLOOR (the reference pool's first epoch), not only from the bind: breaches are the hook's lifetime count, and the bond burn is summed from the floor. So conduct before this record counts. Each bind was simulated first, and again just before it was sent; the status it bound into is recorded below.",
  "restarts_under_this_record": {
   "mirror_and_keeper": "stopped at a quiet point and restarted after this record is anchored; its start entry logs boundTo \"003\", and its first referee entry names both agents",
   "kestrel_and_magpie": "stopped at a quiet point before the first register transaction and restarted after the keeper, each logging boundTo \"003\"",
@@ -61,5 +62,12 @@
   "evaluations": "unchanged",
   "mirror_rule": "unchanged (every 5 blocks, 2-tick threshold, multiplier 1)"
  },
- "what_ran_before_this_record": "The registry deploy and the six curator-key transactions (two registers, two validation requests, two binds) ran before this record, from the operator tool script/ops/registry_live.py, which is not a harness file. No harness process ran the new code before this record was anchored."
+ "what_ran_before_this_record": "The registry deploy and the six curator-key transactions (two registers, two validation requests, two binds) ran before this record, from the operator tool script/ops/registry_live.py, which is not a harness file. No harness process ran the new code before this record was anchored.",
+ "the_stopped_window": {
+  "what": "While a curator is stopped it neither asks nor moves its position. Its vault keeps being measured: our keeper (still bound to 002 until its own restart) keeps refreshing the hook's reference, so out-of-range time in the window is observed and counts toward a breach under the newly bound warrant, exactly as if the curator had chosen to hold. On restart the curator resumes from its state file (output/agents/<name>.state.json), as after any restart. The watchdog may log a liveness alert for a stopped curator after 1,500 s; that alert is expected here.",
+  "keeper_restart": "The keeper itself is stopped only just before it restarts under this record. If more than 2 GRID windows (40 blocks) pass without a refresh, the hook marks a gap (GapSet) and no out-of-range time is credited across it; any such gap is visible in the hook's events.",
+  "intervals": "<filled by script/ops/fill_003.py from each agent's planned `stopped` log entry>"
+ },
+ "the_watchdog": "unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. The keeper's pass already approaches the watchdog's 180 s liveness limit at times (two mirror liveness alerts are logged); the referee pass adds to that loop.",
+ "utc_drafted": "2026-12-04T09:30:00Z"
 }
