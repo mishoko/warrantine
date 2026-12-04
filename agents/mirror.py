@@ -19,7 +19,8 @@ Referee duty (deviation 003; only when the bound fleet file names the registry a
 window, for each bound agent it reads the registry's open views and
 - calls `sync(id, K)` when the accumulator lags by SYNC_AT closed epochs or more, so the lag stays below K (above K
   the status is STALE);
-- calls `latchVoid(id)` once when the status is VOID and not yet latched (an NFT owner or agent wallet changed);
+- calls `latchVoid(id)` when the status is VOID and the registry's VOID latch is still empty (an NFT owner or agent
+  wallet changed; the chain, not this process, says whether it is latched);
 - calls `quarantine(id)` when the status is QUARANTINED by a predicate that holds but is not latched, if and only if
   the fleet file's `sepolia.keeper.quarantine` is true.
 All three are open calls anyone may make; none of them can create a breach or a burn. They only record what the
@@ -102,10 +103,16 @@ def agents():
     f = json.loads((wt.ROOT / 'agents' / 'fleet.json').read_text())['sepolia']
     reg = f.get('registry')
     ids = [(c['name'], int(c['agentId'])) for c in f['curators'] if c.get('agentId') is not None]
-    return (reg, ids, bool((f.get('keeper') or {}).get('quarantine'))) if reg and ids else (None, [], False)
+    q = (f.get('keeper') or {}).get('quarantine', False)
+    if q is not True and q is not False:  # only the JSON literals: "false" or 0 must never mean yes (e-m7)
+        wt.refuse(f'sepolia.keeper.quarantine must be true or false, not {q!r}')
+    return (reg, ids, q) if reg and ids else (None, [], False)
 
 
-def referee_once(dry, reg, agent_list, quarantines, latched, send=None, view=None):
+WARRANT_SIG = ('warrant(uint256)(address,uint64,uint32,address,uint64,uint8,uint8,address,uint64,uint8,address,uint128,uint128,uint128,bytes32,bytes32)')  # the stored struct: 16 static words; voidBlock is word 8
+
+
+def referee_once(dry, reg, agent_list, quarantines, send=None, view=None):
     """One pass over the bound agents. Each agent and each call is isolated: a refusal or a read error is logged and
     the next one still runs. Only a send with no receipt stops the agent."""
     send = send or wt.send
@@ -119,7 +126,7 @@ def referee_once(dry, reg, agent_list, quarantines, latched, send=None, view=Non
             calls = []
             if lag >= SYNC_AT:
                 calls.append(('sync(uint256,uint256)', (str(aid), str(K)), 'referee sync', 1_000_000))
-            if st == ST_VOID and aid not in latched:
+            if st == ST_VOID and view(reg, WARRANT_SIG, str(aid))[8] == 0:
                 calls.append(('latchVoid(uint256)', (str(aid),), 'referee latchVoid', 600_000))
             if quarantines and st == ST_QUARANTINED and reason in R_UNLATCHED:
                 calls.append(('quarantine(uint256)', (str(aid),), 'referee quarantine', 2_500_000))
@@ -127,8 +134,6 @@ def referee_once(dry, reg, agent_list, quarantines, latched, send=None, view=Non
                 try:
                     r = send('sepolia', 'RELAYER', reg, sig, *args, purpose=purpose, dry=dry, gas_floor=floor,
                              extra={'agent': name})
-                    if sig.startswith('latchVoid'):
-                        latched.add(aid)
                     if r:
                         txs.append(r['tx'])
                 except (Exception, wt.Refused) as e:
@@ -167,7 +172,6 @@ def run(dry, once):
     bound = wt.check_binding()
     vault_list = vaults()
     reg, agent_list, quarantines = agents()
-    latched = set()
     wt.log('mirror', kind='start', dry=dry, boundTo=bound, threshold=THRESHOLD, multiplier=MULTIPLIER,
            every=MIRROR_EVERY, codeSha256=code_hash(), vaults=vault_list, registry=reg, agents=agent_list,
            keeperQuarantines=quarantines)
@@ -179,7 +183,7 @@ def run(dry, once):
                 try:
                     keep_once(dry, vault_list)
                     if reg:  # after the keeper calls, so the referee reads a fresh reference and epoch
-                        referee_once(dry, reg, agent_list, quarantines, latched)
+                        referee_once(dry, reg, agent_list, quarantines)
                 finally:
                     last_grid = b // GRID  # once per GRID window, whatever happened
             if b - last_m >= MIRROR_EVERY:
@@ -233,28 +237,55 @@ def selftest():
         wt.log = real_log
     assert seen == ['refreshRef()', 'poke()', 'poke()', 'poke()'], seen
     assert len(logged[0]['errors']) == 2 and len(logged[0]['txs']) == 2, logged
-    # the referee pass: sync at the lag threshold, latchVoid once, quarantine only when the fleet allows it, and a
-    # failing agent never stops the next one
+    # the referee pass: sync at the lag threshold, latchVoid while the chain shows no VOID latch, quarantine only when
+    # the fleet allows it, and a failing agent never stops the next one
+    voidblock = {2: 0}  # agent 2: VOID, not latched yet
     states = {1: (1, 0, 5, 0), 2: (5, 5, 5, SYNC_AT), 3: (4, 3, 5, 0), 4: (4, 1, 5, 0)}  # (status, reason, since, lag)
 
     def view(to, sig, aid):
-        st, r, since, lag = states[int(aid)] if int(aid) in states else (_ for _ in ()).throw(RuntimeError('429'))
+        if int(aid) not in states:
+            raise RuntimeError('cast call failed: HTTP 429')
+        st, r, since, lag = states[int(aid)]
+        if sig.startswith('warrant('):
+            return [0] * 8 + [voidblock.get(int(aid), 0)] + [0] * 7
         return [st, r, since] if sig.startswith('status') else [0, lag]
+    send = lambda chain, key, to, sig, *a, **k: sent.append(sig) or {'tx': '0x1'}
     for quarantines, want in ((False, ['sync(uint256,uint256)', 'latchVoid(uint256)']),
                               (True, ['sync(uint256,uint256)', 'latchVoid(uint256)', 'quarantine(uint256)'])):
-        sent, logged, latched = [], [], set()
+        sent, logged = [], []
         try:
             wt.log = lambda agent, **o: logged.append(o) or o
-            referee_once(False, 'REG', [('a', 1), ('b', 2), ('x', 9), ('c', 3), ('d', 4)], quarantines, latched,
-                         send=lambda chain, key, to, sig, *a, **k: sent.append(sig) or {'tx': '0x1'}, view=view)
+            referee_once(False, 'REG', [('a', 1), ('b', 2), ('x', 9), ('c', 3), ('d', 4)], quarantines, send=send, view=view)
             assert sent == want, (quarantines, sent)
-            assert latched == {2} and logged[0]['errors'][0]['agent'] == 'x', logged
+            assert logged[0]['errors'][0]['agent'] == 'x', logged
+            # (e-m8) the latch tx landed but latched nothing (the owner restored the wallet in between): the next
+            # pass still sees voidBlock 0 and tries again; once the chain shows a latch, it stops
             sent.clear()
-            referee_once(False, 'REG', [('b', 2)], quarantines, latched,
-                         send=lambda chain, key, to, sig, *a, **k: sent.append(sig) or {'tx': '0x1'}, view=view)
-            assert sent == ['sync(uint256,uint256)'], sent  # latchVoid only once
+            referee_once(False, 'REG', [('b', 2)], quarantines, send=send, view=view)
+            assert sent == ['sync(uint256,uint256)', 'latchVoid(uint256)'], sent
+            voidblock[2] = 123
+            sent.clear()
+            referee_once(False, 'REG', [('b', 2)], quarantines, send=send, view=view)
+            assert sent == ['sync(uint256,uint256)'], sent
+            voidblock[2] = 0
         finally:
             wt.log = real_log
+    # (e-m7) the keeper flag accepts only the JSON literals
+    import tempfile
+    real_root = wt.ROOT
+    for flag, ok in ((True, True), (False, True), ('false', False), (0, False), (None, False)):
+        d = pathlib.Path(tempfile.mkdtemp())
+        (d / 'agents').mkdir()
+        (d / 'agents' / 'fleet.json').write_text(json.dumps({'sepolia': {'registry': '0xR', 'keeper': {'quarantine': flag},
+                                                                        'curators': [{'name': 'k', 'agentId': 3}]}}))
+        wt.ROOT = d
+        try:
+            got = agents()
+            assert ok and got == ('0xR', [('k', 3)], flag), (flag, got)
+        except wt.Refused:
+            assert not ok, flag
+        finally:
+            wt.ROOT = real_root
     print('mirror selftest OK')
 
 

@@ -302,6 +302,7 @@ contract WarrantRegistry is IWarrant {
         latchVoid(agentId); // reverts NotBound for an unbound agent
         Warrant storage w = _w[agentId];
         // [MU-026]
+        // [MU-099]
         if (w.qBlock == 0) {
             // only on proof: (a) latched breaches, or (c) a lower bound of the bond burned
             uint8 r;
@@ -321,6 +322,7 @@ contract WarrantRegistry is IWarrant {
         if (responded[rh]) return;
         // [MU-089]
         bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));
+        // [MU-106]
         responded[rh] = true; // set first: a re-entrant call sees it and writes nothing
         // [MU-095]
         if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {
@@ -394,14 +396,17 @@ contract WarrantRegistry is IWarrant {
 
     function _lag(Warrant storage w) internal view returns (uint256) {
         uint32 cur = _epochOf(w.vault);
+        // [MU-104]
         return cur > w.synced ? cur - w.synced : 0;
     }
 
     function _lowerBound(Warrant storage w) internal view returns (uint256) {
         uint32 e = w.synced;
         uint32 cur = _epochOf(w.vault);
+        // [MU-105]
         uint256 n = cur > e ? cur - e : 0;
         // the window is the OLDEST min(lag, K) unsynced closed epochs (decision 4, 9) [MU-049]
+        // [MU-100]
         if (n > K) n = K;
         bytes32[] memory slots = new bytes32[](n + 1);
         for (uint256 i; i < n; ++i) {
@@ -476,6 +481,7 @@ contract WarrantRegistry is IWarrant {
             let first := mload(add(base, shr(240, mload(add(offs, 0x20)))))
             for { let i := 0 } lt(i, 15) { i := add(i, 1) } {
                 let at := add(base, shr(240, mload(add(add(offs, 0x20), mul(i, 2)))))
+                // [MU-101]
                 if iszero(eq(mload(at), first)) { same := 0 }
                 mstore(at, 0)
             }

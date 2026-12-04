@@ -166,6 +166,13 @@ contract WarrantCoreTest is Test {
         }
     }
 
+    /// any return, of any length, reverting or not, is refused softly and never copied short (MU-102)
+    function testFuzz_readUnanswered_never_reverts_on_any_return(bytes calldata r, bool rev) public {
+        c.set(r, rev ? 1 : 0);
+        (bool ok,,) = h.readUnanswered(address(c), 99_000);
+        if (rev || r.length != 224) assertFalse(ok);
+    }
+
     function test_readUnanswered_refuses_longer_and_dirty_returns() public {
         // a real answer carries a tag: 256 bytes or more
         c.set(abi.encode(address(7), uint256(1), uint8(0), bytes32(uint256(9)), "warrant:v1", uint256(5)), 0);

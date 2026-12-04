@@ -190,6 +190,36 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         OUT, LOGS = pathlib.Path(d) / 'out', pathlib.Path(d) / 'logs'
         OUT.mkdir(); LOGS.mkdir()
+        # (e-m9) pid_alive: the pid in `.alive` is preferred over the pids file; malformed JSON falls back to the pids
+        # file; a dead pid is not alive; the process must be this agent
+        import os, subprocess
+        me = subprocess.Popen(['sleep', '30'])  # a live process that is not an agent
+        try:
+            (OUT / 'pids').write_text(f'mirror {os.getpid()}\n')
+            (OUT / 'mirror.alive').write_text(json.dumps({'ts': 1, 'pid': me.pid}))
+            assert pid_alive('mirror') is False, 'the .alive pid wins over the pids file, and it is not the mirror'
+            (OUT / 'mirror.alive').write_text('{"ts": 1, "pid"')  # truncated mid-write
+            assert pid_alive('mirror') is False, 'falls back to the pids file (this python is not the mirror)'
+            (OUT / 'mirror.alive').write_text(json.dumps({'ts': 1, 'pid': 'x'}))
+            assert pid_alive('mirror') is False
+        finally:
+            me.kill(); me.wait()
+        (OUT / 'mirror.alive').write_text(json.dumps({'ts': 1, 'pid': me.pid}))  # now dead
+        assert pid_alive('mirror') is False
+        fake = pathlib.Path(d) / 'agents' / 'mirror.py'  # a live process that IS the mirror, by its command line
+        fake.parent.mkdir()
+        fake.write_text('import time; time.sleep(30)')
+        m = subprocess.Popen(['python3', str(fake)])
+        try:
+            (OUT / 'mirror.alive').write_text(json.dumps({'ts': 1, 'pid': m.pid}))
+            assert pid_alive('mirror') is True, 'the pid in .alive runs agents/mirror.py'
+            (OUT / 'mirror.alive').write_text('not json')
+            (OUT / 'pids').write_text(f'mirror {m.pid}\n')
+            assert pid_alive('mirror') is True, 'malformed .alive: the pids file is used'
+        finally:
+            m.kill(); m.wait()
+        for f in ('mirror.alive', 'pids'):
+            (OUT / f).unlink()
         now = utc_ts('2026-12-04T00:00:00Z')
         c = {'name': 'k', 'vault': '0x1'}
         # planned / deployed, never started

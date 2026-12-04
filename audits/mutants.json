@@ -1208,13 +1208,13 @@
   {
    "id": "MU-095",
    "area": "quarantine",
-   "desc": "a failed terminal write is treated as recorded",
+   "desc": "a recorded write is taken as failed and a failed one as recorded (the condition negated)",
    "killer_id": null,
    "kill": "test_TQ_record_pending_then_retry|test_TQ2_a_burning_callee_never_blocks_the_latch|test_TQ2_every_gas_limit_reverts_or_records",
    "file": "src/WarrantRegistry.sol",
    "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
-   "replace": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST) || true) {",
-   "status": "KILLED",
+   "replace": "if (!WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
+   "status": "PENDING",
    "basis": "eb3ea87312399548"
   },
   {
@@ -1252,6 +1252,94 @@
    "replace": "if (false) return bytes32(0);",
    "status": "KILLED",
    "basis": "2401cad9094ba8f6"
+  },
+  {
+   "id": "MU-099",
+   "area": "quarantine",
+   "desc": "a latched agent is re-judged and its latch moves (the latch guard dropped)",
+   "killer_id": null,
+   "kill": "test_TQ_|test_A15_|test_VS_|test_A4_revoking",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (w.qBlock == 0) {",
+   "replace": "if (true) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-100",
+   "area": "status",
+   "desc": "the lower bound window is never capped at K (the guard dropped)",
+   "killer_id": null,
+   "kill": "test_bound_counts_only_the_oldest_K|test_status_gas_is_bounded|test_lag_over_K",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (n > K) n = K;",
+   "replace": "if (false) n = K;",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-101",
+   "area": "bind",
+   "desc": "mixed OWNER words are never noticed (the word comparison dropped)",
+   "killer_id": null,
+   "kill": "test_A1_a_bundler_with_mixed_owner_words_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if iszero(eq(mload(at), first)) { same := 0 }",
+   "replace": "if 0 { same := 0 }",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-102",
+   "area": "core",
+   "desc": "a short successful return is copied (and reverts) instead of refused softly",
+   "killer_id": null,
+   "kill": "testFuzz_readUnanswered_never_reverts|test_readUnanswered_",
+   "file": "src/WarrantCore.sol",
+   "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }",
+   "replace": "if success { returndatacopy(w, 0, 224) }",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-103",
+   "area": "core",
+   "desc": "a short successful address return is copied (and reverts) instead of refused softly",
+   "killer_id": null,
+   "kill": "testFuzz_readAddress_ok_only_on_one_clean_word|test_readAddress_",
+   "file": "src/WarrantCore.sol",
+   "find": "if and(success, eq(size, 32)) {",
+   "replace": "if success {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-104",
+   "area": "sync",
+   "desc": "the lag underflows when the vault epoch is below synced (the ternary guard dropped)",
+   "killer_id": null,
+   "kill": "test_",
+   "file": "src/WarrantRegistry.sol",
+   "find": "return cur > w.synced ? cur - w.synced : 0;",
+   "replace": "return true ? cur - w.synced : 0;",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-105",
+   "area": "status",
+   "desc": "the window length underflows when the vault epoch is below synced (the ternary guard dropped)",
+   "killer_id": null,
+   "kill": "test_",
+   "file": "src/WarrantRegistry.sol",
+   "find": "uint256 n = cur > e ? cur - e : 0;",
+   "replace": "uint256 n = true ? cur - e : 0;",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-106",
+   "area": "quarantine",
+   "desc": "responded is set only after the terminal write succeeds (a re-entrant call is no longer stopped by it)",
+   "killer_id": null,
+   "kill": "test_a_reentrant_quarantine_writes_nothing_more",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        // [MU-106]\n        responded[rh] = true; // set first: a re-entrant call sees it and writes nothing\n        // [MU-095]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {\n",
+   "replace": "        // [MU-106]\n        // [MU-095]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {\n            responded[rh] = true;\n",
+   "status": "PENDING"
   }
  ]
 }

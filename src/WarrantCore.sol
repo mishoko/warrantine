@@ -65,6 +65,7 @@ library WarrantCore {
         assembly ("memory-safe") {
             success := staticcall(cap, validation, add(data, 0x20), mload(data), 0, 0)
             size := returndatasize()
+            // [MU-102]
             if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }
         }
         if (!success || size != 224) return (false, address(0), 0);
@@ -83,6 +84,7 @@ library WarrantCore {
         assembly ("memory-safe") {
             success := staticcall(cap, target, add(data, 0x20), mload(data), 0, 0)
             size := returndatasize()
+            // [MU-103]
             if and(success, eq(size, 32)) {
                 returndatacopy(0, 0, 32)
                 word := mload(0)

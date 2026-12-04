@@ -331,6 +331,9 @@ def restore_leftovers(root=ROOT):
                 print('restored', orig[:-len('.mutorig')])
 
 
+KILLERS = {}  # mutant id -> the names of the tests that failed under it (filled by run_one)
+
+
 def run_one(m, root, full, clean_ok):
     k = m['kill']
     if not full and not clean_ok(k, root):
@@ -348,6 +351,8 @@ def run_one(m, root, full, clean_ok):
         r = forge([] if full else ['--mt', k], cwd=root)
         v = verdict(r, k, full)
         fl = failing(r, k, full, limit=50) if v == 'KILLED' else []
+        if v == 'KILLED':  # the tests that actually failed: the claim-map lint requires one in the mutant's own row
+            KILLERS[m['id']] = sorted({x.split(':')[0].split('(')[0] for x in fl if not x.startswith('setUp')})
         why = '; '.join(fl[:3])
         # a kill by setUp alone may be a broken deployment, not the rule: flagged for triage (P5-Ad-02, S27F-07)
         tag = ' (setUp)' if fl and all(x.startswith('setUp') for x in fl) else ''
@@ -426,8 +431,11 @@ def apply_write(muts, res):
             m['status'] = st[m['id']]
             if st[m['id']] == 'KILLED':
                 m['basis'] = basis_parts(m)[1]
+                if KILLERS.get(m['id']):
+                    m['killed_by'] = KILLERS[m['id']]
             else:
                 m.pop('basis', None)
+                m.pop('killed_by', None)
 
 
 FLAGS = ('--audit', '--full', '--write', '--changed')

@@ -40,6 +40,7 @@ contract StatusFuzzTest is RegistryBase {
         uint8 walletMode;
         bool qLatch;
         bool vLatch;
+        uint8 depth; // the rung the run aims at: every earlier rung is forced not to apply (g1-evidence e-m4)
     }
 
     function _mockObs(uint32 breaches, bool fresh) internal {
@@ -93,7 +94,7 @@ contract StatusFuzzTest is RegistryBase {
         }
         uint256 lb = w.acc;
         uint32 cur = uint32(w.synced) + x.lag;
-        uint256 window = x.lag < reg.K() ? x.lag : reg.K();
+        uint256 window = x.lag < 40 ? x.lag : 40; // K = 40 (spec §4.2 decision 4), a literal: not read from the registry
         for (uint32 e = w.synced; e < w.synced + window; ++e) {
             lb += _bondBurned(a.vault, e);
         }
@@ -105,7 +106,7 @@ contract StatusFuzzTest is RegistryBase {
         if (x.ownerMode == 1) return (WarrantCore.Status.VOID, WarrantCore.R_VOID_OWNER, w.bindBlock);
         if (x.walletMode == 1) return (WarrantCore.Status.VOID, WarrantCore.R_VOID_WALLET, w.bindBlock);
         if (!x.refFresh) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_REF, w.bindBlock);
-        if (x.lag > reg.K()) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_LAG, w.bindBlock);
+        if (x.lag > 40) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_LAG, w.bindBlock);
         if (x.exited) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, w.bindBlock);
         if (x.lowBond) return (WarrantCore.Status.LAPSED, WarrantCore.R_BOND, w.bindBlock);
         if (x.ownerMode == 2 || x.walletMode == 2) {
@@ -115,11 +116,25 @@ contract StatusFuzzTest is RegistryBase {
     }
 
     function testFuzz_status_follows_the_spec_order(In memory x) public {
-        x.lag = uint8(bound(x.lag, 0, 2 * reg.K() + 4));
+        x.lag = uint8(bound(x.lag, 0, 2 * 40 + 4));
         x.burnScale %= 3;
         x.breaches = uint8(bound(x.breaches, 0, 3));
         x.ownerMode %= 3;
         x.walletMode %= 3;
+        // the §3.1 rungs in order; every rung before the target depth is forced off, so each depth is reached as
+        // often as any other (draws were otherwise dominated by the first rungs)
+        uint8 d = uint8(bound(x.depth, 0, 11));
+        if (d > 0) x.qLatch = false;
+        if (d > 1 && x.breaches >= w0.maxBreaches) x.breaches = uint8(w0.maxBreaches - 1);
+        if (d > 2) x.burnScale = 0;
+        if (d > 3) x.vLatch = false;
+        if (d > 4 && x.ownerMode == 1) x.ownerMode = 0;
+        if (d > 5 && x.walletMode == 1) x.walletMode = 0;
+        if (d > 6) x.refFresh = true;
+        if (d > 7 && x.lag > 40) x.lag = 40;
+        if (d > 8) x.exited = false;
+        if (d > 9) x.lowBond = false;
+        if (d > 10) (x.ownerMode, x.walletMode) = (0, 0);
         vm.roll(vm.getBlockNumber() + 1);
         // latches taken earlier, each by its real entry
         if (x.vLatch) {

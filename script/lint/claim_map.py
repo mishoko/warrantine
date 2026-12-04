@@ -18,6 +18,10 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REACHED = {'G1'}  # gates whose rows must be complete now; later rows stay "pending gate"
 SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol']
+# symbolic checks that run on a COPY of a src expression (no src entry point exposes it): the copy must stay
+# textually equal to the src expression, or the check proves nothing about src (g1-evidence e-M2)
+COPIES = [('check_policyHash_keeps_every_field', 'src/WarrantRegistry.sol', 'test/halmos/WarrantSymbolic.t.sol',
+           'keccak256(abi.encode(POLICY_TYPEHASH, p))')]
 
 
 def test_names(root=ROOT):
@@ -62,46 +66,120 @@ def clauses(cond):
     return n
 
 
+def _mask(text):
+    """The source with comments and string literals blanked (same length, newlines kept), so positions and line
+    numbers stay the same."""
+    out, i, n = list(text), 0, len(text)
+    while i < n:
+        if text.startswith('//', i):
+            j = text.find('\n', i)
+            j = n if j == -1 else j
+            for k in range(i, j):
+                out[k] = ' '
+            i = j
+        elif text.startswith('/*', i):
+            j = text.find('*/', i + 2)
+            j = n if j == -1 else j + 2
+            for k in range(i, j):
+                if out[k] != '\n':
+                    out[k] = ' '
+            i = j
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            for k in range(i + 1, min(j, n)):
+                out[k] = ' '
+            i = j + 1
+        else:
+            i += 1
+    return ''.join(out)
+
+
+def _balanced(code, i, open_ch='(', close_ch=')'):
+    """Index just past the bracket closing the one at code[i]."""
+    depth, j = 0, i
+    while j < len(code):
+        if code[j] == open_ch:
+            depth += 1
+        elif code[j] == close_ch:
+            depth -= 1
+            if depth == 0:
+                return j + 1
+        j += 1
+    return -1
+
+
 def guards(text):
-    """(line number, statement, clause count) for every `if (` in code (comments skipped)."""
+    """Every guard in the code: (first line, statement text, clause count, last line, condition, kind). Kinds:
+    `if` (Solidity), `require`/`assert` (their first argument), `ternary` (the condition before `?`), and `asm`
+    (an assembly `if <expr> {`, one clause). Comments and strings are masked first; several guards on one line are
+    each found."""
+    code = _mask(text)
+    line_of = lambda pos: code.count('\n', 0, pos) + 1
     out = []
-    lines = text.split('\n')
-    for i, line in enumerate(lines):
-        s = line.strip()
-        if s.startswith('//') or 'if (' not in s:
+    for m in re.finditer(r'\b(if|require|assert)\s*\(', code):
+        kind = m.group(1)
+        op = m.end() - 1
+        close = _balanced(code, op)
+        if close == -1:
+            out.append((line_of(m.start()), ' '.join(code[m.start():m.start() + 90].split()), None,
+                        line_of(m.start()), '', kind))
             continue
-        # a condition over several lines is joined (comment lines dropped) until its parentheses balance
-        k, stmt = i, s
-        while True:
-            rest = stmt[stmt.index('if (') + 4:]
-            depth, j = 1, 0
-            while j < len(rest) and depth:
-                depth += {'(': 1, ')': -1}.get(rest[j], 0)
-                j += 1
-            if not depth or k + 1 >= len(lines):
+        cond = code[op + 1:close - 1]
+        if kind != 'if':  # the condition is the first argument
+            depth = 0
+            for k, c in enumerate(cond):
+                depth += {'(': 1, ')': -1, '[': 1, ']': -1}.get(c, 0)
+                if c == ',' and depth == 0:
+                    cond = cond[:k]
+                    break
+        stmt_end = code.find(';', close)
+        brace = code.find('{', close)
+        stop = min(x for x in (stmt_end, brace, len(code)) if x != -1)
+        stmt = ' '.join(code[m.start():stop + 1].split())
+        out.append((line_of(m.start()), stmt, clauses(cond), line_of(close - 1), ' '.join(cond.split()), kind))
+    for m in re.finditer(r'\bif\s+(?!\()([^{]+)\{', code):  # assembly: if <expr> {
+        cond = ' '.join(m.group(1).split())
+        out.append((line_of(m.start()), ' '.join(code[m.start():m.end()].split()), 1, line_of(m.end()), cond, 'asm'))
+    for m in re.finditer(r'\?', code):  # a ternary's condition: back to a delimiter at depth 0
+        j, depth = m.start() - 1, 0
+        while j >= 0:
+            c = code[j]
+            if c in ')]':
+                depth += 1
+            elif c in '([':
+                if depth == 0:
+                    break
+                depth -= 1
+            elif depth == 0 and (c in '=,;{' or code[max(0, j - 5):j + 1] == 'return'):
                 break
-            k += 1
-            nxt = lines[k].strip()
-            if not nxt.startswith('//'):
-                stmt = stmt + ' ' + nxt
-        out.append((i + 1, stmt, clauses(rest[:j - 1]) if not depth else None, k + 1, rest[:j - 1] if not depth else ''))
-    return out
+            j -= 1
+        cond = ' '.join(code[j + 1:m.start()].split())
+        out.append((line_of(m.start()), ' '.join(code[j + 1:code.find(';', m.start()) + 1].split()), clauses(cond),
+                    line_of(m.start()), cond, 'ternary'))
+    return sorted(out)
 
 
-def _guard_at(text, ln):
+def _guard_at(text, ln, kind):
     for g in guards(text):
-        if g[0] == ln:
+        if g[0] == ln and g[5] == kind:
             return g
     return None
 
 
-def covering(muts, path, text, first, last, cond):
-    """Which clauses of the guard on lines [first, last] some mutant changes. Each mutant is applied to the source
-    (mutate.py --audit keeps every find string unique in its file, so it lands in one place) and the guard is read
-    again: a clause whose text is gone is covered by that mutant. A mutant that turns the whole condition into a
-    literal covers every clause only if it is EQUIVALENT with "covers": "guard" (if dropping the whole guard
-    changes nothing, dropping one clause changes nothing either); a KILLED one covers a one-clause guard."""
-    orig = clause_texts(cond)
+def covering(muts, path, text, g):
+    """Which clauses of guard `g` some mutant changes. Each mutant is applied to the source (mutate.py --audit keeps
+    every find string unique in its file, so it lands in one place) and the guard is read again:
+    - a clause whose text is gone is covered by that mutant;
+    - a condition turned into a literal, or the guard deleted, covers a one-clause guard, or every clause when the
+      entry is an EQUIVALENT for the whole guard (if dropping the whole guard changes nothing, dropping one clause
+      changes nothing either);
+    - a mutant that changes only the guard's action, or adds a clause, covers nothing (the condition was never
+      dropped).
+    An EQUIVALENT entry's anchor covers the clauses its `covers` list names, or all with "guard"."""
+    first, stmt, k, last, cond, kind = g
+    orig = clause_texts(cond) if kind != 'asm' else [cond]
     covered = {}
     for m in muts:
         spots = []
@@ -116,7 +194,7 @@ def covering(muts, path, text, first, last, cond):
             b = a + fd.rstrip('\n').count('\n')
             if not (a <= last and b >= first):
                 continue
-            if rep is None:  # an EQUIVALENT anchor: its reason speaks for the guard, or for the clauses it names
+            if rep is None:
                 want = m.get('covers')
                 for i, c in enumerate(orig):
                     if want == 'guard' or (isinstance(want, list) and c in want):
@@ -124,25 +202,27 @@ def covering(muts, path, text, first, last, cond):
                 continue
             mutated = text.replace(fd, rep, 1)
             shift = rep.count('\n') - fd.count('\n')
-            g = _guard_at(mutated, first) or _guard_at(mutated, first + shift)
-            if g and g[1] == _guard_at(text, first)[1]:
-                continue  # the mutant does not touch this guard
-            new = clause_texts(g[4]) if g and g[4] else []
-            literal = len(new) == 1 and new[0] in ('true', 'false')
-            gone = [i for i, c in enumerate(orig) if c not in new]
-            if gone and not literal:
-                for i in gone:
-                    covered.setdefault(i, set()).add(m['id'])
-                continue
-            # the whole guard is neutralised (a literal condition, the guard deleted, its action or its condition
-            # widened): that covers a one-clause guard, or any guard when the entry is an EQUIVALENT for the guard
-            if len(orig) == 1 or (m.get('status') == 'EQUIVALENT' and m.get('covers') == 'guard'):
+            g2 = _guard_at(mutated, first, kind) or _guard_at(mutated, first + shift, kind)
+            if g2 and g2[4] == cond:
+                continue  # the condition is untouched (an action-only change)
+            whole = False
+            if g2 is None:
+                whole = True  # the guard was deleted
+            else:
+                new = clause_texts(g2[4]) if kind != 'asm' else [g2[4]]
+                if len(new) == 1 and new[0] in ('true', 'false', '0', '1'):
+                    whole = True
+                else:
+                    for i, c in enumerate(orig):
+                        if c not in new:
+                            covered.setdefault(i, set()).add(m['id'])
+            if whole and (len(orig) == 1 or (m.get('status') == 'EQUIVALENT' and m.get('covers') == 'guard')):
                 for i in range(len(orig)):
                     covered.setdefault(i, set()).add(m['id'])
     return orig, covered
 
 
-def lint(cmap, muts, names, sources):
+def lint(cmap, muts, names, sources, symbolic=None):
     errs = []
     by_id = {m['id']: m for m in muts}
     inrow = set()
@@ -168,6 +248,8 @@ def lint(cmap, muts, names, sources):
         for chk in r.get('symbolic', []):
             if chk not in names:
                 errs.append(f'{rid}: no symbolic check {chk}')
+            elif symbolic is not None and symbolic.get(chk) != 'PASS':
+                errs.append(f'{rid}: symbolic check {chk} is {symbolic.get(chk, "not recorded")} in audits/g1/symbolic.json')
         for mid in r.get('mutants', []):
             m = by_id.get(mid)
             if not m:
@@ -177,66 +259,95 @@ def lint(cmap, muts, names, sources):
             if m.get('status') not in ('KILLED', 'EQUIVALENT'):
                 errs.append(f'{rid}: {mid} is {m.get("status")}')
             if m.get('status') == 'KILLED':
-                killers = {n for n in names if re.search(m['kill'], n)}
-                if not killers & row_tests:
-                    errs.append(f'{rid}: {mid} is killed by no test of this row ({m["kill"]})')
+                # the tests that actually failed under the mutant (recorded by mutate.py --write), never the pattern
+                killers = set(m.get('killed_by') or [])
+                if not killers:
+                    errs.append(f'{rid}: {mid} is KILLED but records no failing test (re-run mutate.py --write)')
+                elif not killers & row_tests:
+                    errs.append(f'{rid}: {mid} is killed by no test of this row ({sorted(killers)})')
     for m in muts:
         if m['id'] not in inrow:
             errs.append(f'mutant in no claim row: {m["id"]}')
     for path, text in sources.items():
-        for ln, stmt, k, last, cond in guards(text):
+        for g in guards(text):
+            ln, stmt, k = g[0], g[1], g[2]
             if k is None:
                 errs.append(f'{path}:{ln} an unbalanced guard: {stmt[:90]}')
                 continue
-            orig, cov = covering(muts, path, text, ln, last, cond)
+            orig, cov = covering(muts, path, text, g)
             for i, c in enumerate(orig):
                 if i not in cov:
-                    errs.append(f'{path}:{ln} clause {i + 1} of {len(orig)} has no mutant: {c[:70]}')
+                    errs.append(f'{path}:{ln} {g[5]} clause {i + 1} of {len(orig)} has no mutant: {c[:70]}')
     return errs
 
 
 def selftest():
-    names = {'test_A_x', 'invariant_I'}
-    src = {'s.sol': 'function f() {\n if (a || b) revert X();\n if (c) return;\n}'}
-    muts = [{'id': 'MU-1', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'a || b', 'replace': 'false || b'},
-            {'id': 'MU-2', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'b) revert X();', 'replace': 'false) revert X();'},
-            {'id': 'MU-3', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'if (c) return;', 'replace': 'if (false) return;'}]
-    row = {'id': 'R', 'gate': 'G1', 'cells': ['test_A_'], 'invariants': ['I'], 'mutants': ['MU-1', 'MU-2', 'MU-3']}
-    assert lint({'rows': [row]}, muts, names, src) == [], lint({'rows': [row]}, muts, names, src)
-    # one clause short
-    e = lint({'rows': [dict(row, mutants=['MU-1', 'MU-3'])]}, muts[0:1] + muts[2:], names, src)
-    assert any('clause 2 of 2 has no mutant' in x for x in e), e
-    # an orphan mutant, a missing invariant, a killer outside the row, an unreached row not marked
-    e = lint({'rows': [dict(row, mutants=['MU-1', 'MU-2'], invariants=['J'], cells=['test_Z']),
-                       {'id': 'L', 'gate': 'G9'}]}, muts, {'test_A_x', 'test_Z'}, src)
-    for want in ('mutant in no claim row: MU-3', 'no invariant_J', 'killed by no test of this row', 'pending gate'):
+    names = {'test_A_x', 'invariant_I', 'check_s'}
+    K = lambda i, f, r: {'id': i, 'status': 'KILLED', 'kill': 'test_A_x', 'killed_by': ['test_A_x'], 'file': 's.sol',
+                         'find': f, 'replace': r}
+    row = lambda ms: {'rows': [{'id': 'R', 'gate': 'G1', 'cells': ['test_A_'], 'invariants': ['I'], 'mutants': ms}]}
+
+    def errs(src, muts):  # the guard errors only (the row columns are checked at the end)
+        return [x for x in lint(row([m['id'] for m in muts]), muts, names, {'s.sol': src}) if ' clause ' in x]
+
+    # a two-clause guard: one mutant per clause passes; drop one and that clause is reported
+    src = 'function f() {\n if (a || b) revert X();\n}'
+    m1, m2 = K('MU-1', 'a || b', 'false || b'), K('MU-2', 'b) revert', 'false) revert')
+    assert errs(src, [m1, m2]) == [], errs(src, [m1, m2])
+    assert errs(src, [m1]) == ['s.sol:2 if clause 2 of 2 has no mutant: b'], errs(src, [m1])
+    # a KILLED whole-guard mutant does not cover a two-clause guard; an EQUIVALENT marked "guard" does
+    mw = K('MU-3', 'if (a || b) revert X();', 'if (false) revert X();')
+    assert len(errs(src, [mw])) == 2, errs(src, [mw])
+    eq = {'id': 'MU-4', 'status': 'EQUIVALENT', 'covers': 'guard', 'anchors': [{'file': 's.sol', 'find': 'if (a || b) revert X();'}]}
+    assert errs(src, [eq]) == [], errs(src, [eq])
+    eqb = {'id': 'MU-5', 'status': 'EQUIVALENT', 'covers': ['b'], 'anchors': [{'file': 's.sol', 'find': 'if (a || b) revert X();'}]}
+    assert errs(src, [m1, eqb]) == [], errs(src, [m1, eqb])
+    # (e-M1 fixtures) an assembly guard, a ternary, require, two guards on one line: each found and each needs a mutant
+    for src, want in (('function f() { assembly { if and(s, eq(z, 32)) { returndatacopy(0, 0, 32) } } }', 'asm'),
+                      ('function f() { y = a > b ? a - b : 0; }', 'ternary'),
+                      ('function f() { require(a, "x"); }', 'require'),
+                      ('function f() { if(a) revert A(); }', 'if')):
+        e = errs(src, [])
+        assert len(e) == 1 and f' {want} clause 1 of 1' in e[0], (src, e)
+    src = 'function f() { if (a) x = 1; if (b) revert B(); }'
+    e = errs(src, [K('MU-6', 'if (a) x', 'if (false) x')])
+    assert e == ['s.sol:1 if clause 1 of 1 has no mutant: b'], e
+    # (e-M1) an action-only change and an added conjunct cover nothing; a dropped or negated condition does
+    src = 'function f() {\n if (c) revert A();\n}'
+    for m in (K('MU-7', 'revert A();', 'revert B();'), K('MU-8', 'if (c)', 'if (c && d)')):
+        assert errs(src, [m]) == ['s.sol:2 if clause 1 of 1 has no mutant: c'], (m['id'], errs(src, [m]))
+    for m in (K('MU-9', 'if (c)', 'if (true)'), K('MU-10', 'if (c)', 'if (!c)'), K('MU-11', ' if (c) revert A();', '')):
+        assert errs(src, [m]) == [], (m['id'], errs(src, [m]))
+    # the same statement in two places: a tagged find covers only its own
+    src = 'function f() {\n // [MU-12]\n if (q) revert A();\n}\nfunction g() {\n if (q) revert A();\n}'
+    e = errs(src, [K('MU-12', '// [MU-12]\n if (q) revert A();', '// [MU-12]\n if (false) revert A();')])
+    assert e == ['s.sol:6 if clause 1 of 1 has no mutant: q'], e
+    # a multi-line guard with a comment inside
+    src = 'function f() {\n if (\n x != y\n // [MU-13]\n ) revert Z();\n}'
+    assert errs(src, [K('MU-13', 'x != y', 'x == y')]) == []
+    assert any('if clause 1 of 1 has no mutant' in x for x in errs(src, []))
+    # rows: an orphan mutant, a missing invariant, a killer outside the row, an unreached row not marked, a symbolic
+    # check that does not exist
+    src = 'function f() {\n if (c) revert A();\n}'
+    m9 = K('MU-9', 'if (c)', 'if (true)')
+    bad = {'rows': [{'id': 'R', 'gate': 'G1', 'cells': ['test_Z'], 'invariants': ['J'], 'mutants': [],
+                     'symbolic': ['check_nope']}, {'id': 'L', 'gate': 'G9'}]}
+    e = lint(bad, [m9], names | {'test_Z'}, {'s.sol': src})
+    for want in ('mutant in no claim row: MU-9', 'no invariant_J', 'pending gate', 'no symbolic check check_nope'):
         assert any(want in x for x in e), (want, e)
-    # a whole-guard EQUIVALENT covers every clause
-    eqm = [{'id': 'MU-4', 'status': 'EQUIVALENT', 'covers': 'guard', 'anchors': [{'file': 's.sol', 'find': 'if (a || b) revert X();'}]}]
-    e = lint({'rows': [dict(row, mutants=['MU-3', 'MU-4'])]}, muts[2:] + eqm, names, src)
-    assert e == [], e
-    src2 = {'s.sol': 'function f() {\n if (\n x != y\n // [MU-9]\n ) revert Z();\n}'}
-    e = lint({'rows': []}, [], set(), src2)
-    assert any('clause 1 of 1 has no mutant' in x for x in e), e
-    m9 = [{'id': 'MU-9', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'x != y', 'replace': 'x == y'}]
-    e = lint({'rows': [dict(row, mutants=['MU-9'])]}, m9, names, src2)
-    assert e == [], e
-    src3 = {'s.sol': 'function f() {\n // [MU-5]\n if (q) revert A();\n}\nfunction g() {\n if (q) revert A();\n}'}
-    m5 = [{'id': 'MU-5', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': '// [MU-5]\n if (q) revert A();', 'replace': '// [MU-5]\n if (false) revert A();'}]
-    e = lint({'rows': [dict(row, mutants=['MU-5'])]}, m5, names, src3)
-    assert e == ['s.sol:6 clause 1 of 1 has no mutant: q'], e
-    mw = [{'id': 'MU-6', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'if (a || b) revert X();', 'replace': 'if (false) revert X();'}]
-    e = lint({'rows': [dict(row, mutants=['MU-3', 'MU-6'])]}, muts[2:] + mw, names, src)
-    assert sorted(e) == ['s.sol:2 clause 1 of 2 has no mutant: a', 's.sol:2 clause 2 of 2 has no mutant: b'], e
-    src4 = {'s.sol': 'function f() {\n if (a || b) revert X();\n if (n > K) n = K;\n if (q == 0) {\n }\n}'}
-    m4 = [{'id': 'MU-7', 'status': 'EQUIVALENT', 'covers': ['b'], 'anchors': [{'file': 's.sol', 'find': 'if (a || b) revert X();'}]},
-          {'id': 'MU-8', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'a || b', 'replace': 'false || b'},
-          {'id': 'MU-10', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'n = K;', 'replace': 'n = n;'},
-          {'id': 'MU-11', 'status': 'KILLED', 'kill': 'test_A_x', 'file': 's.sol', 'find': 'if (q == 0) {', 'replace': 'if (q == 0 && r == 0) {'}]
-    e = lint({'rows': [dict(row, mutants=['MU-7', 'MU-8', 'MU-10', 'MU-11'])]}, m4, names, src4)
-    assert e == [], e
-    e = lint({'rows': [dict(row, mutants=['MU-8', 'MU-10', 'MU-11'])]}, m4[1:], names, src4)
-    assert e == ['s.sol:2 clause 2 of 2 has no mutant: b'], e
+    bad['rows'][0].update(mutants=['MU-9'], invariants=['I'], symbolic=['check_s'])
+    e = lint(bad, [m9], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'PASS'})
+    assert any('killed by no test of this row' in x for x in e), e
+    # (e-m1) the kill PATTERN may name a row test, but only an out-of-row test actually failed: refused
+    m9b = dict(m9, kill='test_Z|test_A_x', killed_by=['test_A_x'])
+    e = lint(bad, [m9b], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'PASS'})
+    assert any('killed by no test of this row' in x for x in e), e
+    e = lint(bad, [dict(m9b, killed_by=['test_Z'])], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'PASS'})
+    assert not any('killed by no test' in x for x in e), e
+    e = lint(bad, [dict(m9b, killed_by=[])], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'PASS'})
+    assert any('records no failing test' in x for x in e), e
+    e = lint(bad, [dict(m9b, killed_by=['test_Z'])], names | {'test_Z'}, {'s.sol': src}, {'check_s': 'FAIL'})
+    assert any('is FAIL in audits/g1/symbolic.json' in x for x in e), e
     print('claim-map selftest OK')
 
 
@@ -247,7 +358,16 @@ if __name__ == '__main__':
     cmap = json.load(open(os.path.join(ROOT, 'audits/claim-map.json')))
     muts = json.load(open(os.path.join(ROOT, 'audits/mutants.json')))['mutants']
     srcs = {p: open(os.path.join(ROOT, p)).read() for p in SRC}
-    errs = lint(cmap, muts, test_names(), srcs)
+    sp = os.path.join(ROOT, 'audits/g1/symbolic.json')
+    sym = {r['check']: r['result'] for r in json.load(open(sp))['results']} if os.path.exists(sp) else {}
+    errs = lint(cmap, muts, test_names(), srcs, sym)
+    for chk, srcf, copyf, expr in COPIES:
+        for f in (srcf, copyf):
+            n = open(os.path.join(ROOT, f)).read().count(expr)
+            if n != 1:
+                errs.append(f'{chk}: the copied expression occurs {n} times in {f} (it must stay one exact copy)')
+        if any(chk in r.get('symbolic', []) for r in cmap['rows']):
+            errs.append(f'{chk} runs on a copy of a src expression: it is not row evidence')
     for e in errs:
         print(e)
     gated = sum(1 for r in cmap['rows'] if r.get('gate') in REACHED)

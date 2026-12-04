@@ -82,12 +82,15 @@
     "MU-090",
     "MU-091",
     "MU-092",
-    "MU-098"
+    "MU-098",
+    "MU-101",
+    "MU-102",
+    "MU-103"
    ],
    "symbolic": [
-    "check_requestHash_keeps_every_field",
-    "check_policyHash_keeps_every_field"
-   ]
+    "check_requestHash_keeps_every_field"
+   ],
+   "note": "check_policyHash_keeps_every_field runs on a text-checked copy of the src expression (WarrantRegistry.bind computes the policy hash inline): recorded in audits/g1/symbolic.json, not row evidence"
   },
   {
    "id": "C2",
@@ -101,7 +104,8 @@
     "test_writeZero_guard",
     "test_lag_over_K_with_a_proven_crossing",
     "test_A4_revoking_operators",
-    "test_unbound_agent_entries"
+    "test_unbound_agent_entries",
+    "test_a_reentrant_quarantine"
    ],
    "invariants": [
     "I_WRITE",
@@ -117,7 +121,9 @@
     "MU-059",
     "MU-060",
     "MU-089",
-    "MU-095"
+    "MU-095",
+    "MU-099",
+    "MU-106"
    ]
   },
   {
@@ -164,7 +170,10 @@
     "MU-086",
     "MU-087",
     "MU-093",
-    "MU-097"
+    "MU-097",
+    "MU-100",
+    "MU-104",
+    "MU-105"
    ]
   },
   {
@@ -217,7 +226,10 @@
     "test_unbound_agent_entries",
     "test_A11_",
     "testFuzz_status_follows_the_spec_order",
-    "test_each_state_is_reached_and_agrees"
+    "test_each_state_is_reached_and_agrees",
+    "test_A15_VS_",
+    "test_void_latch_never_moves",
+    "test_VS_"
    ],
    "invariants": [
     "predicate_never_warranted",
@@ -233,7 +245,14 @@
     "MU-038",
     "MU-039",
     "MU-088",
-    "MU-096"
+    "MU-096",
+    "MU-033",
+    "MU-034",
+    "MU-051",
+    "MU-067",
+    "MU-076",
+    "MU-100",
+    "MU-105"
    ],
    "symbolic": [
     "check_status_order_lag0",

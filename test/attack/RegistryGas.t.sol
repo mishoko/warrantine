@@ -15,6 +15,28 @@ contract Burner {
     }
 }
 
+/// @notice A Validation registry that re-enters `quarantine` from inside the terminal write, once (g1-evidence e-m6).
+contract ReEnterer {
+    uint256 public calls;
+    address public reg;
+    uint256 public id;
+    bool public reentered;
+    bool public innerOk;
+
+    /// etched over the live registry, this contract sees that registry's storage: every slot it uses is reset here
+    function arm(address r, uint256 i) external {
+        (calls, reg, id, reentered, innerOk) = (0, r, i, false, false);
+    }
+
+    fallback() external {
+        ++calls;
+        if (calls == 1 && reg != address(0)) {
+            (innerOk,) = reg.call(abi.encodeWithSignature("quarantine(uint256)", id));
+            reentered = true;
+        }
+    }
+}
+
 /// @notice The isolation caps (spec §4.2 decision 5) against the fork-measured cost of each ERC-8004 call, cold, and
 ///         the gas guard at single-gas resolution around its threshold: no caller-chosen gas limit yields a latch with
 ///         a pending record (T-Q2).
@@ -113,6 +135,31 @@ contract RegistryGasTest is RegistryBase {
     ///         resolution): a call either reverts with nothing latched, or latches with RecordPending and
     ///         responded == false; the callee can never make a quarantine revert once the guard passed. Then the
     ///         honest registry is restored and anyone's retry writes exactly one 0.
+    /// @notice A re-entrant quarantine from inside the terminal write sees `responded` already set and returns at
+    ///         once, writing nothing: one write in all. (With `responded` set after the call instead, MU-106, the
+    ///         re-entrant call would reach the gas guard with less than G_REC left and revert: still one write, but
+    ///         `innerOk` tells the two apart.) PC: an unarmed callee is called exactly once by the same quarantine.
+    function test_a_reentrant_quarantine_writes_nothing_more() public {
+        Agent memory a = _live(false);
+        _bind(a);
+        _breach(M_HOOK, 2);
+        uint256 snap = vm.snapshotState();
+        vm.etch(address(VALIDATION), type(ReEnterer).runtimeCode);
+        ReEnterer(payable(address(VALIDATION))).arm(address(reg), a.id);
+        reg.quarantine{gas: 20_000_000}(a.id);
+        ReEnterer r = ReEnterer(payable(address(VALIDATION)));
+        assertTrue(r.reentered(), "the callee re-entered");
+        assertTrue(r.innerOk(), "the re-entrant quarantine returned early (responded was already set)");
+        assertEq(r.calls(), 1, "one write in all");
+        assertTrue(reg.responded(a.rh));
+        vm.revertToState(snap); // PC: unarmed, the same quarantine calls the registry once
+        vm.etch(address(VALIDATION), type(ReEnterer).runtimeCode);
+        ReEnterer(payable(address(VALIDATION))).arm(address(0), 0);
+        reg.quarantine{gas: 20_000_000}(a.id);
+        assertEq(ReEnterer(payable(address(VALIDATION))).calls(), 1);
+        assertFalse(ReEnterer(payable(address(VALIDATION))).reentered());
+    }
+
     function test_TQ2_a_burning_callee_never_blocks_the_latch() public {
         Agent memory a = _live(false);
         _bind(a);

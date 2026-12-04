@@ -1,6 +1,6 @@
 # Static analysis: WarrantRegistry and WarrantCore
 
-Source at `f2dbb21`, solc 0.8.26, `cancun`, `via_ir`. Raw outputs are stored beside this file:
+Tools run on source `f2dbb21`, solc 0.8.26, `cancun`, `via_ir`. Line numbers below are those of `f2dbb21`; each entry also quotes the code it means, because later commits only add `// [MU-xx]` tag lines and the line numbers move. Raw outputs are stored beside this file:
 - `audits/static/slither-WarrantRegistry.json`
 - `audits/static/aderyn-src.json`
 
@@ -28,7 +28,13 @@ The 11 instances are:
 3. **The single non-static call, `validationResponse` in `WarrantCore.writeZero`.** `quarantine` makes this call after every latch write.
    - `responded[rh]` is set *before* the call, so a re-entrant `quarantine` returns at the `responded` check and writes nothing.
    - After the call, the only work is an event, or resetting `responded[rh]` when the call failed.
-   - Pinned by `test_TQ2_a_burning_callee_never_blocks_the_latch` and by mutants MU-027 and MU-028.
+   - **Second defence:** the callee gets at most `G_REC`. A re-entrant `quarantine` reaching the write would need `G_REC·64/63 + G_POST` at its guard, which is more than it can have, so it reverts with `GasGuard`.
+   - Pinned by `test_a_reentrant_quarantine_writes_nothing_more`:
+     - a Validation registry that re-enters `quarantine` from inside the write gets back an early, successful return, and exactly one write happens;
+     - mutant MU-106 (`responded` set only after the write) fails it, because the inner call then reverts at the guard;
+     - its positive control is an unarmed callee called exactly once.
+
+     MU-027 and MU-028 pin the idempotency of sequential calls and the reset after a failure.
 
 ## Slither Medium
 
@@ -50,8 +56,8 @@ The 11 instances are:
 | Detector | Where | Triage |
 |---|---|---|
 | Large numeric literal | `G_VAL`, `G_REC` (`:94-95`) | These are gas caps, written with `_` digit separators. Each one's derivation is in the comment above it and in `audits/g1/gas-caps.json`. |
-| Literal instead of constant | `WarrantCore.sol:73, 93` | These are the exact ABI return sizes: 224 bytes for `getValidationStatus`, 32 for one address word. A named constant would not make them clearer than the comment beside each check. |
-| Uninitialized local variable | `WarrantCore.sol:64` | `success` and `size` are assigned in the assembly block before they are read. |
+| Literal instead of constant | `WarrantCore.sol:73, 93` (`w[0] >> 160 != 0`, `word >> 160 != 0`) | The flagged literal is `160`, the address width: a word with any bit above 160 set is not an address. It is the same width at both places, and the comment beside each check names it. |
+| Uninitialized local variable | `WarrantCore.sol:64` (`uint256[7] memory w;`) | `w` is written by the assembly only when the return is exactly 224 bytes, and it is read only on that path: `!success \|\| size != 224` returns first. Its zero fill at allocation matters, and the EQUIVALENT reasons of MU-043 and MU-079 rely on it. Mutants MU-102 and MU-103 pin the size guards in assembly. |
 
 ## Slither Informational (56)
 
@@ -61,7 +67,7 @@ The 11 instances are:
 | `assembly` | 18 | Capped static reads, the bundler's code hash and the capped write. Each is covered by the WarrantCore unit tests and the bind cells. |
 | `dead-code` | 10 | Library functions in dependencies. |
 | `too-many-digits` | 3 | In v4-core. |
-| `cyclomatic-complexity` | 1 | `bind`. Every check has its own mutant. |
+| `cyclomatic-complexity` | 1 | `bind`. Every clause of every check has its own mutant, or a named EQUIVALENT entry (MU-046, MU-047 and others; enforced by `script/lint/claim_map.py`). |
 | `pragma` | 1 | — |
 | `solc-version` | 1 | The pinned compiler is 0.8.26. |
 
