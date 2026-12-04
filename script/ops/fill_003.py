@@ -52,15 +52,31 @@ def ts(u):
 
 
 def keeper_window(since):
-    """The keeper's side of the stopped window, measured (r3 d-m2): keeper entries from `since` to now, the widest
-    gap between them (and from the last one to now), and whether the mirror process stopped or started meanwhile."""
-    log = mirror_log()
-    k = [ts(e['utc']) for e in log if e.get('kind') == 'keeper' and e['utc'] >= since]
-    life = [e for e in log if e.get('kind') in ('stopped', 'start') and e['utc'] >= since]
-    pts = [ts(since)] + k + [int(time.time())]
-    widest = max(b - a for a, b in zip(pts, pts[1:]))
-    return {'keeper_entries': len(k), 'widest_gap_s': widest, 'mirror_stopped_or_started': bool(life),
-            'over_2_grid_windows': widest > 480}
+    """The keeper's side of the stopped window, from the event GapSet is defined by (r4 d-M1): each hook's landed
+    `keeper refreshRef` transactions in audits/runs.json, in blocks. The span starts at the hook's last refresh at or
+    before `since` (the first curator stop) and ends at the current block; the widest block gap must stay at or under
+    2 GRID windows (40 blocks), and the mirror process must not have stopped, started or refused meanwhile."""
+    hooks = {c['hook'].lower(): c['name'] for c in json.loads(FLEET.read_text())['sepolia']['curators']}
+    now = wt.block_number('sepolia')
+    out = {}
+    for hook, name in hooks.items():
+        rs = sorted(r['block'] for r in runs() if r.get('purpose') == 'keeper refreshRef' and r.get('status') == 'ok'
+                    and str(r.get('to', '')).lower() == hook and r.get('block'))
+        before = [b for b, u in ((r['block'], r['utc']) for r in runs() if r.get('purpose') == 'keeper refreshRef'
+                                 and r.get('status') == 'ok' and str(r.get('to', '')).lower() == hook) if u <= since]
+        if not before:
+            wt.refuse(f'no refresh of {name}\'s hook before the stop')
+        pts = [max(before)] + [b for b in rs if b > max(before)] + [now]
+        widest = max(b - a for a, b in zip(pts, pts[1:]))
+        out[name] = {'refreshes_in_window': len(pts) - 2, 'widest_gap_blocks': widest,
+                     'from_block': max(before), 'to_block': now}
+        if widest > 40:
+            wt.refuse(f'{name}\'s hook went {widest} blocks without a refresh (over 2 GRID windows): the record must say so')
+    bad = [e for e in mirror_log() if e['utc'] >= since and (e.get('kind') in ('stopped', 'start') or
+           (e.get('kind') == 'refused' and 'recorded as pending' in str(e)))]
+    if bad:
+        wt.refuse(f'the mirror process stopped, started or refused during the window: {bad[:2]}')
+    return out
 
 
 def mirror_loop_gap():
@@ -89,6 +105,7 @@ def curator_vault(name):
 
 
 def main(check=False):
+    wt.load_env()  # the keeper measure reads the current block
     if REC.with_name('003.anchor.json').exists():
         wt.refuse('003 is anchored; publish a new record instead')
     dep = json.loads((STATE / 'deploy.json').read_text())
@@ -121,13 +138,12 @@ def main(check=False):
         {k: r[k] for k in ('purpose', 'tx', 'status', 'block', 'gasUsed', 'resolved', 'resolvedFrom') if k in r}
         for r in runs() if r.get('purpose', '').startswith('003 ')]
     first_stop = min(d['the_stopped_window']['intervals'][n]['stopped'] for n in NAMES)
-    kw = keeper_window(first_stop)
-    if kw['mirror_stopped_or_started']:
-        wt.refuse('the mirror process stopped or started during the curators\' stopped window: the record must say so')
+    kw = keeper_window(first_stop)  # re-run by --check up to the anchor, refusing on a breach
     d['the_stopped_window']['keeper_measured'] = {
-        **kw, 'from': first_stop, 'to': wt.now_utc(),
-        'note': 'from output/agents/mirror.jsonl by script/ops/fill_003.py; 480 s is about 2 GRID windows at 12 s '
-                'blocks; any gap the hook marked is in its GapSet events'}
+        'per_hook': kw, 'curators_first_stopped': first_stop,
+        'measured_until': 'the fill (to_block); the window continues until each restart, see the logs',
+        'source': 'landed `keeper refreshRef` transactions in audits/runs.json, per hook, in blocks; GapSet would '
+                  'need more than 40 blocks (2 GRID windows) without a refresh; computed by script/ops/fill_003.py'}
     start, gap = mirror_loop_gap()
     d['the_watchdog'] = (
         f"unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit "
@@ -159,10 +175,30 @@ def main(check=False):
         'checked_by': 'script/ops/registry_live.py bind verify: every stored warrant field but the running total (acc), '
                       'read at the bind block, against the pre-registered terms as literals, the fleet file and the '
                       'curator key'} for n, b in binds.items()}
+    reg_entry = {
+        'note': 'Deviation 003: WarrantRegistry and the two bound agents; values copied from the live tool\'s checked '
+                'state (output/registry-live/) by script/ops/fill_003.py',
+        'address': dep['address'], 'deploy_tx': dep['tx'], 'block': dep['block'], 'runtime_codehash': dep['codehash'],
+        'source_commit': p['commit'], 'EPOCH_FLOOR': p['floor'],
+        'agents': {n: {'agentId': b['agentId'], 'owner': b['owner'], 'register_tx': b['registerTx'],
+                       'validationRequest_tx': b['requestTx'], 'bind_tx': b['bindTx'], 'bind_block': b['bindBlock']}
+                   for n, b in binds.items()}}
+    dp = ROOT / 'deployments' / 'sepolia.json'
     if check:  # re-assert everything right before the anchor: the filled record must not change (r3 d-m5)
         old = json.loads(REC.read_text())
         for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
             d[k] = old.get(k)
+        # the bound files' hashes, and the fleet and deployments entries, against the files now (r4 d-m1)
+        for f, h in old['files_sha256_after'].items():
+            if wt.sha256(ROOT / f) != h:
+                wt.refuse(f'{f} changed after the fill')
+        dj_now = json.loads((ROOT / 'deployments' / 'sepolia.json').read_text()).get('registry')
+        if dj_now != reg_entry:
+            wt.refuse('deployments/sepolia.json registry entry differs from the checked state')
+        fl = json.loads(FLEET.read_text())['sepolia']
+        if fl.get('registry') != dep['address'] or fl.get('keeper') != {'quarantine': True} or \
+                {c['name']: c.get('agentId') for c in fl['curators']} != {n: b['agentId'] for n, b in binds.items()}:
+            wt.refuse('agents/fleet.json differs from the checked state')
         d['the_stopped_window']['keeper_measured'] = old['the_stopped_window'].get('keeper_measured')
         d['the_watchdog'] = old.get('the_watchdog')
         if d != old:
@@ -171,16 +207,8 @@ def main(check=False):
         print('003 check: the filled record matches its sources')
         return
     REC.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n')
-    dp = ROOT / 'deployments' / 'sepolia.json'
     dj = json.loads(dp.read_text())
-    dj['registry'] = {
-        'note': 'Deviation 003: WarrantRegistry and the two bound agents; values copied from the live tool\'s checked '
-                'state (output/registry-live/) by script/ops/fill_003.py',
-        'address': dep['address'], 'deploy_tx': dep['tx'], 'block': dep['block'], 'runtime_codehash': dep['codehash'],
-        'source_commit': p['commit'], 'EPOCH_FLOOR': p['floor'],
-        'agents': {n: {'agentId': b['agentId'], 'owner': b['owner'], 'register_tx': b['registerTx'],
-                       'validationRequest_tx': b['requestTx'], 'bind_tx': b['bindTx'], 'bind_block': b['bindBlock']}
-                   for n, b in binds.items()}}
+    dj['registry'] = reg_entry
     end = '\n' if dp.read_text().endswith('\n') else ''
     dp.write_text(json.dumps(dj, indent=1) + end)  # the file's own format (indent 1, ASCII escapes)
     f = json.loads(FLEET.read_text())

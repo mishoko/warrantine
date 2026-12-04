@@ -123,13 +123,23 @@
    "mirror": "stopped just before its own restart under this record, after the anchor; both times are in output/agents/mirror.jsonl"
   },
   "keeper_measured": {
-   "keeper_entries": 0,
-   "widest_gap_s": 226,
-   "mirror_stopped_or_started": false,
-   "over_2_grid_windows": false,
-   "from": "2026-12-04T07:21:35Z",
-   "to": "2026-12-04T07:25:21Z",
-   "note": "from output/agents/mirror.jsonl by script/ops/fill_003.py; 480 s is about 2 GRID windows at 12 s blocks; any gap the hook marked is in its GapSet events"
+   "per_hook": {
+    "kestrel": {
+     "refreshes_in_window": 2,
+     "widest_gap_blocks": 22,
+     "from_block": 12268121,
+     "to_block": 12268173
+    },
+    "magpie": {
+     "refreshes_in_window": 2,
+     "widest_gap_blocks": 22,
+     "from_block": 12268122,
+     "to_block": 12268173
+    }
+   },
+   "curators_first_stopped": "2026-12-04T07:21:35Z",
+   "measured_until": "the fill (to_block); the window continues until each restart, see the logs",
+   "source": "landed `keeper refreshRef` transactions in audits/runs.json, per hook, in blocks; GapSet would need more than 40 blocks (2 GRID windows) without a refresh; computed by script/ops/fill_003.py"
   }
  },
  "utc_drafted": "2026-12-04T06:38:26Z",
@@ -186,7 +196,7 @@
  ],
  "the_watchdog": "unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit for the mirror is 180 s; the mirror's widest gap between log entries since its live start (2026-12-03T23:59:31Z) is 186 s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.",
  "drafted_in": "d6083c6",
- "utc_filled": "2026-12-04T07:25:21Z",
+ "utc_filled": "2026-12-04T07:31:57Z",
  "files_sha256_before": {
   "agents/fleet.json": "87786f2e523719925c9aba5def4ddcbeedbcaee89deab44a06dd8fb1454637fc",
   "agents/wt.py": "e95d6a699a0e59b06f1071780925d174131a56bbc0f333ec6774df946431fc24",
