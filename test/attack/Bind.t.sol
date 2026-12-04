@@ -5,6 +5,7 @@ import {RegistryBase} from "../fork/RegistryBase.sol";
 import {WarrantRegistry} from "../../src/WarrantRegistry.sol";
 import {WarrantCore} from "../../src/WarrantCore.sol";
 import {IVaultT} from "../fork/ForkBase.sol";
+import {IIdentityRegistry} from "../../src/interfaces/IERC8004.sol";
 import {Tier} from "touchstone/types/Tier.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
@@ -143,6 +144,17 @@ contract BindTest is RegistryBase {
         VALIDATION.validationResponse(m.rh, 100, "", bytes32(0), "x");
         vm.expectRevert(WarrantRegistry.BadRequest.selector);
         _bind(m);
+        // an answer with an EMPTY tag but a response or a hash (224 bytes, like no answer) also refuses
+        Agent memory k2 = _live(true);
+        vm.prank(address(reg));
+        VALIDATION.validationResponse(k2.rh, 100, "", bytes32(0), "");
+        vm.expectRevert(WarrantRegistry.BadRequest.selector);
+        _bind(k2);
+        Agent memory k3 = _live(true);
+        vm.prank(address(reg));
+        VALIDATION.validationResponse(k3.rh, 0, "", keccak256("h"), "");
+        vm.expectRevert(WarrantRegistry.BadRequest.selector);
+        _bind(k3);
         _bind(_live(true)); // PC: kestrel's owner, a fresh agent and request
     }
 
@@ -234,6 +246,41 @@ contract BindTest is RegistryBase {
         k.hooks = IHooks(M_HOOK);
         vm.expectRevert(WarrantRegistry.BadKey.selector);
         reg.bind(a.id, a.vault, SV, a.p, k, a.salt);
+        // the currencies swapped: only the configuration hash tells
+        k = _copyKey(a.key);
+        (k.currency0, k.currency1) = (k.currency1, k.currency0);
+        vm.expectRevert(WarrantRegistry.BadKey.selector);
+        reg.bind(a.id, a.vault, SV, a.p, k, a.salt);
+        _bind(a); // PC
+    }
+
+    function test_A2_own_fee_tier_reverts() public {
+        // a REAL factory vault with our tier and a pinned bundler, on a pool with another fee (the charge is
+        // fee-weighted): its configuration hash matches its own key, so only the fee check refuses it
+        address owner = address(0xFEE5);
+        kitFee = 3000; // only the fee differs (the tier's window needs a spacing that divides it)
+        Deployed memory d = _deploy(owner, _testTier(REF_POOL));
+        (kitFee, kitSpacing) = (FEE, SPACING);
+        uint256 id = _registerAgent(owner);
+        WarrantRegistry.Policy memory p = _policy(d.tier);
+        bytes32 salt = keccak256("fee");
+        _file(owner, reg, id, d.vault, p, salt);
+        vm.expectRevert(WarrantRegistry.BadKey.selector);
+        reg.bind(id, d.vault, SV, p, d.key, salt);
+        (Agent memory pc,) = _fresh(address(0xB0B)); // PC: our fee binds
+        _bind(pc);
+    }
+
+    function test_bind_refuses_during_an_identity_outage() public {
+        Agent memory a = _live(true);
+        vm.mockCallRevert(address(IDENTITY), abi.encodeWithSelector(IIdentityRegistry.ownerOf.selector), "outage");
+        vm.expectRevert(WarrantRegistry.IdentityRead.selector);
+        _bind(a);
+        vm.clearMockedCalls();
+        vm.mockCallRevert(address(IDENTITY), abi.encodeWithSelector(IIdentityRegistry.getAgentWallet.selector), "outage");
+        vm.expectRevert(WarrantRegistry.IdentityRead.selector);
+        _bind(a);
+        vm.clearMockedCalls();
         _bind(a); // PC
     }
 

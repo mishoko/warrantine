@@ -28,6 +28,9 @@ interface IMintable {
 abstract contract VaultKit is ForkBase {
     uint24 internal constant FEE = 500;
     int24 internal constant SPACING = 10;
+    // the next deploy's pool fee and tick spacing (an outsider may pick its own)
+    uint24 internal kitFee = FEE;
+    int24 internal kitSpacing = SPACING;
 
     struct Deployed {
         address vault;
@@ -86,7 +89,7 @@ abstract contract VaultKit is ForkBase {
         d.saltV = bytes32(uint256(1));
         d.vault = pl.args.vault;
         d.hook = pl.hook;
-        d.key = PoolKey(pl.args.currency0, pl.args.currency1, FEE, SPACING, IHooks(pl.hook));
+        d.key = PoolKey(pl.args.currency0, pl.args.currency1, kitFee, kitSpacing, IHooks(pl.hook));
     }
 
     function _place(address deployer, address owner, Plan memory pl) internal {
@@ -107,17 +110,17 @@ abstract contract VaultKit is ForkBase {
             vault: HookMining.vaultAddress(FACTORY, deployer, bytes32(uint256(1)), vc),
             currency0: Currency.wrap(r.token0()),
             currency1: Currency.wrap(r.token1()),
-            fee: FEE,
-            tickSpacing: SPACING,
+            fee: kitFee,
+            tickSpacing: kitSpacing,
             seedSqrtPriceX96: t.REF_SQRT_PRICE,
             tier: t
         });
     }
 
-    function _range(Tier memory t) internal pure returns (int24 lo, int24 hi) {
+    function _range(Tier memory t) internal view returns (int24 lo, int24 hi) {
         int24 refTick = TickMath.getTickAtSqrtPrice(t.REF_SQRT_PRICE);
-        int24 cc = refTick / SPACING * SPACING;
-        if (refTick < 0 && refTick % SPACING != 0) cc -= SPACING;
+        int24 cc = refTick / kitSpacing * kitSpacing;
+        if (refTick < 0 && refTick % kitSpacing != 0) cc -= kitSpacing;
         lo = cc - t.W_TICKS / 2;
         hi = cc + t.W_TICKS / 2;
     }

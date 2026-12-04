@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {Test} from "forge-std/Test.sol";
+import {WarrantCore} from "../../src/WarrantCore.sol";
+
+/// @notice A callee that answers any call with chosen bytes, reverts, or burns all its gas (an outsider's registry,
+///         or a broken one: spec §2 isolation rule, H16).
+contract Callee {
+    bytes public ret;
+    uint8 public mode; // 0 return `ret`, 1 revert with `ret`, 2 burn all gas
+
+    function set(bytes calldata r, uint8 m) external {
+        (ret, mode) = (r, m);
+    }
+
+    fallback() external {
+        bytes memory r = ret;
+        uint8 m = mode;
+        if (m == 2) {
+            while (true) {}
+        }
+        assembly {
+            switch m
+            case 1 { revert(add(r, 0x20), mload(r)) }
+            default { return(add(r, 0x20), mload(r)) }
+        }
+    }
+}
+
+contract CoreHarness {
+    function readAddress(address t, uint256 cap) external view returns (bool, address) {
+        return WarrantCore.readAddress(t, abi.encodeWithSignature("ownerOf(uint256)", 1), cap);
+    }
+
+    function readUnanswered(address t, uint256 cap) external view returns (bool, address, uint256) {
+        return WarrantCore.readUnanswered(t, bytes32(uint256(1)), cap);
+    }
+
+    function writeZero(address t, uint256 cap, uint256 post) external returns (bool) {
+        return WarrantCore.writeZero(t, bytes32(uint256(1)), bytes32(uint256(2)), cap, post);
+    }
+}
+
+contract WarrantCoreTest is Test {
+    Callee internal c;
+    CoreHarness internal h;
+
+    function setUp() public {
+        c = new Callee();
+        h = new CoreHarness();
+    }
+
+    // ------------------------------------------------------------------ readAddress
+
+    function testFuzz_readAddress_ok_only_on_one_clean_word(bytes calldata r) public {
+        c.set(r, 0);
+        (bool ok, address a) = h.readAddress(address(c), 50_000);
+        bool clean = r.length == 32 && uint256(bytes32(r)) >> 160 == 0;
+        assertEq(ok, clean);
+        if (clean) assertEq(a, address(uint160(uint256(bytes32(r)))));
+        else assertEq(a, address(0));
+    }
+
+    function testFuzz_readAddress_clean_word_positive_control(address x) public {
+        c.set(abi.encode(x), 0);
+        (bool ok, address a) = h.readAddress(address(c), 50_000);
+        assertTrue(ok);
+        assertEq(a, x);
+    }
+
+    function test_readAddress_revert_burn_and_bomb_are_soft_and_capped() public {
+        c.set(abi.encode(address(1)), 1); // revert
+        (bool ok,) = h.readAddress(address(c), 50_000);
+        assertFalse(ok);
+        c.set("", 2); // burns its gas
+        uint256 g = gasleft();
+        (ok,) = h.readAddress(address(c), 50_000);
+        assertFalse(ok);
+        assertLt(g - gasleft(), 50_000 + 20_000, "at most the cap and the call's own cost");
+        c.set(new bytes(200_000), 0); // a return bomb: never copied
+        g = gasleft();
+        (ok,) = h.readAddress(address(c), 3_000_000);
+        assertFalse(ok);
+        (ok,) = h.readAddress(address(0xdead), 50_000); // no code: an empty return
+        assertFalse(ok);
+    }
+
+    // ------------------------------------------------------------------ readUnanswered
+
+    function _status(address v, uint256 id, uint256 resp, bytes32 rh, uint256 off, uint256 last, uint256 len)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return abi.encodePacked(uint256(uint160(v)), id, resp, rh, off, last, len);
+    }
+
+    function testFuzz_readUnanswered_accepts_only_the_exact_unanswered_shape(
+        address v,
+        uint256 id,
+        uint8 resp,
+        bytes32 rh,
+        uint8 offSel,
+        uint256 last,
+        uint8 len
+    ) public {
+        uint256 off = offSel % 3 == 0 ? 0xc0 : uint256(offSel);
+        c.set(_status(v, id, resp, rh, off, last, len), 0);
+        (bool ok, address a, uint256 rid) = h.readUnanswered(address(c), 99_000);
+        bool want = resp == 0 && rh == bytes32(0) && off == 0xc0 && len == 0;
+        assertEq(ok, want);
+        if (want) {
+            assertEq(a, v);
+            assertEq(rid, id);
+        }
+    }
+
+    function test_readUnanswered_refuses_longer_and_dirty_returns() public {
+        // a real answer carries a tag: 256 bytes or more
+        c.set(abi.encode(address(7), uint256(1), uint8(0), bytes32(uint256(9)), "warrant:v1", uint256(5)), 0);
+        (bool ok,,) = h.readUnanswered(address(c), 99_000);
+        assertFalse(ok);
+        // a dirty validator word
+        c.set(_status(address(7), 1, 0, 0, 0xc0, 5, 0), 0);
+        (ok,,) = h.readUnanswered(address(c), 99_000);
+        assertTrue(ok, "PC: the clean unanswered shape reads");
+        bytes memory d = _status(address(7), 1, 0, 0, 0xc0, 5, 0);
+        d[0] = 0x01;
+        c.set(d, 0);
+        (ok,,) = h.readUnanswered(address(c), 99_000);
+        assertFalse(ok);
+        c.set("", 1);
+        (ok,,) = h.readUnanswered(address(c), 99_000);
+        assertFalse(ok, "an unfiled hash reverts");
+    }
+
+    // ------------------------------------------------------------------ writeZero's guard
+
+    function test_writeZero_guard_reverts_when_the_caller_starves_it() public {
+        c.set("", 0);
+        uint256 cap = 448_000;
+        uint256 post = 40_000;
+        (bool ok,) = address(h).call{gas: cap * 64 / 63 + post - 10_000}(
+            abi.encodeCall(CoreHarness.writeZero, (address(c), cap, post))
+        );
+        assertFalse(ok, "starved: the whole call reverts, nothing soft-fails");
+        ok = h.writeZero(address(c), cap, post); // PC
+        assertTrue(ok);
+        c.set("", 2); // a callee that burns its gas fails softly, inside the cap
+        uint256 g = gasleft();
+        ok = h.writeZero(address(c), cap, post);
+        assertFalse(ok);
+        assertLt(g - gasleft(), cap + 30_000);
+    }
+}

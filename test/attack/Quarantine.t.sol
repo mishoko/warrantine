@@ -176,9 +176,13 @@ contract QuarantineTest is RegistryBase {
         vm.expectRevert(WarrantRegistry.NotBreached.selector);
         reg.quarantine(a.id);
         assertEq(_validationLogs(vm.getRecordedLogs()), 0, "no 0 for a VOID alone");
+        vm.roll(vm.getBlockNumber() + 1);
         reg.latchVoid(a.id);
-        (s, r) = _status(a.id);
+        uint64 since;
+        (s, r, since) = reg.status(a.id);
         assertEq(uint8(s), uint8(WarrantCore.Status.VOID));
+        assertEq(since, uint64(vm.getBlockNumber()), "since the VOID latch");
+        assertGt(since, reg.warrant(a.id).bindBlock);
         assertFalse(reg.responded(a.rh));
     }
 
