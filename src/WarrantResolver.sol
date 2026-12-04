@@ -100,17 +100,19 @@ contract WarrantResolver {
         for (uint256 i; i < entries.length; ++i) {
             Entry memory e = entries[i];
             bytes memory l = bytes(e.label);
-            // [MU-400]
+            // [MU-410] [MU-411]
             if (l.length == 0 || l.length > 255) revert BadEntry(i);
-            // a Sepolia entry names exactly the constant referee [MU-401]
+            // a Sepolia entry names exactly the constant referee [MU-447]
             if (e.chain == SEPOLIA) {
+                // [MU-406]
                 if (e.target != REGISTRY) revert BadEntry(i);
-            // [MU-402]
+                // [MU-407] [MU-408]
             } else if (e.chain != HEDERA || e.target == address(0)) {
                 revert BadEntry(i);
             }
             bytes32 node = keccak256(abi.encodePacked(PARENT_NODE, keccak256(l)));
-            // written once [MU-403]
+            // written once
+            // [MU-409]
             if (_table[node].chain != 0) revert BadEntry(i);
             _table[node] = Row(uint64(e.chain), e.seedBlock, e.target, e.agentId);
         }
@@ -125,22 +127,26 @@ contract WarrantResolver {
     /// @notice ENSIP-10: serves `data`'s node only if it is in the table AND `name` (DNS-encoded) hashes to it, so a
     ///         deeper name, a foreign parent or a malformed name gets an empty text and the zero address.
     function resolve(bytes calldata name, bytes calldata data) external view returns (bytes memory) {
+        // [MU-420]
         bytes4 sel = data.length < 4 ? bytes4(0) : bytes4(data[:4]);
+        // [MU-421]
         if (sel == TEXT_ID) {
             (bytes32 node, string memory key) = abi.decode(data[4:], (bytes32, string));
-            // [MU-404]
+            // [MU-400]
             if (_namehash(name) != node) return abi.encode("");
             return abi.encode(text(node, key));
         }
+        // [MU-422]
         if (sel == ADDR_ID) {
             bytes32 node = abi.decode(data[4:], (bytes32));
-            // [MU-405]
+            // [MU-401]
             if (_namehash(name) != node) return abi.encode(address(0));
             return abi.encode(addr(node));
         }
+        // [MU-423]
         if (sel == ADDR_MULTI_ID) {
             (bytes32 node, uint256 coinType) = abi.decode(data[4:], (bytes32, uint256));
-            // [MU-406]
+            // [MU-402]
             if (_namehash(name) != node) return abi.encode(bytes(""));
             return abi.encode(addr(node, coinType));
         }
@@ -156,42 +162,54 @@ contract WarrantResolver {
     function text(bytes32 node, string memory key) public view returns (string memory) {
         Row memory r = _table[node];
         bytes32 k = keccak256(bytes(key));
-        // [MU-407]
+        // [MU-405]
         if (r.chain == HEDERA) return _hederaText(r, k);
-        // [MU-408]
+        // [MU-403]
         if (r.chain != SEPOLIA) return "";
         (WarrantCore.Status s, uint8 reason, uint64 since) = IRegistryView(REGISTRY).status(r.agentId);
+        // [MU-426]
         if (k == K_WARRANT) return string.concat(_status(s), "/", _reason(reason), ";since=", _dec(since));
         WarrantRegistry.Warrant memory w = IRegistryView(REGISTRY).warrant(r.agentId);
-        // an unbound entry serves `warrant` only, and nothing here reads a vault [MU-409]
+        // an unbound entry serves `warrant` only, and nothing here reads a vault
+        // [MU-416]
         if (w.vault == address(0)) return "";
+        // [MU-427]
         if (k == K_DESCRIPTION) {
             return string.concat(
                 "Warrantine licence: ", _status(s), "/", _reason(reason), " since block ", _dec(since),
                 ". A licence, not a warranty."
             );
         }
-        // [MU-410]
+        // [MU-424]
         if (k == keccak256(bytes(string.concat(KEY_7930_SEPOLIA, _dec(r.agentId), "]")))) return "1";
+        // [MU-429]
         if (k == K_BREACHES) return string.concat(_dec(IHookObs(w.hook).obs().breachSeq), "/", _dec(w.maxBreaches));
+        // [MU-430]
         if (k == K_BOND) return string.concat(_dec(uint128(_ld(w.vault, SLOT_BOND))), "/", _dec(w.minBond));
+        // [MU-431]
         if (k == K_BURNED) {
             (uint256 lb, uint256 lag) = IRegistryView(REGISTRY).bondBurnedLowerBound(r.agentId);
             return string.concat(_dec(lb), "/", _dec(w.maxBondBurn), ";lag=", _dec(lag));
         }
+        // [MU-432]
         if (k == K_INRANGE) {
-            // [MU-411]
+            // [MU-441]
             uint256 span = block.number > r.seedBlock ? block.number - r.seedBlock : 0;
             return string.concat(_dec(IHookObs(w.hook).obs().tauV), "/", _dec(span));
         }
+        // [MU-433]
         if (k == K_MODE) return _modeWord(uint8(_ld(w.vault, SLOT_MODE) >> 32));
+        // [MU-434]
         if (k == K_REFAGE) {
             uint256 at = IHookObs(w.hook).obs().refCachedAt;
-            // [MU-412]
+            // [MU-442]
             return _dec(block.number > at ? block.number - at : 0);
         }
+        // [MU-435]
         if (k == K_EPOCHS) return string.concat(_dec(w.synced), "/", _dec(uint32(_ld(w.vault, SLOT_EPOCH) >> 40)));
+        // [MU-436]
         if (k == K_POLICY) return _hex(abi.encodePacked(w.policyHash));
+        // [MU-437]
         if (k == K_VAULT) return _hex(abi.encodePacked(w.vault));
         return "";
     }
@@ -201,17 +219,17 @@ contract WarrantResolver {
     ///         vault.
     function addr(bytes32 node) public view returns (address payable) {
         Row memory r = _table[node];
-        // [MU-413]
+        // [MU-404]
         if (r.chain != SEPOLIA) return payable(address(0));
         try IRegistryView(REGISTRY).warrant(r.agentId) returns (WarrantRegistry.Warrant memory w) {
-            // [MU-414] [MU-415]
+            // [MU-412]
             if (w.vault == address(0) || w.voidBlock != 0) return payable(address(0));
             (bool okW, address wallet) = WarrantCore.readAddress(
                 IDENTITY, abi.encodeCall(IIdentityRegistry.getAgentWallet, (r.agentId)), G_ID
             );
             (bool okO, address owner_) =
                 WarrantCore.readAddress(IDENTITY, abi.encodeCall(IIdentityRegistry.ownerOf, (r.agentId)), G_ID);
-            // [MU-416] [MU-417] [MU-418] [MU-419]
+            // [MU-413] [MU-414]
             if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));
             return payable(w.wallet);
         } catch {
@@ -221,7 +239,7 @@ contract WarrantResolver {
 
     /// @notice ENSIP-9: coinType 60 serves `addr(node)` (20 bytes); any other coinType is empty.
     function addr(bytes32 node, uint256 coinType) public view returns (bytes memory) {
-        // [MU-420]
+        // [MU-415]
         if (coinType != 60) return "";
         return abi.encodePacked(addr(node));
     }
@@ -229,13 +247,17 @@ contract WarrantResolver {
     // ------------------------------------------------------------------ internals
 
     function _hederaText(Row memory r, bytes32 k) private pure returns (string memory) {
+        // [MU-438]
         if (k == K_CHAIN) return _dec(r.chain);
+        // [MU-439]
         if (k == K_CONTRACT) return _hex(abi.encodePacked(r.target));
+        // [MU-440]
         if (k == K_AGENT) return _dec(r.agentId);
+        // [MU-428]
         if (k == K_DESCRIPTION) {
             return "Warrantine licence on Hedera testnet, linked by its owner; status is read on 296, not computed here.";
         }
-        // [MU-421]
+        // [MU-425]
         if (k == keccak256(bytes(string.concat(KEY_7930_HEDERA, _dec(r.agentId), "]")))) return "1";
         return "";
     }
@@ -248,16 +270,16 @@ contract WarrantResolver {
         uint256 count;
         uint256 i;
         while (true) {
-            // [MU-422]
+            // [MU-417]
             if (i >= n) return bytes32(0);
             uint256 len = uint8(name[i]);
+            // [MU-419]
             if (len == 0) break;
-            // [MU-423]
-            if (i + 1 + len > n) return bytes32(0);
+            // a length past the end: the next pass reads `i >= n` and returns 0
             at[count++] = i;
             i += 1 + len;
         }
-        // [MU-424]
+        // [MU-418]
         if (i + 1 != n) return bytes32(0);
         while (count > 0) {
             uint256 o = at[--count];
@@ -270,39 +292,37 @@ contract WarrantResolver {
     }
 
     function _status(WarrantCore.Status s) private pure returns (string memory) {
-        if (s == WarrantCore.Status.UNBOUND) return "UNBOUND";
-        if (s == WarrantCore.Status.ACTIVE) return "ACTIVE";
-        if (s == WarrantCore.Status.LAPSED) return "LAPSED";
-        if (s == WarrantCore.Status.STALE) return "STALE";
-        if (s == WarrantCore.Status.QUARANTINED) return "QUARANTINED";
-        return "VOID";
+        string[6] memory w = ["UNBOUND", "ACTIVE", "LAPSED", "STALE", "QUARANTINED", "VOID"];
+        return w[uint8(s)];
     }
 
+    /// @notice The word of each WarrantCore.R_* code (0-11, the only codes `status()` returns).
     function _reason(uint8 r) private pure returns (string memory) {
-        if (r == WarrantCore.R_NONE) return "NONE";
-        if (r == WarrantCore.R_BREACHES) return "BREACHES";
-        if (r == WarrantCore.R_BOND_BURN) return "BOND_BURN";
-        if (r == WarrantCore.R_UNLATCHED_BREACHES) return "UNLATCHED_BREACHES";
-        if (r == WarrantCore.R_UNLATCHED_BOND_BURN) return "UNLATCHED_BOND_BURN";
-        if (r == WarrantCore.R_VOID_OWNER) return "VOID_OWNER";
-        if (r == WarrantCore.R_VOID_WALLET) return "VOID_WALLET";
-        if (r == WarrantCore.R_STALE_REF) return "STALE_REF";
-        if (r == WarrantCore.R_STALE_LAG) return "STALE_LAG";
-        if (r == WarrantCore.R_IDENTITY_UNKNOWN) return "IDENTITY_UNKNOWN";
-        if (r == WarrantCore.R_BOND) return "BOND";
-        if (r == WarrantCore.R_RETIRED) return "RETIRED";
-        return _dec(r);
+        string[12] memory w = [
+            "NONE",
+            "BREACHES",
+            "BOND_BURN",
+            "UNLATCHED_BREACHES",
+            "UNLATCHED_BOND_BURN",
+            "VOID_OWNER",
+            "VOID_WALLET",
+            "STALE_REF",
+            "STALE_LAG",
+            "IDENTITY_UNKNOWN",
+            "BOND",
+            "RETIRED"
+        ];
+        return w[r];
     }
 
-    /// @notice The Ladder word of the vault's mode (Touchstone: 0 NORMAL, 1 BREACHED, 2 EXITED).
+    /// @notice The Ladder word of the vault's mode (Touchstone: 0 NORMAL, 1 BREACHED, 2 EXITED, its only modes).
     function _modeWord(uint8 m) private pure returns (string memory) {
-        if (m == 0) return "NORMAL";
-        if (m == 1) return "BREACHED";
-        if (m == 2) return "EXITED";
-        return _dec(m);
+        string[3] memory w = ["NORMAL", "BREACHED", "EXITED"];
+        return w[m];
     }
 
     function _dec(uint256 v) private pure returns (string memory) {
+        // [MU-443]
         if (v == 0) return "0";
         uint256 n;
         for (uint256 t = v; t != 0; t /= 10) ++n;

@@ -224,6 +224,25 @@ contract ResolverTest is ResolverBase {
         assertEq(res.addr(_node(L_UNBOUND), 60), abi.encodePacked(address(0)));
     }
 
+    /// @notice A latched VOID stays 0 even after the owner and the wallet are restored to the bound ones (the NFT
+    ///         comes back and the wallet key re-signs for the original owner). PC: before the latch, the wallet.
+    function test_ADDR_void_latched_serves_zero_after_restore() public {
+        _bindUnbound();
+        assertEq(_urAddr(L_UNBOUND), uW, "PC");
+        address o2 = makeAddr("g2-res-void-owner");
+        vm.prank(uO);
+        IDENTITY.transferFrom(uO, o2, uId);
+        reg.latchVoid(uId);
+        assertGt(reg.warrant(uId).voidBlock, 0, "VOID latched");
+        vm.prank(o2);
+        IDENTITY.transferFrom(o2, uO, uId);
+        _setWallet(uId, uO, uW, uPk);
+        assertEq(IDENTITY.ownerOf(uId), uO);
+        assertEq(IDENTITY.getAgentWallet(uId), uW, "owner and wallet restored");
+        assertEq(_urAddr(L_UNBOUND), address(0));
+        assertEq(res.addr(_node(L_UNBOUND)), address(0));
+    }
+
     /// @notice Binds the table's unbound agent to a fresh vault through the LIVE registry on the fork (its owner binds).
     function _bindUnbound() internal {
         Deployed memory d = _deploy(uW, _testTier(REF_POOL));
@@ -342,6 +361,12 @@ contract ResolverTest is ResolverBase {
         e = _entries(kSeed, mSeed, HEDERA_AGENT, hederaFund);
         e[3].label = "";
         vm.expectRevert(abi.encodeWithSelector(WarrantResolver.BadEntry.selector, 3));
+        new WarrantResolver(e);
+        e = _entries(kSeed, mSeed, HEDERA_AGENT, hederaFund);
+        e[3].label = string(new bytes(256));
+        vm.expectRevert(abi.encodeWithSelector(WarrantResolver.BadEntry.selector, 3));
+        new WarrantResolver(e);
+        e[3].label = string(new bytes(255)); // PC: the longest DNS label deploys
         new WarrantResolver(e);
         e = _entries(kSeed, mSeed, HEDERA_AGENT, hederaFund);
         e[3].label = L_KESTREL;

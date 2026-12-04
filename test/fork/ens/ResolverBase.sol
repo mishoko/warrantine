@@ -129,7 +129,6 @@ abstract contract ResolverBase is RegistryBase {
     string internal constant L_MAGPIE = "magpie";
     string internal constant L_HEDERA = "g2-test-hedera";
     string internal constant L_UNBOUND = "g2-test-unbound";
-    uint256 internal constant HEDERA_AGENT = 7;
 
     WarrantResolver internal res;
     IReg internal ureg;
@@ -141,6 +140,9 @@ abstract contract ResolverBase is RegistryBase {
     uint64 internal kSeed;
     uint64 internal mSeed;
     address internal hederaFund = makeAddr("g2-res-hedera-fund");
+    // a Hedera agentId equal to kestrel's Sepolia id (ids are per chain): a Hedera name must never serve kestrel's
+    // Sepolia records
+    uint256 internal HEDERA_AGENT;
     // the unbound agent: owner uO, wallet uW (a key the test can sign with)
     uint256 internal uId;
     address internal uO = makeAddr("g2-res-unbound-owner");
@@ -153,6 +155,7 @@ abstract contract ResolverBase is RegistryBase {
         kId = reg.agentOf(K_VAULT);
         mId = reg.agentOf(M_VAULT);
         require(kId != 0 && mId != 0, "live agents bound");
+        HEDERA_AGENT = kId;
         kSeed = _seedBlock(K_VAULT, reg.warrant(kId).bindBlock);
         mSeed = _seedBlock(M_VAULT, reg.warrant(mId).bindBlock);
 

@@ -4575,6 +4575,567 @@
    "killed_by": [
     "test_MK_requestExit_new_request_replaces_pending"
    ]
+  },
+  {
+   "id": "MU-400",
+   "area": "resolver-gate",
+   "desc": "resolve(text) serves without the namehash(name) == node gate",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (_namehash(name) != node) return abi.encode(\"\");",
+   "replace": "if (false) return abi.encode(\"\");",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-401",
+   "area": "resolver-gate",
+   "desc": "resolve(addr) serves without the namehash gate",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (_namehash(name) != node) return abi.encode(address(0));",
+   "replace": "if (false) return abi.encode(address(0));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-402",
+   "area": "resolver-gate",
+   "desc": "resolve(addr,coinType) serves without the namehash gate",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (_namehash(name) != node) return abi.encode(bytes(\"\"));",
+   "replace": "if (false) return abi.encode(bytes(\"\"));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-403",
+   "area": "resolver-table",
+   "desc": "text serves a node outside the table (table membership)",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (r.chain != SEPOLIA) return \"\";",
+   "replace": "if (false) return \"\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-404",
+   "area": "resolver-table",
+   "desc": "addr serves a node outside the Sepolia rows (a Hedera row with a Sepolia id)",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (r.chain != SEPOLIA) return payable(address(0));",
+   "replace": "if (false) return payable(address(0));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-405",
+   "area": "resolver-table",
+   "desc": "a Hedera row is read as a Sepolia row",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (r.chain == HEDERA) return _hederaText(r, k);",
+   "replace": "if (false) return _hederaText(r, k);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-406",
+   "area": "resolver-ctor",
+   "desc": "the constructor accepts a Sepolia entry whose contract is not REGISTRY",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (e.target != REGISTRY) revert BadEntry(i);",
+   "replace": "if (false) revert BadEntry(i);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-407",
+   "area": "resolver-ctor",
+   "desc": "the constructor accepts an unknown chain",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "} else if (e.chain != HEDERA || e.target == address(0)) {",
+   "replace": "} else if (e.target == address(0)) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-408",
+   "area": "resolver-ctor",
+   "desc": "the constructor accepts a Hedera entry with no contract",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "} else if (e.chain != HEDERA || e.target == address(0)) {",
+   "replace": "} else if (e.chain != HEDERA) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-409",
+   "area": "resolver-ctor",
+   "desc": "a label is written twice (the later entry overwrites)",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (_table[node].chain != 0) revert BadEntry(i);",
+   "replace": "if (false) revert BadEntry(i);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-410",
+   "area": "resolver-ctor",
+   "desc": "an empty label is accepted",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (l.length == 0 || l.length > 255) revert BadEntry(i);",
+   "replace": "if (l.length > 255) revert BadEntry(i);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-411",
+   "area": "resolver-ctor",
+   "desc": "a label longer than a DNS label is accepted",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (l.length == 0 || l.length > 255) revert BadEntry(i);",
+   "replace": "if (l.length == 0) revert BadEntry(i);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-412",
+   "area": "resolver-addr",
+   "desc": "addr serves while VOID is latched (the voidBlock conjunct)",
+   "killer_id": null,
+   "kill": "test_ADDR_void_latched_serves_zero_after_restore",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (w.vault == address(0) || w.voidBlock != 0) return payable(address(0));",
+   "replace": "if (w.vault == address(0)) return payable(address(0));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-413",
+   "area": "resolver-addr",
+   "desc": "addr serves a wallet the Identity registry no longer names (the wallet conjunct)",
+   "killer_id": null,
+   "kill": "test_ADDR_quarantine_then_unset_wallet_serves_zero",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));",
+   "replace": "if (!okW || !okO || owner_ != w.owner) return payable(address(0));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-414",
+   "area": "resolver-addr",
+   "desc": "addr serves after the NFT changed owner (the owner conjunct)",
+   "killer_id": null,
+   "kill": "test_ADDR_transfer_then_wallet_reset_serves_zero",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));",
+   "replace": "if (!okW || wallet != w.wallet || !okO) return payable(address(0));",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-415",
+   "area": "resolver-addr",
+   "desc": "addr(node, coinType) serves for any coinType",
+   "killer_id": null,
+   "kill": "test_ADDR_other_coin_types_empty",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (coinType != 60) return \"\";",
+   "replace": "if (false) return \"\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-416",
+   "area": "resolver-unbound",
+   "desc": "an unbound entry serves keys other than warrant (and reads a vault)",
+   "killer_id": null,
+   "kill": "test_KEYS_unbound_serves_warrant_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (w.vault == address(0)) return \"\";",
+   "replace": "if (false) return \"\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-417",
+   "area": "resolver-name",
+   "desc": "the name parser reads past the end of a name with no terminator",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (i >= n) return bytes32(0);",
+   "replace": "if (false) return bytes32(0);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-418",
+   "area": "resolver-name",
+   "desc": "trailing bytes after the root label are accepted",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (i + 1 != n) return bytes32(0);",
+   "replace": "if (false) return bytes32(0);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-419",
+   "area": "resolver-name",
+   "desc": "the root label never ends the parse",
+   "killer_id": null,
+   "kill": "test_A7_deeper_foreign_malformed_serve_nothing",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (len == 0) break;",
+   "replace": "if (false) break;",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-420",
+   "area": "resolver-dispatch",
+   "desc": "data shorter than a selector is sliced",
+   "killer_id": null,
+   "kill": "test_A7_unknown_selector_reverts",
+   "file": "src/WarrantResolver.sol",
+   "find": "bytes4 sel = data.length < 4 ? bytes4(0) : bytes4(data[:4]);",
+   "replace": "bytes4 sel = bytes4(data[:4]);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-421",
+   "area": "resolver-dispatch",
+   "desc": "text profile not dispatched",
+   "killer_id": null,
+   "kill": "test_PC_A7_UR_warrant_equals_status",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (sel == TEXT_ID) {",
+   "replace": "if (false) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-422",
+   "area": "resolver-dispatch",
+   "desc": "addr profile not dispatched",
+   "killer_id": null,
+   "kill": "test_PC_ADDR_active_serves_wallet",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (sel == ADDR_ID) {",
+   "replace": "if (false) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-423",
+   "area": "resolver-dispatch",
+   "desc": "addr(coinType) profile not dispatched",
+   "killer_id": null,
+   "kill": "test_PC_ADDR_active_serves_wallet",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (sel == ADDR_MULTI_ID) {",
+   "replace": "if (false) {",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-424",
+   "area": "resolver-keys",
+   "desc": "ENSIP-25 Sepolia key never served",
+   "killer_id": null,
+   "kill": "test_KEYS_ensip25_exact_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == keccak256(bytes(string.concat(KEY_7930_SEPOLIA, _dec(r.agentId), \"]\")))) return \"1\";",
+   "replace": "if (false) return \"1\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-425",
+   "area": "resolver-keys",
+   "desc": "ENSIP-25 296 key never served on a Hedera name",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == keccak256(bytes(string.concat(KEY_7930_HEDERA, _dec(r.agentId), \"]\")))) return \"1\";",
+   "replace": "if (false) return \"1\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-426",
+   "area": "resolver-keys",
+   "desc": "warrant key not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_WARRANT)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-427",
+   "area": "resolver-keys",
+   "desc": "Sepolia description not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_DESCRIPTION) {\n            return string.concat(",
+   "replace": "if (false) {\n            return string.concat(",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-428",
+   "area": "resolver-keys",
+   "desc": "Hedera description not served",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_DESCRIPTION) {\n            return \"Warrantine",
+   "replace": "if (false) {\n            return \"Warrantine",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-429",
+   "area": "resolver-keys",
+   "desc": "warrant.breaches not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_BREACHES)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-430",
+   "area": "resolver-keys",
+   "desc": "warrant.bond not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_BOND)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-431",
+   "area": "resolver-keys",
+   "desc": "warrant.bondBurned not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_BURNED)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-432",
+   "area": "resolver-keys",
+   "desc": "warrant.inrange not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_INRANGE)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-433",
+   "area": "resolver-keys",
+   "desc": "warrant.mode not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_MODE)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-434",
+   "area": "resolver-keys",
+   "desc": "warrant.refAge not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_REFAGE)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-435",
+   "area": "resolver-keys",
+   "desc": "warrant.epochs not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_EPOCHS)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-436",
+   "area": "resolver-keys",
+   "desc": "warrant.policy not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_POLICY)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-437",
+   "area": "resolver-keys",
+   "desc": "warrant.vault not served",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_VAULT)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-438",
+   "area": "resolver-keys",
+   "desc": "warrant.chain not served on a Hedera name",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_CHAIN)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-439",
+   "area": "resolver-keys",
+   "desc": "warrant.contract not served on a Hedera name",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_CONTRACT)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-440",
+   "area": "resolver-keys",
+   "desc": "warrant.agentId not served on a Hedera name",
+   "killer_id": null,
+   "kill": "test_KEYS_hedera_serves_pointers_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (k == K_AGENT)",
+   "replace": "if (false)",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-441",
+   "area": "resolver-keys",
+   "desc": "warrant.inrange counts from block 0, not the seed block",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "uint256 span = block.number > r.seedBlock ? block.number - r.seedBlock : 0;",
+   "replace": "uint256 span = block.number;",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-442",
+   "area": "resolver-keys",
+   "desc": "warrant.refAge ignores refCachedAt",
+   "killer_id": null,
+   "kill": "test_KEYS_live_agents_equal_registry_views",
+   "file": "src/WarrantResolver.sol",
+   "find": "return _dec(block.number > at ? block.number - at : 0);",
+   "replace": "return _dec(block.number);",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-443",
+   "area": "resolver-keys",
+   "desc": "0 formats as an empty string",
+   "killer_id": null,
+   "kill": "test_KEYS_unbound_serves_warrant_only",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (v == 0) return \"0\";",
+   "replace": "if (false) return \"0\";",
+   "status": "PENDING"
+  },
+  {
+   "id": "MU-444",
+   "area": "resolver-addr",
+   "desc": "addr without the bound (vault != 0) conjunct",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: for an unbound id the stored owner and wallet are 0, and the owner conjunct (`owner_ != w.owner`) refuses, because the Identity registry's `ownerOf` never returns 0 (ERC-721: it reverts for an unminted id, which `readAddress` reports as a failed read, and a minted id has a non-zero owner). Kept so \"only while bound\" is stated where addr decides it.",
+   "anchors": [
+    {
+     "file": "src/WarrantResolver.sol",
+     "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));"
+    },
+    {
+     "file": "src/WarrantResolver.sol",
+     "find": "if (w.vault == address(0) || w.voidBlock != 0) return payable(address(0));"
+    }
+   ],
+   "covers": [
+    "w.vault == address(0)"
+   ]
+  },
+  {
+   "id": "MU-445",
+   "area": "resolver-addr",
+   "desc": "addr without the wallet read's success flag (`!okW`)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: `WarrantCore.readAddress` returns (false, 0) on any failure, and a bound wallet is never 0 (bind reverts `BadWallet` on a zero wallet), so `wallet != w.wallet` refuses every failed read.",
+   "anchors": [
+    {
+     "file": "src/WarrantResolver.sol",
+     "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));"
+    },
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();"
+    }
+   ],
+   "covers": [
+    "!okW"
+   ]
+  },
+  {
+   "id": "MU-446",
+   "area": "resolver-addr",
+   "desc": "addr without the owner read's success flag (`!okO`)",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: `WarrantCore.readAddress` returns (false, 0) on any failure, and a bound owner is never 0 (bind stores a successful `ownerOf` read, and ERC-721 `ownerOf` never returns 0), so `owner_ != w.owner` refuses every failed read.",
+   "anchors": [
+    {
+     "file": "src/WarrantResolver.sol",
+     "find": "if (!okW || wallet != w.wallet || !okO || owner_ != w.owner) return payable(address(0));"
+    },
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (!okO || !okW) revert IdentityRead();"
+    }
+   ],
+   "covers": [
+    "!okO"
+   ]
+  },
+  {
+   "id": "MU-447",
+   "area": "resolver-ctor",
+   "desc": "a Sepolia entry is taken down the Hedera branch (the chain dispatch)",
+   "killer_id": null,
+   "kill": "test_A7_constructor_refuses_bad_entries",
+   "file": "src/WarrantResolver.sol",
+   "find": "if (e.chain == SEPOLIA) {",
+   "replace": "if (false) {",
+   "status": "PENDING"
   }
  ]
 }
