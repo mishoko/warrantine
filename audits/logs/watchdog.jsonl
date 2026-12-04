@@ -18,3 +18,5 @@
 {"utc": "2026-12-03T23:39:37Z", "kind": "start", "boundTo": "001", "resumedFrom": {"block": null, "mirrorLines": null}}
 {"utc": "2026-12-03T23:39:37Z", "kind": "alert", "subject": "alive:kestrel", "msg": "kestrel silent for 2064 s", "notified": true}
 {"utc": "2026-12-03T23:39:55Z", "kind": "licence-baseline", "who": "kestrel", "value": [0, 0, "NORMAL", 999999998844674121547673], "block": 12266023}
+{"utc": "2026-12-04T00:01:14Z", "kind": "start", "boundTo": "002", "resumedFrom": {"block": 12266115, "mirrorLines": 82}}
+{"utc": "2026-12-04T00:01:28Z", "kind": "licence-baseline", "who": "magpie", "value": [0, 0, "NORMAL", 999995611896296762447305], "block": 12266121}
