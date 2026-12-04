@@ -45,6 +45,7 @@ library WarrantCore {
         returns (bytes32)
     {
         return keccak256(
+            // [MU-041]
             abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)
         );
     }
@@ -67,7 +68,7 @@ library WarrantCore {
             if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }
         }
         if (!success || size != 224) return (false, address(0), 0);
-        // words: validator, agentId, response, responseHash, tag offset (0xc0), lastUpdate, tag length
+        // words: validator, agentId, response, responseHash, tag offset (0xc0), lastUpdate, tag length [MU-042]
         if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);
         return (true, address(uint160(w[0])), w[1]);
     }
@@ -86,6 +87,7 @@ library WarrantCore {
                 word := mload(0)
             }
         }
+        // [MU-044] [MU-045]
         if (!success || size != 32 || word >> 160 != 0) return (false, address(0));
         return (true, address(uint160(word)));
     }
@@ -98,7 +100,7 @@ library WarrantCore {
         returns (bool success)
     {
         bytes memory data = abi.encodeCall(IValidationRegistry.validationResponse, (rh, uint8(0), RESPONSE_URI, responseHash, TAG));
-        // [MU-01] the guard: the caller cannot starve the record into a soft failure
+        // the guard: the caller cannot starve the record into a soft failure [MU-029]
         if (gasleft() < cap * 64 / 63 + post) revert GasGuard();
         assembly ("memory-safe") {
             success := call(cap, validation, 0, add(data, 0x20), mload(data), 0, 0)

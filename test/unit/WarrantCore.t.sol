@@ -69,6 +69,19 @@ contract WarrantCoreTest is Test {
         assertEq(a, x);
     }
 
+    function test_readAddress_refuses_a_dirty_word() public {
+        for (uint256 k = 160; k < 256; k += 19) {
+            c.set(abi.encode(uint256(1) << k | uint256(uint160(address(0xBEEF)))), 0);
+            (bool ok, address a) = h.readAddress(address(c), 50_000);
+            assertFalse(ok, "a word with any upper bit set is not an address");
+            assertEq(a, address(0));
+        }
+        c.set(abi.encode(address(0xBEEF)), 0); // PC
+        (bool ok2, address a2) = h.readAddress(address(c), 50_000);
+        assertTrue(ok2);
+        assertEq(a2, address(0xBEEF));
+    }
+
     function test_readAddress_revert_burn_and_bomb_are_soft_and_capped() public {
         c.set(abi.encode(address(1)), 1); // revert
         (bool ok,) = h.readAddress(address(c), 50_000);

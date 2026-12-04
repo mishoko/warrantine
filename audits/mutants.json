@@ -1,0 +1,611 @@
+{
+ "mutants": [
+  {
+   "id": "MU-001",
+   "area": "bind",
+   "desc": "one bind per agent dropped",
+   "killer_id": null,
+   "kill": "test_one_bind_per_agent_and_per_vault",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (_w[agentId].vault != address(0)) revert AgentBound();",
+   "replace": "if (false) revert AgentBound();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-002",
+   "area": "bind",
+   "desc": "one bind per vault dropped",
+   "killer_id": null,
+   "kill": "test_one_bind_per_agent_and_per_vault",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
+   "replace": "if (agentId == 0) revert VaultBound();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-003",
+   "area": "bind",
+   "desc": "maxBreaches bound 2 -> 3",
+   "killer_id": null,
+   "kill": "test_policy_bounds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
+   "replace": "p.maxBreaches < 1 || p.maxBreaches > 3 ||",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-004",
+   "area": "bind",
+   "desc": "maxBondBurn bound loosened by one",
+   "killer_id": null,
+   "kill": "test_policy_bounds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "p.maxBondBurn > MAX_BOND_BURN)",
+   "replace": "p.maxBondBurn > MAX_BOND_BURN + 1)",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-005",
+   "area": "bind",
+   "desc": "minBond > 0 dropped",
+   "killer_id": null,
+   "kill": "test_policy_bounds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (p.minBond == 0) revert BadPolicy();",
+   "replace": "if (false) revert BadPolicy();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-006",
+   "area": "bind",
+   "desc": "create2 provenance dropped",
+   "killer_id": null,
+   "kill": "test_A1_fake_vault_reverts|test_A1_wrong_vault_salt_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (vault != _create2(bundler, sv)) revert BadVault();",
+   "replace": "if (false) revert BadVault();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-007",
+   "area": "bind",
+   "desc": "bundler masked code hash dropped",
+   "killer_id": null,
+   "kill": "test_A1_vault_from_an_outsiders_bundler_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (_maskedCodeHash(bundler) != BUNDLER_CODE_HASH) revert BadBundler();",
+   "replace": "if (false) revert BadBundler();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-008",
+   "area": "bind",
+   "desc": "vault TIER_HASH equality dropped",
+   "killer_id": null,
+   "kill": "test_A2_lying_tier_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (keccak256(abi.encode(t)) != ITsVault(vault).TIER_HASH()) revert BadTier();",
+   "replace": "if (false) revert BadTier();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-009",
+   "area": "bind",
+   "desc": "expected (masked) tier dropped",
+   "killer_id": null,
+   "kill": "test_A2_own_tier_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (keccak256(abi.encode(t)) != EXPECTED_TIER_MASKED) revert BadTier();",
+   "replace": "if (false) revert BadTier();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-010",
+   "area": "bind",
+   "desc": "fee/spacing equality dropped",
+   "killer_id": null,
+   "kill": "test_A2_own_fee_tier_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
+   "replace": "if (false) revert BadKey();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-011",
+   "area": "bind",
+   "desc": "CONFIG_HASH equality inverted",
+   "killer_id": null,
+   "kill": "test_A2_wrong_key_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "                != keccak256(abi.encode(MANAGER, FACTORY, hook, key, p.tier))",
+   "replace": "                == bytes32(uint256(1))",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-012",
+   "area": "bind",
+   "desc": "identity read failure accepted",
+   "killer_id": null,
+   "kill": "test_bind_refuses_during_an_identity_outage",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (!okO || !okW) revert IdentityRead();",
+   "replace": "if (false) revert IdentityRead();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-013",
+   "area": "bind",
+   "desc": "wallet == bundler OWNER dropped",
+   "killer_id": null,
+   "kill": "test_A9_borrowed_agent_id_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();",
+   "replace": "if (wallet == address(0)) revert BadWallet();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-014",
+   "area": "bind",
+   "desc": "validator == this dropped",
+   "killer_id": null,
+   "kill": "test_B1_request_naming_another_validator_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
+   "replace": "if (!okR || rid != agentId || responded[rh]) revert BadRequest();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-015",
+   "area": "bind",
+   "desc": "request agentId equality dropped",
+   "killer_id": null,
+   "kill": "test_A5_squatted_request_hash_reverts_and_a_new_salt_binds",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
+   "replace": "if (!okR || validator != address(this) || responded[rh]) revert BadRequest();",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-016",
+   "area": "bind",
+   "desc": "policyHash covers only the tier",
+   "killer_id": null,
+   "kill": "test_B1_other_policy_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p));",
+   "replace": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p.tier));",
+   "status": "KILLED",
+   "basis": "c9b387a5e09dc35f"
+  },
+  {
+   "id": "MU-017",
+   "area": "bind",
+   "desc": "accumulator starts one epoch late",
+   "killer_id": null,
+   "kill": "test_a_burn_in_the_floor_epoch_is_counted",
+   "file": "src/WarrantRegistry.sol",
+   "find": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR);",
+   "replace": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR + 1);",
+   "status": "KILLED",
+   "basis": "a7a033158bc31782"
+  },
+  {
+   "id": "MU-018",
+   "area": "sync",
+   "desc": "sync may pass the open epoch",
+   "killer_id": null,
+   "kill": "test_TACC_burns_across_epochs_sum_exactly",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (n > cur - e) n = cur - e;\n",
+   "replace": "",
+   "status": "KILLED",
+   "basis": "9909709b5dc7b1db"
+  },
+  {
+   "id": "MU-019",
+   "area": "sync",
+   "desc": "sync skips its first epoch",
+   "killer_id": null,
+   "kill": "test_TACC_burns_across_epochs_sum_exactly|test_a_burn_in_the_floor_epoch_is_counted",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        uint128 acc = uint128(w.acc + add);",
+   "replace": "        uint128 acc = uint128(w.acc + add - uint128(uint256(v[0])));",
+   "status": "KILLED",
+   "basis": "96ee5dfe1937d6f2"
+  },
+  {
+   "id": "MU-020",
+   "area": "void",
+   "desc": "VOID never latches",
+   "killer_id": null,
+   "kill": "test_VS_void_by_transfer_then_two_breaches_writes_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (r != 0) {\n            (w.voidBlock, w.voidReason)",
+   "replace": "        if (false) {\n            (w.voidBlock, w.voidReason)",
+   "status": "KILLED",
+   "basis": "7cc24cf0fa3c60e6"
+  },
+  {
+   "id": "MU-021",
+   "area": "void",
+   "desc": "owner change ignored",
+   "killer_id": null,
+   "kill": "test_VS_void_by_transfer_then_two_breaches_writes_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
+   "replace": "if (false) return WarrantCore.R_VOID_OWNER;",
+   "status": "KILLED",
+   "basis": "b466537f22bd903b"
+  },
+  {
+   "id": "MU-022",
+   "area": "void",
+   "desc": "wallet change ignored",
+   "killer_id": null,
+   "kill": "test_A15_VS_void_without_predicate_writes_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
+   "replace": "if (false) return WarrantCore.R_VOID_WALLET;",
+   "status": "KILLED",
+   "basis": "b466537f22bd903b"
+  },
+  {
+   "id": "MU-023",
+   "area": "void",
+   "desc": "a failed wallet read counts as a change",
+   "killer_id": null,
+   "kill": "test_identity_outage_is_stale_identity_unknown_and_latches_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
+   "replace": "if (a != w.wallet) return WarrantCore.R_VOID_WALLET;",
+   "status": "KILLED",
+   "basis": "b466537f22bd903b"
+  },
+  {
+   "id": "MU-024",
+   "area": "quarantine",
+   "desc": "breach predicate needs one more",
+   "killer_id": null,
+   "kill": "test_TQ_two_breaches_quarantine_writes_exactly_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;",
+   "replace": "if (ITsHook(w.hook).obs().breachSeq > w.maxBreaches) r = WarrantCore.R_BREACHES;",
+   "status": "KILLED",
+   "basis": "37b31f98bdda20bf"
+  },
+  {
+   "id": "MU-025",
+   "area": "quarantine",
+   "desc": "bond-burn predicate dropped",
+   "killer_id": null,
+   "kill": "test_TQ_bond_burn_predicate_quarantines",
+   "file": "src/WarrantRegistry.sol",
+   "find": "else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;",
+   "replace": "else if (false) r = WarrantCore.R_BOND_BURN;",
+   "status": "KILLED",
+   "basis": "37b31f98bdda20bf"
+  },
+  {
+   "id": "MU-026",
+   "area": "quarantine",
+   "desc": "any latch skips the predicate (g-M1)",
+   "killer_id": null,
+   "kill": "test_A15_VS_void_without_predicate_writes_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (w.qBlock == 0) {",
+   "replace": "        if (w.qBlock == 0 && w.voidBlock == 0) {",
+   "status": "KILLED",
+   "basis": "37b31f98bdda20bf"
+  },
+  {
+   "id": "MU-027",
+   "area": "quarantine",
+   "desc": "idempotency on the record dropped",
+   "killer_id": null,
+   "kill": "test_TQ_two_breaches_quarantine_writes_exactly_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (responded[rh]) return;",
+   "replace": "",
+   "status": "KILLED",
+   "basis": "37b31f98bdda20bf"
+  },
+  {
+   "id": "MU-028",
+   "area": "quarantine",
+   "desc": "a failed write is not retried",
+   "killer_id": null,
+   "kill": "test_TQ_record_pending_then_retry",
+   "file": "src/WarrantRegistry.sol",
+   "find": "            responded[rh] = false;\n",
+   "replace": "",
+   "status": "KILLED",
+   "basis": "37b31f98bdda20bf"
+  },
+  {
+   "id": "MU-029",
+   "area": "quarantine",
+   "desc": "the gas guard dropped",
+   "killer_id": null,
+   "kill": "test_TQ2_every_gas_limit_reverts_or_records|test_TQ2_single_gas_resolution_around_the_guard|test_writeZero_guard_reverts_when_the_caller_starves_it",
+   "file": "src/WarrantCore.sol",
+   "find": "if (gasleft() < cap * 64 / 63 + post) revert GasGuard();",
+   "replace": "if (false) revert GasGuard();",
+   "status": "KILLED",
+   "basis": "85dee645e4d163fe"
+  },
+  {
+   "id": "MU-030",
+   "area": "status",
+   "desc": "the quarantine latch is not served",
+   "killer_id": null,
+   "kill": "test_TQ_two_breaches_quarantine_writes_exactly_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
+   "replace": "if (false) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-031",
+   "area": "status",
+   "desc": "unlatched breach predicate needs one more",
+   "killer_id": null,
+   "kill": "test_TQ_two_breaches_quarantine_writes_exactly_one_zero",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (o.breachSeq >= w.maxBreaches) return",
+   "replace": "if (o.breachSeq > w.maxBreaches) return",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-032",
+   "area": "status",
+   "desc": "unlatched bond-burn predicate dropped",
+   "killer_id": null,
+   "kill": "test_TQ_bond_burn_predicate_quarantines",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (_lowerBound(w) >= w.maxBondBurn) {",
+   "replace": "        if (false) {",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-033",
+   "area": "status",
+   "desc": "the VOID latch is not served",
+   "killer_id": null,
+   "kill": "test_A15_VS_void_without_predicate_writes_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
+   "replace": "if (false) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-034",
+   "area": "status",
+   "desc": "a live identity change is not shown",
+   "killer_id": null,
+   "kill": "test_A15_VS_void_without_predicate_writes_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (vr != 0) return (WarrantCore.Status.VOID, vr, since);",
+   "replace": "if (false) return (WarrantCore.Status.VOID, vr, since);",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-035",
+   "area": "status",
+   "desc": "a stale reference shown as warranted",
+   "killer_id": null,
+   "kill": "test_stale_reference",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (!o.refFresh) return",
+   "replace": "if (false) return",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-036",
+   "area": "status",
+   "desc": "lag rule loosened by one",
+   "killer_id": null,
+   "kill": "test_lag_over_K_is_stale_and_sync_cures_it",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (_lag(w) > K) return",
+   "replace": "if (_lag(w) > K + 1) return",
+   "status": "KILLED",
+   "basis": "632febc2f1d53501"
+  },
+  {
+   "id": "MU-037",
+   "area": "status",
+   "desc": "a retired vault shown as warranted",
+   "killer_id": null,
+   "kill": "test_retire_in_range_is_lapsed_retired",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (_mode(w.vault) == MODE_EXITED) return",
+   "replace": "if (false) return",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-038",
+   "area": "status",
+   "desc": "a low bond shown as warranted",
+   "killer_id": null,
+   "kill": "test_lapsed_bond_below_min",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (_bond(w.vault) < w.minBond) return",
+   "replace": "if (false) return",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-039",
+   "area": "status",
+   "desc": "an identity outage shown as ACTIVE",
+   "killer_id": null,
+   "kill": "test_identity_outage_is_stale_identity_unknown_and_latches_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "replace": "if (false) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
+   "status": "KILLED",
+   "basis": "64e22a4fed0c2ee1"
+  },
+  {
+   "id": "MU-040",
+   "area": "status",
+   "desc": "the lower bound reads the wrong open record",
+   "killer_id": null,
+   "kill": "test_TACC_burns_across_epochs_sum_exactly",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        slots[n] = _burnSlot(cur); // the open record",
+   "replace": "        slots[n] = _burnSlot(cur + 1); // the open record",
+   "status": "KILLED",
+   "basis": "d38a609caaa09f3a"
+  },
+  {
+   "id": "MU-041",
+   "area": "core",
+   "desc": "requestHash drops the chain id",
+   "killer_id": null,
+   "kill": "test_B1_other_salt_or_contract_or_chain_reverts",
+   "file": "src/WarrantCore.sol",
+   "find": "abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
+   "replace": "abi.encode(DOMAIN_TAG, address(this), validation, agentId, subject, policyHash, salt)",
+   "status": "KILLED",
+   "basis": "0274758076e33ef5"
+  },
+  {
+   "id": "MU-042",
+   "area": "core",
+   "desc": "an answered empty-tag request reads as unanswered",
+   "killer_id": null,
+   "kill": "test_B1_answered_request_reverts|testFuzz_readUnanswered",
+   "file": "src/WarrantCore.sol",
+   "find": "if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "replace": "if (w[0] >> 160 != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
+   "status": "KILLED",
+   "basis": "b8d82c043d6797fd"
+  },
+  {
+   "id": "MU-043",
+   "area": "core",
+   "desc": "the 224-byte shape not required",
+   "status": "EQUIVALENT",
+   "kill": "pending",
+   "file": null,
+   "reason": "No input distinguishes it: the assembly copies the return words only when size == 224 (`if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }`), so for any other size the words stay 0 and the tag-offset check (`w[4] != 0xc0`) refuses. Kept so the size rule is stated where it is decided.",
+   "anchors": [
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if and(success, eq(size, 224)) { returndatacopy(w, 0, 224) }"
+    },
+    {
+     "file": "src/WarrantCore.sol",
+     "find": "if (!success || size != 224) return (false, address(0), 0);"
+    }
+   ]
+  },
+  {
+   "id": "MU-044",
+   "area": "core",
+   "desc": "a dirty address word accepted",
+   "killer_id": null,
+   "kill": "testFuzz_readAddress_ok_only_on_one_clean_word|test_readAddress_refuses_a_dirty_word",
+   "file": "src/WarrantCore.sol",
+   "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
+   "replace": "if (!success || size != 32) return (false, address(0));",
+   "status": "KILLED",
+   "basis": "15c447aa3a20d594"
+  },
+  {
+   "id": "MU-045",
+   "area": "core",
+   "desc": "any return size accepted for an address",
+   "killer_id": null,
+   "kill": "testFuzz_readAddress_ok_only_on_one_clean_word|test_readAddress_revert_burn_and_bomb",
+   "file": "src/WarrantCore.sol",
+   "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
+   "replace": "if (!success || word >> 160 != 0) return (false, address(0));",
+   "status": "KILLED",
+   "basis": "f4f7475d021f22cb"
+  },
+  {
+   "id": "MU-046",
+   "area": "bind",
+   "desc": "bundler FACTORY/vault back-pointers dropped",
+   "status": "EQUIVALENT",
+   "reason": "No input distinguishes it: FACTORY is a CuratorBundler immutable outside the masked OWNER words, so a bundler whose masked code hashes to BUNDLER_CODE_HASH has FACTORY == FACTORY; and a pinned CuratorBundler deploys once (`if (address(vault) != address(0)) revert Deployed();`, MU-238 upstream), and the create2 check already fixes the vault as the one its deployer made. Kept as defence in depth (spec §4.2 decision 8).",
+   "kill": "pending",
+   "file": null,
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (ITsBundler(bundler).FACTORY() != FACTORY || ITsBundler(bundler).vault() != vault) revert BadBundler();"
+    }
+   ]
+  },
+  {
+   "id": "MU-047",
+   "area": "bind",
+   "desc": "hook back-pointers dropped",
+   "status": "EQUIVALENT",
+   "reason": "No input distinguishes it: the CONFIG_HASH check that follows hashes `hook` (from the pinned vault code's HOOK) and the passed key (key.hooks included) against the configuration the factory gave both contracts, so a key with another hook fails there; and the vault code is pinned by create2, so its HOOK's VAULT is the vault. Kept as defence in depth (spec §4.2 decision 8).",
+   "kill": "pending",
+   "file": null,
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "if (address(key.hooks) != hook || ITsHook(hook).VAULT() != vault) revert BadKey();"
+    }
+   ]
+  },
+  {
+   "id": "MU-048",
+   "area": "bind",
+   "desc": "responded[rh] at bind dropped",
+   "status": "EQUIVALENT",
+   "reason": "No input distinguishes it: responded[rh] is set only after this registry's own write, which always carries the tag `warrant:v1`, so readUnanswered already refuses (a return of 256 bytes or more). Kept as defence in depth (spec §3.2).",
+   "kill": "pending",
+   "file": null,
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "|| responded[rh]) revert BadRequest();"
+    }
+   ]
+  },
+  {
+   "id": "MU-049",
+   "area": "status",
+   "desc": "the lower bound's K cap dropped",
+   "status": "EQUIVALENT",
+   "reason": "Only gas: every unsynced closed record is >= 0, so summing more than K of them still gives a lower bound of the true sum (no status or quarantine verdict changes in the safe direction it bounds); the cap bounds the view's gas (K = 40 reads).",
+   "kill": "pending",
+   "file": null,
+   "anchors": [
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "        if (n > K) n = K;"
+    }
+   ]
+  }
+ ]
+}

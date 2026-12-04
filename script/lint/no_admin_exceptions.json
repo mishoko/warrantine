@@ -1,0 +1,5 @@
+{
+ "_note": "The documented exceptions to the no-admin rule (spec §4) and each contract's reviewed state-writing entries. A new entry here is a spec change.",
+ "WarrantRegistry": {"senderGates": [], "setters": [], "stateWriters": ["bind", "sync", "latchVoid", "quarantine"]},
+ "WarrantCore": {"senderGates": [], "setters": [], "stateWriters": []}
+}

@@ -184,41 +184,54 @@ contract WarrantRegistry is IWarrant {
     function bind(uint256 agentId, address vault, bytes32 sv, Policy calldata p, PoolKey calldata key, bytes32 salt)
         external
     {
+        // [MU-001]
         if (_w[agentId].vault != address(0)) revert AgentBound();
+        // [MU-002]
         if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();
-        // the mandate's bounds (spec §3.3)
+        // the mandate's bounds (spec §3.3) [MU-003] [MU-004]
         if (p.maxBreaches < 1 || p.maxBreaches > 2 || p.maxBondBurn == 0 || p.maxBondBurn > MAX_BOND_BURN)
             revert BadPolicy();
+        // [MU-005]
         if (p.minBond == 0) revert BadPolicy();
-        // [MU-B1] provenance: the vault is the factory's, deployed by a CuratorBundler of the pinned code
+        // provenance: the vault is the factory's, deployed by a CuratorBundler of the pinned code
         address bundler = ITsVault(vault).curator();
+        // [MU-006]
         if (vault != _create2(bundler, sv)) revert BadVault();
+        // [MU-007]
         if (_maskedCodeHash(bundler) != BUNDLER_CODE_HASH) revert BadBundler();
         if (ITsBundler(bundler).FACTORY() != FACTORY || ITsBundler(bundler).vault() != vault) revert BadBundler();
-        // [MU-B2] the referee's fields: the expected tier (all but REF_SQRT_PRICE), this vault's tier, the key
+        // the referee's fields: the expected tier (all but REF_SQRT_PRICE), this vault's tier, the key
         Tier memory t = p.tier;
+        // [MU-008]
         if (keccak256(abi.encode(t)) != ITsVault(vault).TIER_HASH()) revert BadTier();
         t.REF_SQRT_PRICE = 0;
+        // [MU-009]
         if (keccak256(abi.encode(t)) != EXPECTED_TIER_MASKED) revert BadTier();
         address hook = ITsVault(vault).HOOK();
         if (address(key.hooks) != hook || ITsHook(hook).VAULT() != vault) revert BadKey();
+        // [MU-010]
         if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();
         if (
             ITsExtension(ITsVault(vault).EXTENSION()).CONFIG_HASH()
+                // [MU-011]
                 != keccak256(abi.encode(MANAGER, FACTORY, hook, key, p.tier))
         ) revert BadKey();
-        // [MU-B3] identity: the agent's wallet is the bundler's owner (the only key that can act for the vault)
+        // identity: the agent's wallet is the bundler's owner (the only key that can act for the vault)
         (bool okO, address owner_) = _ownerOf(agentId);
         (bool okW, address wallet) = _walletOf(agentId);
+        // [MU-012]
         if (!okO || !okW) revert IdentityRead();
+        // [MU-013]
         if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();
-        // [MU-B4] the owner's filed request, unanswered, naming this contract
+        // the owner's filed request, unanswered, naming this contract [MU-016]
         bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p));
         bytes32 rh = WarrantCore.requestHash(VALIDATION, agentId, vault, ph, salt);
         (bool okR, address validator, uint256 rid) = WarrantCore.readUnanswered(VALIDATION, rh, G_VAL);
+        // [MU-014] [MU-015]
         if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();
 
         Warrant storage w = _w[agentId];
+        // [MU-017]
         (w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR);
         (w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches));
         (w.owner, w.wallet) = (owner_, wallet);
@@ -238,6 +251,7 @@ contract WarrantRegistry is IWarrant {
         uint32 e = w.synced;
         uint32 cur = _epochOf(w.vault);
         if (cur <= e || n == 0) return;
+        // [MU-018]
         if (n > cur - e) n = cur - e;
         bytes32[] memory slots = new bytes32[](n);
         for (uint256 i; i < n; ++i) {
@@ -248,6 +262,7 @@ contract WarrantRegistry is IWarrant {
         for (uint256 i; i < n; ++i) {
             add += uint128(uint256(v[i]));
         }
+        // [MU-019]
         uint128 acc = uint128(w.acc + add);
         (w.acc, w.synced) = (acc, uint32(e + n));
         emit Synced(agentId, uint32(e + n), acc);
@@ -262,6 +277,7 @@ contract WarrantRegistry is IWarrant {
         if (w.vault == address(0)) revert NotBound();
         if (w.voidBlock != 0) return;
         uint8 r = _voidReason(agentId, w);
+        // [MU-020]
         if (r != 0) {
             (w.voidBlock, w.voidReason) = (uint64(block.number), r);
             emit Voided(agentId, r);
@@ -272,10 +288,13 @@ contract WarrantRegistry is IWarrant {
     function quarantine(uint256 agentId) external {
         latchVoid(agentId); // reverts NotBound for an unbound agent
         Warrant storage w = _w[agentId];
+        // [MU-026]
         if (w.qBlock == 0) {
-            // [MU-Q1] only on proof: (a) latched breaches, or (c) a lower bound of the bond burned
+            // only on proof: (a) latched breaches, or (c) a lower bound of the bond burned
             uint8 r;
+            // [MU-024]
             if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;
+            // [MU-025]
             else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;
             else revert NotBreached();
             (w.qBlock, w.qReason) = (uint64(block.number), r);
@@ -283,13 +302,14 @@ contract WarrantRegistry is IWarrant {
             emit Quarantined(agentId, w.vault, r);
         }
         bytes32 rh = w.requestHash;
-        // [MU-Q2] idempotent on the record, not on the latch: a pending record is retried, a written one never again
+        // idempotent on the record, not on the latch: a pending record is retried, a written one never again [MU-027]
         if (responded[rh]) return;
         bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));
         responded[rh] = true; // set first: a re-entrant call sees it and writes nothing
         if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {
             emit Recorded(agentId, rh, resp);
         } else {
+            // [MU-028]
             responded[rh] = false;
             emit RecordPending(agentId, rh);
         }
@@ -301,23 +321,32 @@ contract WarrantRegistry is IWarrant {
     function status(uint256 agentId) external view returns (WarrantCore.Status, uint8, uint64) {
         Warrant storage w = _w[agentId];
         if (w.vault == address(0)) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);
+        // [MU-030]
         if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);
         uint64 since = w.bindBlock;
         Obs memory o = ITsHook(w.hook).obs();
-        // a predicate that holds shows QUARANTINED before anyone latches it (spec §4.2 decision 4)
+        // a predicate that holds shows QUARANTINED before anyone latches it (spec §4.2 decision 4) [MU-031]
         if (o.breachSeq >= w.maxBreaches) return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BREACHES, since);
+        // [MU-032]
         if (_lowerBound(w) >= w.maxBondBurn) {
             return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BOND_BURN, since);
         }
+        // [MU-033]
         if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);
         uint8 vr = _voidReason(agentId, w);
+        // [MU-034]
         if (vr != 0) return (WarrantCore.Status.VOID, vr, since);
+        // [MU-035]
         if (!o.refFresh) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_REF, since);
+        // [MU-036]
         if (_lag(w) > K) return (WarrantCore.Status.STALE, WarrantCore.R_STALE_LAG, since);
+        // [MU-037]
         if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);
+        // [MU-038]
         if (_bond(w.vault) < w.minBond) return (WarrantCore.Status.LAPSED, WarrantCore.R_BOND, since);
         (bool okO,) = _ownerOf(agentId);
         (bool okW,) = _walletOf(agentId);
+        // [MU-039]
         if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);
         return (WarrantCore.Status.ACTIVE, WarrantCore.R_NONE, since);
     }
@@ -356,6 +385,7 @@ contract WarrantRegistry is IWarrant {
         for (uint256 i; i < n; ++i) {
             slots[i] = _burnSlot(uint32(e + i));
         }
+        // [MU-040]
         slots[n] = _burnSlot(cur); // the open record
         bytes32[] memory v = ITsVault(w.vault).extsload(slots);
         uint256 sum = w.acc;
@@ -383,8 +413,10 @@ contract WarrantRegistry is IWarrant {
 
     function _voidReason(uint256 agentId, Warrant storage w) internal view returns (uint8) {
         (bool okO, address o) = _ownerOf(agentId);
+        // [MU-021]
         if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;
         (bool okW, address a) = _walletOf(agentId);
+        // [MU-022] [MU-023]
         if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;
         return 0;
     }
