@@ -108,15 +108,23 @@ def lint_text(path, src):
             found.append((rule, path, s.count('\n', 0, m.start()) + 1, m.group(0)))
     for cname, ctext in contracts(s).items():
         exc = EXC.get(cname, {})
-        allowed_sender = set(exc.get('senderGates', []))
+        # each exception is pinned to its exact gate statement (whitespace-normalised): any other sender comparison
+        # in the same function is still R4 (g1-code r7 c-m1)
+        allowed_sender = {}
+        for g in exc.get('senderGates', []):
+            allowed_sender.setdefault(g['fn'], set()).add(' '.join(g['gate'].split()))
         allowed_setters = set(exc.get('setters', []))
         writers = set(exc.get('stateWriters', [])) | {'constructor'}
         svars = state_vars(ctext)
         for name, head, body, line in functions(ctext):
             if name == 'fallback' and re.search(r'\bcall\b|\bdelegatecall\b', body):
                 found.append(('R3', path, line, f'{cname}.fallback forwards'))
-            if re.search(r'\bmsg\.sender\s*(==|!=)|(==|!=)\s*msg\.sender\b', body) and name not in allowed_sender:
-                found.append(('R4', path, line, f'{cname}.{name} gates on msg.sender'))
+            for sm in re.finditer(r'\bmsg\.sender\s*(==|!=)|(==|!=)\s*msg\.sender\b', body):
+                a = body.rfind('\n', 0, sm.start()) + 1
+                b = body.find('\n', sm.end())
+                stmt = ' '.join(body[a:b if b != -1 else len(body)].split())
+                if stmt not in allowed_sender.get(name, set()):
+                    found.append(('R4', path, line, f'{cname}.{name} gates on msg.sender: {stmt}'))
             ext = re.search(r'\b(external|public)\b', head)
             if ext and re.match(r'(set|update|change|configure|upgrade|migrate|sweep|rescue)[A-Z_]', name) \
                     and name not in allowed_setters:
@@ -162,6 +170,12 @@ def selftest():
     for rule, src in SAMPLES.items():
         got = {f[0] for f in lint_text('sample.sol', src)}
         assert rule[:2] in got, (rule, got)
+    # a pinned gate passes; any other sender comparison in the same function is still R4
+    pinned = ('contract WarrantRegistry { mapping(uint256 => uint256) internal _w; function bind(uint256 i) external {\n'
+              '        if (msg.sender != owner_) revert NotOwner();\n        _w[i] = 1; } }')
+    assert not [f for f in lint_text('p.sol', pinned) if f[0] == 'R4'], lint_text('p.sol', pinned)
+    extra = pinned.replace('_w[i] = 1;', 'if (msg.sender != DEPLOYER) revert();\n        _w[i] = 1;')
+    assert [f for f in lint_text('p.sol', extra) if f[0] == 'R4'], 'an unpinned gate in an excepted function'
     assert not lint_text('clean.sol', CLEAN), lint_text('clean.sol', CLEAN)
     print('no-admin selftest OK')
 

@@ -27,6 +27,7 @@ AG = {
                    hook="0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0", bundler="0x8946919A41f3298441565292575d599Cc9Af5a4F"),
 }
 results = []
+CODEHASH = None
 # every Sepolia (status, reason) pair the spec defines for a bound agent (spec §3.1, §4.2); each must be compared
 EXPECTED = {("ACTIVE", "NONE"), ("LAPSED", "RETIRED"), ("LAPSED", "BOND"), ("STALE", "STALE_REF"), ("STALE", "STALE_LAG"),
             ("STALE", "IDENTITY_UNKNOWN"), ("QUARANTINED", "BREACHES"), ("QUARANTINED", "BOND_BURN"),
@@ -124,6 +125,8 @@ def main():
         out = sh("forge", "script", "script/deploy/ForkBindScenario.s.sol", "--rpc-url", A, "--broadcast", "--unlocked",
                  "--sender", DEPLOYER, env={**os.environ, "REGISTRY": REG})
         ids = [l.split()[2] for l in out.splitlines() if "bound agent" in l]
+        global CODEHASH
+        CODEHASH = sh("cast", "codehash", "--rpc-url", A, REG)
         AG["kestrel"]["id"], AG["magpie"]["id"] = ids[0], ids[1]
         check("bound")
         snap = rpc("evm_snapshot").strip('"')
@@ -176,7 +179,8 @@ def main():
     pairs = sorted({tuple(ast.literal_eval(r["chain"])[:2]) for r in results})
     missing = sorted(EXPECTED - set(pairs))
     ok = all(r["match"] for r in results) and not missing
-    out = {"fork_block": FORK_BLOCK, "registry_on_fork": REG, "comparisons": len(results),
+    out = {"fork_block": FORK_BLOCK, "registry_on_fork": REG, "registry_runtime_codehash": CODEHASH,
+           "source_commit": sh("git", "rev-parse", "--short", "HEAD"), "source_dirty": bool(sh("git", "status", "--porcelain", "src")), "comparisons": len(results),
            "matches": sum(r["match"] for r in results), "pairs_compared": [list(p) for p in pairs],
            "pairs_expected": len(EXPECTED), "pairs_missing": [list(p) for p in missing], "not_compared": UNREACHABLE,
            "results": results}

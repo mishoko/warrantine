@@ -181,9 +181,10 @@ contract WarrantRegistry is IWarrant {
 
     // ------------------------------------------------------------------ bind
 
-    /// @notice Binds `agentId` to `vault` under `p`. Open to anyone: it binds only what the agent's owner filed with the
-    ///         Validation registry (the request hash commits to this chain, this contract, the agent, the vault, the
-    ///         policy and a salt), and only a vault whose provenance and referee fields are ours.
+    /// @notice Binds `agentId` to `vault` under `p`. Sent by the agent's owner (ERC-8004 `ownerOf`, read live): it binds
+    ///         only what was filed with the Validation registry for this agent (the request hash commits to this chain,
+    ///         this contract, the agent, the vault, the policy and a salt), and only a vault whose provenance and
+    ///         referee fields are ours.
     function bind(uint256 agentId, address vault, bytes32 sv, Policy calldata p, PoolKey calldata key, bytes32 salt)
         external
     {
@@ -234,9 +235,10 @@ contract WarrantRegistry is IWarrant {
         (bool okR, address validator, uint256 rid) = WarrantCore.readUnanswered(VALIDATION, rh, G_VAL);
         // [MU-014] [MU-015]
         if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();
-        // only the agent's owner or its wallet redeems the request: a request filed by an operator the owner later
-        // revoked, or one the owner superseded, is never bound by anyone else (review g1-code r6 c-M1) [MU-090]
-        if (msg.sender != owner_ && msg.sender != wallet) revert NotOwner();
+        // only the agent's owner redeems a request: only the owner can withdraw one (by filing another, or by revoking
+        // the operator that filed it), so a withdrawn request is never bound by an operator, by the agent wallet (the
+        // curator the warrant measures) or by anyone else (review g1-code r6 c-M1, r7 c-M1) [MU-090] [MU-092]
+        if (msg.sender != owner_) revert NotOwner();
 
         Warrant storage w = _w[agentId];
         // [MU-017]

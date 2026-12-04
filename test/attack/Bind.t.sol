@@ -100,6 +100,58 @@ contract BindTest is RegistryBase {
         assertEq(reg.warrant(a.id).maxBondBurn, a.p.maxBondBurn, "the owner's terms, not the stale ones");
     }
 
+    /// @notice r7 c-M1/c-M2: with the owner O and the agent wallet W DIFFERENT (as in production: the wallet is the
+    ///         curator key), only O binds. W (the curator the warrant measures) and an outsider get NotOwner, on the
+    ///         owner's current request and on a stale one W filed as an operator before O revoked it. PC: O binds its
+    ///         current request.
+    function test_only_the_owner_binds_when_the_wallet_differs() public {
+        address o = address(0x0A0A);
+        uint256 pk = uint256(keccak256("warrantine/test/curator-wallet"));
+        address w = vm.addr(pk);
+        Deployed memory d = _deploy(w, _testTier(REF_POOL)); // the curator key owns the bundler
+        uint256 id = _registerAgent(o);
+        uint256 dl = vm.getBlockTimestamp() + 60;
+        bytes32 digest = keccak256(
+            abi.encodePacked(
+                "\x19\x01",
+                bytes32(0x4df9eabda5b6ac3ea8e1409dbeedcd742a92769edeb22bb6f8d66475d06f3a07),
+                keccak256(abi.encode(bytes32(0x678b53cd718d595370ab070ebf48edfdcd834beac116bf23e625fc7f4d5b7d32), id, w, o, dl))
+            )
+        );
+        (uint8 v, bytes32 r, bytes32 sg) = vm.sign(pk, digest);
+        vm.prank(o);
+        IWalletSet(address(IDENTITY)).setAgentWallet(id, w, dl, abi.encodePacked(r, sg, v));
+        assertEq(IDENTITY.getAgentWallet(id), w);
+        assertEq(IDENTITY.ownerOf(id), o);
+        // W files a lax request as an operator; O revokes W and files its own
+        WarrantRegistry.Policy memory lax = _policy(d.tier);
+        bytes32 s1 = keccak256("lax");
+        vm.prank(o);
+        IDENTITY.setApprovalForAll(w, true);
+        bytes32 rh1 = _rh(reg, id, d.vault, lax, s1);
+        vm.prank(w);
+        VALIDATION.validationRequest(address(reg), id, "warrantine:bind", rh1);
+        vm.prank(o);
+        IDENTITY.setApprovalForAll(w, false);
+        WarrantRegistry.Policy memory strict = _copy(lax);
+        strict.maxBondBurn = 10e18;
+        bytes32 s2 = keccak256("strict");
+        _file(o, reg, id, d.vault, strict, s2);
+        address[2] memory notOwners = [w, address(0xBAD)];
+        for (uint256 i; i < 2; ++i) {
+            vm.expectRevert(WarrantRegistry.NotOwner.selector);
+            vm.prank(notOwners[i]);
+            reg.bind(id, d.vault, SV, lax, d.key, s1); // the stale request
+            vm.expectRevert(WarrantRegistry.NotOwner.selector);
+            vm.prank(notOwners[i]);
+            reg.bind(id, d.vault, SV, strict, d.key, s2); // even the current one
+        }
+        vm.prank(o); // PC
+        reg.bind(id, d.vault, SV, strict, d.key, s2);
+        assertEq(reg.warrant(id).maxBondBurn, 10e18, "the owner's current terms");
+        assertEq(reg.warrant(id).wallet, w);
+    }
+
     /// @notice r6 c-M2: a hand-built bundler runtime whose OWNER() getter names the agent's wallet while its onlyOwner
     ///         checks name another key: it deploys a real vault through the real factory, yet the masked hash refuses
     ///         it (the 15 OWNER words must all be equal). PC: an unmodified bundler binds.
