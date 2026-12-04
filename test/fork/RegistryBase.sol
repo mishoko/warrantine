@@ -11,6 +11,8 @@ import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import {IUniswapV3PoolOracle} from "touchstone/interfaces/IUniswapV3PoolOracle.sol";
+import {CuratorBundler} from "touchstone/periphery/CuratorBundler.sol";
+import {PreSwap} from "touchstone/types/PreSwap.sol";
 
 /// @notice A WarrantRegistry deployed on the Sepolia fork against the real factory and the real ERC-8004 registries,
 ///         plus the owner-side steps of a bind (register, file the request) done the way an owner does them.
@@ -119,5 +121,48 @@ abstract contract RegistryBase is VaultKit {
 
     function _status(uint256 id) internal view returns (WarrantCore.Status s, uint8 r) {
         (s, r,) = reg.status(id);
+    }
+
+    // ------------------------------------------------------------------ measured conduct, produced for real
+
+    function _keep(uint256 grids) internal {
+        (address[] memory hooks, address[] memory vaults) = _both();
+        _advance(grids, hooks, vaults);
+    }
+
+    /// @notice One curator placement whose own move ends 55 ticks off the reference (inside the fence): a real
+    ///         charge, burned from the bond while the curator's pay is small. Returns the bond burned in the open
+    ///         record by the action itself (its markout may add more when it settles).
+    function _burnAction(bool kestrel, bool up) internal returns (uint256 burned) {
+        (address v, address h, address b, address o) =
+            kestrel ? (K_VAULT, K_HOOK, K_BUNDLER, K_OWNER) : (M_VAULT, M_HOOK, M_BUNDLER, M_OWNER);
+        _keep(2); // the cooldown and the previous markout
+        int24 ref = _obs(h).refTick;
+        int24 cc = ref / SPACING * SPACING;
+        uint32 e = _epochOf(v);
+        uint256 b0 = _bondBurned(v, e);
+        vm.prank(o);
+        CuratorBundler(b).setPositions(
+            cc - 1000, cc + 1000, PreSwap(false, false, 0), TickMath.getSqrtPriceAtTick(up ? ref + 55 : ref - 55),
+            type(uint256).max
+        );
+        burned = _bondBurned(v, e) - b0;
+    }
+
+    /// @notice Moves the reference 1,600 ticks above its cache (out of both live ranges) and keeps the keeper running
+    ///         until `h` has latched `n` more breaches. Returns the grids it took.
+    function _breach(address h, uint32 n) internal returns (uint256 grids) {
+        uint32 s0 = _obs(h).breachSeq;
+        _moveRef(TickMath.getSqrtPriceAtTick(_obs(h).refTick + 1600));
+        while (_obs(h).breachSeq < s0 + n) {
+            _keep(1);
+            require(++grids < 200, "no breach");
+        }
+    }
+
+    /// @notice Back into range (the reference returns to `tick`).
+    function _returnRef(int24 tick) internal {
+        _moveRef(TickMath.getSqrtPriceAtTick(tick));
+        _keep(4);
     }
 }

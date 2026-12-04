@@ -14,7 +14,7 @@ contract Gas8004Test is ForkBase {
         vm.prank(M_OWNER);
         VALIDATION.validationRequest(address(this), id, "warrantine:test", rh);
         // cold again, as in a fresh transaction: the proxies, their implementations and every slot touched so far
-        vm.roll(block.number + 1);
+        vm.roll(vm.getBlockNumber() + 1);
         _coolAll();
         uint256 g = gasleft();
         IDENTITY.ownerOf(id);

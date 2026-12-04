@@ -9,6 +9,7 @@ interface IIdentityRegistry {
     function register(string calldata agentURI) external returns (uint256 agentId);
     function transferFrom(address from, address to, uint256 agentId) external;
     function setApprovalForAll(address operator, bool approved) external;
+    function unsetAgentWallet(uint256 agentId) external;
 }
 
 interface IValidationRegistry {

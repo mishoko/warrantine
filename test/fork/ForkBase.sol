@@ -116,8 +116,9 @@ abstract contract ForkBase is Test {
     ///         keeper does live), so references stay fresh and epochs roll.
     function _advance(uint256 grids, address[] memory hooks, address[] memory vaults) internal {
         for (uint256 i; i < grids; ++i) {
-            vm.roll(block.number + GRID);
-            vm.warp(block.timestamp + GRID * 12);
+            // the cheatcode reads, not block.number/timestamp: via_ir may read those once per test and reuse the value
+            vm.roll(vm.getBlockNumber() + GRID);
+            vm.warp(vm.getBlockTimestamp() + GRID * 12);
             for (uint256 j; j < hooks.length; ++j) {
                 ITouchstoneHook(hooks[j]).refreshRef();
             }
