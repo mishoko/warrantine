@@ -1,0 +1,8 @@
+{
+  "name": "warrantine-page",
+  "private": true,
+  "type": "module",
+  "description": "The live page's Node check dependencies (the browser loads the same viem version from esm.sh).",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": { "viem": "2.58.8" }
+}

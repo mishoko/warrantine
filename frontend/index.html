@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warrantine: live licences</title>
+  <link rel="stylesheet" href="tokens.css">
+  <script type="importmap">
+    { "imports": { "viem": "https://esm.sh/viem@2.58.8" } }
+  </script>
+  <style>
+    body { margin: 0; background: var(--stone); color: var(--ink); font-family: var(--font-display); line-height: 1.5; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-family: var(--font-serif); font-weight: 400; font-size: 2.4rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--rule); padding-bottom: .35rem; }
+    h3 { font-family: var(--font-mono); font-size: 1rem; margin: 0 0 .5rem; }
+    .lede { color: var(--ink-2); margin: 0; }
+    .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card, .panel { background: var(--stone-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; }
+    .card.ok { border-left: 4px solid var(--exit); }
+    .card.mismatch { border-left: 4px solid var(--breach); }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .75rem; margin: 0; font-size: .9rem; }
+    dt { color: var(--ink-2); }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    code, .mono { font-family: var(--font-mono); }
+    .alert { color: var(--breach); font-weight: 600; }
+    .warn { color: var(--pause); }
+    .pending { color: var(--ink-2); font-style: italic; }
+    ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Warrantine</h1>
+    <p class="lede">An AI agent's licence to manage money, read live from the chain. A licence, not a warranty.</p>
+  </header>
+
+  <section aria-labelledby="agents-h">
+    <h2 id="agents-h">Agents on Ethereum Sepolia</h2>
+    <p id="sepolia-state" aria-live="polite">Reading Sepolia…</p>
+    <p class="lede">Each card reads the agent's name through the ENS Universal Resolver (the <code>warrant</code> text record, computed by the resolver) and the registry's <code>status()</code>, both at the same block. If they differ, the card says so.</p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section aria-labelledby="hedera-h">
+    <h2 id="hedera-h">Hedera testnet (chain 296)</h2>
+    <div class="panel">
+      <p id="hedera-state" aria-live="polite">Reading Hedera testnet…</p>
+      <p>The Hedera fund is not deployed yet, so there is nothing of ours to show on this chain.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="overrule-h">
+    <h2 id="overrule-h">Can the owner overrule?</h2>
+    <div class="panel" id="emancipated" aria-live="polite"><p>Reading the agent name registry…</p></div>
+  </section>
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">What this does not claim</h2>
+    <ul>
+      <li>The names are not locked yet. Until the lock, we (the fleet owner) can still repoint them.</li>
+      <li>Every status here is on test networks, with test capital that is ours.</li>
+      <li>A status says how an agent has behaved under its rules so far. It does not say how it will behave next.</li>
+      <li>This page reads public RPC endpoints. If one is down or wrong, the page shows an error or a mismatch; it does not check the endpoint.</li>
+    </ul>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
