@@ -15,6 +15,16 @@ Keeper duty (the GRID freshness rule): once per GRID-block window it calls each 
 `poke()`, so the reference cache stays fresh (STALE at 2·GRID) and epochs are recorded. Both are open calls any
 party may make; they move no price.
 
+Referee duty (deviation 003; only when the bound fleet file names the registry and the agents' ids): once per GRID
+window, for each bound agent it reads the registry's open views and
+- calls `sync(id, K)` when the accumulator lags by SYNC_AT closed epochs or more, so the lag stays below K (above K
+  the status is STALE);
+- calls `latchVoid(id)` once when the status is VOID and not yet latched (an NFT owner or agent wallet changed);
+- calls `quarantine(id)` when the status is QUARANTINED by a predicate that holds but is not latched, if and only if
+  the fleet file's `sepolia.keeper.quarantine` is true.
+All three are open calls anyone may make; none of them can create a breach or a burn. They only record what the
+vault already measured.
+
 Refusal at start: the harness files must equal the latest anchored record (the pre-registration, then each anchored
 deviation; `wt.check_binding`), each anchored by a landed Sepolia transaction from the deployer whose calldata is the
 record's sha256. The vault list is read once, at start, from the bound `agents/fleet.json`.
@@ -80,6 +90,58 @@ def vaults():
     return [(c['hook'], c['vault']) for c in f['sepolia']['curators'] if c.get('vault')]
 
 
+K = 40  # WarrantRegistry.K
+SYNC_AT = 8
+ST_QUARANTINED, ST_VOID = 4, 5  # WarrantCore.Status
+R_UNLATCHED = (3, 4)  # R_UNLATCHED_BREACHES, R_UNLATCHED_BOND_BURN
+
+
+def agents():
+    """(registry, [(name, agentId)], keeper quarantines?) from the bound agents/fleet.json (read once, at start);
+    (None, [], False) while no registry is named."""
+    f = json.loads((wt.ROOT / 'agents' / 'fleet.json').read_text())['sepolia']
+    reg = f.get('registry')
+    ids = [(c['name'], int(c['agentId'])) for c in f['curators'] if c.get('agentId') is not None]
+    return (reg, ids, bool((f.get('keeper') or {}).get('quarantine'))) if reg and ids else (None, [], False)
+
+
+def referee_once(dry, reg, agent_list, quarantines, latched, send=None, view=None):
+    """One pass over the bound agents. Each agent and each call is isolated: a refusal or a read error is logged and
+    the next one still runs. Only a send with no receipt stops the agent."""
+    send = send or wt.send
+    view = view or (lambda to, sig, *a: [wt.to_int(x) for x in wt.call('sepolia', to, sig, *a)])
+    txs, errors, seen = [], [], []
+    for name, aid in agent_list:
+        try:
+            st, reason, _ = view(reg, 'status(uint256)(uint8,uint8,uint64)', str(aid))
+            _, lag = view(reg, 'bondBurnedLowerBound(uint256)(uint256,uint256)', str(aid))
+            seen.append({'agent': name, 'status': st, 'reason': reason, 'lag': lag})
+            calls = []
+            if lag >= SYNC_AT:
+                calls.append(('sync(uint256,uint256)', (str(aid), str(K)), 'referee sync', 1_000_000))
+            if st == ST_VOID and aid not in latched:
+                calls.append(('latchVoid(uint256)', (str(aid),), 'referee latchVoid', 600_000))
+            if quarantines and st == ST_QUARANTINED and reason in R_UNLATCHED:
+                calls.append(('quarantine(uint256)', (str(aid),), 'referee quarantine', 2_500_000))
+            for sig, args, purpose, floor in calls:
+                try:
+                    r = send('sepolia', 'RELAYER', reg, sig, *args, purpose=purpose, dry=dry, gas_floor=floor,
+                             extra={'agent': name})
+                    if sig.startswith('latchVoid'):
+                        latched.add(aid)
+                    if r:
+                        txs.append(r['tx'])
+                except (Exception, wt.Refused) as e:
+                    if isinstance(e, wt.Refused) and 'recorded as pending' in str(e):
+                        raise
+                    errors.append({'agent': name, 'call': sig, 'why': wt.redact(str(e))[:200]})
+        except (Exception, wt.Refused) as e:
+            if isinstance(e, wt.Refused) and 'recorded as pending' in str(e):
+                raise
+            errors.append({'agent': name, 'call': 'read', 'why': wt.redact(str(e))[:200]})
+    return wt.log('mirror', kind='referee', dry=dry, seen=seen, txs=txs, **({'errors': errors} if errors else {}))
+
+
 def keep_once(dry, vault_list, send=None):
     """One refreshRef per hook and one poke per vault. Each call is isolated: a refusal or error is logged and the next call
     (and the mirror step) still runs. Only a send with no receipt stops the agent."""
@@ -104,8 +166,11 @@ def run(dry, once):
     wt.load_env()
     bound = wt.check_binding()
     vault_list = vaults()
+    reg, agent_list, quarantines = agents()
+    latched = set()
     wt.log('mirror', kind='start', dry=dry, boundTo=bound, threshold=THRESHOLD, multiplier=MULTIPLIER,
-           every=MIRROR_EVERY, codeSha256=code_hash(), vaults=vault_list)
+           every=MIRROR_EVERY, codeSha256=code_hash(), vaults=vault_list, registry=reg, agents=agent_list,
+           keeperQuarantines=quarantines)
     last_m, last_grid = -10**9, -1
     while True:
         try:
@@ -113,6 +178,8 @@ def run(dry, once):
             if b // GRID != last_grid:
                 try:
                     keep_once(dry, vault_list)
+                    if reg:  # after the keeper calls, so the referee reads a fresh reference and epoch
+                        referee_once(dry, reg, agent_list, quarantines, latched)
                 finally:
                     last_grid = b // GRID  # once per GRID window, whatever happened
             if b - last_m >= MIRROR_EVERY:
@@ -166,6 +233,28 @@ def selftest():
         wt.log = real_log
     assert seen == ['refreshRef()', 'poke()', 'poke()', 'poke()'], seen
     assert len(logged[0]['errors']) == 2 and len(logged[0]['txs']) == 2, logged
+    # the referee pass: sync at the lag threshold, latchVoid once, quarantine only when the fleet allows it, and a
+    # failing agent never stops the next one
+    states = {1: (1, 0, 5, 0), 2: (5, 5, 5, SYNC_AT), 3: (4, 3, 5, 0), 4: (4, 1, 5, 0)}  # (status, reason, since, lag)
+
+    def view(to, sig, aid):
+        st, r, since, lag = states[int(aid)] if int(aid) in states else (_ for _ in ()).throw(RuntimeError('429'))
+        return [st, r, since] if sig.startswith('status') else [0, lag]
+    for quarantines, want in ((False, ['sync(uint256,uint256)', 'latchVoid(uint256)']),
+                              (True, ['sync(uint256,uint256)', 'latchVoid(uint256)', 'quarantine(uint256)'])):
+        sent, logged, latched = [], [], set()
+        try:
+            wt.log = lambda agent, **o: logged.append(o) or o
+            referee_once(False, 'REG', [('a', 1), ('b', 2), ('x', 9), ('c', 3), ('d', 4)], quarantines, latched,
+                         send=lambda chain, key, to, sig, *a, **k: sent.append(sig) or {'tx': '0x1'}, view=view)
+            assert sent == want, (quarantines, sent)
+            assert latched == {2} and logged[0]['errors'][0]['agent'] == 'x', logged
+            sent.clear()
+            referee_once(False, 'REG', [('b', 2)], quarantines, latched,
+                         send=lambda chain, key, to, sig, *a, **k: sent.append(sig) or {'tx': '0x1'}, view=view)
+            assert sent == ['sync(uint256,uint256)'], sent  # latchVoid only once
+        finally:
+            wt.log = real_log
     print('mirror selftest OK')
 
 

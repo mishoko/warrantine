@@ -257,7 +257,9 @@ def log(agent, **obj):
 def beat(agent, **state):
     """The liveness file the watchdog reads: the last heartbeat time and a small state summary."""
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f'{agent}.alive').write_text(json.dumps({'utc': now_utc(), 'ts': int(time.time()), **state}))
+    # the pid lets a status reader match the liveness file to one running process exactly (deviation 003)
+    (OUT / f'{agent}.alive').write_text(json.dumps({'utc': now_utc(), 'ts': int(time.time()), 'pid': os.getpid(),
+                                                     **state}))
 
 
 # ------------------------------------------------------------------ Uniswap math

@@ -85,13 +85,21 @@ def utc_ts(u):
 
 
 def pid_alive(a):
-    """The operator's pid file (output/agents/pids, `<agent> <pid>` lines) names a live process running this agent."""
+    """The agent's own liveness file names its pid (deviation 003 on); before that, the operator's pid file
+    (output/agents/pids, `<agent> <pid>` lines). Either way the pid must be a live process running this agent."""
     import subprocess
+    cands = []
+    f = OUT / f'{a}.alive'
+    try:
+        pid = json.loads(f.read_text()).get('pid') if f.exists() else None
+    except ValueError:
+        pid = None
+    if isinstance(pid, int):
+        cands.append([a, str(pid)])
     p = OUT / 'pids'
-    if not p.exists():
-        return False
-    for line in p.read_text().splitlines():
-        parts = line.split()
+    if not cands and p.exists():
+        cands = [line.split() for line in p.read_text().splitlines()]
+    for parts in cands:
         if len(parts) == 2 and parts[0] == a:
             r = subprocess.run(['ps', '-o', 'command=', '-p', parts[1]], capture_output=True, text=True)
             cmd = r.stdout.strip()
