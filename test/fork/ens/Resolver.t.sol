@@ -261,6 +261,9 @@ contract ResolverTest is ResolverBase {
         assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 60)), (bytes)), zero20);
         // the gate passes, the node is not in the table
         assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", fNode, 60)), (bytes)), zero20);
+        // any other coinType is empty on both not-served paths (g2f2-1)
+        assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", kNode, 0)), (bytes)), bytes(""));
+        assertEq(abi.decode(res.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", fNode, 0)), (bytes)), bytes(""));
         assertEq(res.addr(fNode, 60), zero20);
         (bytes memory r,) = UR.resolve(foreign, abi.encodeWithSignature("addr(bytes32,uint256)", fNode, 60));
         assertEq(abi.decode(r, (bytes)), zero20, "through the Universal Resolver");
@@ -316,7 +319,9 @@ contract ResolverTest is ResolverBase {
         vm.prank(uO);
         IDENTITY.transferFrom(uO, o2, uId);
         assertEq(_urText(L_UNBOUND, "warrant"), string.concat("VOID/VOID_OWNER;since=", bind), "unlatched VOID");
+        vm.roll(vm.getBlockNumber() + 1); // the latch block must differ from the bind block (g2f2-2)
         uint256 vb = vm.getBlockNumber();
+        assertTrue(vb != reg.warrant(uId).bindBlock, "latch block differs from the bind block");
         reg.latchVoid(uId);
         assertEq(reg.warrant(uId).voidBlock, vb, "VOID latched in this block");
         string memory v = string.concat("VOID/VOID_OWNER;since=", vm.toString(vb));
