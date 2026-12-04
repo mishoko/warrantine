@@ -42,6 +42,8 @@ contract QuarantineTest is RegistryBase {
         assertEq(aid, a.id);
         assertEq(resp, 0, "the response is 0");
         assertTrue(rhash != bytes32(0), "a non-zero responseHash");
+        WarrantRegistry.Warrant memory w = reg.warrant(a.id);
+        assertEq(rhash, keccak256(abi.encode(a.id, a.vault, w.qReason, w.qBlock)), "the decision 5 preimage (r6 c-m1)");
         assertEq(tag, "warrant:v1");
         assertTrue(reg.responded(a.rh));
     }
@@ -168,6 +170,10 @@ contract QuarantineTest is RegistryBase {
         vm.expectRevert(WarrantRegistry.NotBound.selector);
         reg.quarantine(999_999);
         _breach(M_HOOK, 1); // PC: the second breach
+        (, uint8 r0, uint64 since0) = reg.status(a.id);
+        assertEq(r0, WarrantCore.R_UNLATCHED_BREACHES);
+        assertEq(since0, reg.warrant(a.id).bindBlock, "an unlatched status's since is the bind block (r6 c-m1)");
+        assertLt(since0, uint64(vm.getBlockNumber()));
         reg.quarantine(a.id);
         _assertZeroRecorded(a);
     }
@@ -179,6 +185,9 @@ contract QuarantineTest is RegistryBase {
         (WarrantCore.Status s, uint8 r) = _status(a.id);
         assertEq(uint8(s), uint8(WarrantCore.Status.VOID), "VOID shown before the latch");
         assertEq(r, WarrantCore.R_VOID_WALLET);
+        vm.roll(vm.getBlockNumber() + 3);
+        (,, uint64 sinceLive) = reg.status(a.id);
+        assertEq(sinceLive, reg.warrant(a.id).bindBlock, "a live VOID's since is the bind block (r6 c-m1)");
         vm.recordLogs();
         vm.expectRevert(WarrantRegistry.NotBreached.selector);
         reg.quarantine(a.id);

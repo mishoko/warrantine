@@ -45,6 +45,7 @@ contract FloorEpochTest is RegistryBase {
         WarrantRegistry.Policy memory p = _policy(d.tier);
         bytes32 salt = keccak256("floor");
         _file(address(0xF100), reg, id, d.vault, p, salt);
+        vm.prank(address(0xF100));
         reg.bind(id, d.vault, SV, p, d.key, salt);
         while (_epochOf(d.vault) == floor_) {
             vm.roll(vm.getBlockNumber() + GRID);

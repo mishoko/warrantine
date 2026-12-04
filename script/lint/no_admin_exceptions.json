@@ -1,5 +1,23 @@
 {
- "_note": "The documented exceptions to the no-admin rule (spec §4) and each contract's reviewed state-writing entries. A new entry here is a spec change.",
- "WarrantRegistry": {"senderGates": [], "setters": [], "stateWriters": ["bind", "sync", "latchVoid", "quarantine"]},
- "WarrantCore": {"senderGates": [], "setters": [], "stateWriters": []}
+ "_note": "The documented exceptions to the no-admin rule (spec \u00a74) and each contract's reviewed state-writing entries. A new entry here is a spec change.",
+ "WarrantRegistry": {
+  "senderGates": [
+   "bind"
+  ],
+  "setters": [],
+  "stateWriters": [
+   "bind",
+   "sync",
+   "latchVoid",
+   "quarantine"
+  ]
+ },
+ "WarrantCore": {
+  "senderGates": [],
+  "setters": [],
+  "stateWriters": []
+ },
+ "_senderGateReasons": {
+  "WarrantRegistry.bind": "The gate is the agent's own ERC-8004 owner or agent wallet, read live from the Identity registry for that agent id; no address of ours, no immutable key and no role. It narrows who redeems a filed request (spec \u00a73.2, g1-code r6 c-M1); it grants nobody power over the registry or over another agent."
+ }
 }

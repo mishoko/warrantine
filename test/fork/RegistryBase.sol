@@ -116,6 +116,7 @@ abstract contract RegistryBase is VaultKit {
     }
 
     function _bind(Agent memory a) internal {
+        vm.prank(a.owner); // only the agent's owner or wallet binds (r6 c-M1)
         reg.bind(a.id, a.vault, SV, a.p, a.key, a.salt);
     }
 

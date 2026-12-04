@@ -150,6 +150,7 @@ contract WarrantRegistry is IWarrant {
     error BadRequest();
     error NotBound();
     error NotBreached();
+    error NotOwner();
 
     constructor(
         address factory,
@@ -233,6 +234,9 @@ contract WarrantRegistry is IWarrant {
         (bool okR, address validator, uint256 rid) = WarrantCore.readUnanswered(VALIDATION, rh, G_VAL);
         // [MU-014] [MU-015]
         if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();
+        // only the agent's owner or its wallet redeems the request: a request filed by an operator the owner later
+        // revoked, or one the owner superseded, is never bound by anyone else (review g1-code r6 c-M1) [MU-090]
+        if (msg.sender != owner_ && msg.sender != wallet) revert NotOwner();
 
         Warrant storage w = _w[agentId];
         // [MU-017]
@@ -311,6 +315,7 @@ contract WarrantRegistry is IWarrant {
         bytes32 rh = w.requestHash;
         // idempotent on the record, not on the latch: a pending record is retried, a written one never again [MU-027]
         if (responded[rh]) return;
+        // [MU-089]
         bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));
         responded[rh] = true; // set first: a re-entrant call sees it and writes nothing
         if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {
@@ -330,6 +335,7 @@ contract WarrantRegistry is IWarrant {
         if (w.vault == address(0)) return (WarrantCore.Status.UNBOUND, WarrantCore.R_NONE, 0);
         // [MU-030]
         if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);
+        // [MU-088]
         uint64 since = w.bindBlock;
         Obs memory o = ITsHook(w.hook).obs();
         // a predicate that holds shows QUARANTINED before anyone latches it (spec §4.2 decision 4) [MU-031]
@@ -448,18 +454,26 @@ contract WarrantRegistry is IWarrant {
         return address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), FACTORY, bound, VAULT_CODE_HASH)))));
     }
 
-    /// @notice keccak256 of the bundler's runtime with its 15 OWNER words zeroed; 0 if the length differs.
+    /// @notice keccak256 of the bundler's runtime with its 15 OWNER words zeroed; 0 if the length differs, or if the 15
+    ///         words are not all equal (a hand-built runtime whose OWNER() getter and onlyOwner check name different
+    ///         keys must not pass: review g1-code r6 c-M2).
     function _maskedCodeHash(address bundler) internal view returns (bytes32 h) {
         if (bundler.code.length != BUNDLER_LEN) return bytes32(0);
         bytes memory c = new bytes(BUNDLER_LEN);
         bytes memory offs = OWNER_OFFSETS;
+        bool same = true;
         assembly ("memory-safe") {
-            extcodecopy(bundler, add(c, 0x20), 0, BUNDLER_LEN)
+            let base := add(c, 0x20)
+            extcodecopy(bundler, base, 0, BUNDLER_LEN)
+            let first := mload(add(base, shr(240, mload(add(offs, 0x20)))))
             for { let i := 0 } lt(i, 15) { i := add(i, 1) } {
-                let o := shr(240, mload(add(add(offs, 0x20), mul(i, 2))))
-                mstore(add(add(c, 0x20), o), 0)
+                let at := add(base, shr(240, mload(add(add(offs, 0x20), mul(i, 2)))))
+                if iszero(eq(mload(at), first)) { same := 0 }
+                mstore(at, 0)
             }
-            h := keccak256(add(c, 0x20), BUNDLER_LEN)
+            h := keccak256(base, BUNDLER_LEN)
         }
+        // [MU-091]
+        if (!same) return bytes32(0);
     }
 }

@@ -17,6 +17,10 @@ interface IWalletSet {
     function setAgentWallet(uint256 agentId, address newWallet, uint256 deadline, bytes calldata signature) external;
 }
 
+interface ITsVaultCurator {
+    function curator() external view returns (address);
+}
+
 contract EvilBundler is CuratorBundler {
     constructor(address o, ITouchstoneFactory f) CuratorBundler(o, f) {}
 
@@ -47,6 +51,7 @@ contract FakeVault {
 /// @notice B1 (bind front-run), A1 (fake vault), A2 (own tier / key), A5 (request squatting), A9 (borrowed agentId),
 ///         plus the bind bounds. Each cell asserts the attack fails AND has a positive control.
 contract BindTest is RegistryBase {
+    bytes internal constant OWNER_OFFS = hex"013401ba028e033703ec04dd0dae0e670f4f172f17a91826186d196d1e32";
     // ------------------------------------------------------------------ positive controls
 
     function test_PC_both_live_vaults_bind() public {
@@ -62,6 +67,72 @@ contract BindTest is RegistryBase {
         assertEq(w.wallet, K_OWNER);
         (WarrantCore.Status s,) = _status(k.id);
         assertEq(uint8(s), uint8(WarrantCore.Status.ACTIVE), "kestrel is ACTIVE");
+        assertEq(w.bindBlock, uint64(vm.getBlockNumber()));
+        _keep(1);
+        (,, uint64 since) = reg.status(k.id);
+        assertEq(since, w.bindBlock, "ACTIVE's since is the bind block (r6 c-m1)");
+    }
+
+    /// @notice r6 c-M1: a filed request is redeemed only by the agent's owner or wallet. An operator files a request,
+    ///         the owner revokes it and files its own; neither the revoked operator nor an outsider can bind the stale
+    ///         request (both know its salt). PC: the owner binds its current request.
+    function test_A4_a_revoked_operator_or_an_outsider_cannot_bind_a_stale_request() public {
+        Agent memory a = _live(true);
+        address op = address(0x0BE7);
+        vm.prank(a.owner);
+        IDENTITY.setApprovalForAll(op, true);
+        WarrantRegistry.Policy memory p1 = _copy(a.p);
+        p1.maxBondBurn = 10e18;
+        bytes32 s1 = keccak256("stale");
+        bytes32 rh1 = _rh(reg, a.id, a.vault, p1, s1);
+        vm.prank(op);
+        VALIDATION.validationRequest(address(reg), a.id, "warrantine:bind", rh1);
+        vm.prank(a.owner);
+        IDENTITY.setApprovalForAll(op, false);
+        address[2] memory callers = [op, address(0xBAD)];
+        for (uint256 i; i < 2; ++i) {
+            vm.expectRevert(WarrantRegistry.NotOwner.selector);
+            vm.prank(callers[i]);
+            reg.bind(a.id, a.vault, SV, p1, a.key, s1);
+        }
+        _bind(a); // PC: the owner's own request (a.rh, filed by _live)
+        assertEq(reg.warrant(a.id).requestHash, a.rh);
+        assertEq(reg.warrant(a.id).maxBondBurn, a.p.maxBondBurn, "the owner's terms, not the stale ones");
+    }
+
+    /// @notice r6 c-M2: a hand-built bundler runtime whose OWNER() getter names the agent's wallet while its onlyOwner
+    ///         checks name another key: it deploys a real vault through the real factory, yet the masked hash refuses
+    ///         it (the 15 OWNER words must all be equal). PC: an unmodified bundler binds.
+    function test_A1_a_bundler_with_mixed_owner_words_reverts() public {
+        address b0 = address(0xB0DE); // the key that really acts
+        address w = address(0x3A11E7); // the wallet the getter names
+        vm.prank(DEPLOYER);
+        CuratorBundler b = new CuratorBundler(b0, ITouchstoneFactory(FACTORY));
+        bytes memory code = address(b).code;
+        bool found;
+        for (uint256 k; k < 15 && !found; ++k) {
+            uint256 o = uint16(bytes2(abi.encodePacked(OWNER_OFFS[2 * k], OWNER_OFFS[2 * k + 1])));
+            bytes memory t = bytes.concat(code);
+            bytes32 word = bytes32(uint256(uint160(w)));
+            for (uint256 j; j < 32; ++j) {
+                t[o + j] = word[j];
+            }
+            vm.etch(address(b), t);
+            if (b.OWNER() == w) found = true;
+            else vm.etch(address(b), code);
+        }
+        assertTrue(found, "the getter's word was found and set");
+        Deployed memory d = _deployVia(address(b), b0, _testTier(REF_POOL)); // b0 passes every onlyOwner check
+        assertEq(ITsVaultCurator(d.vault).curator(), address(b));
+        uint256 id = _registerAgent(w);
+        WarrantRegistry.Policy memory p = _policy(d.tier);
+        bytes32 salt = keccak256("mixed");
+        _file(w, reg, id, d.vault, p, salt);
+        vm.expectRevert(WarrantRegistry.BadBundler.selector);
+        vm.prank(w);
+        reg.bind(id, d.vault, SV, p, d.key, salt);
+        (Agent memory pc,) = _fresh(address(0xB0B)); // PC
+        _bind(pc);
     }
 
     function test_PC_fresh_vault_with_another_owner_binds() public {
@@ -131,6 +202,7 @@ contract BindTest is RegistryBase {
         reg.bind(id, K_VAULT, SV, p, k, bytes32(0));
         // PC: the same arguments, filed, bind
         _file(K_OWNER, reg, id, K_VAULT, p, bytes32(0));
+        vm.prank(K_OWNER);
         reg.bind(id, K_VAULT, SV, p, k, bytes32(0));
     }
 
@@ -321,11 +393,13 @@ contract BindTest is RegistryBase {
         bytes32 salt = keccak256("zero");
         _file(o0, reg, 0, d.vault, p, salt);
         vm.expectRevert(WarrantRegistry.VaultBound.selector);
+        vm.prank(o0);
         reg.bind(0, d.vault, SV, p, d.key, salt);
         // PC: the same vault, wallet and policy under a fresh id
         uint256 id = _registerAgent(w);
         bytes32 salt2 = keccak256("zero-pc");
         _file(w, reg, id, d.vault, p, salt2);
+        vm.prank(w);
         reg.bind(id, d.vault, SV, p, d.key, salt2);
         assertEq(reg.agentOf(d.vault), id);
     }

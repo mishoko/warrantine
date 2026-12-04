@@ -10,7 +10,7 @@
    "find": "if (_w[agentId].vault != address(0)) revert AgentBound();",
    "replace": "if (false) revert AgentBound();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-002",
@@ -22,7 +22,7 @@
    "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
    "replace": "if (agentId == 0) revert VaultBound();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-003",
@@ -34,7 +34,7 @@
    "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
    "replace": "p.maxBreaches < 1 || p.maxBreaches > 3 ||",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-004",
@@ -46,7 +46,7 @@
    "find": "p.maxBondBurn > MAX_BOND_BURN)",
    "replace": "p.maxBondBurn > MAX_BOND_BURN + 1)",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-005",
@@ -58,7 +58,7 @@
    "find": "if (p.minBond == 0) revert BadPolicy();",
    "replace": "if (false) revert BadPolicy();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-006",
@@ -70,7 +70,7 @@
    "find": "if (vault != _create2(bundler, sv)) revert BadVault();",
    "replace": "if (false) revert BadVault();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-007",
@@ -82,7 +82,7 @@
    "find": "if (_maskedCodeHash(bundler) != BUNDLER_CODE_HASH) revert BadBundler();",
    "replace": "if (false) revert BadBundler();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-008",
@@ -94,7 +94,7 @@
    "find": "if (keccak256(abi.encode(t)) != ITsVault(vault).TIER_HASH()) revert BadTier();",
    "replace": "if (false) revert BadTier();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-009",
@@ -106,7 +106,7 @@
    "find": "if (keccak256(abi.encode(t)) != EXPECTED_TIER_MASKED) revert BadTier();",
    "replace": "if (false) revert BadTier();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-010",
@@ -118,7 +118,7 @@
    "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "if (false) revert BadKey();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-011",
@@ -130,7 +130,7 @@
    "find": "                != keccak256(abi.encode(MANAGER, FACTORY, hook, key, p.tier))",
    "replace": "                == bytes32(uint256(1))",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-012",
@@ -142,7 +142,7 @@
    "find": "if (!okO || !okW) revert IdentityRead();",
    "replace": "if (false) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-013",
@@ -154,7 +154,7 @@
    "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();",
    "replace": "if (wallet == address(0)) revert BadWallet();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-014",
@@ -166,7 +166,7 @@
    "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
    "replace": "if (!okR || rid != agentId || responded[rh]) revert BadRequest();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-015",
@@ -178,7 +178,7 @@
    "find": "if (!okR || validator != address(this) || rid != agentId || responded[rh]) revert BadRequest();",
    "replace": "if (!okR || validator != address(this) || responded[rh]) revert BadRequest();",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-016",
@@ -190,7 +190,7 @@
    "find": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p));",
    "replace": "bytes32 ph = keccak256(abi.encode(POLICY_TYPEHASH, p.tier));",
    "status": "KILLED",
-   "basis": "c9b387a5e09dc35f"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-017",
@@ -202,7 +202,7 @@
    "find": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR);",
    "replace": "(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR + 1);",
    "status": "KILLED",
-   "basis": "a7a033158bc31782"
+   "basis": "6f646c71b418b31e"
   },
   {
    "id": "MU-018",
@@ -214,7 +214,7 @@
    "find": "        if (n > cur - e) n = cur - e;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "cd7b0a0d621efc99"
+   "basis": "51939f96a7324c87"
   },
   {
    "id": "MU-019",
@@ -226,7 +226,7 @@
    "find": "        uint128 acc = uint128(w.acc + add);",
    "replace": "        uint128 acc = uint128(w.acc + add - uint128(uint256(v[0])));",
    "status": "KILLED",
-   "basis": "19160b6ac0f141be"
+   "basis": "6eb62d83ea55684b"
   },
   {
    "id": "MU-020",
@@ -238,7 +238,7 @@
    "find": "        if (r != 0) {\n            (w.voidBlock, w.voidReason)",
    "replace": "        if (false) {\n            (w.voidBlock, w.voidReason)",
    "status": "KILLED",
-   "basis": "6aed54514423e55f"
+   "basis": "9f3489d7e8af31b7"
   },
   {
    "id": "MU-021",
@@ -250,7 +250,7 @@
    "find": "if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "if (false) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "136f588f82eb3a4e"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-022",
@@ -262,7 +262,7 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (false) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "136f588f82eb3a4e"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-023",
@@ -274,7 +274,7 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "136f588f82eb3a4e"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-024",
@@ -286,7 +286,7 @@
    "find": "if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "replace": "if (ITsHook(w.hook).obs().breachSeq > w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-025",
@@ -298,7 +298,7 @@
    "find": "else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;",
    "replace": "else if (false) r = WarrantCore.R_BOND_BURN;",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-026",
@@ -310,7 +310,7 @@
    "find": "        if (w.qBlock == 0) {",
    "replace": "        if (w.qBlock == 0 && w.voidBlock == 0) {",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-027",
@@ -322,7 +322,7 @@
    "find": "        if (responded[rh]) return;",
    "replace": "",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-028",
@@ -334,7 +334,7 @@
    "find": "            responded[rh] = false;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-029",
@@ -346,7 +346,7 @@
    "find": "if (gasleft() < cap * 64 / 63 + post) revert GasGuard();",
    "replace": "if (false) revert GasGuard();",
    "status": "KILLED",
-   "basis": "9871df587a158403"
+   "basis": "9954224aa034a5fc"
   },
   {
    "id": "MU-030",
@@ -358,7 +358,7 @@
    "find": "if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "replace": "if (false) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-031",
@@ -370,7 +370,7 @@
    "find": "if (o.breachSeq >= w.maxBreaches) return",
    "replace": "if (o.breachSeq > w.maxBreaches) return",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-032",
@@ -382,7 +382,7 @@
    "find": "        if (_lowerBound(w) >= w.maxBondBurn) {",
    "replace": "        if (false) {",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-033",
@@ -394,7 +394,7 @@
    "find": "if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "replace": "if (false) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-034",
@@ -406,7 +406,7 @@
    "find": "if (vr != 0) return (WarrantCore.Status.VOID, vr, since);",
    "replace": "if (false) return (WarrantCore.Status.VOID, vr, since);",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-035",
@@ -418,7 +418,7 @@
    "find": "if (!o.refFresh) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-036",
@@ -430,7 +430,7 @@
    "find": "if (_lag(w) > K) return",
    "replace": "if (_lag(w) > K + 1) return",
    "status": "KILLED",
-   "basis": "7dc11c1bf7ff5d6e"
+   "basis": "37d88359dc1f991f"
   },
   {
    "id": "MU-037",
@@ -442,7 +442,7 @@
    "find": "if (_mode(w.vault) == MODE_EXITED) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-038",
@@ -454,7 +454,7 @@
    "find": "if (_bond(w.vault) < w.minBond) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-039",
@@ -466,7 +466,7 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "if (false) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-040",
@@ -478,7 +478,7 @@
    "find": "        slots[n] = _burnSlot(cur); // the open record",
    "replace": "        slots[n] = _burnSlot(cur + 1); // the open record",
    "status": "KILLED",
-   "basis": "d57e99c66b0de960"
+   "basis": "0a8823e651bc2f35"
   },
   {
    "id": "MU-041",
@@ -490,7 +490,7 @@
    "find": "abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "abi.encode(DOMAIN_TAG, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-042",
@@ -502,7 +502,7 @@
    "find": "if (w[0] >> 160 != 0 || w[2] != 0 || w[3] != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "replace": "if (w[0] >> 160 != 0 || w[4] != 0xc0 || w[6] != 0) return (false, address(0), 0);",
    "status": "KILLED",
-   "basis": "8e008c3cb1e82579"
+   "basis": "ea833a4beaa47b59"
   },
   {
    "id": "MU-043",
@@ -533,7 +533,7 @@
    "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "if (!success || size != 32) return (false, address(0));",
    "status": "KILLED",
-   "basis": "c2a8ab7a49c4534e"
+   "basis": "7e71fe7bd0516e9f"
   },
   {
    "id": "MU-045",
@@ -545,7 +545,7 @@
    "find": "if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "if (!success || word >> 160 != 0) return (false, address(0));",
    "status": "KILLED",
-   "basis": "c2a8ab7a49c4534e"
+   "basis": "7e71fe7bd0516e9f"
   },
   {
    "id": "MU-046",
@@ -602,7 +602,7 @@
    "find": "        if (n > K) n = K;",
    "replace": "        if (n > K) n = n;",
    "status": "KILLED",
-   "basis": "d57e99c66b0de960"
+   "basis": "0a8823e651bc2f35"
   },
   {
    "id": "MU-050",
@@ -614,7 +614,7 @@
    "find": "            else revert NotBreached();",
    "replace": "            else if (_mode(w.vault) == MODE_EXITED) r = WarrantCore.R_BREACHES;\n            else revert NotBreached();",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-051",
@@ -626,7 +626,7 @@
    "find": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);",
    "replace": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BREACHES, since);",
    "status": "KILLED",
-   "basis": "71dd77b9ebc93db5"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-052",
@@ -638,7 +638,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(\"\", block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-053",
@@ -650,7 +650,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(0), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-054",
@@ -662,7 +662,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), address(0), agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-055",
@@ -674,7 +674,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, uint256(0), subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-056",
@@ -686,7 +686,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, address(0), policyHash, salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-057",
@@ -698,7 +698,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, bytes32(0), salt)",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-058",
@@ -710,7 +710,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, bytes32(0))",
    "status": "KILLED",
-   "basis": "9155d730b6e31331"
+   "basis": "1b3debb2bbb0ea62"
   },
   {
    "id": "MU-059",
@@ -722,7 +722,7 @@
    "find": "            uint8 r;\n            // post-VOID",
    "replace": "            uint8 r;\n            if (w.voidBlock != 0 && w.voidBlock < block.number) revert NotBreached();\n            // post-VOID",
    "status": "KILLED",
-   "basis": "4ae1b835b6d9be95"
+   "basis": "a8cd48fe12fb3c93"
   },
   {
    "id": "MU-060",
@@ -749,7 +749,7 @@
    "find": "if (agentOf[vault] != 0 || agentId == 0) revert VaultBound();",
    "replace": "if (agentOf[vault] != 0) revert VaultBound();",
    "status": "KILLED",
-   "basis": "127218d7ef21e7d9"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-062",
@@ -761,7 +761,7 @@
    "find": "if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "if (key.fee != FEE) revert BadKey();",
    "status": "KILLED",
-   "basis": "127218d7ef21e7d9"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-063",
@@ -773,7 +773,7 @@
    "find": "p.maxBreaches < 1 || p.maxBreaches > 2 ||",
    "replace": "p.maxBreaches < 0 || p.maxBreaches > 2 ||",
    "status": "KILLED",
-   "basis": "127218d7ef21e7d9"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-064",
@@ -785,7 +785,7 @@
    "find": "p.maxBondBurn == 0 || p.maxBondBurn > MAX_BOND_BURN)",
    "replace": "p.maxBondBurn > MAX_BOND_BURN)",
    "status": "KILLED",
-   "basis": "127218d7ef21e7d9"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-065",
@@ -794,11 +794,15 @@
    "status": "EQUIVALENT",
    "kill": "pending",
    "file": null,
-   "reason": "No input distinguishes it: the wallet must equal the pinned bundler's OWNER, and a bundler whose OWNER is address(0) can never deploy a vault (deployAndPlace is onlyOwner, whose check `msg.sender != OWNER` no call from address(0) can pass), so a bound vault's bundler always has a non-zero OWNER. Kept as defence in depth.",
+   "reason": "No input distinguishes it: the wallet must equal the bundler's OWNER() word, and the masked hash accepts only a runtime whose 15 OWNER words are all equal (r6 c-M2), so OWNER() is also the onlyOwner key; a bundler whose onlyOwner key is address(0) can never deploy a vault (no call comes from address(0)), so a bound vault's bundler always has a non-zero OWNER. Kept as defence in depth.",
    "anchors": [
     {
      "file": "src/WarrantRegistry.sol",
      "find": "if (wallet != ITsBundler(bundler).OWNER() || wallet == address(0)) revert BadWallet();"
+    },
+    {
+     "file": "src/WarrantRegistry.sol",
+     "find": "        if (!same) return bytes32(0);"
     },
     {
      "file": "lib/touchstone/src/periphery/CuratorBundler.sol",
@@ -816,7 +820,7 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "9b0f2cf77a29e41a"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-067",
@@ -828,7 +832,7 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "9791a40722551352"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-068",
@@ -840,7 +844,7 @@
    "find": "        if (w.voidBlock != 0) return;\n        uint8 r = _voidReason(agentId, w);",
    "replace": "        uint8 r = _voidReason(agentId, w);",
    "status": "KILLED",
-   "basis": "d61ceca2802b83c9"
+   "basis": "9f3489d7e8af31b7"
   },
   {
    "id": "MU-069",
@@ -852,7 +856,7 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "fdbda76d60835682"
+   "basis": "f21435429e45ecd2"
   },
   {
    "id": "MU-070",
@@ -864,7 +868,7 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "fdbda76d60835682"
+   "basis": "f21435429e45ecd2"
   },
   {
    "id": "MU-071",
@@ -876,7 +880,7 @@
    "find": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0 || expected.REF_POOL == address(0)) revert BadDeploy();",
    "replace": "        if (expected.REF_SQRT_PRICE != 0 || expected.EPOCH == 0) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "fdbda76d60835682"
+   "basis": "f21435429e45ecd2"
   },
   {
    "id": "MU-072",
@@ -888,7 +892,7 @@
    "find": "        if (key.fee != FEE || key.tickSpacing != SPACING) revert BadKey();",
    "replace": "        if (key.tickSpacing != SPACING) revert BadKey();",
    "status": "KILLED",
-   "basis": "d7b3081b48b646b6"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-073",
@@ -900,7 +904,7 @@
    "find": "        if (!okO || !okW) revert IdentityRead();",
    "replace": "        if (!okW) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "d7b3081b48b646b6"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-074",
@@ -912,7 +916,7 @@
    "find": "        if (!okO || !okW) revert IdentityRead();",
    "replace": "        if (!okO) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "d7b3081b48b646b6"
+   "basis": "8f943d85b587ca2a"
   },
   {
    "id": "MU-076",
@@ -924,7 +928,7 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okO) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "9791a40722551352"
+   "basis": "19d86c5fe78a3d7d"
   },
   {
    "id": "MU-077",
@@ -936,7 +940,7 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (okO) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "9b0f2cf77a29e41a"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-078",
@@ -948,7 +952,7 @@
    "find": "        if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "        if (okW) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "9b0f2cf77a29e41a"
+   "basis": "ea9b6be763ad6d46"
   },
   {
    "id": "MU-080",
@@ -1020,7 +1024,7 @@
    "find": "        if (!success || size != 32 || word >> 160 != 0) return (false, address(0));",
    "replace": "        if (size != 32 || word >> 160 != 0) return (false, address(0));",
    "status": "KILLED",
-   "basis": "6dde29e8367588ac"
+   "basis": "7e71fe7bd0516e9f"
   },
   {
    "id": "MU-075",
@@ -1093,6 +1097,54 @@
      "find": "if (cur <= e || n == 0) return;"
     }
    ]
+  },
+  {
+   "id": "MU-088",
+   "area": "status",
+   "desc": "an unlatched status's since is the current block",
+   "killer_id": null,
+   "kill": "test_A15_no_predicate_reverts|test_PC_both_live_vaults_bind|test_A15_VS_void_without_predicate_writes_nothing",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        uint64 since = w.bindBlock;",
+   "replace": "        uint64 since = uint64(block.number);",
+   "status": "KILLED",
+   "basis": "f86cb20a1cd3707b"
+  },
+  {
+   "id": "MU-089",
+   "area": "quarantine",
+   "desc": "the responseHash preimage drops qBlock",
+   "killer_id": null,
+   "kill": "test_A15_no_predicate_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));",
+   "replace": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason));",
+   "status": "KILLED",
+   "basis": "a8cd48fe12fb3c93"
+  },
+  {
+   "id": "MU-090",
+   "area": "bind",
+   "desc": "anyone redeems a filed request (the caller check dropped)",
+   "killer_id": null,
+   "kill": "test_A4_a_revoked_operator_or_an_outsider_cannot_bind_a_stale_request",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (msg.sender != owner_ && msg.sender != wallet) revert NotOwner();",
+   "replace": "        if (false) revert NotOwner();",
+   "status": "KILLED",
+   "basis": "8f943d85b587ca2a"
+  },
+  {
+   "id": "MU-091",
+   "area": "bind",
+   "desc": "mixed OWNER words pass the masked hash",
+   "killer_id": null,
+   "kill": "test_A1_a_bundler_with_mixed_owner_words_reverts",
+   "file": "src/WarrantRegistry.sol",
+   "find": "        if (!same) return bytes32(0);",
+   "replace": "",
+   "status": "KILLED",
+   "basis": "eef2bd2fe1e51564"
   }
  ]
 }
