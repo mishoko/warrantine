@@ -21,6 +21,98 @@
   "stateWriters": []
  },
  "_senderGateReasons": {
-  "WarrantRegistry.bind": "The gate is the agent's own ERC-8004 owner, read live from the Identity registry for that agent id; no address of ours, no immutable key and no role. Only the owner can withdraw a filed request, so only the owner redeems one (spec \u00a73.2, \u00a74; g1-code r6 c-M1, r7 c-M1). Pinned to this exact statement: any other sender comparison in bind is still R4."
+  "WarrantRegistry.bind": "The gate is the agent's own ERC-8004 owner, read live from the Identity registry for that agent id; no address of ours, no immutable key and no role. Only the owner can withdraw a filed request, so only the owner redeems one (spec \u00a73.2, \u00a74; g1-code r6 c-M1, r7 c-M1). Pinned to this exact statement: any other sender comparison in bind is still R4.",
+  "HederaWarrant.bind": "As WarrantRegistry.bind: the agent's own ERC-8004 owner, read live for that agent id (spec \u00a74.3 GH1 item 4.6; decision 23).",
+  "OracleSwap.swap": "Only the paired fund trades the venue, so outsiders cannot trade our inventory against a lagging feed (spec \u00a74.3 OracleSwap; GH1 item 11; cell H8). FUND is an immutable checked by the fund's constructor.",
+  "OracleSwap.stock": "The inventory is ours and disclosed; only OPS (immutable) stocks it (spec \u00a74.3 GH1 item 11).",
+  "OracleSwap.withdraw": "Only OPS, only to OPS, only at or after the immutable END_TIME, so the inventory cannot be pulled to starve a side (spec \u00a74.3 OracleSwap, r1 W-M4).",
+  "WarrantFund.openBook": "The bound wallet, read from the warrant's bind record, proves the curator key can act (spec \u00a74.3 GH1 item 5); trader is fixed once.",
+  "WarrantFund._gate": "Only the book's trader trades or heartbeats its own book (spec \u00a74.3 GH1 item 6.1; cell H4).",
+  "WarrantFund.deposit": "The depositor is our ops key, immutable (spec \u00a74.3 deposit/requestExit; GH1 item 13).",
+  "WarrantFund.requestExit": "The depositor is our ops key, immutable; the exit is never blocked for it (I-EXIT; GH1 item 13).",
+  "WarrantFund.receive": "HBAR arrives only from the paired venue and does nothing else (spec \u00a74.3 GH1 item 6; cell H10 receive half)."
+ },
+ "HederaWarrant": {
+  "senderGates": [
+   {
+    "fn": "bind",
+    "gate": "if (msg.sender != owner_) revert NotOwner();"
+   }
+  ],
+  "setters": [],
+  "stateWriters": [
+   "bind",
+   "quarantine"
+  ]
+ },
+ "OracleSwap": {
+  "senderGates": [
+   {
+    "fn": "swap",
+    "gate": "if (msg.sender != FUND) revert NotFund();"
+   },
+   {
+    "fn": "stock",
+    "gate": "if (msg.sender != OPS) revert NotOps();"
+   },
+   {
+    "fn": "withdraw",
+    "gate": "if (msg.sender != OPS) revert NotOps();"
+   }
+  ],
+  "setters": [],
+  "stateWriters": [
+   "swap",
+   "stock",
+   "withdraw"
+  ]
+ },
+ "WarrantFund": {
+  "senderGates": [
+   {
+    "fn": "openBook",
+    "gate": "if (msg.sender != t.wallet) revert NotWallet();"
+   },
+   {
+    "fn": "_gate",
+    "gate": "if (msg.sender != b.trader) revert NotTrader();"
+   },
+   {
+    "fn": "deposit",
+    "gate": "if (msg.sender != OPS) revert NotOps();"
+   },
+   {
+    "fn": "requestExit",
+    "gate": "if (msg.sender != OPS) revert NotOps();"
+   },
+   {
+    "fn": "receive",
+    "gate": "if (msg.sender != VENUE) revert NotVenue();"
+   }
+  ],
+  "setters": [],
+  "stateWriters": [
+   "nonReentrant",
+   "openBook",
+   "trade",
+   "_gate",
+   "heartbeat",
+   "latchMissedHeartbeat",
+   "_latchVoid",
+   "deposit",
+   "requestExit",
+   "_mint",
+   "_burn"
+  ]
+ },
+ "TUSD": {
+  "senderGates": [],
+  "setters": [],
+  "stateWriters": []
+ },
+ "PriceRead": {
+  "senderGates": [],
+  "setters": [],
+  "stateWriters": []
  }
 }
