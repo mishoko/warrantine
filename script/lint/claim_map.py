@@ -7,6 +7,9 @@ For every row whose gate is reached (audits/claim-map.json):
     (its kill pattern names a test that one of the row's cell patterns or invariants also names).
 Across the map:
   - every mutant in audits/mutants.json belongs to at least one row;
+  - a row's `named` attack cells ({cell: [test IDs]}) each name a test that exists and that one of the row's cell
+    patterns matches; a row's `selftests` ({cell: "script args"}) each run and exit 0 (spec §9.4 C4/C12, g4 D4);
+  - a row with status "out of scope" cites its `ruling` and names no evidence (g4 D4: A13, spec §14 row 43);
   - every row names a known gate; every Hedera mutant (its file or an EQUIVALENT anchor under src/hedera/) belongs to
     a row of a Hedera gate, and every Hedera cell (a test in test/hedera/) is named by a row of a Hedera gate (spec
     §4.3 item 14: h3-m2, h2-m3);
@@ -16,11 +19,11 @@ Across the map:
     changes nothing either).
 Usage: claim_map.py [selftest]
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REACHED = {'G1', 'GH1', 'G2', 'GF'}  # gates whose rows must be complete now; later rows stay "pending gate"
-GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH'}  # spec §8
+GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH', 'M4'}  # spec §8 (M4: C20, owner ruling s12 on g4 D5)
 HEDERA_GATES = {'GH1', 'GF', 'GH'}
 SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/WarrantResolver.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
        'src/hedera/OracleSwap.sol', 'src/hedera/PriceRead.sol', 'src/hedera/IHedera.sol', 'src/hedera/TUSD.sol',
@@ -292,7 +295,20 @@ def gate_assignment(cmap, muts, hcells):
     return errs
 
 
-def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=()):
+def _run_selftest(cmd):
+    """Run `script args` (a path under the repo, then its arguments) with python3; True if it exits 0."""
+    argv = cmd.split()
+    path = os.path.join(ROOT, argv[0]) if argv else ''
+    if not argv or not os.path.isfile(path):
+        return 'names no script in the repo'
+    try:
+        p = subprocess.run([sys.executable, path] + argv[1:], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return 'timed out'
+    return True if p.returncode == 0 else f'failed (exit {p.returncode}): {(p.stdout + p.stderr).strip()[-120:]}'
+
+
+def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=(), run_selftest=None):
     """`copies`: (check, src file, copy file, expression); `files`: path -> text for those files; `hcells`: the test
     names defined under test/hedera/."""
     errs = gate_assignment(cmap, muts, hcells)
@@ -307,6 +323,13 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
     inrow = set()
     for r in cmap['rows']:
         rid = r.get('id', '?')
+        if r.get('status') == 'out of scope':  # g4 D4: a cut row cites the ruling and claims no evidence
+            if not r.get('ruling'):
+                errs.append(f'{rid}: an out-of-scope row must cite its ruling')
+            for col in ('cells', 'invariants', 'mutants', 'named', 'selftests'):
+                if r.get(col):
+                    errs.append(f'{rid}: an out-of-scope row names {col}')
+            continue
         if r.get('gate') not in REACHED:
             if r.get('status') != 'pending gate':
                 errs.append(f'{rid}: a row of an unreached gate must say "pending gate"')
@@ -320,6 +343,18 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
             if not hit:
                 errs.append(f'{rid}: cell pattern matches no test: {pat}')
             row_tests |= hit
+        for cell, ids in (r.get('named') or {}).items():  # g4 D4: an attack cell named by exact test ID
+            if not ids:
+                errs.append(f'{rid}: {cell} names no test')
+            for t in ids:
+                if t not in names:
+                    errs.append(f'{rid}: {cell} names a test that does not exist: {t}')
+                elif not any(re.search(p, t) for p in r.get('cells', [])):
+                    errs.append(f'{rid}: {cell} names {t}, which no cell pattern of the row matches')
+        for cell, cmd in (r.get('selftests') or {}).items():
+            res = (run_selftest or _run_selftest)(cmd)
+            if res is not True:
+                errs.append(f'{rid}: {cell} selftest `{cmd}` {res}')
         for inv in r.get('invariants', []):
             if f'invariant_{inv}' not in names:
                 errs.append(f'{rid}: no invariant_{inv}')
@@ -480,6 +515,24 @@ def selftest():
     # and lint() runs it
     e = lint(g1, [hm], names | {'test_H_x'}, {}, hcells={'test_H_x'})
     assert any('Hedera cell test_H_x is not assigned' in x for x in e), e
+    # (g4 D4) a named test ID must exist and sit under a row cell pattern; a named selftest must pass. Each refusal
+    # has a positive control: the same row with a real test ID and a passing selftest is clean.
+    base = {'id': 'R', 'gate': 'G1', 'cells': ['test_A_'], 'invariants': ['I'], 'mutants': []}
+    ok = lambda c: True if c == 'good selftest' else 'failed (exit 1): x'
+    clean = {'rows': [dict(base, named={'A3': ['test_A_x']}, selftests={'A12': 'good selftest'})]}
+    e = [x for x in lint(clean, [], names, {}, run_selftest=ok) if 'A3' in x or 'A12' in x]
+    assert e == [], e
+    for bad_row, want in ((dict(base, named={'A3': ['test_A_gone']}), 'A3 names a test that does not exist: test_A_gone'),
+                          (dict(base, named={'A3': ['check_s']}), 'A3 names check_s, which no cell pattern'),
+                          (dict(base, named={'A3': []}), 'A3 names no test'),
+                          (dict(base, selftests={'A12': 'bad selftest'}), 'A12 selftest `bad selftest` failed')):
+        e = lint({'rows': [bad_row]}, [], names, {}, run_selftest=ok)
+        assert any(want in x for x in e), (want, e)
+    oos = dict(base, status='out of scope', ruling='spec §14 row 43', cells=[], invariants=[], mutants=[])
+    assert lint({'rows': [oos]}, [], names, {}) == [], lint({'rows': [oos]}, [], names, {})
+    e = lint({'rows': [dict(oos, ruling='', cells=['test_A_'])]}, [], names, {})
+    assert any('must cite its ruling' in x for x in e) and any('out-of-scope row names cells' in x for x in e), e
+    assert 'names no script' in _run_selftest('script/lint/nope.py selftest')
     print('claim-map selftest OK')
 
 
@@ -496,7 +549,8 @@ if __name__ == '__main__':
     errs = lint(cmap, muts, test_names(), srcs, sym, COPIES, files, test_names(sub=os.path.join('test', 'hedera')))
     for e in errs:
         print(e)
-    gated = sum(1 for r in cmap['rows'] if r.get('gate') in REACHED)
+    gated = sum(1 for r in cmap['rows'] if r.get('gate') in REACHED and r.get('status') != 'out of scope')
+    cut = sum(1 for r in cmap['rows'] if r.get('status') == 'out of scope')
     print(f'claim-map lint: {len(errs)} error(s); {gated} rows checked, '
-          f'{len(cmap["rows"]) - gated} pending a later gate; {len(muts)} mutants')
+          f'{len(cmap["rows"]) - gated - cut} pending a later gate, {cut} out of scope; {len(muts)} mutants')
     sys.exit(1 if errs else 0)
