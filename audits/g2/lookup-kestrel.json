@@ -1,0 +1,28 @@
+{
+ "_doc": "written by script/ops/lookup_evidence.py write: text records read through the ENS Universal Resolver (resolve(bytes,bytes)) at one block, with the registry status() at that block",
+ "chain": 11155111,
+ "label": "kestrel",
+ "name": "kestrel.warrantine.eth",
+ "agentId": 11586,
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "urResolvers": {
+  "warrant": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+  "warrant.breaches": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+  "warrant.bond": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+  "warrant.bondBurned": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+  "warrant.refAge": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+  "warrant.mode": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2"
+ },
+ "block": 12277129,
+ "blockHash": "0x06f1501841c8c4a8cc9a9e0bc7f3d8fa5a27b33e816ee278dd248cf3ea74a069",
+ "records": {
+  "warrant": "QUARANTINED/BREACHES;since=12272705",
+  "warrant.breaches": "24/2",
+  "warrant.bond": "999999998844674121547673/499999999500000000000000",
+  "warrant.bondBurned": "155325878452327/49999999950000000000000;lag=3",
+  "warrant.refAge": "8",
+  "warrant.mode": "EXITED"
+ },
+ "statusFormatted": "QUARANTINED/BREACHES;since=12272705",
+ "utc": "2026-12-05T17:06:41Z"
+}

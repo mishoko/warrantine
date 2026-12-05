@@ -30,6 +30,17 @@
     3333
    ],
    "recordedUtc": "2026-12-05T08:40:40Z"
+  },
+  {
+   "tx": "0x00c4f5d2dbac0cada0d0cef478644375d41c198937b99c4810e695e1ed85f442",
+   "block": 43966190,
+   "logIndex": 1,
+   "bps": [
+    0,
+    10000,
+    0
+   ],
+   "recordedUtc": "2026-12-05T14:41:44Z"
   }
  ],
  "scheduledRuns": [
@@ -157,9 +168,330 @@
      9999000
     ]
    }
+  },
+  {
+   "consensus_timestamp": "1796470740.110493802",
+   "utc": "2026-12-05T11:39:00Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x77fc972b6acca9ca52ad592461b1dde63851821130e2caed1b775ed64eaa2c61",
+   "block": 43960829,
+   "charged_tx_fee_tinybar": 350978070,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 996462003616185428,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [
+    {
+     "event": "Allocated",
+     "agentId": 321,
+     "usd": 666,
+     "shares": 668364671791869,
+     "navPerShare": 996462003616185428
+    },
+    {
+     "event": "Allocated",
+     "agentId": 322,
+     "usd": 666,
+     "shares": 666000000000000,
+     "navPerShare": 1000000000000000000
+    }
+   ],
+   "checkpointRan": true,
+   "basis": {
+    "block": 43960828,
+    "idleTusd": 2000,
+    "pendingDeposit": 0,
+    "base": 2000,
+    "weightsBps": [
+     3334,
+     3333,
+     3333
+    ],
+    "cap": 10000000,
+    "allocatedBefore": [
+     10000000,
+     9999000,
+     9999000
+    ],
+    "weightsFrom": {
+     "tx": "0x56ce4c59c6f8eafc4d5e9d2cf08e8d7d0db50b1abc7be5557c24d745d4f2fe78",
+     "block": 43955600,
+     "bps": [
+      3334,
+      3333,
+      3333
+     ]
+    },
+    "expectedUsd": [
+     0,
+     666,
+     666
+    ]
+   }
+  },
+  {
+   "consensus_timestamp": "1796476138.019294101",
+   "utc": "2026-12-05T13:08:58Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xd1e2f5794de49080cac89e97ae0b0b0bce048861eb9e797856d3964a679b5c9c",
+   "block": 43963467,
+   "charged_tx_fee_tinybar": 347328482,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 966301423049170589,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [
+    {
+     "event": "Allocated",
+     "agentId": 321,
+     "usd": 222,
+     "shares": 229741977714859,
+     "navPerShare": 966301423049170589
+    },
+    {
+     "event": "Allocated",
+     "agentId": 322,
+     "usd": 222,
+     "shares": 222000000000000,
+     "navPerShare": 1000000000000000000
+    }
+   ],
+   "checkpointRan": true,
+   "basis": {
+    "block": 43963466,
+    "idleTusd": 668,
+    "pendingDeposit": 0,
+    "base": 668,
+    "weightsBps": [
+     3334,
+     3333,
+     3333
+    ],
+    "cap": 10000000,
+    "allocatedBefore": [
+     10000000,
+     9999666,
+     9999666
+    ],
+    "weightsFrom": {
+     "tx": "0x56ce4c59c6f8eafc4d5e9d2cf08e8d7d0db50b1abc7be5557c24d745d4f2fe78",
+     "block": 43955600,
+     "bps": [
+      3334,
+      3333,
+      3333
+     ]
+    },
+    "expectedUsd": [
+     0,
+     222,
+     222
+    ]
+   }
+  },
+  {
+   "consensus_timestamp": "1796481537.089165208",
+   "utc": "2026-12-05T14:38:57Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x97eb1629cca3609051b2cba327aba37a1453ab28162d2c5e3936caeb0ce66bfe",
+   "block": 43966108,
+   "charged_tx_fee_tinybar": 359242600,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1016391263765213350,
+     "peak": 1016391263765213350,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 973568096645157663,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [
+    {
+     "event": "Allocated",
+     "agentId": 321,
+     "usd": 74,
+     "shares": 76009064240085,
+     "navPerShare": 973568096645157663
+    },
+    {
+     "event": "Allocated",
+     "agentId": 322,
+     "usd": 74,
+     "shares": 74000000000000,
+     "navPerShare": 1000000000000000000
+    }
+   ],
+   "checkpointRan": true,
+   "basis": {
+    "block": 43966107,
+    "idleTusd": 224,
+    "pendingDeposit": 0,
+    "base": 224,
+    "weightsBps": [
+     3334,
+     3333,
+     3333
+    ],
+    "cap": 10000000,
+    "allocatedBefore": [
+     10000000,
+     9999888,
+     9999888
+    ],
+    "weightsFrom": {
+     "tx": "0x56ce4c59c6f8eafc4d5e9d2cf08e8d7d0db50b1abc7be5557c24d745d4f2fe78",
+     "block": 43955600,
+     "bps": [
+      3334,
+      3333,
+      3333
+     ]
+    },
+    "expectedUsd": [
+     0,
+     74,
+     74
+    ]
+   }
+  },
+  {
+   "consensus_timestamp": "1796486935.049138492",
+   "utc": "2026-12-05T16:08:55Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x18a2f8814a45ed00f4be50c4036aaf1d79fe1904d10814572e33de118c6f6c0f",
+   "block": 43968754,
+   "charged_tx_fee_tinybar": 340424266,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 995329806773479160,
+     "peak": 1016391263765213350,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 970838448230068798,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [
+    {
+     "event": "Allocated",
+     "agentId": 321,
+     "usd": 38,
+     "shares": 39141424682219,
+     "navPerShare": 970838448230068798
+    }
+   ],
+   "checkpointRan": true,
+   "basis": {
+    "block": 43968753,
+    "idleTusd": 76,
+    "pendingDeposit": 0,
+    "base": 76,
+    "weightsBps": [
+     0,
+     10000,
+     0
+    ],
+    "cap": 10000000,
+    "allocatedBefore": [
+     10000000,
+     9999962,
+     9999962
+    ],
+    "weightsFrom": {
+     "tx": "0x00c4f5d2dbac0cada0d0cef478644375d41c198937b99c4810e695e1ed85f442",
+     "block": 43966190,
+     "bps": [
+      0,
+      10000,
+      0
+     ]
+    },
+    "expectedUsd": [
+     0,
+     38,
+     0
+    ]
+   }
   }
  ],
  "problems": [],
- "utc": "2026-12-05T10:17:34Z",
+ "utc": "2026-12-05T16:56:33Z",
  "method": "script/ops/gh_evidence.py write (mirror by consensus timestamp; state one block before each run)"
 }
