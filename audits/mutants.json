@@ -296,7 +296,7 @@
    "find": "        if (r != 0) {\n            (w.voidBlock, w.voidReason)",
    "replace": "        if (false) {\n            (w.voidBlock, w.voidReason)",
    "status": "KILLED",
-   "basis": "ad5226280c90f188",
+   "basis": "2ff5941f2d4ac53d",
    "killed_by": [
     "test_VS_void_by_transfer_then_two_breaches_writes_one_zero"
    ]
@@ -311,7 +311,7 @@
    "find": "if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "if (false) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_VS_void_by_transfer_then_two_breaches_writes_one_zero"
    ]
@@ -326,7 +326,7 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (false) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_A15_VS_void_without_predicate_writes_nothing"
    ]
@@ -341,7 +341,7 @@
    "find": "if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "if (a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
    ]
@@ -356,7 +356,7 @@
    "find": "if (ITsHook(w.hook).obs().breachSeq >= w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "replace": "if (ITsHook(w.hook).obs().breachSeq > w.maxBreaches) r = WarrantCore.R_BREACHES;",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
    ]
@@ -371,7 +371,7 @@
    "find": "else if (_lowerBound(w) >= w.maxBondBurn) r = WarrantCore.R_BOND_BURN;",
    "replace": "else if (false) r = WarrantCore.R_BOND_BURN;",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_TQ_bond_burn_predicate_quarantines"
    ]
@@ -386,7 +386,7 @@
    "find": "        if (w.qBlock == 0) {",
    "replace": "        if (w.qBlock == 0 && w.voidBlock == 0) {",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_A15_VS_void_without_predicate_writes_nothing"
    ]
@@ -401,7 +401,7 @@
    "find": "        if (responded[rh]) return;",
    "replace": "",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
    ]
@@ -416,7 +416,7 @@
    "find": "            responded[rh] = false;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_TQ_record_pending_then_retry"
    ]
@@ -431,7 +431,7 @@
    "find": "if (gasleft() < cap * 64 / 63 + post) revert GasGuard();",
    "replace": "if (false) revert GasGuard();",
    "status": "KILLED",
-   "basis": "ae5c53369d09a994",
+   "basis": "0e9ac21bb56f3d73",
    "killed_by": [
     "test_TQ2_every_gas_limit_reverts_or_records",
     "test_TQ2_single_gas_resolution_around_the_guard",
@@ -448,7 +448,7 @@
    "find": "if (w.qBlock != 0) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "replace": "if (false) return (WarrantCore.Status.QUARANTINED, w.qReason, w.qBlock);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
    ]
@@ -463,7 +463,7 @@
    "find": "if (o.breachSeq >= w.maxBreaches) return",
    "replace": "if (o.breachSeq > w.maxBreaches) return",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_TQ_two_breaches_quarantine_writes_exactly_one_zero"
    ]
@@ -478,7 +478,7 @@
    "find": "        if (_lowerBound(w) >= w.maxBondBurn) {",
    "replace": "        if (false) {",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_TQ_bond_burn_predicate_quarantines"
    ]
@@ -493,7 +493,7 @@
    "find": "if (w.voidBlock != 0) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "replace": "if (false) return (WarrantCore.Status.VOID, w.voidReason, w.voidBlock);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_A15_VS_void_without_predicate_writes_nothing"
    ]
@@ -508,7 +508,7 @@
    "find": "if (vr != 0) return (WarrantCore.Status.VOID, vr, since);",
    "replace": "if (false) return (WarrantCore.Status.VOID, vr, since);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_A15_VS_void_without_predicate_writes_nothing"
    ]
@@ -523,7 +523,7 @@
    "find": "if (!o.refFresh) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_stale_reference"
    ]
@@ -553,7 +553,7 @@
    "find": "if (_mode(w.vault) == MODE_EXITED) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_retire_in_range_is_lapsed_retired"
    ]
@@ -568,7 +568,7 @@
    "find": "if (_bond(w.vault) < w.minBond) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_lapsed_bond_below_min"
    ]
@@ -583,7 +583,7 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "if (false) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
    ]
@@ -763,7 +763,7 @@
    "find": "            else revert NotBreached();",
    "replace": "            else if (_mode(w.vault) == MODE_EXITED) r = WarrantCore.R_BREACHES;\n            else revert NotBreached();",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_retire_in_range_is_lapsed_retired"
    ]
@@ -778,7 +778,7 @@
    "find": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.LAPSED, WarrantCore.R_RETIRED, since);",
    "replace": "        if (_mode(w.vault) == MODE_EXITED) return (WarrantCore.Status.QUARANTINED, WarrantCore.R_UNLATCHED_BREACHES, since);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_retire_in_range_is_lapsed_retired"
    ]
@@ -793,7 +793,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(\"\", block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -810,7 +810,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(0), validation, agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -827,7 +827,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), address(0), agentId, subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -844,7 +844,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, uint256(0), subject, policyHash, salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -861,7 +861,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, address(0), policyHash, salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -878,7 +878,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, bytes32(0), salt)",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -895,7 +895,7 @@
    "find": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, salt)",
    "replace": "            abi.encode(DOMAIN_TAG, block.chainid, address(this), validation, agentId, subject, policyHash, bytes32(0))",
    "status": "KILLED",
-   "basis": "6a617adb8715a447",
+   "basis": "f9ca679db85feea0",
    "killed_by": [
     "test_PC_B1_committed_policy_binds",
     "test_PC_both_live_vaults_bind",
@@ -912,7 +912,7 @@
    "find": "            uint8 r;\n            // post-VOID",
    "replace": "            uint8 r;\n            if (w.voidBlock != 0 && w.voidBlock < block.number) revert NotBreached();\n            // post-VOID",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_VS_void_by_wallet_reset_then_two_breaches_writes_one_zero"
    ]
@@ -1028,7 +1028,7 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_identity_outage_owner_half_never_latches_void"
    ]
@@ -1043,7 +1043,7 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_identity_outage_owner_half_never_latches_void"
    ]
@@ -1058,7 +1058,7 @@
    "find": "        if (w.voidBlock != 0) return;\n        uint8 r = _voidReason(agentId, w);",
    "replace": "        uint8 r = _voidReason(agentId, w);",
    "status": "KILLED",
-   "basis": "ad5226280c90f188",
+   "basis": "2ff5941f2d4ac53d",
    "killed_by": [
     "test_void_latch_never_moves"
    ]
@@ -1185,7 +1185,7 @@
    "find": "        if (!okO || !okW) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "replace": "        if (!okO) return (WarrantCore.Status.STALE, WarrantCore.R_IDENTITY_UNKNOWN, since);",
    "status": "KILLED",
-   "basis": "2fe48d8dadaac1b4",
+   "basis": "d4de97961e0d053d",
    "killed_by": [
     "test_identity_outage_is_stale_identity_unknown_and_latches_nothing"
    ]
@@ -1200,7 +1200,7 @@
    "find": "        if (okO && o != w.owner) return WarrantCore.R_VOID_OWNER;",
    "replace": "        if (okO) return WarrantCore.R_VOID_OWNER;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_identity_outage_owner_half_never_latches_void"
    ]
@@ -1215,7 +1215,7 @@
    "find": "        if (okW && a != w.wallet) return WarrantCore.R_VOID_WALLET;",
    "replace": "        if (okW) return WarrantCore.R_VOID_WALLET;",
    "status": "KILLED",
-   "basis": "7e613167358a6ee7",
+   "basis": "365cc718ee153494",
    "killed_by": [
     "test_identity_outage_owner_half_never_latches_void"
    ]
@@ -1386,7 +1386,7 @@
    "find": "        uint64 since = w.bindBlock;",
    "replace": "        uint64 since = uint64(block.number);",
    "status": "KILLED",
-   "basis": "dc8300bd3c9efbca",
+   "basis": "e69a2be26f510dcf",
    "killed_by": [
     "test_A15_VS_void_without_predicate_writes_nothing",
     "test_A15_no_predicate_reverts",
@@ -1403,7 +1403,7 @@
    "find": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason, w.qBlock));",
    "replace": "        bytes32 resp = keccak256(abi.encode(agentId, w.vault, w.qReason));",
    "status": "KILLED",
-   "basis": "af54361b21c0bba4",
+   "basis": "60ebda751f03eaf9",
    "killed_by": [
     "test_A15_no_predicate_reverts"
    ]
@@ -1480,7 +1480,7 @@
    "find": "// [MU-094]\n        if (w.vault == address(0)) revert NotBound();",
    "replace": "// [MU-094]\n        if (false) revert NotBound();",
    "status": "KILLED",
-   "basis": "4e0e3ff74f15b191",
+   "basis": "21f290c84e4e1c6f",
    "killed_by": [
     "test_A15_no_predicate_reverts",
     "test_unbound_agent_entries_refuse_and_a_later_bind_starts_clean"
@@ -1496,7 +1496,7 @@
    "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
    "replace": "if (!WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST)) {",
    "status": "KILLED",
-   "basis": "97f4fa7fb015bd1c",
+   "basis": "dbc94553b484e06b",
    "killed_by": [
     "test_TQ2_a_burning_callee_never_blocks_the_latch",
     "test_TQ2_every_gas_limit_reverts_or_records",
@@ -1559,7 +1559,7 @@
    "find": "if (w.qBlock == 0) {",
    "replace": "if (true) {",
    "status": "KILLED",
-   "basis": "60ebda751f03eaf9",
+   "basis": "0b6fc56fb09317ab",
    "killed_by": [
     "test_the_quarantine_latch_never_moves"
    ]
@@ -1781,8 +1781,9 @@
    "find": "if (answer <= 0) return false;",
    "replace": "if (false) return false;",
    "status": "KILLED",
-   "basis": "4458a747110116bc",
+   "basis": "667c3ad82f9b7573",
    "killed_by": [
+    "test_H5_the_check_records_stale",
     "test_H5_zero_and_negative_answer_revert"
    ]
   },
@@ -1796,7 +1797,7 @@
    "find": "if (updatedAt > block.timestamp + 2) return false;",
    "replace": "if (false) return false;",
    "status": "KILLED",
-   "basis": "4458a747110116bc",
+   "basis": "667c3ad82f9b7573",
    "killed_by": [
     "test_H5_future_updatedAt_edges"
    ]
@@ -1811,9 +1812,10 @@
    "find": "if (updatedAt + maxAge < block.timestamp) return false;",
    "replace": "if (false) return false;",
    "status": "KILLED",
-   "basis": "4458a747110116bc",
+   "basis": "667c3ad82f9b7573",
    "killed_by": [
     "test_H5_older_than_max_price_age_reverts",
+    "test_H5_the_check_records_stale",
     "test_MK_void_latch_with_a_stale_feed_stores_no_price"
    ]
   },
@@ -1827,7 +1829,7 @@
    "find": "if (msg.sender != FUND) revert NotFund();",
    "replace": "if (false) revert NotFund();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_H8_outsider_swap_reverts"
    ]
@@ -1842,7 +1844,7 @@
    "find": "if (block.timestamp >= END_TIME) revert Ended();",
    "replace": "if (false) revert Ended();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_venue_ended"
    ]
@@ -1857,7 +1859,7 @@
    "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) revert StalePrice();",
    "replace": "if (!ok || false) revert StalePrice();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_H5_future_updatedAt_edges",
     "test_H5_older_than_max_price_age_reverts",
@@ -1874,7 +1876,7 @@
    "find": "if (block.timestamp < END_TIME) revert NotEnded();",
    "replace": "if (false) revert NotEnded();",
    "status": "KILLED",
-   "basis": "a0bb32ce3dea1b4e",
+   "basis": "991934fe54406aac",
    "killed_by": [
     "test_venue_withdraw_only_ops_only_after_end"
    ]
@@ -1889,7 +1891,7 @@
    "find": "if (out == 0) revert ZeroOut();",
    "replace": "if (false) revert ZeroOut();",
    "status": "KILLED",
-   "basis": "b0f83c6cdb0e41d4",
+   "basis": "212a280707153f0d",
    "killed_by": [
     "test_venue_zero_out"
    ]
@@ -1904,7 +1906,7 @@
    "find": "if (out > inventory) revert Inventory();",
    "replace": "if (false) revert Inventory();",
    "status": "KILLED",
-   "basis": "b0f83c6cdb0e41d4",
+   "basis": "212a280707153f0d",
    "killed_by": [
     "test_venue_inventory"
    ]
@@ -1919,7 +1921,7 @@
    "find": "if (msg.sender != t.wallet) revert NotWallet();",
    "replace": "if (false) revert NotWallet();",
    "status": "KILLED",
-   "basis": "8d926f67e795e5e3",
+   "basis": "1dcaa2f215a71bab",
    "killed_by": [
     "test_openBook_not_the_wallet"
    ]
@@ -1934,7 +1936,7 @@
    "find": "if (b.trader != address(0)) revert BookOpen();",
    "replace": "if (false) revert BookOpen();",
    "status": "KILLED",
-   "basis": "8d926f67e795e5e3",
+   "basis": "1dcaa2f215a71bab",
    "killed_by": [
     "test_H4_curator_has_no_withdrawal_path",
     "test_openBook_only_once"
@@ -1950,7 +1952,7 @@
    "find": "if (block.timestamp < uint256(b.lastTrade) + t.minTradeInterval) revert TooSoon();",
    "replace": "if (false) revert TooSoon();",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_H6_min_trade_interval"
    ]
@@ -1965,7 +1967,7 @@
    "find": "if (amountIn > b.hbar) revert Holding();",
    "replace": "if (false) revert Holding();",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_H10_codeless_credit_leaves_counters"
    ]
@@ -1980,7 +1982,7 @@
    "find": "if (amountIn > b.tusd) revert Holding();",
    "replace": "if (false) revert Holding();",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_MK_buy_beyond_the_book_reverts_holding"
    ]
@@ -1995,7 +1997,7 @@
    "find": "if (notional > t.maxNotionalUsd) revert Notional();",
    "replace": "if (false) revert Notional();",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_H6_max_notional",
     "test_H9_sell_notional_rounds_up"
@@ -2011,7 +2013,7 @@
    "find": "if (msg.sender != b.trader) revert NotTrader();",
    "replace": "if (false) revert NotTrader();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H4_curator_trades_or_heartbeats_another_book",
     "test_H4_outsider_trades"
@@ -2027,7 +2029,7 @@
    "find": "if (vr != 0) revert Void();",
    "replace": "if (false) revert Void();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_A4_wallet_reset_voids",
     "test_A9_nft_transfer_voids",
@@ -2053,7 +2055,7 @@
    "find": "if (buy) revert IdentityRead();",
    "replace": "if (false) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
@@ -2072,7 +2074,7 @@
    "find": "if (b.qBlock != 0 || b.voidAt != 0) revert IsLatched();",
    "replace": "if (false || b.voidAt != 0) revert IsLatched();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
     "test_H13_mhb_latch_without_record_stops_trade",
@@ -2093,7 +2095,7 @@
    "find": "if (b.qBlock != 0 || b.voidAt != 0) revert IsLatched();",
    "replace": "if (b.qBlock != 0 || false) revert IsLatched();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H13_void_latch_alone_stops_trade"
    ]
@@ -2108,7 +2110,7 @@
    "find": "if (block.timestamp >= END_TIME) revert Ended();",
    "replace": "if (false) revert Ended();",
    "status": "KILLED",
-   "basis": "eaa85e966672c8e5",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H12_no_latch_at_or_after_end",
     "test_ORD_all_after_end_same_terminal",
@@ -2126,7 +2128,7 @@
    "find": "if (_lateUnlatched(b, t, b.shares)) {",
    "replace": "if (false) {",
    "status": "KILLED",
-   "basis": "ec168d1c44b15664",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H15_late_heartbeat_latches_and_does_not_raise",
     "test_ORD_cross_end_k1",
@@ -2149,7 +2151,7 @@
    "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
    "replace": "if (false || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
    "status": "KILLED",
-   "basis": "30baa01f8d8fac09",
+   "basis": "a8b00d0f242e9cfc",
    "killed_by": [
     "test_ORD_cross_end_k1",
     "test_ORD_cross_end_k2",
@@ -2166,7 +2168,7 @@
    "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
    "replace": "if (block.timestamp >= END_TIME || false || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
    "status": "KILLED",
-   "basis": "30baa01f8d8fac09",
+   "basis": "a8b00d0f242e9cfc",
    "killed_by": [
     "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
     "test_ORD_cross_end_k2",
@@ -2186,7 +2188,7 @@
    "find": "if (b.voidAt != 0) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "8ffb41cc85139704",
+   "basis": "ed0f01b0b231b630",
    "killed_by": [
     "test_A15_void_by_wallet_reset_alone_is_not_breached",
     "test_A4_wallet_reset_voids",
@@ -2209,7 +2211,7 @@
    "find": "if (t.bindTime == 0) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "8ffb41cc85139704",
+   "basis": "ed0f01b0b231b630",
    "killed_by": [
     "test_MK_unbound_book_with_shares_is_never_late",
     "test_OL_latchVoid_noop_on_unbound_and_never_reverts"
@@ -2225,26 +2227,58 @@
    "find": "if (vr == 0) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "8ffb41cc85139704",
+   "basis": "ed0f01b0b231b630",
    "killed_by": [
+    "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
+    "test_H12_checkpoint_takes_no_latch_at_or_after_end",
+    "test_H12_no_latch_at_or_after_end",
+    "test_H12_no_latch_right_after_bind",
+    "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
+    "test_H13_mhb_latch_without_record_stops_trade",
+    "test_H13_void_latch_alone_stops_trade",
+    "test_H15_heartbeat_after_nft_transfer_reverts_void",
+    "test_H15_heartbeat_after_void_latch_reverts",
+    "test_H15_heartbeat_after_wallet_reset_reverts_void",
+    "test_H15_late_heartbeat_latches_and_does_not_raise",
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
+    "test_LATE_end_boundary",
+    "test_LATE_fuzz_counterexample_1",
+    "test_LATE_void_latched_end_boundary",
+    "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop",
+    "test_MK_topup_mint_does_not_restart_the_heartbeat",
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_MK_void_latch_with_a_stale_feed_stores_no_price",
+    "test_MK_void_latched_at_zero_shares_is_never_late",
     "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchMissedHeartbeat_on_void_latched_late_book",
+    "test_OL_latchMissedHeartbeat_reverts_after_end",
+    "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
+    "test_OL_latchMissedHeartbeat_reverts_when_not_late",
+    "test_OL_latchVoid_noop_on_already_latched",
     "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_OL_latchVoid_runs_after_end_by_transfer",
+    "test_OL_latchVoid_runs_at_and_after_end",
     "test_ORD_all_after_end_same_terminal",
     "test_ORD_at_end_exactly_same_terminal",
     "test_ORD_cross_end_k1",
     "test_ORD_cross_end_k2",
     "test_ORD_cross_end_k3",
     "test_ORD_cross_end_k4",
-    "test_ORD_late_before_end_same_terminal",
-    "test_ORD_on_time_same_terminal",
-    "test_ORD_on_time_then_late_k2",
-    "test_PC_A4_no_change_active_and_fills"
+    "test_ORD_late_before_end_same_terminal"
    ]
   },
   {
@@ -2257,7 +2291,7 @@
    "find": "if (!ok || !PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE)) (answer, updatedAt) = (0, 0);",
    "replace": "if (!ok || false) (answer, updatedAt) = (0, 0);",
    "status": "KILLED",
-   "basis": "15b4ad5245f95f1d",
+   "basis": "509b9a071099b1c0",
    "killed_by": [
     "test_MK_void_latch_with_a_stale_feed_stores_no_price"
    ]
@@ -2272,7 +2306,7 @@
    "find": "(uint64(block.timestamp), sharesAtLatch > 0, vr);",
    "replace": "(uint64(block.timestamp), true, vr);",
    "status": "KILLED",
-   "basis": "8ffb41cc85139704",
+   "basis": "ed0f01b0b231b630",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_MK_void_latched_at_zero_shares_is_never_late"
@@ -2288,7 +2322,7 @@
    "find": "if (unknown) revert IdentityRead();",
    "replace": "if (false) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "ae2c8b6ea1a9f0bb",
+   "basis": "98aa7a924636af5a",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
@@ -2308,7 +2342,7 @@
    "find": "if (msg.sender != VENUE) revert NotVenue();",
    "replace": "if (false) revert NotVenue();",
    "status": "KILLED",
-   "basis": "bcd17905e59e7c59",
+   "basis": "821f4e72dd26db66",
    "killed_by": [
     "test_H10_eoa_and_contracts_cannot_send_hbar",
     "test_H4_curator_has_no_withdrawal_path"
@@ -2324,7 +2358,7 @@
    "find": "if (b.shares == 0 && shares > 0) b.lastHeartbeat",
    "replace": "if (true && shares > 0) b.lastHeartbeat",
    "status": "KILLED",
-   "basis": "186fab32932a4f77",
+   "basis": "9b102469221c69d0",
    "killed_by": [
     "test_MK_topup_mint_does_not_restart_the_heartbeat"
    ]
@@ -2339,7 +2373,7 @@
    "find": "if (b.voidAt == 0) return _lateUnlatched(b, t, b.shares);",
    "replace": "if (false) return _lateUnlatched(b, t, b.shares);",
    "status": "KILLED",
-   "basis": "33631ef05680af68",
+   "basis": "660e01f97cccf713",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
@@ -2376,7 +2410,7 @@
    "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
    "replace": "return true && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
    "status": "KILLED",
-   "basis": "35060345a2274818",
+   "basis": "660e01f97cccf713",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_MK_void_latched_at_zero_shares_is_never_late"
@@ -2392,7 +2426,7 @@
    "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
    "replace": "return b.voidShares && true && b.voidAt > ref + t.heartbeat;",
    "status": "KILLED",
-   "basis": "35060345a2274818",
+   "basis": "660e01f97cccf713",
    "killed_by": [
     "test_LATE_void_latched_end_boundary"
    ]
@@ -2407,7 +2441,7 @@
    "find": "return b.voidShares && b.voidAt < END_TIME && b.voidAt > ref + t.heartbeat;",
    "replace": "return b.voidShares && b.voidAt < END_TIME && true;",
    "status": "KILLED",
-   "basis": "35060345a2274818",
+   "basis": "660e01f97cccf713",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_A15_void_by_nft_transfer_alone_is_not_breached",
@@ -2429,7 +2463,7 @@
    "find": "return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "replace": "return true && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "status": "KILLED",
-   "basis": "2d859182b6cfc0c6",
+   "basis": "3303291c4406fdce",
    "killed_by": [
     "test_MK_unbound_book_with_shares_is_never_late"
    ]
@@ -2444,7 +2478,7 @@
    "find": "return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "replace": "return t.bindTime != 0 && true && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "status": "KILLED",
-   "basis": "2d859182b6cfc0c6",
+   "basis": "3303291c4406fdce",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
@@ -2465,7 +2499,7 @@
    "find": "return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "replace": "return t.bindTime != 0 && shares > 0 && true && block.timestamp > ref + t.heartbeat;",
    "status": "KILLED",
-   "basis": "2d859182b6cfc0c6",
+   "basis": "3303291c4406fdce",
    "killed_by": [
     "test_H12_no_latch_at_or_after_end",
     "test_LATE_end_boundary"
@@ -2481,7 +2515,7 @@
    "find": "return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && block.timestamp > ref + t.heartbeat;",
    "replace": "return t.bindTime != 0 && shares > 0 && block.timestamp < END_TIME && true;",
    "status": "KILLED",
-   "basis": "2d859182b6cfc0c6",
+   "basis": "3303291c4406fdce",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_A15_void_by_nft_transfer_alone_is_not_breached",
@@ -2526,10 +2560,11 @@
    "find": "if (okO && o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
    "replace": "if (o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
    "status": "KILLED",
-   "basis": "baa5f6bbd6bc5c47",
+   "basis": "b06857a2a614c75c",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
@@ -2547,10 +2582,11 @@
    "find": "if (okW && w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
    "replace": "if (w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
    "status": "KILLED",
-   "basis": "baa5f6bbd6bc5c47",
+   "basis": "b06857a2a614c75c",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
@@ -2568,7 +2604,7 @@
    "find": "if (!FUND.isAgent(agentId)) revert NotAgent();",
    "replace": "if (false) revert NotAgent();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_not_an_agent_of_the_fund"
    ]
@@ -2583,7 +2619,7 @@
    "find": "if (_t[agentId].bindTime != 0) revert AgentBound();",
    "replace": "if (false) revert AgentBound();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_already_bound",
     "test_bind_once_per_agent_ever_after_quarantine",
@@ -2600,7 +2636,7 @@
    "find": "p.fund != address(FUND)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_referee_fields_refused"
    ]
@@ -2615,7 +2651,7 @@
    "find": "p.venue != FUND.VENUE()",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_referee_fields_refused"
    ]
@@ -2630,7 +2666,7 @@
    "find": "p.priceFeed != FUND.FEED()",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_referee_fields_refused"
    ]
@@ -2645,7 +2681,7 @@
    "find": "p.maxPriceAge != FUND.MAX_PRICE_AGE()",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_referee_fields_refused"
    ]
@@ -2660,7 +2696,7 @@
    "find": "p.maxDrawdownBps < MIN_DRAWDOWN_BPS",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2675,7 +2711,7 @@
    "find": "p.maxDrawdownBps > MAX_DRAWDOWN_BPS",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2690,7 +2726,7 @@
    "find": "p.heartbeat == 0",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2705,7 +2741,7 @@
    "find": "p.heartbeat > MAX_HEARTBEAT",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2720,7 +2756,7 @@
    "find": "p.maxNotionalUsd == 0",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2735,7 +2771,7 @@
    "find": "p.maxNotionalUsd > FUND.MAX_NOTIONAL()",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2750,7 +2786,7 @@
    "find": "p.minTradeInterval < MIN_TRADE_INTERVAL",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_bounds_refused"
    ]
@@ -2765,7 +2801,7 @@
    "find": "if (!okO || !okW) revert IdentityRead();",
    "replace": "if (false || !okW) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_identity_read_failure"
    ]
@@ -2780,7 +2816,7 @@
    "find": "if (!okO || !okW) revert IdentityRead();",
    "replace": "if (!okO || false) revert IdentityRead();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_identity_read_failure"
    ]
@@ -2795,7 +2831,7 @@
    "find": "if (wallet == address(0)) revert BadWallet();",
    "replace": "if (false) revert BadWallet();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_zero_wallet"
    ]
@@ -2832,7 +2868,7 @@
    "find": "validator != address(this) ||",
    "replace": "false ||",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_request_names_another_validator"
    ]
@@ -2847,7 +2883,7 @@
    "find": "|| rid != agentId ||",
    "replace": "|| false ||",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_A5_squatted_by_another_owner_naming_hw",
     "test_bind_request_names_another_agent"
@@ -2889,7 +2925,7 @@
    "find": "if (msg.sender != owner_) revert NotOwner();",
    "replace": "if (false) revert NotOwner();",
    "status": "KILLED",
-   "basis": "5c39b822c23b4998",
+   "basis": "868853d03756ccef",
    "killed_by": [
     "test_bind_sender_is_wallet_not_owner",
     "test_bind_sender_not_owner_outsider"
@@ -2905,7 +2941,7 @@
    "find": "if (t.bindTime == 0) revert NotBound();",
    "replace": "if (false) revert NotBound();",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_MK_quarantine_of_an_unbound_agent_reverts_not_bound"
    ]
@@ -2920,7 +2956,7 @@
    "find": "if (b.qBlock == 0) {",
    "replace": "if (false) {",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_A15_void_by_nft_transfer_alone_is_not_breached",
     "test_A15_void_by_wallet_reset_alone_is_not_breached",
@@ -2962,7 +2998,7 @@
    "find": "if (block.timestamp >= END_TIME || !FUND.isLate(agentId)) revert NotBreached();",
    "replace": "if (false || !FUND.isLate(agentId)) revert NotBreached();",
    "status": "KILLED",
-   "basis": "2d534bca5ba83570",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_LATE_void_latched_end_boundary"
    ]
@@ -2977,7 +3013,7 @@
    "find": "if (block.timestamp >= END_TIME || !FUND.isLate(agentId)) revert NotBreached();",
    "replace": "if (block.timestamp >= END_TIME || false) revert NotBreached();",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_A15_void_by_nft_transfer_alone_is_not_breached",
     "test_A15_void_by_wallet_reset_alone_is_not_breached",
@@ -2996,7 +3032,7 @@
    "find": "if (responded[rh]) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_MK_reentrant_quarantine_from_the_record_writes_nothing_more",
     "test_ORD_cross_end_k1",
@@ -3020,7 +3056,7 @@
    "find": "        responded[rh] = true;\n        uint256 g = gasleft();\n        // forward the spare gas, saturating at 0, with G_REC as the floor (F-013's fix, Hedera only)\n        // [MU-287]\n        uint256 spare = g > G_POST + C_FRAME ? g - G_POST - C_FRAME : 0;\n        uint256 cap = spare * 63 / 64;\n        // [MU-288]\n        if (cap < G_REC) cap = G_REC;\n        // [MU-368]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {\n",
    "replace": "        uint256 g = gasleft();\n        // forward the spare gas, saturating at 0, with G_REC as the floor (F-013's fix, Hedera only)\n        // [MU-287]\n        uint256 spare = g > G_POST + C_FRAME ? g - G_POST - C_FRAME : 0;\n        uint256 cap = spare * 63 / 64;\n        // [MU-288]\n        if (cap < G_REC) cap = G_REC;\n        // [MU-368]\n        if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {\n            responded[rh] = true;\n",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_MK_reentrant_quarantine_from_the_record_writes_nothing_more"
    ]
@@ -3035,7 +3071,7 @@
    "find": "uint256 spare = g > G_POST + C_FRAME ?",
    "replace": "uint256 spare = true ?",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_MK_quarantine_low_gas_never_underflows"
    ]
@@ -3050,7 +3086,7 @@
    "find": "if (cap < G_REC) cap = G_REC;",
    "replace": "if (false) cap = G_REC;",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_TQ_C_FRAME_covers_twice_the_measured_frame",
     "test_TQ_gas_sweep_reverts_or_records_up_to_15M"
@@ -3066,7 +3102,7 @@
    "find": "            responded[rh] = false;\n",
    "replace": "",
    "status": "KILLED",
-   "basis": "65796f292378cef7",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_H16_burning_validation_is_pending_and_latch_persists",
     "test_H16_reverting_validation_is_pending_and_latch_persists",
@@ -3085,7 +3121,7 @@
    "find": "if (t.bindTime == 0) return (WarrantCore.Status.UNBOUND",
    "replace": "if (false) return (WarrantCore.Status.UNBOUND",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_unbound"
    ]
@@ -3100,7 +3136,7 @@
    "find": "if (b.qBlock != 0) return (WarrantCore.Status.QUARANTINED",
    "replace": "if (false) return (WarrantCore.Status.QUARANTINED",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_latched_never_changes_at_end",
     "test_ST_latched_quarantined"
@@ -3116,7 +3152,7 @@
    "find": "if (block.timestamp < END_TIME && FUND.isLate(agentId)) {",
    "replace": "if (true && FUND.isLate(agentId)) {",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_end_exception_void_latched_late_becomes_void"
    ]
@@ -3131,14 +3167,17 @@
    "find": "if (block.timestamp < END_TIME && FUND.isLate(agentId)) {",
    "replace": "if (block.timestamp < END_TIME && true) {",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_A15_void_by_nft_transfer_alone_is_not_breached",
     "test_A15_void_by_wallet_reset_alone_is_not_breached",
     "test_A4_wallet_reset_voids",
     "test_A9_nft_transfer_voids",
+    "test_H12_no_latch_at_or_after_end",
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
@@ -3146,10 +3185,17 @@
     "test_MK_status_stale_price_after_N_STALE_stale_checks",
     "test_MK_status_void_latch_shows_during_identity_outage",
     "test_PC_ST_active",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_end_exception_void_latched_late_becomes_void",
+    "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_latched_quarantined",
     "test_ST_live_unlatched_void_judged_as_if_latched_now",
     "test_ST_stale_check",
     "test_ST_stale_identity_unknown",
     "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_unlatched_heartbeat_before_end_while_late",
     "test_ST_void_latched",
     "test_ST_void_live"
    ]
@@ -3164,7 +3210,7 @@
    "find": "if (b.voidAt != 0) return (WarrantCore.Status.VOID",
    "replace": "if (false) return (WarrantCore.Status.VOID",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_MK_status_void_latch_shows_during_identity_outage",
     "test_ST_void_latched"
@@ -3180,10 +3226,11 @@
    "find": "if (okO && o != t.owner) return",
    "replace": "if (o != t.owner) return",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
@@ -3201,10 +3248,11 @@
    "find": "if (okW && w != t.wallet) return",
    "replace": "if (w != t.wallet) return",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
@@ -3222,7 +3270,7 @@
    "find": "if (block.timestamp >= END_TIME) return (WarrantCore.Status.LAPSED",
    "replace": "if (false) return (WarrantCore.Status.LAPSED",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_H12_no_latch_at_or_after_end",
     "test_ST_end_exception_unlatched_becomes_lapsed",
@@ -3239,7 +3287,7 @@
    "find": "if (FUND.staleRun() >= N_STALE) return",
    "replace": "if (false) return",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_MK_status_stale_price_after_N_STALE_stale_checks"
    ]
@@ -3254,7 +3302,7 @@
    "find": "if (block.timestamp > last + 2 * FUND.CHECK_INTERVAL()) {",
    "replace": "if (false) {",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_stale_check"
    ]
@@ -3269,7 +3317,7 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE",
    "replace": "if (false || !okW) return (WarrantCore.Status.STALE",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown"
    ]
@@ -3284,7 +3332,7 @@
    "find": "if and(success, eq(size, 160)) { returndatacopy(w, 0, 160) }",
    "replace": "if success { returndatacopy(w, 0, 160) }",
    "status": "KILLED",
-   "basis": "36606749e492c04b",
+   "basis": "27f2983e23646409",
    "killed_by": [
     "test_H5_hostile_feed_reverts_stale",
     "test_H5_short_and_long_returns_revert"
@@ -3326,7 +3374,7 @@
    "find": "fund == address(0)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3341,7 +3389,7 @@
    "find": "feed == address(0)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3356,7 +3404,7 @@
    "find": "tusd == address(0)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3371,7 +3419,7 @@
    "find": "ops == address(0)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3386,7 +3434,7 @@
    "find": "maxPriceAge == 0",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3401,7 +3449,7 @@
    "find": "endTime <= block.timestamp",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3416,7 +3464,7 @@
    "find": "gFeed == 0",
    "replace": "false",
    "status": "KILLED",
-   "basis": "b19ef1568e2360c2",
+   "basis": "4413f308e5ba09e4",
    "killed_by": [
     "test_MK_venue_constructor_refuses_each_zero_or_past_field"
    ]
@@ -3457,7 +3505,7 @@
    "find": "        if (side == SELL) {\n            // [MU-312]",
    "replace": "        if (false) {\n            // [MU-312]",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_H4_curator_has_no_withdrawal_path",
     "test_H6_round_trip_at_unchanged_price_loses",
@@ -3481,7 +3529,7 @@
    "find": "if (msg.value != amountIn) revert BadValue();",
    "replace": "if (false) revert BadValue();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_sell_value_must_equal_amount"
    ]
@@ -3496,7 +3544,7 @@
    "find": "if (!IERC20(TUSD).transfer(FUND, out)) revert TransferFailed();",
    "replace": "if (!(IERC20(TUSD).transfer(FUND, out) || true)) revert TransferFailed();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_sell_failed_token_transfer_reverts"
    ]
@@ -3511,7 +3559,7 @@
    "find": "} else if (side == BUY) { // [MU-314]",
    "replace": "} else if (true) { // [MU-314]",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_unknown_side_reverts"
    ]
@@ -3526,7 +3574,7 @@
    "find": "if (msg.value != 0) revert BadValue();",
    "replace": "if (false) revert BadValue();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_buy_carries_no_value"
    ]
@@ -3541,7 +3589,7 @@
    "find": "if (!IERC20(TUSD).transferFrom(FUND, address(this), amountIn)) revert TransferFailed();",
    "replace": "if (!(IERC20(TUSD).transferFrom(FUND, address(this), amountIn) || true)) revert TransferFailed();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_buy_failed_token_pull_reverts"
    ]
@@ -3556,7 +3604,7 @@
    "find": "            // [MU-317]\n            if (!sent) revert TransferFailed();",
    "replace": "            // [MU-317]\n            if (false) revert TransferFailed();",
    "status": "KILLED",
-   "basis": "8cf56436e8f12acf",
+   "basis": "dcc011a49f74fffd",
    "killed_by": [
     "test_MK_venue_buy_rejected_hbar_reverts"
    ]
@@ -3571,7 +3619,7 @@
    "find": "        // [MU-318]\n        if (msg.sender != OPS) revert NotOps();",
    "replace": "        // [MU-318]\n        if (false) revert NotOps();",
    "status": "KILLED",
-   "basis": "4d216fa74284157d",
+   "basis": "b3e4b67356b39380",
    "killed_by": [
     "test_venue_stock_only_ops"
    ]
@@ -3586,7 +3634,7 @@
    "find": "if (tusd != 0 && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
    "replace": "if (true && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
    "status": "KILLED",
-   "basis": "4d216fa74284157d",
+   "basis": "b3e4b67356b39380",
    "killed_by": [
     "test_MK_venue_stock_failed_pull_reverts_and_zero_skips_it"
    ]
@@ -3601,7 +3649,7 @@
    "find": "if (tusd != 0 && !IERC20(TUSD).transferFrom(OPS, address(this), tusd))",
    "replace": "if (tusd != 0 && !(IERC20(TUSD).transferFrom(OPS, address(this), tusd) || true))",
    "status": "KILLED",
-   "basis": "ead588359ff43afb",
+   "basis": "b3e4b67356b39380",
    "killed_by": [
     "test_MK_venue_stock_failed_pull_reverts_and_zero_skips_it"
    ]
@@ -3616,7 +3664,7 @@
    "find": "        // [MU-321]\n        if (msg.sender != OPS) revert NotOps();",
    "replace": "        // [MU-321]\n        if (false) revert NotOps();",
    "status": "KILLED",
-   "basis": "13f9c83141fe37a9",
+   "basis": "991934fe54406aac",
    "killed_by": [
     "test_H4_curator_has_no_withdrawal_path",
     "test_venue_withdraw_only_ops_only_after_end"
@@ -3632,7 +3680,7 @@
    "find": "if (t != 0 && !IERC20(TUSD).transfer(OPS, t))",
    "replace": "if (true && !IERC20(TUSD).transfer(OPS, t))",
    "status": "KILLED",
-   "basis": "13f9c83141fe37a9",
+   "basis": "991934fe54406aac",
    "killed_by": [
     "test_MK_venue_withdraw_with_no_tusd_skips_the_token"
    ]
@@ -3647,7 +3695,7 @@
    "find": "if (t != 0 && !IERC20(TUSD).transfer(OPS, t))",
    "replace": "if (t != 0 && !(IERC20(TUSD).transfer(OPS, t) || true))",
    "status": "KILLED",
-   "basis": "13f9c83141fe37a9",
+   "basis": "991934fe54406aac",
    "killed_by": [
     "test_MK_venue_withdraw_failed_transfers_revert",
     "test_MK_venue_withdraw_with_no_tusd_skips_the_token"
@@ -3663,7 +3711,7 @@
    "find": "        // [MU-324]\n        if (!sent) revert TransferFailed();",
    "replace": "        // [MU-324]\n        if (false) revert TransferFailed();",
    "status": "KILLED",
-   "basis": "13f9c83141fe37a9",
+   "basis": "991934fe54406aac",
    "killed_by": [
     "test_MK_venue_withdraw_failed_transfers_revert"
    ]
@@ -3678,7 +3726,7 @@
    "find": "if (out < minOut) revert Slippage();",
    "replace": "if (false) revert Slippage();",
    "status": "KILLED",
-   "basis": "e8c40b8349591fc8",
+   "basis": "212a280707153f0d",
    "killed_by": [
     "test_venue_slippage"
    ]
@@ -3693,8 +3741,10 @@
    "find": "if (_lock != 0) revert Locked();",
    "replace": "if (false) revert Locked();",
    "status": "KILLED",
-   "basis": "cba2b0925a7af5c0",
+   "basis": "3e9aeee721fdeb87",
    "killed_by": [
+    "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_MK_reentrant_call_into_the_fund_reverts_locked"
    ]
   },
@@ -3708,7 +3758,7 @@
    "find": "if (n == 0 || n > 3) revert BadDeploy();",
    "replace": "if (false || n > 3) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_agent_lists"
    ]
@@ -3723,7 +3773,7 @@
    "find": "if (n == 0 || n > 3) revert BadDeploy();",
    "replace": "if (n == 0 || false) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_agent_lists"
    ]
@@ -3738,7 +3788,7 @@
    "find": "if (c.agentIds[i] == 0) revert BadDeploy();",
    "replace": "if (false) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_agent_lists"
    ]
@@ -3753,7 +3803,7 @@
    "find": "if (c.agentIds[i] == c.agentIds[j]) revert BadDeploy();",
    "replace": "if (false) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_agent_lists"
    ]
@@ -3768,7 +3818,7 @@
    "find": "if (c.endTime <= block.timestamp || c.maxNotional == 0",
    "replace": "if (false || c.maxNotional == 0",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
    ]
@@ -3783,7 +3833,7 @@
    "find": "|| c.maxNotional == 0 ||",
    "replace": "|| false ||",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
    ]
@@ -3798,7 +3848,7 @@
    "find": "|| c.checkInterval == 0) revert BadDeploy();",
    "replace": "|| false) revert BadDeploy();",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_MK_deploy_refuses_past_end_zero_notional_zero_interval"
    ]
@@ -3813,7 +3863,7 @@
    "find": "v.FUND() != address(this)",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3828,7 +3878,7 @@
    "find": "v.FEED() != c.feed",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3843,7 +3893,7 @@
    "find": "v.MAX_PRICE_AGE() != c.maxPriceAge",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3858,7 +3908,7 @@
    "find": "v.END_TIME() != c.endTime",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3873,7 +3923,7 @@
    "find": "v.TUSD() != c.tusd",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3888,7 +3938,7 @@
    "find": "v.OPS() != c.ops",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3903,7 +3953,7 @@
    "find": "v.G_FEED() != c.gFeed",
    "replace": "false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_deploy_bad_venue_each_field"
    ]
@@ -3918,7 +3968,7 @@
    "find": "A1 = n > 1 ?",
    "replace": "A1 = true ?",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_PC_deploy_correct_pairing"
    ]
@@ -3933,7 +3983,7 @@
    "find": "A2 = n > 2 ?",
    "replace": "A2 = true ?",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_PC_deploy_correct_pairing"
    ]
@@ -3948,7 +3998,7 @@
    "find": "if (t.bindTime == 0) revert NotBound();",
    "replace": "if (false) revert NotBound();",
    "status": "KILLED",
-   "basis": "8d926f67e795e5e3",
+   "basis": "1dcaa2f215a71bab",
    "killed_by": [
     "test_openBook_before_bind"
    ]
@@ -3963,7 +4013,7 @@
    "find": "if (side > SELL) revert BadSide();",
    "replace": "if (false) revert BadSide();",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_MK_trade_side_out_of_range_reverts"
    ]
@@ -3978,7 +4028,7 @@
    "find": "if (late) return 0;",
    "replace": "if (false) return 0;",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_PC_H12_late_book_latches_through_trade"
    ]
@@ -3993,7 +4043,7 @@
    "find": "        // [MU-346]\n        if (side == SELL) {",
    "replace": "        // [MU-346]\n        if (false) {",
    "status": "KILLED",
-   "basis": "67a5f548c96a9fda",
+   "basis": "c7a7aefe969101cc",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
@@ -4018,7 +4068,7 @@
    "find": "if (late) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "15625eaa2745ac87",
+   "basis": "423dc91948f54ba8",
    "killed_by": [
     "test_H15_late_heartbeat_latches_and_does_not_raise",
     "test_PC_H12_late_book_latches_through_heartbeat"
@@ -4034,7 +4084,7 @@
    "find": "        // [MU-348]\n        if (unknown) {",
    "replace": "        // [MU-348]\n        if (false) {",
    "status": "KILLED",
-   "basis": "b13a0e50b3b604dc",
+   "basis": "f2540e4fb7dc70f6",
    "killed_by": [
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
@@ -4053,7 +4103,7 @@
    "find": "if (block.timestamp >= END_TIME || b.qBlock != 0 || !_isLate(b, WARRANT.terms(agentId))) revert NotLate();",
    "replace": "if (block.timestamp >= END_TIME || b.qBlock != 0 || false) revert NotLate();",
    "status": "KILLED",
-   "basis": "0a17a8cb1c5d675d",
+   "basis": "a8b00d0f242e9cfc",
    "killed_by": [
     "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
     "test_H12_no_latch_at_zero_shares",
@@ -4101,7 +4151,7 @@
    "find": "        // [MU-351]\n        if (msg.sender != OPS) revert NotOps();",
    "replace": "        // [MU-351]\n        if (false) revert NotOps();",
    "status": "KILLED",
-   "basis": "b318ddc28a9243f8",
+   "basis": "98aa7a924636af5a",
    "killed_by": [
     "test_MK_deposit_only_ops"
    ]
@@ -4116,7 +4166,7 @@
    "find": "if (amount == 0) revert BadAmount();",
    "replace": "if (false) revert BadAmount();",
    "status": "KILLED",
-   "basis": "b318ddc28a9243f8",
+   "basis": "98aa7a924636af5a",
    "killed_by": [
     "test_MK_deposit_zero_reverts"
    ]
@@ -4159,7 +4209,7 @@
    "find": "if (t.bindTime == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "b318ddc28a9243f8",
+   "basis": "98aa7a924636af5a",
    "killed_by": [
     "test_MK_deposit_skips_unbound_books_during_identity_outage"
    ]
@@ -4174,7 +4224,7 @@
    "find": "if (!IERC20(TUSD).transferFrom(OPS, address(this), amount)) revert BadAmount();",
    "replace": "if (!(IERC20(TUSD).transferFrom(OPS, address(this), amount) || true)) revert BadAmount();",
    "status": "KILLED",
-   "basis": "b318ddc28a9243f8",
+   "basis": "98aa7a924636af5a",
    "killed_by": [
     "test_MK_deposit_failed_token_pull_reverts"
    ]
@@ -4189,7 +4239,7 @@
    "find": "        // [MU-356]\n        if (msg.sender != OPS) revert NotOps();",
    "replace": "        // [MU-356]\n        if (false) revert NotOps();",
    "status": "KILLED",
-   "basis": "3b55b69102d85037",
+   "basis": "5b366f18b9fbfe24",
    "killed_by": [
     "test_H4_curator_has_no_withdrawal_path",
     "test_MK_requestExit_only_ops_and_well_formed"
@@ -4205,7 +4255,7 @@
    "find": "if (shareWad == 0 || shareWad > WAD) revert BadAmount();",
    "replace": "if (false || shareWad > WAD) revert BadAmount();",
    "status": "KILLED",
-   "basis": "3b55b69102d85037",
+   "basis": "5b366f18b9fbfe24",
    "killed_by": [
     "test_MK_requestExit_only_ops_and_well_formed"
    ]
@@ -4220,7 +4270,7 @@
    "find": "if (shareWad == 0 || shareWad > WAD) revert BadAmount();",
    "replace": "if (shareWad == 0 || false) revert BadAmount();",
    "status": "KILLED",
-   "basis": "3b55b69102d85037",
+   "basis": "5b366f18b9fbfe24",
    "killed_by": [
     "test_MK_requestExit_only_ops_and_well_formed"
    ]
@@ -4235,7 +4285,7 @@
    "find": "if (b.shares == 0 && shares > 0) b.lastHeartbeat",
    "replace": "if (b.shares == 0 && true) b.lastHeartbeat",
    "status": "KILLED",
-   "basis": "186fab32932a4f77",
+   "basis": "9b102469221c69d0",
    "killed_by": [
     "test_MK_zero_share_mint_does_not_start_the_heartbeat"
    ]
@@ -4250,7 +4300,7 @@
    "find": "if (shares > s) revert BadAmount();",
    "replace": "if (false) revert BadAmount();",
    "status": "KILLED",
-   "basis": "b24fd74c5dab3760",
+   "basis": "0155de63b6c3d362",
    "killed_by": [
     "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop"
    ]
@@ -4265,7 +4315,7 @@
    "find": "if (shares == 0) return;",
    "replace": "if (false) return;",
    "status": "KILLED",
-   "basis": "b24fd74c5dab3760",
+   "basis": "0155de63b6c3d362",
    "killed_by": [
     "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop"
    ]
@@ -4280,7 +4330,7 @@
    "find": "at the latch [MU-362]\n        uint256 ref = b.lastHeartbeat > t.bindTime ?",
    "replace": "at the latch [MU-362]\n        uint256 ref = false ?",
    "status": "KILLED",
-   "basis": "7bdace7f4e7f1f36",
+   "basis": "660e01f97cccf713",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula"
    ]
@@ -4295,10 +4345,13 @@
    "find": "        // [MU-363]\n        uint256 ref = b.lastHeartbeat > t.bindTime ?",
    "replace": "        // [MU-363]\n        uint256 ref = false ?",
    "status": "KILLED",
-   "basis": "834f61e64cd5b3e3",
+   "basis": "3303291c4406fdce",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
     "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_LATE_fuzz_counterexample_1",
     "test_PC_H15_on_time_heartbeat_raises"
    ]
@@ -4313,43 +4366,58 @@
    "find": "if (okO && o != t.owner) return (WarrantCore.R_VOID_OWNER, false);",
    "replace": "if (okO) return (WarrantCore.R_VOID_OWNER, false);",
    "status": "KILLED",
-   "basis": "f06a942454a9495c",
+   "basis": "b06857a2a614c75c",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
     "test_A15_void_by_wallet_reset_alone_is_not_breached",
     "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
+    "test_H12_checkpoint_takes_no_latch_at_or_after_end",
     "test_H12_no_latch_at_or_after_end",
     "test_H12_no_latch_at_zero_shares",
+    "test_H12_no_latch_right_after_bind",
     "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H13_mhb_latch_without_record_stops_trade",
     "test_H13_void_latch_alone_stops_trade",
+    "test_H15_heartbeat_after_nft_transfer_reverts_void",
+    "test_H15_heartbeat_after_void_latch_reverts",
+    "test_H15_heartbeat_after_wallet_reset_reverts_void",
     "test_H15_late_heartbeat_latches_and_does_not_raise",
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
+    "test_LATE_end_boundary",
+    "test_LATE_fuzz_counterexample_1",
+    "test_LATE_void_latched_end_boundary",
+    "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop",
+    "test_MK_topup_mint_does_not_restart_the_heartbeat",
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_MK_void_latch_with_a_stale_feed_stores_no_price",
+    "test_MK_void_latched_at_zero_shares_is_never_late",
+    "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchMissedHeartbeat_on_void_latched_late_book",
+    "test_OL_latchMissedHeartbeat_reverts_after_end",
+    "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
+    "test_OL_latchMissedHeartbeat_reverts_when_not_late",
+    "test_OL_latchVoid_noop_on_already_latched",
     "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_OL_latchVoid_runs_after_end_by_transfer",
     "test_OL_latchVoid_runs_at_and_after_end",
     "test_ORD_all_after_end_same_terminal",
     "test_ORD_at_end_exactly_same_terminal",
     "test_ORD_cross_end_k1",
     "test_ORD_cross_end_k2",
     "test_ORD_cross_end_k3",
-    "test_ORD_cross_end_k4",
-    "test_ORD_late_before_end_same_terminal",
-    "test_ORD_on_time_same_terminal",
-    "test_ORD_on_time_then_late_k2",
-    "test_PC_A4_no_change_active_and_fills",
-    "test_PC_H12_late_book_latches_through_heartbeat",
-    "test_PC_H12_late_book_latches_through_trade",
-    "test_PC_H13_unlatched_book_trades",
-    "test_PC_H15_on_time_heartbeat_raises",
-    "test_PC_H16_honest_callees",
-    "test_ST_end_exception_void_latched_late_becomes_void",
-    "test_ST_lapsed_ended",
-    "test_ST_latched_never_changes_at_end",
-    "test_ST_void_latched"
+    "test_ORD_cross_end_k4"
    ]
   },
   {
@@ -4362,36 +4430,58 @@
    "find": "if (okW && w != t.wallet) return (WarrantCore.R_VOID_WALLET, false);",
    "replace": "if (okW) return (WarrantCore.R_VOID_WALLET, false);",
    "status": "KILLED",
-   "basis": "f06a942454a9495c",
+   "basis": "b06857a2a614c75c",
    "killed_by": [
     "testFuzz_LATE_8a_matches_the_formula",
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
+    "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
+    "test_H12_checkpoint_takes_no_latch_at_or_after_end",
     "test_H12_no_latch_at_or_after_end",
     "test_H12_no_latch_at_zero_shares",
+    "test_H12_no_latch_right_after_bind",
     "test_H13_latch_alone_stops_trade_and_heartbeat_while_record_pending",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H13_mhb_latch_without_record_stops_trade",
     "test_H13_void_latch_alone_stops_trade",
+    "test_H15_heartbeat_after_nft_transfer_reverts_void",
+    "test_H15_heartbeat_after_void_latch_reverts",
+    "test_H15_heartbeat_after_wallet_reset_reverts_void",
     "test_H15_late_heartbeat_latches_and_does_not_raise",
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
+    "test_LATE_end_boundary",
+    "test_LATE_fuzz_counterexample_1",
+    "test_LATE_void_latched_end_boundary",
+    "test_MK_burn_beyond_shares_reverts_and_zero_burn_is_a_noop",
+    "test_MK_topup_mint_does_not_restart_the_heartbeat",
+    "test_MK_unbound_book_with_shares_is_never_late",
+    "test_MK_void_latch_with_a_stale_feed_stores_no_price",
+    "test_MK_void_latched_at_zero_shares_is_never_late",
+    "test_OL_failed_identity_read_latches_nothing",
+    "test_OL_latchMissedHeartbeat_on_void_latched_late_book",
+    "test_OL_latchMissedHeartbeat_reverts_after_end",
+    "test_OL_latchMissedHeartbeat_reverts_when_already_latched",
+    "test_OL_latchMissedHeartbeat_reverts_when_not_late",
+    "test_OL_latchVoid_noop_on_already_latched",
     "test_OL_latchVoid_noop_on_unbound_and_never_reverts",
+    "test_OL_latchVoid_runs_after_end_by_transfer",
+    "test_OL_latchVoid_runs_at_and_after_end",
+    "test_ORD_all_after_end_same_terminal",
+    "test_ORD_at_end_exactly_same_terminal",
     "test_ORD_cross_end_k1",
     "test_ORD_cross_end_k2",
     "test_ORD_cross_end_k3",
-    "test_ORD_cross_end_k4",
-    "test_ORD_late_before_end_same_terminal",
-    "test_ORD_on_time_same_terminal",
-    "test_ORD_on_time_then_late_k2",
-    "test_PC_A4_no_change_active_and_fills",
-    "test_PC_H12_late_book_latches_through_heartbeat",
-    "test_PC_H12_late_book_latches_through_trade",
-    "test_PC_H13_unlatched_book_trades",
-    "test_PC_H15_on_time_heartbeat_raises",
-    "test_PC_H16_honest_callees",
-    "test_ST_lapsed_ended",
-    "test_ST_latched_never_changes_at_end"
+    "test_ORD_cross_end_k4"
    ]
   },
   {
@@ -4404,20 +4494,37 @@
    "find": "if (okO && o != t.owner) return",
    "replace": "if (okO) return",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
     "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
     "test_H12_no_latch_at_or_after_end",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
     "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
     "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_MK_status_void_latch_shows_during_identity_outage",
     "test_PC_ST_active",
     "test_ST_end_exception_unlatched_becomes_lapsed",
     "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_end_exception_void_latched_late_becomes_void",
     "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_latched_quarantined",
     "test_ST_live_unlatched_void_judged_as_if_latched_now",
     "test_ST_stale_check",
     "test_ST_stale_identity_unknown",
-    "test_ST_stale_identity_unknown_wallet_read_only"
+    "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_unlatched_heartbeat_before_end_while_late",
+    "test_ST_void_latched",
+    "test_ST_void_live"
    ]
   },
   {
@@ -4430,16 +4537,37 @@
    "find": "if (okW && w != t.wallet) return",
    "replace": "if (okW) return",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
     "test_H12_no_latch_at_or_after_end",
+    "test_H16_identity_burns_gas",
+    "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
+    "test_H16_identity_return_bomb",
+    "test_H16_identity_returns_64_bytes",
+    "test_H16_identity_reverts",
     "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
     "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_MK_status_void_latch_shows_during_identity_outage",
     "test_PC_ST_active",
     "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_end_exception_void_latched_late_becomes_void",
     "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_latched_quarantined",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
     "test_ST_stale_check",
-    "test_ST_stale_identity_unknown"
+    "test_ST_stale_identity_unknown",
+    "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_unlatched_heartbeat_before_end_while_late",
+    "test_ST_void_latched",
+    "test_ST_void_live"
    ]
   },
   {
@@ -4452,7 +4580,7 @@
    "find": "if (WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {",
    "replace": "if (!WarrantCore.writeZero(VALIDATION, rh, resp, cap, G_POST)) {",
    "status": "KILLED",
-   "basis": "2d534bca5ba83570",
+   "basis": "c4c68c5fe794dd59",
    "killed_by": [
     "test_H12_book_funded_after_heartbeat_window_is_not_late_until_it_is",
     "test_H16_burning_validation_is_pending_and_latch_persists",
@@ -4489,19 +4617,37 @@
    "find": "if (last == 0) last = t.bindTime;",
    "replace": "if (false) last = t.bindTime;",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
+    "test_A15_void_by_nft_transfer_alone_is_not_breached",
+    "test_A15_void_by_wallet_reset_alone_is_not_breached",
+    "test_A4_wallet_reset_voids",
+    "test_A9_nft_transfer_voids",
+    "test_H12_no_latch_at_or_after_end",
     "test_H16_identity_burns_gas",
     "test_H16_identity_dirty_word",
+    "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
+    "test_H16_identity_outage_quarantine_latches_and_records",
     "test_H16_identity_return_bomb",
     "test_H16_identity_returns_64_bytes",
     "test_H16_identity_reverts",
     "test_MK_status_owner_read_alone_failing_is_stale_identity_unknown",
     "test_MK_status_stale_price_after_N_STALE_stale_checks",
+    "test_MK_status_void_latch_shows_during_identity_outage",
     "test_PC_ST_active",
+    "test_ST_end_exception_unlatched_becomes_lapsed",
+    "test_ST_end_exception_unlatched_becomes_void",
+    "test_ST_end_exception_void_latched_late_becomes_void",
+    "test_ST_lapsed_ended",
+    "test_ST_latched_never_changes_at_end",
+    "test_ST_latched_quarantined",
+    "test_ST_live_unlatched_void_judged_as_if_latched_now",
     "test_ST_stale_check",
     "test_ST_stale_identity_unknown",
-    "test_ST_stale_identity_unknown_wallet_read_only"
+    "test_ST_stale_identity_unknown_wallet_read_only",
+    "test_ST_unlatched_heartbeat_before_end_while_late",
+    "test_ST_void_latched",
+    "test_ST_void_live"
    ]
   },
   {
@@ -4514,7 +4660,7 @@
    "find": "if (!okO || !okW) return (WarrantCore.Status.STALE",
    "replace": "if (!okO || false) return (WarrantCore.Status.STALE",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_stale_identity_unknown_wallet_read_only"
    ]
@@ -4529,7 +4675,7 @@
    "find": "b.qReason, b.qBlock);",
    "replace": "b.qReason, t.bindBlock);",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_ST_latched_quarantined"
    ]
@@ -4544,7 +4690,7 @@
    "find": "uint64 since = t.bindBlock;",
    "replace": "uint64 since = t.bindTime;",
    "status": "KILLED",
-   "basis": "a99f82300048ef90",
+   "basis": "a5549c3c74e5029f",
    "killed_by": [
     "test_PC_ST_active",
     "test_ST_lapsed_ended",
@@ -4565,7 +4711,7 @@
    "find": "|| v.SPREAD_BPS() != 100",
    "replace": "|| false",
    "status": "KILLED",
-   "basis": "5c62378d95ff75a4",
+   "basis": "ad3f7f3f88b0055c",
    "killed_by": [
     "test_MK_deploy_venue_with_another_spread_refused"
    ]
@@ -4580,7 +4726,7 @@
    "find": "pendingExitWad = shareWad;",
    "replace": "pendingExitWad += shareWad;",
    "status": "KILLED",
-   "basis": "98595e0b245b13b4",
+   "basis": "b51f261b46ae3d1d",
    "killed_by": [
     "test_MK_requestExit_new_request_replaces_pending"
    ]
@@ -5336,7 +5482,7 @@
    "find": "if (b.qBlock == 0 || responded[rh]) return;",
    "replace": "if (false || responded[rh]) return;",
    "status": "KILLED",
-   "basis": "5efbbac2d0653b72",
+   "basis": "4a6923388a497c92",
    "killed_by": [
     "test_GF_recordQuarantine_is_open_but_only_for_a_latch"
    ]
@@ -5351,7 +5497,7 @@
    "find": "if (b.qBlock == 0 || responded[rh]) return;",
    "replace": "if (b.qBlock == 0 || false) return;",
    "status": "KILLED",
-   "basis": "5efbbac2d0653b72",
+   "basis": "4a6923388a497c92",
    "killed_by": [
     "test_TQ2_checkpoint_gas_sweep_with_a_burning_validation"
    ]
@@ -5366,7 +5512,7 @@
    "find": "        responded[rh] = true;\n        // the fixed cap; writeZero's guard reverts GasGuard() if the caller starved it (re-raised by the checkpoint)\n        bool ok = WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST);\n        // [MU-451]\n        if (ok) {\n",
    "replace": "        bool ok = WarrantCore.writeZero(VALIDATION, rh, resp, G_REC, G_POST);\n        // [MU-451]\n        if (ok) {\n            responded[rh] = true;\n",
    "status": "KILLED",
-   "basis": "1a84dd1f47f89a40",
+   "basis": "4a6923388a497c92",
    "killed_by": [
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
     "test_H10_reentrant_calls_with_a_large_record_cap_revert"
@@ -5382,7 +5528,7 @@
    "find": "        if (ok) {\n            emit Recorded",
    "replace": "        if (!ok) {\n            emit Recorded",
    "status": "KILLED",
-   "basis": "5efbbac2d0653b72",
+   "basis": "4a6923388a497c92",
    "killed_by": [
     "test_GF_recordQuarantine_is_open_but_only_for_a_latch",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
@@ -5406,7 +5552,7 @@
    "find": "        if (msg.sender != OPS) revert NotOps();\n        (uint256 t, uint256 h) = (exitTusd, exitHbar);",
    "replace": "        if (false) revert NotOps();\n        (uint256 t, uint256 h) = (exitTusd, exitHbar);",
    "status": "KILLED",
-   "basis": "1b15b166d73c09cf",
+   "basis": "4155eaa8f7ef6b75",
    "killed_by": [
     "test_EXIT_full_exit_empties_every_book_and_pays_ops"
    ]
@@ -5421,7 +5567,7 @@
    "find": "if (!IERC20(TUSD).transfer(OPS, t)) revert BadAmount();",
    "replace": "IERC20(TUSD).transfer(OPS, t);",
    "status": "KILLED",
-   "basis": "1b15b166d73c09cf",
+   "basis": "4155eaa8f7ef6b75",
    "killed_by": [
     "test_GF_withdrawExit_keeps_the_bucket_when_the_transfer_fails"
    ]
@@ -5436,7 +5582,7 @@
    "find": "        if (!sent) revert BadAmount();\n        emit ExitPaid(t, h);",
    "replace": "        emit ExitPaid(t, h);",
    "status": "KILLED",
-   "basis": "1b15b166d73c09cf",
+   "basis": "4155eaa8f7ef6b75",
    "killed_by": [
     "test_GF_withdrawExit_keeps_the_bucket_when_ops_refuses"
    ]
@@ -5451,7 +5597,7 @@
    "find": "if (msg.sender != ALLOCATOR) revert NotAllocator();",
    "replace": "if (false) revert NotAllocator();",
    "status": "KILLED",
-   "basis": "e324110a4a9aadf4",
+   "basis": "d99383ffd4b967e2",
    "killed_by": [
     "test_H2_setWeights_refuses_a_non_active_agent_and_bad_shapes"
    ]
@@ -5466,7 +5612,7 @@
    "find": "if (bps.length != 3) revert BadWeights();",
    "replace": "if (false) revert BadWeights();",
    "status": "KILLED",
-   "basis": "e324110a4a9aadf4",
+   "basis": "d99383ffd4b967e2",
    "killed_by": [
     "test_H2_setWeights_refuses_a_non_active_agent_and_bad_shapes"
    ]
@@ -5481,7 +5627,7 @@
    "find": "if (bps[i] == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "e324110a4a9aadf4",
+   "basis": "d99383ffd4b967e2",
    "killed_by": [
     "test_EXIT_a_checkpoint_between_two_requests",
     "test_EXIT_almost_full_exit_of_an_hbar_only_book_keeps_nps",
@@ -5493,12 +5639,15 @@
     "test_GF_scheduled_gas_limit_is_below_15M",
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books",
     "test_GF_step_is_the_checkpoints_own_self_call",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_GF_void_on_time_is_never_late",
     "test_GF_withdrawExit_keeps_the_bucket_when_ops_refuses",
     "test_GF_withdrawExit_keeps_the_bucket_when_the_transfer_fails",
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
     "test_H12_checkpoint_takes_no_latch_at_or_after_end",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
@@ -5529,8 +5678,7 @@
     "test_PC_H5_a_fresh_answer_values_the_book",
     "test_PC_H6_a_fresh_price_latches_the_drawdown",
     "test_TQ2_checkpoint_gas_sweep_with_a_burning_validation",
-    "test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint",
-    "test_TQ2_honest_gas_records_or_reverts"
+    "test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint"
    ]
   },
   {
@@ -5543,7 +5691,7 @@
    "find": "if (st != WarrantCore.Status.ACTIVE) revert NotActive();",
    "replace": "if (false) revert NotActive();",
    "status": "KILLED",
-   "basis": "e324110a4a9aadf4",
+   "basis": "d99383ffd4b967e2",
    "killed_by": [
     "test_H2_setWeights_refuses_a_non_active_agent_and_bad_shapes",
     "test_H2_setWeights_refuses_during_an_identity_outage_or_stale_status"
@@ -5559,7 +5707,7 @@
    "find": "if (sum > BPS) revert BadWeights();",
    "replace": "if (false) revert BadWeights();",
    "status": "KILLED",
-   "basis": "e324110a4a9aadf4",
+   "basis": "d99383ffd4b967e2",
    "killed_by": [
     "test_H2_setWeights_refuses_a_non_active_agent_and_bad_shapes"
    ]
@@ -5574,7 +5722,7 @@
    "find": "if (_lock > 0) revert Locked();",
    "replace": "if (false) revert Locked();",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_H10_reentrant_checkpoint_inside_withdrawExit_reverts"
    ]
@@ -5589,11 +5737,12 @@
    "find": "        _lock = IN_CHECKPOINT;\n",
    "replace": "\n",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_EXIT_a_checkpoint_between_two_requests",
     "test_EXIT_almost_full_exit_of_an_hbar_only_book_keeps_nps",
     "test_EXIT_full_exit_empties_every_book_and_pays_ops",
+    "test_EXIT_three_shares_at_half",
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_first_latch_stands",
     "test_GF_late_book_with_a_full_exit_latches_on_the_snapshot",
@@ -5602,12 +5751,15 @@
     "test_GF_scheduled_gas_limit_is_below_15M",
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books",
     "test_GF_step_is_the_checkpoints_own_self_call",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_GF_void_on_time_is_never_late",
     "test_GF_withdrawExit_keeps_the_bucket_when_ops_refuses",
     "test_GF_withdrawExit_keeps_the_bucket_when_the_transfer_fails",
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
     "test_H12_checkpoint_takes_no_latch_at_or_after_end",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
@@ -5636,10 +5788,7 @@
     "test_PC_H2_an_active_agent_is_funded_up_to_the_cap",
     "test_PC_H3_weights_change_the_next_allocation",
     "test_PC_H5_a_fresh_answer_values_the_book",
-    "test_PC_H6_a_fresh_price_latches_the_drawdown",
-    "test_TQ2_checkpoint_gas_sweep_with_a_burning_validation",
-    "test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint",
-    "test_TQ2_honest_gas_records_or_reverts"
+    "test_PC_H6_a_fresh_price_latches_the_drawdown"
    ]
   },
   {
@@ -5652,7 +5801,7 @@
    "find": "if (wad != 0) _settleExit(ids, wad);",
    "replace": "if (true) _settleExit(ids, wad);",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_PC_H10_a_normal_checkpoint_passes"
    ]
@@ -5667,8 +5816,9 @@
    "find": "        if (wad != 0) _settleExit(ids, wad);\n        (idleTusd, pendingDeposit) = (idleTusd + pendingDeposit, 0);",
    "replace": "        (idleTusd, pendingDeposit) = (idleTusd + pendingDeposit, 0);\n        if (wad != 0) _settleExit(ids, wad);",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
+    "test_GF_scheduled_gas_limit_is_below_15M",
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps"
    ]
   },
@@ -5682,12 +5832,13 @@
    "find": "        if (wad != 0) _settleExit(ids, wad);\n        (idleTusd, pendingDeposit) = (idleTusd + pendingDeposit, 0);\n        // 1. the feed, under the isolation rule; this checkpoint's time and freshness\n        // (a failed read returns answer 0, which is never fresh)\n        (,, int256 answer, uint256 updatedAt) = PriceRead.read(FEED, G_FEED);\n        // cast bound: fresh implies answer > 0, so the cast is exact [MU-463]\n        uint256 price = PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE) ? uint256(answer) : 0;\n        lastCheck = uint64(block.timestamp);\n        // [MU-464] [MU-465]\n        if (price != 0) staleRun = 0;\n        else if (staleRun < type(uint8).max) ++staleRun;\n        // 2-5 per bound book, each in its own frame under try/catch; G_MIN before each, or the whole checkpoint reverts\n        for (uint256 i; i < 3; ++i) {\n            // only bound books (an empty slot reads unbound) [MU-467]\n            if (WARRANT.terms(ids[i]).bindTime == 0) continue;\n            // [MU-468]\n            if (gasleft() < G_MIN) revert WarrantCore.GasGuard();\n            try this.step(i, price) {}\n            catch (bytes memory e) {\n                // GasGuard is the only error re-raised: the caller cannot starve a step into a skip (r9-m1) [MU-469]\n                // cast bound: bytes4(e) reads the selector only (an empty reason reads 0, never GasGuard)\n                if (bytes4(e) == WarrantCore.GasGuard.selector) revert WarrantCore.GasGuard();\n                emit StepFailed(ids[i], e);\n            }\n        }\n        // 6. only at a fresh price: new tUSD (idle after steps 0 and 5) by weight to the books step(i) cleared\n        // [MU-470]\n        if (price != 0) _allocate(ids);\n",
    "replace": "        (idleTusd, pendingDeposit) = (idleTusd + pendingDeposit, 0);\n        // 1. the feed, under the isolation rule; this checkpoint's time and freshness\n        // (a failed read returns answer 0, which is never fresh)\n        (,, int256 answer, uint256 updatedAt) = PriceRead.read(FEED, G_FEED);\n        // cast bound: fresh implies answer > 0, so the cast is exact [MU-463]\n        uint256 price = PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE) ? uint256(answer) : 0;\n        lastCheck = uint64(block.timestamp);\n        // [MU-464] [MU-465]\n        if (price != 0) staleRun = 0;\n        else if (staleRun < type(uint8).max) ++staleRun;\n        // 2-5 per bound book, each in its own frame under try/catch; G_MIN before each, or the whole checkpoint reverts\n        for (uint256 i; i < 3; ++i) {\n            // only bound books (an empty slot reads unbound) [MU-467]\n            if (WARRANT.terms(ids[i]).bindTime == 0) continue;\n            // [MU-468]\n            if (gasleft() < G_MIN) revert WarrantCore.GasGuard();\n            try this.step(i, price) {}\n            catch (bytes memory e) {\n                // GasGuard is the only error re-raised: the caller cannot starve a step into a skip (r9-m1) [MU-469]\n                // cast bound: bytes4(e) reads the selector only (an empty reason reads 0, never GasGuard)\n                if (bytes4(e) == WarrantCore.GasGuard.selector) revert WarrantCore.GasGuard();\n                emit StepFailed(ids[i], e);\n            }\n        }\n        // 6. only at a fresh price: new tUSD (idle after steps 0 and 5) by weight to the books step(i) cleared\n        // [MU-470]\n        if (price != 0) _allocate(ids);\n        if (wad != 0) _settleExit(ids, wad);\n",
    "status": "KILLED",
-   "basis": "ff2faada17415f71",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_EXIT_full_exit_empties_every_book_and_pays_ops",
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_late_book_with_a_full_exit_latches_on_the_snapshot",
     "test_GF_scheduled_gas_limit_is_below_15M",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H14_full_exit_in_the_crossing_checkpoint_still_latches",
     "test_H14_void_after_a_missed_heartbeat_latches_on_the_snapshot",
@@ -5707,7 +5858,7 @@
    "find": "uint256 price = PriceRead.fresh(answer, updatedAt, MAX_PRICE_AGE) ? uint256(answer) : 0;",
    "replace": "uint256 price = answer > 0 ? uint256(answer) : 0;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_peak_never_moves_at_a_stale_checkpoint",
     "test_GF_staleRun_saturates",
@@ -5727,7 +5878,7 @@
    "find": "        if (price != 0) staleRun = 0;",
    "replace": "        if (true) staleRun = 0;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_staleRun_saturates",
     "test_H16_burning_feed_checkpoint_is_stale_and_exits_settle",
@@ -5745,7 +5896,7 @@
    "find": "else if (staleRun < type(uint8).max) ++staleRun;",
    "replace": "else if (true) ++staleRun;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_staleRun_saturates"
    ]
@@ -5760,7 +5911,7 @@
    "find": "if (WARRANT.terms(ids[i]).bindTime == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_step_is_the_checkpoints_own_self_call",
@@ -5777,7 +5928,7 @@
    "find": "if (gasleft() < G_MIN) revert WarrantCore.GasGuard();",
    "replace": "if (false) revert WarrantCore.GasGuard();",
    "status": "KILLED",
-   "basis": "ff2faada17415f71",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_TQ2_starving_a_capped_read_never_skips_a_step"
    ]
@@ -5792,8 +5943,10 @@
    "find": "        G_MIN = (c.cStep + 4 * (c.gId * 64 / 63 + c.gPost) + (c.gFeed * 64 / 63 + c.gPost) + (c.gRec * 64 / 63 + c.gPost))\n            * 64 / 63;",
    "replace": "        G_MIN = c.cStep * 64 / 63;",
    "status": "KILLED",
-   "basis": "82a94d5c67cf8bec",
+   "basis": "920f692f66a0d7b0",
    "killed_by": [
+    "test_GF_env_override_of_G_POST_and_C_FRAME_reaches_the_warrant",
+    "test_GF_env_override_of_G_REC_reaches_G_MIN",
     "test_TQ2_starving_a_capped_read_never_skips_a_step"
    ]
   },
@@ -5807,7 +5960,7 @@
    "find": "if (bytes4(e) == WarrantCore.GasGuard.selector) revert WarrantCore.GasGuard();",
    "replace": "if (false) revert WarrantCore.GasGuard();",
    "status": "KILLED",
-   "basis": "ed097faf7ad29741",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint"
    ]
@@ -5822,7 +5975,7 @@
    "find": "if (price != 0) _allocate(ids);",
    "replace": "if (true) _allocate(ids);",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_H1_stale_checkpoint_mints_nothing_and_leaves_the_peak"
    ]
@@ -5837,7 +5990,7 @@
    "find": "if (s.st == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_EXIT_a_checkpoint_between_two_requests",
     "test_EXIT_almost_full_exit_of_an_hbar_only_book_keeps_nps",
@@ -5851,15 +6004,18 @@
     "test_GF_staleRun_saturates",
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books",
     "test_GF_step_is_the_checkpoints_own_self_call",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_GF_void_on_time_is_never_late",
     "test_GF_withdrawExit_keeps_the_bucket_when_ops_refuses",
     "test_GF_withdrawExit_keeps_the_bucket_when_the_transfer_fails",
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_H10_reentrant_checkpoint_inside_withdrawExit_reverts",
     "test_H11_clock_reschedules_before_the_checkpoint",
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
     "test_H12_checkpoint_never_latches_a_zero_share_book",
+    "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void",
     "test_H12_checkpoint_takes_no_latch_at_or_after_end",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
@@ -5885,10 +6041,7 @@
     "test_PC_H14_a_void_before_the_cross_does_not_latch",
     "test_PC_H16_honest_callees_checkpoint_records",
     "test_PC_H1_a_real_loss_latches",
-    "test_PC_H2_an_active_agent_is_funded_up_to_the_cap",
-    "test_PC_H3_weights_change_the_next_allocation",
-    "test_PC_H5_a_fresh_answer_values_the_book",
-    "test_PC_H6_a_fresh_price_latches_the_drawdown"
+    "test_PC_H2_an_active_agent_is_funded_up_to_the_cap"
    ]
   },
   {
@@ -5901,7 +6054,7 @@
    "find": "if (price != 0 && m.nps > m.peak) m.peak = m.nps;",
    "replace": "if (true && m.nps > m.peak) m.peak = m.nps;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_peak_never_moves_at_a_stale_checkpoint"
    ]
@@ -5916,7 +6069,7 @@
    "find": "if (price != 0 && m.nps > m.peak) m.peak = m.nps;",
    "replace": "if (price != 0 && true) m.peak = m.nps;",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_H1_deposit_and_exit_do_not_move_nps_or_peak"
    ]
@@ -5931,7 +6084,7 @@
    "find": "        if (price != 0) _allocate(ids);\n        for (uint256 i; i < 3; ++i) {\n            Snap storage s = _snap[i];\n            // [MU-471]\n            if (s.st == 0) continue;\n            Mark storage m = _marks[ids[i]];\n            // 7. only at a fresh price, after steps 2 and 6: the peak [MU-472] [MU-524] [MU-525]\n            if (price != 0 && m.nps > m.peak) m.peak = m.nps;\n",
    "replace": "        for (uint256 k; k < 3; ++k) {\n            Mark storage mk = _marks[ids[k]];\n            if (_snap[k].st != 0 && price != 0 && mk.nps > mk.peak) mk.peak = mk.nps;\n        }\n        if (price != 0) _allocate(ids);\n        for (uint256 i; i < 3; ++i) {\n            Snap storage s = _snap[i];\n            if (s.st == 0) continue;\n            Mark storage m = _marks[ids[i]];\n",
    "status": "KILLED",
-   "basis": "cbe3cdf022fd9c10",
+   "basis": "b5dd51c3050e6239",
    "killed_by": [
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_first_latch_stands",
@@ -5956,7 +6109,7 @@
    "find": "if (msg.sender != address(this) || _lock != IN_CHECKPOINT) revert Locked();",
    "replace": "if (false || _lock != IN_CHECKPOINT) revert Locked();",
    "status": "KILLED",
-   "basis": "7388d1470a481fb1",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
     "test_H10_reentrant_calls_with_a_large_record_cap_revert"
@@ -5972,7 +6125,7 @@
    "find": "if (msg.sender != address(this) || _lock != IN_CHECKPOINT) revert Locked();",
    "replace": "if (msg.sender != address(this) || false) revert Locked();",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_step_is_the_checkpoints_own_self_call"
    ]
@@ -5987,7 +6140,7 @@
    "find": "_latchVoid(id, s.shares);",
    "replace": "_latchVoid(id, b.shares);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H14_void_after_a_missed_heartbeat_latches_on_the_snapshot"
    ]
@@ -6002,8 +6155,9 @@
    "find": "if (s.shares > 0 || m.pending) {",
    "replace": "if (false || m.pending) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
+    "test_EXIT_three_shares_at_half",
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_first_latch_stands",
     "test_GF_peak_never_moves_at_a_stale_checkpoint",
@@ -6028,7 +6182,7 @@
    "find": "if (s.shares > 0 || m.pending) {",
    "replace": "if (s.shares > 0 || false) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H14_stale_void_then_recall_then_fresh_fall_latches"
    ]
@@ -6043,7 +6197,7 @@
    "find": "if (b.voidUpdatedAt != 0) p = uint256(b.voidAnswer);",
    "replace": "if (false) p = uint256(b.voidAnswer);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_peak_never_moves_at_a_stale_checkpoint",
     "test_PC_H14_a_void_before_the_cross_does_not_latch"
@@ -6059,7 +6213,7 @@
    "find": "            if (p != 0) {\n",
    "replace": "            if (true) {\n",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books",
     "test_H11_exits_settle_while_every_per_book_step_fails",
@@ -6079,7 +6233,7 @@
    "find": "if (!ended && b.qBlock == 0 && nps * BPS",
    "replace": "if (true && b.qBlock == 0 && nps * BPS",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H12_checkpoint_takes_no_latch_at_or_after_end"
    ]
@@ -6094,7 +6248,7 @@
    "find": "if (!ended && b.qBlock == 0 && nps * BPS",
    "replace": "if (!ended && true && nps * BPS",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_first_latch_stands"
    ]
@@ -6109,7 +6263,7 @@
    "find": "&& nps * BPS < uint256(m.peak) * (BPS - t.maxDrawdownBps)) {",
    "replace": "&& false) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_first_latch_stands",
@@ -6131,7 +6285,7 @@
    "find": "if (!ended && b.qBlock == 0 && (b.voidAt != 0 ?",
    "replace": "if (true && b.qBlock == 0 && (b.voidAt != 0 ?",
    "status": "KILLED",
-   "basis": "46dd057b87227471",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H12_checkpoint_takes_no_latch_after_end_on_a_late_void"
    ]
@@ -6146,7 +6300,7 @@
    "find": "if (!ended && b.qBlock == 0 && (b.voidAt != 0 ?",
    "replace": "if (!ended && true && (b.voidAt != 0 ?",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_first_latch_stands"
    ]
@@ -6161,7 +6315,7 @@
    "find": "(b.voidAt != 0 ? _isLate(b, t) : _lateUnlatched(b, t, s.shares))",
    "replace": "(false ? _isLate(b, t) : _lateUnlatched(b, t, s.shares))",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_void_on_time_is_never_late"
    ]
@@ -6176,7 +6330,7 @@
    "find": "_lateUnlatched(b, t, s.shares))) {",
    "replace": "_lateUnlatched(b, t, b.shares))) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_late_book_with_a_full_exit_latches_on_the_snapshot"
    ]
@@ -6191,9 +6345,10 @@
    "find": "if (b.qBlock != 0) WARRANT.recordQuarantine(id);",
    "replace": "if (false) WARRANT.recordQuarantine(id);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_PC_H11_a_normal_check_quarantines_and_recalls",
     "test_PC_H12_checkpoint_latches_a_live_late_book",
@@ -6215,8 +6370,9 @@
    "find": "if (b.qBlock != 0 || b.voidAt != 0) _burn(id, b.shares);",
    "replace": "if (false || b.voidAt != 0) _burn(id, b.shares);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
@@ -6240,7 +6396,7 @@
    "find": "if (b.qBlock != 0 || b.voidAt != 0) _burn(id, b.shares);",
    "replace": "if (b.qBlock != 0 || false) _burn(id, b.shares);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_void_on_time_is_never_late",
     "test_H14_stale_void_then_recall_then_fresh_fall_latches",
@@ -6257,7 +6413,7 @@
    "find": "if (b.qBlock != 0 || b.voidAt != 0) _burn(id, b.shares);",
    "replace": "if (WARRANT.responded(t.requestHash) || b.voidAt != 0) _burn(id, b.shares);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H11_exits_settle_while_every_per_book_step_fails",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
@@ -6274,7 +6430,7 @@
    "find": "if (!valued && s.shares > 0 && b.shares == 0) {",
    "replace": "if (true && s.shares > 0 && b.shares == 0) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_C_STEP_covers_twice_the_measured_worst_step"
    ]
@@ -6289,16 +6445,19 @@
    "find": "if (!valued && s.shares > 0 && b.shares == 0) {",
    "replace": "if (!valued && true && b.shares == 0) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_C_STEP_covers_twice_the_measured_worst_step",
     "test_GF_first_latch_stands",
     "test_GF_late_book_with_a_full_exit_latches_on_the_snapshot",
     "test_GF_peak_never_moves_at_a_stale_checkpoint",
+    "test_GF_scheduled_gas_limit_is_below_15M",
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books",
     "test_GF_step_is_the_checkpoints_own_self_call",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_GF_void_on_time_is_never_late",
     "test_H10_reentrant_calls_during_a_checkpoint_revert",
+    "test_H10_reentrant_calls_with_a_large_record_cap_revert",
     "test_H12_checkpoint_book_funded_late_is_not_late_until_it_is",
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
@@ -6319,7 +6478,9 @@
     "test_PC_H5_a_fresh_answer_values_the_book",
     "test_PC_H6_a_fresh_price_latches_the_drawdown",
     "test_TQ2_checkpoint_gas_sweep_with_a_burning_validation",
-    "test_TQ2_honest_gas_records_or_reverts"
+    "test_TQ2_gasguard_inside_a_step_reverts_the_whole_checkpoint",
+    "test_TQ2_honest_gas_records_or_reverts",
+    "test_TQ2_starving_a_capped_read_never_skips_a_step"
    ]
   },
   {
@@ -6332,7 +6493,7 @@
    "find": "if (!valued && s.shares > 0 && b.shares == 0) {",
    "replace": "if (!valued && s.shares > 0 && true) {",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_GF_stale_checkpoints_leave_no_pending_for_live_or_empty_books"
    ]
@@ -6347,8 +6508,10 @@
    "find": "(uint8(st) + 1, st == WarrantCore.Status.ACTIVE);",
    "replace": "(uint8(st) + 1, true);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H2_checkpoint_skips_a_book_that_left_active"
    ]
@@ -6363,7 +6526,7 @@
    "find": "(uint8(st) + 1, st == WarrantCore.Status.ACTIVE);",
    "replace": "(uint8(st) + 1, st == WarrantCore.Status.ACTIVE || (b.qBlock != 0 && !WARRANT.responded(t.requestHash)));",
    "status": "KILLED",
-   "basis": "46dd057b87227471",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital"
    ]
@@ -6378,7 +6541,7 @@
    "find": "if (s.shares == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "fe12eeb3a514be23",
+   "basis": "525fee3943392701",
    "killed_by": [
     "test_EXIT_a_checkpoint_between_two_requests",
     "test_EXIT_almost_full_exit_of_an_hbar_only_book_keeps_nps",
@@ -6407,11 +6570,12 @@
    "find": "(exitTusd, exitHbar, pendingExitWad) = (exitTusd + tOut, exitHbar + hOut, 0);",
    "replace": "(idleTusd, idleHbar, pendingExitWad) = (idleTusd + tOut, idleHbar + hOut, 0);",
    "status": "KILLED",
-   "basis": "fe12eeb3a514be23",
+   "basis": "525fee3943392701",
    "killed_by": [
     "test_EXIT_a_checkpoint_between_two_requests",
     "test_EXIT_full_exit_empties_every_book_and_pays_ops",
     "test_EXIT_three_shares_at_half",
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
     "test_GF_withdrawExit_keeps_the_bucket_when_ops_refuses",
     "test_GF_withdrawExit_keeps_the_bucket_when_the_transfer_fails",
     "test_H11_exits_settle_while_every_per_book_step_fails",
@@ -6428,7 +6592,7 @@
    "find": "uint256 t = uint256(s.tusd) * sh / s.shares;",
    "replace": "uint256 t = (uint256(s.tusd) * sh + s.shares - 1) / s.shares;",
    "status": "KILLED",
-   "basis": "962abe5ffceab939",
+   "basis": "525fee3943392701",
    "killed_by": [
     "test_EXIT_three_shares_at_half"
    ]
@@ -6443,7 +6607,7 @@
    "find": "uint256 h = uint256(s.hbar) * sh / s.shares;",
    "replace": "uint256 h = uint256(s.hbar) * wad / WAD;",
    "status": "KILLED",
-   "basis": "962abe5ffceab939",
+   "basis": "525fee3943392701",
    "killed_by": [
     "test_EXIT_three_shares_at_half"
    ]
@@ -6458,7 +6622,7 @@
    "find": "uint256 nps = (vT * 1e10 + vH * p) * 1e20 / vS;",
    "replace": "uint256 nps = vT * 1e30 / vS + vH * p * 1e20 / vS;",
    "status": "KILLED",
-   "basis": "46dd057b87227471",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_EXIT_three_shares_at_half"
    ]
@@ -6473,7 +6637,7 @@
    "find": "uint256 sh = uint256(s.shares) * wad / WAD;",
    "replace": "uint256 sh = (uint256(s.shares) * wad + WAD - 1) / WAD;",
    "status": "KILLED",
-   "basis": "fe12eeb3a514be23",
+   "basis": "525fee3943392701",
    "killed_by": [
     "test_EXIT_three_shares_at_half"
    ]
@@ -6488,8 +6652,10 @@
    "find": "if (!_snap[i].alloc) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "285bd32d8cd7f29d",
+   "basis": "84e5bfb9892de9f3",
    "killed_by": [
+    "test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit",
+    "test_H13_latched_book_with_a_pending_record_is_recalled_and_gets_no_capital",
     "test_H16_identity_outage_checkpoint_settles_exits_and_refuses_capital",
     "test_H2_checkpoint_skips_a_book_that_left_active"
    ]
@@ -6504,9 +6670,10 @@
    "find": "if (usd > room) usd = room;",
    "replace": "if (false) usd = room;",
    "status": "KILLED",
-   "basis": "285bd32d8cd7f29d",
+   "basis": "84e5bfb9892de9f3",
    "killed_by": [
     "test_EXIT_full_exit_empties_every_book_and_pays_ops",
+    "test_GF_scheduled_gas_limit_is_below_15M",
     "test_PC_EXIT_half_exit_halves_each_book",
     "test_PC_H2_an_active_agent_is_funded_up_to_the_cap"
    ]
@@ -6521,7 +6688,7 @@
    "find": "if (usd == 0) continue;",
    "replace": "if (false) continue;",
    "status": "KILLED",
-   "basis": "285bd32d8cd7f29d",
+   "basis": "84e5bfb9892de9f3",
    "killed_by": [
     "test_PC_H3_weights_change_the_next_allocation"
    ]
@@ -6536,7 +6703,7 @@
    "find": "uint256 nps = m.nps == 0 ? WAD : m.nps;",
    "replace": "uint256 nps = WAD;",
    "status": "KILLED",
-   "basis": "285bd32d8cd7f29d",
+   "basis": "84e5bfb9892de9f3",
    "killed_by": [
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
     "test_H1_deposit_and_exit_do_not_move_nps_or_peak"
@@ -6552,7 +6719,7 @@
    "find": "uint256 shares = usd * 1e30 / nps;",
    "replace": "uint256 shares = (usd * 1e30 + nps - 1) / nps;",
    "status": "KILLED",
-   "basis": "285bd32d8cd7f29d",
+   "basis": "84e5bfb9892de9f3",
    "killed_by": [
     "test_H14_a_refunded_empty_book_mints_at_its_last_nps",
     "test_H1_deposit_and_exit_do_not_move_nps_or_peak"
@@ -6568,7 +6735,7 @@
    "find": "if (msg.sender != address(this) && (seq != currentSeq ||",
    "replace": "if (true && (seq != currentSeq ||",
    "status": "KILLED",
-   "basis": "89c70d515b988d59",
+   "basis": "fd3062436811f028",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart",
     "test_CLK_m1_old_call_cannot_start_a_second_chain",
@@ -6589,7 +6756,7 @@
    "find": "(seq != currentSeq || block.timestamp <= nextCheck + GRACE)",
    "replace": "(false || block.timestamp <= nextCheck + GRACE)",
    "status": "KILLED",
-   "basis": "89c70d515b988d59",
+   "basis": "fd3062436811f028",
    "killed_by": [
     "test_CLK_outsider_cannot_reschedule_while_a_schedule_is_pending"
    ]
@@ -6604,7 +6771,7 @@
    "find": "(seq != currentSeq || block.timestamp <= nextCheck + GRACE)",
    "replace": "(seq != currentSeq || false)",
    "status": "KILLED",
-   "basis": "89c70d515b988d59",
+   "basis": "fd3062436811f028",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart",
     "test_CLK_outsider_cannot_reschedule_while_a_schedule_is_pending"
@@ -6620,7 +6787,7 @@
    "find": "if (seq == currentSeq) _schedule(seq);",
    "replace": "if (true) _schedule(seq);",
    "status": "KILLED",
-   "basis": "89c70d515b988d59",
+   "basis": "fd3062436811f028",
    "killed_by": [
     "test_CLK_m1_old_call_cannot_start_a_second_chain"
    ]
@@ -6635,7 +6802,7 @@
    "find": "        if (seq == currentSeq) _schedule(seq);\n        // THEN the checkpoint; its failure never kills the loop\n        try FUND.checkpoint() {}\n        catch {\n            emit CheckpointFailed(seq);\n        }\n",
    "replace": "        try FUND.checkpoint() {}\n        catch {\n            emit CheckpointFailed(seq);\n        }\n        if (seq == currentSeq) _schedule(seq);\n",
    "status": "KILLED",
-   "basis": "89c70d515b988d59",
+   "basis": "fd3062436811f028",
    "killed_by": [
     "test_H11_clock_reschedules_before_the_checkpoint",
     "test_H11_reverting_or_burning_checkpoint_does_not_kill_the_clock"
@@ -6651,7 +6818,7 @@
    "find": "if (okP && p.length == 32 && abi.decode(p, (uint256)) == 1) {",
    "replace": "if (true && p.length == 32 && abi.decode(p, (uint256)) == 1) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6666,7 +6833,7 @@
    "find": "if (okP && p.length == 32 && abi.decode(p, (uint256)) == 1) {",
    "replace": "if (okP && true && abi.decode(p, (uint256)) == 1) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6681,7 +6848,7 @@
    "find": "if (okP && p.length == 32 && abi.decode(p, (uint256)) == 1) {",
    "replace": "if (okP && p.length == 32 && true) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6696,7 +6863,7 @@
    "find": "if (ok && r.length >= 64) (rc, sched)",
    "replace": "if (true && r.length >= 64) (rc, sched)",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6711,7 +6878,7 @@
    "find": "if (ok && r.length >= 64) (rc, sched)",
    "replace": "if (ok && true) (rc, sched)",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6726,7 +6893,7 @@
    "find": "if (rc == SUCCESS && sched != 0 && sched >> 160 == 0) {",
    "replace": "if (true && sched != 0 && sched >> 160 == 0) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6741,7 +6908,7 @@
    "find": "if (rc == SUCCESS && sched != 0 && sched >> 160 == 0) {",
    "replace": "if (rc == SUCCESS && true && sched >> 160 == 0) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6756,7 +6923,7 @@
    "find": "if (rc == SUCCESS && sched != 0 && sched >> 160 == 0) {",
    "replace": "if (rc == SUCCESS && sched != 0 && true) {",
    "status": "KILLED",
-   "basis": "72cb08f8653ac02b",
+   "basis": "6942d7e17a41bf7e",
    "killed_by": [
     "test_CLK_failed_schedule_leaves_the_fields_and_allows_a_restart"
    ]
@@ -6771,7 +6938,7 @@
    "find": "= m.pending ? (m.pTusd, m.pHbar, m.pShares) : (s.tusd, s.hbar, s.shares);",
    "replace": "= false ? (m.pTusd, m.pHbar, m.pShares) : (s.tusd, s.hbar, s.shares);",
    "status": "KILLED",
-   "basis": "08d70e8fc4f82ae9",
+   "basis": "ec7f0a5cd579401c",
    "killed_by": [
     "test_H14_stale_void_then_recall_then_fresh_fall_latches"
    ]
