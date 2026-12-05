@@ -418,7 +418,11 @@ class Relay:
 
             def log_message(self, *a):
                 pass
-        self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+
+        class S(http.server.ThreadingHTTPServer):
+            def handle_error(self, request, client_address):
+                pass  # anvil closing its connection at shutdown (a broken pipe) is not an error of the relay
+        self.srv = S(('127.0.0.1', 0), H)
         self.url = f'http://127.0.0.1:{self.srv.server_address[1]}'
 
     def __enter__(self):
@@ -653,7 +657,7 @@ def plan(fork_register=False):
         ratios, fork_reg = measure_ratios(a, addr, curs, reg, fork_register, out)
         ids = [fork_reg[c['name']] for c in curs]
         out['agentIds'] = dict(zip([c['name'] for c in curs], ids))
-        rmax, rraw = r_max({k: v['r'] for k, v in ratios.items()})
+        rmax, rraw = r_max({cl: {k: v['r'] for k, v in ratios.items() if v['class'] == cl} for cl in ('write', 'read')})
         out['ratios'] = ratios
         out['r_max'] = rmax
         out['r_max_raw'] = rraw
