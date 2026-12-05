@@ -1008,3 +1008,4 @@
 {"utc": "2026-12-05T10:08:14Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
 {"utc": "2026-12-05T10:09:33Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
 {"utc": "2026-12-05T10:09:33Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:31:49Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": true}
