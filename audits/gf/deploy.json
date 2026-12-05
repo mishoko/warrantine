@@ -1,7 +1,7 @@
 {
- "block": 43952925,
- "utc": "2026-12-05T07:10:14Z",
- "commit": "04c5fb128cd41ecb07d334a19f2cec47e8a0c315",
+ "block": 43953263,
+ "utc": "2026-12-05T07:21:50Z",
+ "commit": "7b6f0f92295b13a7262a70bfe845871b57c661ec",
  "addresses": {
   "tusd": "0xC9E0Af44268fCF5e1D4B0EBB85f0f22f44796086",
   "venue": "0x3633f88CdAABa267BCeD6Fb58C79310E16237160",
@@ -229,12 +229,287 @@
  "clock": {
   "nextCheck": 1796459943,
   "balanceWeibar": "148928346890000000000",
-  "budgetTinybar": 14892834689
+  "budgetTinybar": 14892834689,
+  "recordedClockFeesTinybar": []
  },
  "inventory": {
-  "hbarTinybar": 133000000000,
-  "tusd": 1000000000
+  "hbar": 1330,
+  "tinybar": 133000000000,
+  "weibar": "1330000000000000000000",
+  "tusd": 1000000000,
+  "answer": 4514386,
+  "rule": "H = ceil(3 CAP / (0.5 P)), tUSD 1,000 (\u00a714 row 40); recoverable by OPS after END_TIME (OracleSwap.withdraw)",
+  "spec_3_6_old": "900 HBAR + 30 tUSD (replaced by \u00a714 row 40)",
+  "live": {
+   "hbarTinybar": 133000000000,
+   "tusd": 1000000000
+  }
  },
  "approvedHbar": 1510.0,
- "checks": "ok"
+ "checks": "ok",
+ "policyHash": "0x2d642c983916e74925484faf5256010d3f23a9ef47b2b18d92190d3509a7687a",
+ "r_max_raw": 1.0,
+ "planCommit": "04c5fb128cd41ecb07d334a19f2cec47e8a0c315",
+ "forkBlock": 43952773,
+ "assertions": {
+  "C_STEP >= 2 x worst step x r_max": {
+   "value": 700000,
+   "bound": 650638.0,
+   "pass": true,
+   "note": "worst step max(325,319 s8, 325,319 re-run)"
+  },
+  "C_FRAME >= 2 x X conservative x r_max": {
+   "value": 20000,
+   "bound": 2728.0,
+   "pass": true
+  },
+  "GAS_LIMIT < 15,000,000": {
+   "value": 11886017,
+   "bound": 15000000,
+   "pass": true
+  },
+  "python formula == the 15M cell (r = 1)": {
+   "value": 11886017,
+   "bound": 11886017,
+   "pass": true
+  },
+  "G_MIN: python == DeployGF == override cell": {
+   "value": 2353521,
+   "bound": [
+    2353521,
+    2353521
+   ],
+   "pass": true
+  },
+  "fund creation <= 30,000 B": {
+   "value": 28203,
+   "bound": 30000,
+   "pass": true
+  },
+  "every runtime <= 22,000 B": {
+   "value": {
+    "TUSD": 1543,
+    "VENUE": 3167,
+    "FUND": 15896,
+    "CLOCK": 1529,
+    "WARRANT": 8088
+   },
+   "bound": 22000,
+   "pass": true
+  },
+  "calibration: codeless txs equal live vs fork exactly": {
+   "value": {
+    "provisional": false,
+    "live_empty": 21000,
+    "fork_empty": 21000,
+    "live_100B": 25000,
+    "fork_100B": 25000,
+    "exact": true,
+    "target": "0x7a11000000000000000000000000000000000001"
+   },
+   "bound": "exact",
+   "pass": true
+  },
+  "send margin 1.5 >= r_max": {
+   "value": 1.5,
+   "bound": 1.0,
+   "pass": true
+  },
+  "G_ID >= 4 x live Hashio read": {
+   "value": 42724,
+   "bound": 33440,
+   "pass": true
+  },
+  "G_VAL >= 4 x live Hashio read": {
+   "value": 95704,
+   "bound": 90412,
+   "pass": true
+  },
+  "G_FEED >= 4 x live Hashio read": {
+   "value": 74312,
+   "bound": 66540,
+   "pass": true
+  },
+  "G_REC >= 4 x fork validationResponse x r_max": {
+   "value": 1110030,
+   "bound": 270036.0,
+   "pass": true
+  },
+  "positive control: perturbed overrides reach the fund (2 cells)": {
+   "value": {
+    "test_GF_env_override_of_G_POST_and_C_FRAME_reaches_the_warrant": true,
+    "test_GF_env_override_of_G_REC_reaches_G_MIN": true
+   },
+   "bound": "all pass",
+   "pass": true
+  },
+  "GF cells with the real caps (C_STEP, 15M incl. burning callees/G_POST, C_FRAME incl. floor regime, overrides)": {
+   "value": {
+    "test_GF_env_override_of_G_POST_and_C_FRAME_reaches_the_warrant": true,
+    "test_GF_env_override_of_G_REC_reaches_G_MIN": true,
+    "test_TQ_C_FRAME_covers_twice_the_measured_frame": true,
+    "test_GF_C_STEP_covers_twice_the_measured_worst_step": true,
+    "test_GF_scheduled_gas_limit_is_below_15M": true
+   },
+   "bound": "all 5 pass",
+   "pass": true
+  },
+  "every send replayed at its limit: no GasGuard / StepFailed / CheckpointFailed": {
+   "value": "none",
+   "bound": "none",
+   "pass": true
+  },
+  "fund at the predicted address (OPS nonce n+2)": {
+   "value": {
+    "fork": "== predicted (replay comparison)",
+    "live": "0xd64d008f9872eede8533adb177e1d89bff6b9cc2"
+   },
+   "bound": "0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2",
+   "pass": true,
+   "note": "the fork replay's and the live receipt's created address (gfx1-6)"
+  }
+ },
+ "formula": {
+  "G_MIN": 2353521,
+  "honest_fork": 379857,
+  "honest_x_r_max": 379857,
+  "GAS_LIMIT": 11886017,
+  "cell_limit_r1": 11886017,
+  "python_limit_r1": 11886017,
+  "expression": "(HSS_RESCHEDULE + (honest x r_max + G_FEED*64/63 + 3*G_MIN)*64/63)*13/10",
+  "HSS_RESCHEDULE": 1507879
+ },
+ "sepoliaRatio": {
+  "live_execution": 368016,
+  "live_method": "eth_estimateGas, baseline the empty-call estimate (s2)",
+  "fork_execution": 89527,
+  "fork_estimate": 112967,
+  "fork_empty_estimate": 21000,
+  "fork_method": "anvil eth_estimateGas at Sepolia block 12266730, baseline the empty-call estimate",
+  "ratio": 4.110670523976007
+ },
+ "clockBudget": {
+  "tinybar": 14892834689,
+  "hbar": 148.92834689,
+  "ticks_to_end": 18,
+  "spare_ticks": 3,
+  "prepay_tinybar": 2881170521,
+  "runs_tinybar": 12011664168,
+  "per_tick_gas": 1887736,
+  "unrecoverable": true,
+  "derivation": "GAS_LIMIT x price x 1.2 + (ticks to END_TIME + 3) x (HSS_RESCHEDULE + honest x r_max) x price x 1.5 (gfd1-2); FundClock has no withdraw path"
+ },
+ "cells": {
+  "control": {
+   "caps": {
+    "G_ID": 43835,
+    "G_VAL": 96815,
+    "G_FEED": 75423,
+    "G_REC": 1111141,
+    "G_POST": 41111,
+    "C_FRAME": 21111
+   },
+   "exit": 0,
+   "results": {
+    "test_GF_env_override_of_G_POST_and_C_FRAME_reaches_the_warrant": {
+     "pass": true,
+     "logs": {
+      "G_POST": 41111,
+      "C_FRAME": 21111,
+      "G_MIN": 2367171
+     }
+    },
+    "test_GF_env_override_of_G_REC_reaches_G_MIN": {
+     "pass": true,
+     "logs": {
+      "G_MIN": 2367171,
+      "G_REC": 1111141,
+      "G_ID": 43835,
+      "G_VAL": 96815,
+      "G_FEED": 75423
+     }
+    }
+   }
+  },
+  "real": {
+   "exit": 0,
+   "results": {
+    "test_GF_env_override_of_G_POST_and_C_FRAME_reaches_the_warrant": {
+     "pass": true,
+     "logs": {
+      "G_POST": 40000,
+      "C_FRAME": 20000,
+      "G_MIN": 2353521
+     }
+    },
+    "test_GF_env_override_of_G_REC_reaches_G_MIN": {
+     "pass": true,
+     "logs": {
+      "G_MIN": 2353521,
+      "G_REC": 1110030,
+      "G_ID": 42724,
+      "G_VAL": 95704,
+      "G_FEED": 74312
+     }
+    },
+    "test_TQ_C_FRAME_covers_twice_the_measured_frame": {
+     "pass": true,
+     "logs": {
+      "k (gas before the read)": 120450,
+      "threshold gas": 1289313,
+      "measured frame X": 1214,
+      "X conservative": 1364,
+      "C_FRAME": 20000
+     }
+    },
+    "test_GF_C_STEP_covers_twice_the_measured_worst_step": {
+     "pass": true,
+     "logs": {
+      "worst one-book checkpoint gas (an upper bound of step(i))": 325319
+     }
+    },
+    "test_GF_scheduled_gas_limit_is_below_15M": {
+     "pass": true,
+     "logs": {
+      "honest 3-book checkpoint, T-Q2 fixture": 369130,
+      "honest 3-book checkpoint, gff1-1 fixture (steps 6-7 minting)": 379857,
+      "G_MIN": 2353521,
+      "steps 0, 1, 6 and 7 as one whole honest 3-book checkpoint": 379857,
+      "scheduled gas limit": 11886017
+     }
+    }
+   }
+  }
+ },
+ "sizes": {
+  "fundCreationSize": 28203,
+  "fundCreationSizeLive": 28203,
+  "runtimes": {
+   "TUSD": 1543,
+   "VENUE": 3167,
+   "FUND": 15896,
+   "CLOCK": 1529,
+   "WARRANT": 8088
+  }
+ },
+ "inputs": {
+  "END_TIME": 1796551200,
+  "END_TIME_utc": "2026-12-06T10:00:00Z",
+  "MAX_PRICE_AGE": 14400,
+  "CHECK_INTERVAL": 5400,
+  "HEARTBEAT": 21600,
+  "maxDrawdownBps": 800,
+  "MAX_NOTIONAL": 5000000,
+  "minTradeInterval": 1800,
+  "CAP": 10000000,
+  "spreadBps": 100,
+  "C_STEP": 700000,
+  "GRACE": 600,
+  "G_POST": 40000,
+  "C_FRAME": 20000,
+  "SUPPLY": 1000000000000,
+  "gasPriceTinybar": 202,
+  "feedAnswer": 4514386,
+  "planUnix": 1796454247
+ }
 }
