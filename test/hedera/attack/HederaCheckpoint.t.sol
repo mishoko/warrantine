@@ -1181,10 +1181,20 @@ contract HederaCheckpointTest is HederaBase {
         assertGe(C_STEP, 2 * used, "C_STEP >= 2x measured");
     }
 
-    /// The scheduled gas limit (§4.3) = (FundClock.tick's reschedule cost + 64/63 x (step 0 + step 1 + G_FEED·64/63 +
-    /// 3·G_MIN)) x 1.3 < 15M; steps 0 + 1 are bounded by a whole 3-book honest checkpoint. And a 3-book checkpoint
-    /// with EVERY third-party callee burning its full cap completes inside that limit with no step skipped.
+    /// The scheduled gas limit (§4.3) = (FundClock.tick's reschedule cost + 64/63 x (step 0 + step 1 + steps 6–7 +
+    /// G_FEED·64/63 + 3·G_MIN)) x 1.3 < 15M. The measured term is "steps 0, 1, 6 and 7 as one whole honest 3-book
+    /// checkpoint" (gff1-1): the larger of two honest 3-book checkpoints, the T-Q2 fixture (an exit, a latch, a record,
+    /// a recall) and the gff1-1 fixture (an exit, a latch, a record, a recall, two capped mints and a raised peak); a
+    /// whole checkpoint also contains steps 2-5, so it over-counts and never under-counts the named term. And a 3-book
+    /// checkpoint with EVERY third-party callee burning its full cap completes inside that limit with no step skipped.
     function test_GF_scheduled_gas_limit_is_below_15M() public {
+        uint256 s0 = vm.snapshotState();
+        _gff1Fixture();
+        uint256 g1 = gasleft();
+        fund.checkpoint();
+        uint256 withMints = g1 - gasleft();
+        assertEq(fund.mark(ids[1]).allocated, CAP, "fixture: the measured checkpoint minted");
+        _restore(s0);
         _tq2Fixture();
         _deposit(3e6);
         uint256 snap = vm.snapshotState();
@@ -1192,10 +1202,13 @@ contract HederaCheckpointTest is HederaBase {
         fund.checkpoint();
         uint256 honest = g0 - gasleft();
         _restore(snap);
+        emit log_named_uint("honest 3-book checkpoint, T-Q2 fixture", honest);
+        emit log_named_uint("honest 3-book checkpoint, gff1-1 fixture (steps 6-7 minting)", withMints);
+        if (withMints > honest) honest = withMints;
         uint256 gMin = fund.G_MIN();
         uint256 limit = (HSS_RESCHEDULE + (honest + G_FEED * 64 / 63 + 3 * gMin) * 64 / 63) * 13 / 10;
         emit log_named_uint("G_MIN", gMin);
-        emit log_named_uint("honest 3-book checkpoint", honest);
+        emit log_named_uint("steps 0, 1, 6 and 7 as one whole honest 3-book checkpoint", honest);
         emit log_named_uint("scheduled gas limit", limit);
         assertLt(limit, 15_000_000, "the scheduled limit is below 15M");
         // every callee burning its cap
@@ -1208,6 +1221,93 @@ contract HederaCheckpointTest is HederaBase {
         assertTrue(ok, "the burning-callee checkpoint fits the limit");
         assertEq(_count(vm.getRecordedLogs(), STEP_FAILED), 0);
         assertEq(fund.pendingExitWad(), 0);
+    }
+
+    // ================================================================== gff1-1: steps 6 and 7 share the exit's frame
+
+    bytes32 internal constant EXIT_SETTLED = keccak256("ExitSettled(uint256,uint256[3],uint256,uint256)");
+    bytes32 internal constant CHECKED = keccak256("Checked(uint256,bool,uint256,uint256,uint8)");
+
+    /// Three bound books funded below the cap (book 1 holds HBAR); weights summing to 10,000 set while all three are
+    /// ACTIVE; book 0 then misses its heartbeat (latched and recalled in the next checkpoint); a deposit large enough to
+    /// clip both live books at the cap; a pending half exit; a fresh price 10% up (book 1's navPerShare passes its peak).
+    function _gff1Fixture() internal {
+        _bindOpen(0);
+        _fundBook(0, 4e6);
+        _bindOpen(1);
+        _fundBook(1, 4e6);
+        _trade(1, BUY, 3e6);
+        _bindOpen(2);
+        _fundBook(2, 4e6);
+        _weights(2_000, 4_000, 4_000);
+        _late(0);
+        _deposit(20e6);
+        _exit(5e17);
+        _serve(_pct(1000));
+    }
+
+    /// gff1-1 (spec §2 step 6 note): steps 6 and 7 run once, after every step(i), in the checkpoint's own frame, the
+    /// frame that also settles the exit; at maximal weights (sum 10,000) with a recall in the same run they do not
+    /// revert: the checkpoint completes, no step fails, and the exit settles (bucket credited, shares burned).
+    function test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit() public {
+        _gff1Fixture();
+        assertTrue(fund.isLate(ids[0]), "fixture: book 0 is late");
+        Book[3] memory b;
+        for (uint256 i; i < 3; ++i) {
+            b[i] = _book(i);
+        }
+        (uint256 eT, uint256 eH) = (fund.exitTusd(), fund.exitHbar());
+        vm.recordLogs();
+        (bool ok,) = address(fund).call(abi.encodeCall(WarrantFund.checkpoint, ()));
+        assertTrue(ok, "the checkpoint completes");
+        Vm.Log[] memory l = vm.getRecordedLogs();
+        assertEq(_count(l, STEP_FAILED), 0, "no step failed");
+        assertEq(_count(l, CHECKED), 3, "step 7 ran for every bound book");
+        assertEq(fund.lastCheck(), vm.getBlockTimestamp(), "lastCheck written");
+        // the exit settled
+        assertEq(fund.pendingExitWad(), 0, "the exit settled");
+        assertEq(_count(l, EXIT_SETTLED), 1);
+        for (uint256 k; k < l.length; ++k) {
+            if (l[k].topics[0] != EXIT_SETTLED) continue;
+            (uint256 wad, uint256[3] memory burned, uint256 tOut, uint256 hOut) =
+                abi.decode(l[k].data, (uint256, uint256[3], uint256, uint256));
+            assertEq(wad, 5e17);
+            for (uint256 i; i < 3; ++i) {
+                assertEq(burned[i], uint256(b[i].shares) / 2, "each book's shares burned on the snapshot");
+            }
+            assertEq(fund.exitTusd(), eT + tOut, "tUSD bucket credited");
+            assertEq(fund.exitHbar(), eH + hOut, "HBAR bucket credited");
+            assertGt(tOut, 0);
+            assertGt(hOut, 0, "book 1's HBAR paid in kind");
+        }
+        // the recall in the same run
+        (uint64 q, uint8 r) = _q(0);
+        assertTrue(q != 0 && r == R_MHB, "book 0 latched on the snapshot");
+        assertEq(_book(0).shares, 0, "and recalled");
+    }
+
+    /// PC gff1-1: the same run really allocated (steps 6) and raised a peak (step 7): shares minted into both ACTIVE
+    /// books, each clipped at the cap, none into the recalled book, and book 1's peak raised to its fresh navPerShare.
+    function test_PC_GF_steps_6_and_7_allocate_and_raise_the_peak_in_the_same_run() public {
+        _gff1Fixture();
+        Book[3] memory b;
+        for (uint256 i; i < 3; ++i) {
+            b[i] = _book(i);
+        }
+        uint256 peak1 = fund.mark(ids[1]).peak;
+        uint256 peak2 = fund.mark(ids[2]).peak;
+        vm.recordLogs();
+        fund.checkpoint();
+        assertEq(_count(vm.getRecordedLogs(), ALLOCATED), 2, "step 6 minted into both ACTIVE books");
+        for (uint256 i = 1; i < 3; ++i) {
+            assertGt(_book(i).shares, b[i].shares - b[i].shares / 2, "shares minted after the burn");
+            assertEq(fund.mark(ids[i]).allocated, CAP, "clipped at the cumulative cap");
+        }
+        assertEq(fund.mark(ids[0]).allocated, 4e6, "nothing to the recalled book");
+        assertGt(fund.mark(ids[1]).peak, peak1, "step 7 raised book 1's peak");
+        assertEq(fund.mark(ids[1]).peak, fund.mark(ids[1]).nps, "to its fresh navPerShare");
+        assertEq(fund.mark(ids[2]).peak, peak2, "book 2 (tUSD only) keeps its peak");
+        assertGt(fund.idleTusd(), 0, "book 0's weighted share stays idle");
     }
 
     // ================================================================== exits (item 13)

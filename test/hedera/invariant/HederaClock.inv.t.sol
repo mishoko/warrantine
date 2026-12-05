@@ -22,8 +22,61 @@ contract ClockHandler is CommonBase, StdUtils {
     uint256 public refusedTicks;
     uint256 public tickReverts; // a scheduled call that reverted (it must never)
 
+    // gff1-2 ghosts: HSS latency tiers, stale fires, and the states each assertion was checked on (positive controls)
+    bool public firedBeyondGrace; // some schedule fired later than GRACE after its expiry
+    bool public firedBeyondBound; // some schedule fired later than INTERVAL + 2·GRACE after its expiry
+    uint256 public graceLateFires; // fires later than GRACE
+    uint256 public staleFires; // fires of a schedule whose seq was below currentSeq
+    uint256 public staleReschedules; // a stale fire that created a schedule or moved currentSeq/nextCheck (must be 0)
+    uint256 public badAdvances; // currentSeq moved by a tick whose seq was not currentSeq (must be 0)
+    uint256 public strongStates; // states within GRACE with exactly one pending schedule (the strong assertion bites)
+    uint256 public multiPendingStates; // states with >= 2 pending schedules (the late branch was reached)
+    uint256 public staleStates; // states with exactly one stale pending schedule
+    uint256 public twoStaleStates; // states with >= 2 stale pending schedules (only past INTERVAL + 2·GRACE)
+
     constructor(FundClock c, HssMock h) {
         (clock, hss) = (c, h);
+    }
+
+    /// The pending schedules now: in all, stale (seq < currentSeq), live (seq == currentSeq), and whether any is
+    /// already later than GRACE (resp. INTERVAL + 2·GRACE) past its expiry (an HSS that has not fired by then is late).
+    function scan()
+        public
+        view
+        returns (uint256 pending, uint256 stale, uint256 live, bool overGrace, bool overBound)
+    {
+        uint256 cur = clock.currentSeq();
+        (uint256 g, uint256 bound) = (clock.GRACE(), clock.INTERVAL() + 2 * clock.GRACE());
+        for (uint256 k; k < hss.count(); ++k) {
+            HssMock.Sched memory s = hss.get(k);
+            if (s.done) continue;
+            ++pending;
+            uint256 seq = hss.seqOf(k);
+            if (seq < cur) ++stale;
+            else if (seq == cur) ++live;
+            if (block.timestamp > s.expiry + g) overGrace = true;
+            if (block.timestamp > s.expiry + bound) overBound = true;
+        }
+    }
+
+    /// HSS has fired every schedule within GRACE of its expiry so far (and none pending is past it).
+    function withinGrace() public view returns (bool) {
+        (,,, bool overGrace,) = scan();
+        return !firedBeyondGrace && !overGrace;
+    }
+
+    /// HSS has fired every schedule within INTERVAL + 2·GRACE of its expiry so far (and none pending is past it).
+    function withinBound() public view returns (bool) {
+        (,,,, bool overBound) = scan();
+        return !firedBeyondBound && !overBound;
+    }
+
+    function _observe() internal {
+        (uint256 pending, uint256 stale,,,) = scan();
+        if (withinGrace() && pending == 1) ++strongStates;
+        if (pending >= 2) ++multiPendingStates;
+        if (stale == 1) ++staleStates;
+        if (stale >= 2) ++twoStaleStates;
     }
 
     /// Fire one pending schedule (by index among the not-yet-run ones): early (1-2 s), on time, or late.
@@ -50,10 +103,24 @@ contract ClockHandler is CommonBase, StdUtils {
         }
         if (t > vm.getBlockTimestamp()) vm.warp(t);
         vm.roll(vm.getBlockNumber() + 1);
+        uint256 now_ = vm.getBlockTimestamp();
+        if (now_ > s.expiry + clock.GRACE()) {
+            firedBeyondGrace = true;
+            ++graceLateFires;
+        }
+        if (now_ > s.expiry + clock.INTERVAL() + 2 * clock.GRACE()) firedBeyondBound = true;
+        uint256 seq = hss.seqOf(k);
+        (uint256 cur0, uint256 next0, uint256 n0) = (clock.currentSeq(), clock.nextCheck(), hss.count());
         vm.prank(s.to, s.to);
         (bool ok,) = s.to.call{gas: s.gasLimit}(s.data);
         if (ok) ++fires;
         else ++tickReverts;
+        if (seq < cur0) {
+            ++staleFires;
+            if (hss.count() != n0 || clock.currentSeq() != cur0 || clock.nextCheck() != next0) ++staleReschedules;
+        }
+        if (seq != cur0 && clock.currentSeq() != cur0) ++badAdvances;
+        _observe();
     }
 
     /// An outsider's tick with any seq near the current one, after some time.
@@ -69,6 +136,8 @@ contract ClockHandler is CommonBase, StdUtils {
         } catch {
             ++refusedTicks;
         }
+        if (seq != cur && clock.currentSeq() != cur) ++badAdvances;
+        _observe();
     }
 
     /// The next schedules fail (mode 1-5) or succeed (0), or capacity is refused.
@@ -87,9 +156,14 @@ contract ClockHandler is CommonBase, StdUtils {
     }
 }
 
-/// @notice I-CLOCK (spec §9.2): at most one pending schedule can extend the chain (the one calling tick(currentSeq)),
-///         and no pending schedule calls a seq above currentSeq, whatever the order of scheduled calls (early, on time,
-///         late), outside ticks and failed schedules. On the 296 fork with the real fund; HSS is the `HssMock` model.
+/// @notice I-CLOCK (spec §9.2, gf-fix r1 gff1-2): exactly one chain: at most one pending schedule extends it (calls
+///         tick(currentSeq)) and none calls a seq above currentSeq; at most one pending schedule in all while HSS fires
+///         within `GRACE` of its expiry. `GRACE` cannot observe a pending schedule (§4.3): beyond `GRACE`, an outside
+///         restart can leave one STALE pending schedule, which runs one checkpoint and never reschedules (the seq gate),
+///         and currentSeq only advances from tick(currentSeq). Two stale schedules need an HSS latency above
+///         `INTERVAL + 2·GRACE` (the second restart comes ≥ INTERVAL + GRACE after the first), so "at most one stale" is
+///         asserted while every fire is within that bound. Whatever the order of scheduled calls (early, on time, late),
+///         outside ticks and failed schedules. On the 296 fork with the real fund; HSS is the `HssMock` model.
 contract HederaClockInvariantTest is HederaBase {
     ClockHandler internal h;
     HssMock internal hss;
@@ -116,14 +190,19 @@ contract HederaClockInvariantTest is HederaBase {
 
     function invariant_I_CLOCK() public view {
         uint256 cur = clock.currentSeq();
-        uint256 live;
         for (uint256 k; k < hss.count(); ++k) {
             if (hss.get(k).done) continue;
-            uint256 seq = hss.seqOf(k);
-            assertLe(seq, cur, "a pending schedule above currentSeq");
-            if (seq == cur) ++live;
+            assertLe(hss.seqOf(k), cur, "a pending schedule above currentSeq");
         }
+        (uint256 pending, uint256 stale, uint256 live,,) = h.scan();
+        // exactly one chain
         assertLe(live, 1, "at most one pending schedule extends the chain");
+        // the strong form, while HSS fires within GRACE
+        if (h.withinGrace()) assertLe(pending, 1, "at most one pending schedule in all (HSS within GRACE)");
+        // beyond GRACE: at most one stale schedule (while HSS fires within INTERVAL + 2·GRACE), and it never reschedules
+        if (h.withinBound()) assertLe(stale, 1, "at most one stale pending schedule");
+        assertEq(h.staleReschedules(), 0, "a stale schedule rescheduled");
+        assertEq(h.badAdvances(), 0, "currentSeq advanced from a seq other than currentSeq");
         assertEq(h.tickReverts(), 0, "a scheduled tick reverted");
     }
 
@@ -137,11 +216,25 @@ contract HederaClockInvariantTest is HederaBase {
         uint256 refused = _acc("CINV_REFUSED", h.refusedTicks());
         console2.log("cum runs fires late", runs, fires, late);
         console2.log("cum restarts refused", restarts, refused);
+        uint256 strong = _acc("CINV_STRONG", h.strongStates());
+        uint256 multi = _acc("CINV_MULTI", h.multiPendingStates());
+        uint256 staleS = _acc("CINV_STALE", h.staleStates());
+        uint256 staleF = _acc("CINV_STALE_FIRES", h.staleFires());
+        uint256 graceLate = _acc("CINV_GRACE_LATE", h.graceLateFires());
+        uint256 twoStale = _acc("CINV_TWO_STALE", h.twoStaleStates());
+        console2.log("cum strongStates multiPendingStates staleStates", strong, multi, staleS);
+        console2.log("cum staleFires graceLateFires twoStaleStates", staleF, graceLate, twoStale);
         if (runs < 16) return;
         assertGt(fires, 0, "coverage: no scheduled call ran");
         assertGt(late, 0, "coverage: no late call");
         assertGt(restarts, 0, "coverage: no outside restart");
         assertGt(refused, 0, "coverage: no refused outside tick");
+        // positive controls (gff1-2): each assertion was checked on a state where it could fail
+        assertGt(strong, 0, "PC: no state within GRACE with a pending schedule (the strong assertion never bit)");
+        assertGt(multi, 0, "PC: the late branch (two pending schedules) was never reached");
+        assertGt(graceLate, 0, "PC: no fire later than GRACE");
+        assertGt(staleS, 0, "PC: no stale pending schedule (the stale bound never bit)");
+        assertGt(staleF, 0, "PC: no stale schedule fired (its no-reschedule never bit)");
     }
 
     function _acc(string memory key, uint256 add) internal returns (uint256 sum) {

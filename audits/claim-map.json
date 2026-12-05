@@ -326,7 +326,7 @@
    "id": "C8",
    "gate": "GF",
    "claim": "Capital only to ACTIVE; exits never gated",
-   "note": "GF (s8): setWeights over ACTIVE agents only, step 0 exit settled in kind to the OPS bucket before the deposit, step 6 allocation to snapshot-ACTIVE books under the cumulative cap, withdrawExit never gated (C8s holds the Sepolia allocator A13 at G3); the live run is gate GH. On the 296 fork with the real ERC-8004 registries and the real feed (a price move is a mock of the same feed)",
+   "note": "GF (s8): setWeights over ACTIVE agents only, step 0 exit settled in kind to the OPS bucket before the deposit, step 6 allocation to snapshot-ACTIVE books under the cumulative cap, steps 6 and 7 run once after every step(i) in the exit's frame and cannot revert, shown at maximal weights with a recall in the same run (gff1-1), withdrawExit never gated (C8s holds the Sepolia allocator A13 at G3); the live run is gate GH. On the 296 fork with the real ERC-8004 registries and the real feed (a price move is a mock of the same feed)",
    "cells": [
     "test_(PC_)?H2_",
     "test_(PC_)?H3_",
@@ -334,6 +334,7 @@
     "test_PC_H16_honest_callees_checkpoint",
     "test_(PC_)?EXIT_",
     "test_GF_withdrawExit",
+    "test_(PC_)?GF_steps_6_and_7_",
     "test_H13_latched_book_with_a_pending",
     "test_H14_a_refunded_empty_book",
     "test_H1_deposit_and_exit",
