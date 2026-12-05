@@ -262,7 +262,7 @@ def record_problems(rec):
 
 
 def clock_runs(txs, cid):
-    """gfx1-5 / gfd1-5 / gfx2-2-1: scheduled CONTRACTCALLs PAID by the clock. A scheduled execution's transaction_id
+    """gfx1-5 / gfd1-5 / gfx2-1: scheduled CONTRACTCALLs PAID by the clock. A scheduled execution's transaction_id
     carries the schedule creator's (relay operator's) prefix, never the clock's (audits/g0/hedera.json HSS-TXID), so the
     payer is read from `transfers`: an entry debiting the clock exactly the charged fee."""
     def paid_by_clock(t):
