@@ -31,7 +31,7 @@ contract ClockHandler is CommonBase, StdUtils {
     uint256 public badAdvances; // currentSeq moved by a tick whose seq was not currentSeq (must be 0)
     uint256 public strongStates; // states within GRACE with exactly one pending schedule (the strong assertion bites)
     uint256 public multiPendingStates; // states with >= 2 pending schedules (the late branch was reached)
-    uint256 public staleStates; // states with exactly one stale pending schedule
+    uint256 public staleStates; // states with exactly one stale pending schedule, within the bound (the assertion is active)
     uint256 public twoStaleStates; // states with >= 2 stale pending schedules (only past INTERVAL + 2·GRACE)
 
     constructor(FundClock c, HssMock h) {
@@ -75,7 +75,7 @@ contract ClockHandler is CommonBase, StdUtils {
         (uint256 pending, uint256 stale,,,) = scan();
         if (withinGrace() && pending == 1) ++strongStates;
         if (pending >= 2) ++multiPendingStates;
-        if (stale == 1) ++staleStates;
+        if (stale == 1 && withinBound()) ++staleStates; // gff2-2: only states where the "at most one" assertion is active
         if (stale >= 2) ++twoStaleStates;
     }
 
