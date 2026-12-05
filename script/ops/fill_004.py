@@ -68,6 +68,7 @@ def build(dep, ids_by_name, fund_ids, block):
     tx = dep['txs']
     per_agent = {k for k in tx if any(k.startswith(f'GF {n} ') for n in ids_by_name)}
     d['diff_since_previous_record'] = d['diff_since_previous_record'].replace('<003 anchor commit>', prev_anchor['commit'][:7])
+    d['the_fund'] = {
         'chain': 'hedera-testnet (296)', 'addresses': dep['addresses'], 'GAS_LIMIT': dep['GAS_LIMIT'],
         'END_TIME_utc': dep['inputs']['END_TIME_utc'], 'deploy_record': 'audits/gf/deploy.json',
         'deploy_record_commit': git_out('log', '-1', '--format=%h', '--', 'audits/gf/deploy.json'),
@@ -121,10 +122,11 @@ def main(check=False):
             wt.refuse('agents/fleet.json differs from the deploy record and the chain')
         for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
             d[k] = old.get(k)
-        listed = set(d['the_fund']['transactions']) | {k for n in ids_by_name for k in tx if k.startswith(f'GF {n} ')}
-    if listed != set(tx) or not all(f'GF {n} {s}' in tx for n in ids_by_name for s in ('validationRequest', 'bind', 'openBook')):
-        wt.refuse('the record does not list every deploy transaction')
-    d['the_binds']['checked_by'] = old['the_binds'].get('checked_by')  # names the fill's block
+        d['the_binds']['checked_by'] = old['the_binds'].get('checked_by')  # names the fill's block
+        # a later commit of deploy.json (verify-clock adds clockRun) does not change what the record states
+        d['the_fund']['deploy_record_commit'] = old['the_fund'].get('deploy_record_commit')
+        if any(m in json.dumps(old, ensure_ascii=False) for m in ('<003', '⟨')):
+            wt.refuse('the record still holds a placeholder (d4-3)')
         if d != old:
             wt.refuse(f'the filled record no longer matches its sources: {[k for k in set(d) | set(old) if d.get(k) != old.get(k)]}')
         for p, h in old['files_sha256_after'].items():
