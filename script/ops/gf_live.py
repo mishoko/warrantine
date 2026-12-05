@@ -262,9 +262,14 @@ def record_problems(rec):
 
 
 def clock_runs(txs, cid):
-    """gfx1-5 / gfd1-5: scheduled CONTRACTCALLs PAID by the clock (transaction_id payer prefix = its id)."""
-    return [t for t in txs if t.get('scheduled') and t.get('name') == 'CONTRACTCALL'
-            and str(t.get('transaction_id', '')).startswith(cid + '-')]
+    """gfx1-5 / gfd1-5 / gfx2-2-1: scheduled CONTRACTCALLs PAID by the clock. A scheduled execution's transaction_id
+    carries the schedule creator's (relay operator's) prefix, never the clock's (audits/g0/hedera.json HSS-TXID), so the
+    payer is read from `transfers`: an entry debiting the clock exactly the charged fee."""
+    def paid_by_clock(t):
+        fee = t.get('charged_tx_fee')
+        return fee is not None and any(x.get('account') == cid and x.get('amount') == -fee
+                                       for x in t.get('transfers') or [])
+    return [t for t in txs if t.get('scheduled') and t.get('name') == 'CONTRACTCALL' and paid_by_clock(t)]
 
 
 def per_tick_tinybar(per_tick_gas, price_tb):
@@ -1508,10 +1513,13 @@ def selftest():
     assert terms_problems(good[:10], want)
     assert clock_balance_ok(100, 100, []) and not clock_balance_ok(99, 100, []) and clock_balance_ok(90, 100, [10])
     # gfx1-5: only runs paid by the clock count; a fee above the per-tick assumption refuses
-    txs = [{'scheduled': True, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.77-1-2'},
-           {'scheduled': True, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.777-1-2'},
-           {'scheduled': False, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.77-1-3'}]
-    assert clock_runs(txs, '0.0.77') == txs[:1]
+    # G0-shaped rows (gfx2-1): the txid carries the relay operator's prefix; the clock pays in `transfers`
+    def row(sched, payer, fee=5):
+        return {'scheduled': sched, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.7314364-1-2', 'charged_tx_fee': fee,
+                'transfers': [{'account': payer, 'amount': -fee}, {'account': '0.0.802', 'amount': fee}]}
+    txs = [row(True, '0.0.77'), row(True, '0.0.777'), row(False, '0.0.77')]
+    assert clock_runs(txs, '0.0.77') == txs[:1]  # kept: paid by the clock, whatever its txid prefix
+    assert clock_runs([{**txs[0], 'transfers': [{'account': '0.0.77', 'amount': -4}]}], '0.0.77') == []
     pt = per_tick_tinybar(1_887_736, 202)
     assert pt == math.ceil(1_887_736 * 202 * 1.5) and clock_fee_problems([pt], pt) == []
     assert clock_fee_problems([pt + 1], pt)
