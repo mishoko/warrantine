@@ -185,19 +185,19 @@
     "gasUsed": 62041
    }
   },
-  "checked_by": "script/ops/fill_004.py at 296 block 43954204: the fund's agentIds() = [320, 321, 322], each book's trader equals exactly one curator key"
+  "checked_by": "script/ops/fill_004.py at 296 block 43954365: the fund's agentIds() = [320, 321, 322], each book's trader equals exactly one curator key"
  },
  "drafted_in": "71f38d9",
- "utc_filled": "2026-12-05T07:53:20Z",
+ "utc_filled": "2026-12-05T07:58:49Z",
  "files_sha256_before": {
   "agents/fleet.json": "afa07a956aa0397a1e7a584945743b58d3057d076f471f1613e82651f0eb54ed"
  },
  "files_sha256_after": {
   "agents/fleet.json": "64bc2bc9cc3b65593463b221b02d51f8f1b1f55935a839d3886ada233febfb58",
-  "agents/hcurator.py": "14c797332d875fed085e630a2e9835862792dfd96541508537989d7dd8666038",
+  "agents/hcurator.py": "696216670160e60df4f98a4da270968891e23105d928083a122aeda2e2649956",
   "agents/hfund.py": "648109de23873f444dca3f5a35c512bbb5391a66d2649e595eac77af3c7d7428",
   "agents/allocator.py": "b9d6fd18b8a3b4b0ab42e38fce37273c18a1c02bbfcf91fa45002ed0befc9ae9",
-  "agents/hwatchdog.py": "5d7371e358e5eb9b76d2dcd52df858343a9cf5cc3b14895f98ac31c4c1163067"
+  "agents/hwatchdog.py": "30db8d0855d8332eed0fa1b4d44108238cbb043d719d7f019c36373afa386358"
  },
  "mirror_code_sha256_after": "1c15cf406eda6e9af9fb77e4ca9977377bfbc00e8953c37294b630e2af390a2e"
 }
