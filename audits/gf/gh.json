@@ -66,7 +66,8 @@
      "status": 1
     }
    ],
-   "allocated": []
+   "allocated": [],
+   "checkpointRan": true
   },
   {
    "consensus_timestamp": "1796465341.049521208",
@@ -124,6 +125,7 @@
      "navPerShare": 1000000000000000000
     }
    ],
+   "checkpointRan": true,
    "basis": {
     "block": 43958197,
     "idleTusd": 0,
@@ -158,6 +160,6 @@
   }
  ],
  "problems": [],
- "utc": "2026-12-05T10:13:06Z",
+ "utc": "2026-12-05T10:17:34Z",
  "method": "script/ops/gh_evidence.py write (mirror by consensus timestamp; state one block before each run)"
 }

@@ -189,7 +189,7 @@ def hfund_row(dep=None, gh=None, names=None):
         return None
     head = (f"{ROW_HFUND} ✅ fund `{ad['fund']}`, venue `{ad['venue']}`, scheduled clock `{ad['clock']}` "
             f"([audits/gf/deploy.json](audits/gf/deploy.json))")
-    runs_ = [r for r in gh.get('scheduledRuns') or []]
+    runs_ = [r for r in gh.get('scheduledRuns') or [] if r.get('checkpointRan')]  # ghe-1: the fund's Checked
     if not runs_:
         cr = dep.get('clockRun') or {}
         if cr.get('result') != 'SUCCESS':
@@ -197,8 +197,8 @@ def hfund_row(dep=None, gh=None, names=None):
         return head + (f"; the clock's first scheduled check ran on its own (Hedera transaction "
                        f"`{cr['transaction_id']}`, SUCCESS) |")
     n = len(runs_)
-    out = head + (f"; {n} scheduled {'check' if n == 1 else 'checks'} ran on their own, each paid by the clock "
-                  f"([audits/gf/gh.json](audits/gf/gh.json)), the first in tx `{runs_[0]['hash'][:10]}…`")
+    out = head + (f"; {n} scheduled {'check' if n == 1 else 'checks'} ran on their own by {gh['utc']}, each paid by "
+                  f"the clock ([audits/gf/gh.json](audits/gf/gh.json)), the first in tx `{runs_[0]['hash'][:10]}…`")
     al = [r for r in runs_ if r.get('allocated')]
     if al:
         r = al[0]
@@ -207,7 +207,11 @@ def hfund_row(dep=None, gh=None, names=None):
         ids = gh['agentIds']
         split = ', '.join(f"`{names.get(i, i)}` {x / 1e6:g}" for i, x in
                           ((x['agentId'], x['usd']) for x in r['allocated']))
-        out += (f"; the first capital allocation, {usd / 1e6:g} tUSD by the Claude allocator's weights "
+        b = r['basis']
+        capped = any(x['usd'] < b['base'] * b['weightsBps'][ids.index(x['agentId'])] // 10_000
+                     for x in r['allocated'] if x['agentId'] in ids)
+        of = f" of {b['base'] / 1e6:g} tUSD" + (f", each agent's share capped at {gh['cap'] / 1e6:g} tUSD" if capped else '')
+        out += (f"; the first capital allocation, {usd / 1e6:g} tUSD{of}, by the Claude allocator's weights "
                 f"({'/'.join(str(b) for b in w)} bps for {', '.join(f'`{names.get(i, i)}`' for i in ids)}, set in tx "
                 f"`{r['basis']['weightsFrom']['tx'][:10]}…`), ran in the scheduled check of {r['utc']} "
                 f"(tx `{r['hash'][:10]}…`, block {r['block']:,}): {split} tUSD")
@@ -265,15 +269,21 @@ def selftest_hfund_row():
            'clockRun': {'result': 'SUCCESS', 'transaction_id': '0.0.1-2-3'}}
     assert hfund_row({}, {}, {}) is None, 'no deploy: no row'
     assert 'first scheduled check ran on its own (Hedera transaction `0.0.1-2-3`' in hfund_row(dep, {}, {})
-    run0 = {'hash': '0x' + 'a' * 64, 'allocated': [], 'utc': 'T0', 'block': 1}
-    run1 = {'hash': '0x' + 'b' * 64, 'utc': '2026-12-05T10:09:01Z', 'block': 43_958_198,
+    run0 = {'hash': '0x' + 'a' * 64, 'allocated': [], 'utc': 'T0', 'block': 1, 'checkpointRan': True}
+    run1 = {'hash': '0x' + 'b' * 64, 'utc': '2026-12-05T10:09:01Z', 'block': 43_958_198, 'checkpointRan': True,
             'allocated': [{'agentId': 320, 'usd': 10_000_000}, {'agentId': 321, 'usd': 9_999_000}],
-            'basis': {'weightsBps': [3334, 3333, 3333], 'weightsFrom': {'tx': '0x' + 'c' * 64}}}
-    r = hfund_row(dep, {'agentIds': [320, 321, 322], 'scheduledRuns': [run0, run1]}, {320: 'heron', 321: 'plover'})
-    assert '2 scheduled checks ran' in r and 'first in tx `0xaaaaaaaa…`' in r, r
+            'basis': {'weightsBps': [3334, 3333, 3333], 'weightsFrom': {'tx': '0x' + 'c' * 64}, 'base': 30_000_000}}
+    failed = {'hash': '0x' + 'd' * 64, 'allocated': [], 'utc': 'T', 'block': 0, 'checkpointRan': False}
+    gh = {'agentIds': [320, 321, 322], 'cap': 10_000_000, 'utc': 'U1', 'scheduledRuns': [failed, run0, run1]}
+    r = hfund_row(dep, gh, {320: 'heron', 321: 'plover'})
+    assert '2 scheduled checks ran on their own by U1' in r and 'first in tx `0xaaaaaaaa…`' in r, r  # ghe-1, ghe-3
+    assert "of 30 tUSD, each agent's share capped at 10 tUSD" in r, r  # ghe-2: heron's 10.002 capped at 10
+    gh['cap'], run1['allocated'] = 20_000_000, [{'agentId': 320, 'usd': 10_002_000}]
+    assert 'capped' not in hfund_row(dep, gh, {}), 'no cap clause when no share was capped'
+    gh['cap'], run1['allocated'] = 10_000_000, [{'agentId': 320, 'usd': 10_000_000}, {'agentId': 321, 'usd': 9_999_000}]
     assert '19.999 tUSD' in r and '3334/3333/3333 bps' in r and '`heron` 10, `plover` 9.999 tUSD' in r, r
     assert 'block 43,958,198' in r and '`0xcccccccc…`' in r, r
-    r = hfund_row(dep, {'agentIds': [320], 'scheduledRuns': [run0]}, {})
+    r = hfund_row(dep, {'agentIds': [320], 'utc': 'U', 'scheduledRuns': [run0]}, {})
     assert '1 scheduled check ran' in r and 'allocation' not in r, 'no allocation claimed without an Allocated event'
 
 
