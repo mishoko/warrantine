@@ -477,7 +477,8 @@
     "test_H11_clock_reschedules",
     "test_H11_reverting_or_burning",
     "test_(PC_)?H7_",
-    "test_GF_scheduled_gas_limit"
+    "test_GF_scheduled_gas_limit",
+    "^test_GF_env_override_"
    ],
    "invariants": [
     "I_CLOCK"
