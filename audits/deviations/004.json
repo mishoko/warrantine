@@ -1,7 +1,7 @@
 {
  "id": "deviation-004",
  "summary": "Written for the filled record (script/ops/fill_004.py adds the live values before it is anchored). The Hedera side of the run starts: three Claude curators (heron, plover, wren) trade tUSD and HBAR inside WarrantFund on Hedera testnet (296) under the pre-registered prompt, schema, mandates and parameters, a Claude allocator chooses the split of new deposits among ACTIVE agents, and a read-only Hedera watchdog alerts. The fund, venue, clock and inventory were deployed and verified before this record (audits/gf/deploy.json); this record binds the four harness files that run against them and fills agents/fleet.json's Hedera fields from that deploy.",
- "diff_since_previous_record": "git diff <003 anchor commit> -- agents/ prompts/ adds agents/hcurator.py, agents/hfund.py, agents/allocator.py, agents/hwatchdog.py and their offline tests (agents/test_hedera.py, not a harness file); the fill changes agents/fleet.json's hedera block as listed in changes. Every file bound by 003 (wt.py, curator.py, mirror.py, watchdog.py, the prompts and schemas) is byte-identical; files_sha256_before/after list exactly what changed.",
+ "diff_since_previous_record": "git diff e1ce361 -- agents/ prompts/ adds agents/hcurator.py, agents/hfund.py, agents/allocator.py, agents/hwatchdog.py and their offline tests (agents/test_hedera.py, not a harness file); the fill changes agents/fleet.json's hedera block as listed in changes. Every file bound by 003 (wt.py, curator.py, mirror.py, watchdog.py, the prompts and schemas) is byte-identical; files_sha256_before/after list exactly what changed.",
  "changes": [
   {
    "change": "agents/hcurator.py (new): the Hedera curator. Event-driven ask (first ask, price move of triggerPct since the last ask, a periodicHours heartbeat, a retry after an incomplete ask), at most one ask per minAskGapMinutes after the first. Decision {noop|buy|sell, amountUsd, why}. Guardrails: the schema; 0 < amountUsd <= maxNotionalUsd for a trade and amountUsd = 0 for a noop; minTradeInterval since the book's on-chain lastTrade; the book holds the input (never clamped); minOut from the venue's own formula at the feed round re-read just before sending (zero tolerance); an eth_call dry run of the exact trade. heartbeat(agentId) after every ask the model answered with structured output; none when it gave none or the pinned CLI is missing or the wrong version (logged offline). No ask once the book is latched or at/after END_TIME (logged once as skip). It refuses to start unless an anchored record binds it, its book's trader is its key, and the prompt and schema equal the pre-registration."
@@ -42,5 +42,162 @@
   "mirror_rule": "unchanged",
   "sepolia_agents": "unchanged and not restarted: the running mirror, curators and watchdog keep what they loaded under 003"
  },
- "what_ran_before_this_record": "The 296 deploy (registrations, validation requests, binds, openBook, the fund, venue, clock and inventory) ran before this record from the operator tool script/ops/gf_live.py, which is not a harness file; its transactions are listed in the_fund and the_binds. No Hedera harness file has sent a transaction before this record is anchored."
+ "what_ran_before_this_record": "The 296 deploy (registrations, validation requests, binds, openBook, the fund, venue, clock and inventory) ran before this record from the operator tool script/ops/gf_live.py, which is not a harness file; its transactions are listed in the_fund and the_binds. No Hedera harness file has sent a transaction before this record is anchored.",
+ "amends": {
+  "file": "audits/preregistration.json",
+  "sha256": "893898c0ebc77d3ae191c8f987aeeaada7d93d71107f11c18d86b3e194599757",
+  "preregistration_anchor_tx": "0xad5570be4df8c1e4e3e6830108fbaabe332fd4431c4771ada4421a93dcc16e4e",
+  "previous_record": "audits/deviations/003.json",
+  "previous_record_anchor_tx": "0x49f1c6a048c8257e5889c8eac27c0b42057473fe5c1ce3cb2188583fac4d3585",
+  "previous_record_anchor_commit": "e1ce361a4dffdb857568395abb374ed5864b7ab4"
+ },
+ "the_fund": {
+  "chain": "hedera-testnet (296)",
+  "addresses": {
+   "tusd": "0xC9E0Af44268fCF5e1D4B0EBB85f0f22f44796086",
+   "venue": "0x3633f88CdAABa267BCeD6Fb58C79310E16237160",
+   "fund": "0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2",
+   "warrant": "0x5040b931727F96225DbC737CcC73eb30f3E912Fb",
+   "clock": "0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38"
+  },
+  "GAS_LIMIT": 11886017,
+  "END_TIME_utc": "2026-12-06T10:00:00Z",
+  "deploy_record": "audits/gf/deploy.json",
+  "deploy_record_commit": "5aabb13",
+  "verified_block": 43953263,
+  "source_commit": "7b6f0f92295b13a7262a70bfe845871b57c661ec",
+  "transactions": {
+   "GF tUSD create": {
+    "tx": "0x2a606afd6917841cf822787f18135631b8eef283490e9d4d05aa3cf19e193110",
+    "block": 43952856,
+    "gasUsed": 494211
+   },
+   "GF venue create": {
+    "tx": "0xd9c4d9fa1245a98d8065d24e39ec44e589c3840983db90cab287d4276b746654",
+    "block": 43952859,
+    "gasUsed": 741441
+   },
+   "GF fund create": {
+    "tx": "0xf7855df615d758b9a514047841a06f1238f2060a3c36f82763b07b7e2c1ac8b8",
+    "block": 43952862,
+    "gasUsed": 5312868
+   },
+   "GF checkpoint (gff1-3 confirmation)": {
+    "tx": "0xec486f202a38210b9804485516866be2b3a32f099e8997f06e1ab5f20e5f9615",
+    "block": 43952904,
+    "gasUsed": 377052
+   },
+   "GF FundClock create": {
+    "tx": "0x2989d360a8be34b47d4b2974f944f768de235401125f42b100231a3ed0f3672e",
+    "block": 43952907,
+    "gasUsed": 390137
+   },
+   "GF clock budget": {
+    "tx": "0x399bd15caff4e00d940c0910fe3a684cb1ac23fe3da34d532d592ee17151393b",
+    "block": 43952911,
+    "gasUsed": 21067
+   },
+   "GF clock first tick": {
+    "tx": "0xd499248c94926e8409fe309ba8459547a3928bd8572efdf68cdb3c06f83300e5",
+    "block": 43952916,
+    "gasUsed": 1765160
+   },
+   "GF tUSD approve venue": {
+    "tx": "0x906d36ed3436cfabf6df44a7990674afd57cb840350bfec48671b9411dadb0b1",
+    "block": 43952920,
+    "gasUsed": 45921
+   },
+   "GF venue stock": {
+    "tx": "0xabb4f4d7fc53f6a4eca8fa5d0562b8e582ccf0b8fa09f85894d3d3365357fed2",
+    "block": 43952924,
+    "gasUsed": 100626
+   }
+  },
+  "checked_by": "script/ops/gf_live.py verify (checks == \"ok\" in the deploy record)"
+ },
+ "the_binds": {
+  "heron": {
+   "agentId": 320,
+   "register_tx": {
+    "tx": "0xe6cd354050f0065b5e055cc437ecfef3b81846ea516dd8b5ceac08d3558333e4",
+    "block": 43952645
+   },
+   "validationRequest_tx": {
+    "tx": "0x90049feb3fed7dbbc10d320bcc7ac43f3e4532db87586e61212eb0fcb5c92e79",
+    "block": 43952868,
+    "gasUsed": 209327,
+    "requestHash": "0xbcd237b4387fc2a8dd3f49f4f8b67b67a72852a146a7c719619bda4870c12a09"
+   },
+   "bind_tx": {
+    "tx": "0x9ab38bb5dc42ce076c71f334336f32e9e671ac20c0aea46a3e35dc8e79bb23c9",
+    "block": 43952872,
+    "gasUsed": 189126
+   },
+   "openBook_tx": {
+    "tx": "0x64e318af7b385d5df8b2ba53b89047b7a9fcb0eaddcd4d2b8fbab1523f865a4e",
+    "block": 43952876,
+    "gasUsed": 62041
+   }
+  },
+  "plover": {
+   "agentId": 321,
+   "register_tx": {
+    "tx": "0x6cbf64066806a1a577c328986d7304231d760178bae519617d77e020c84995c6",
+    "block": 43952649
+   },
+   "validationRequest_tx": {
+    "tx": "0xa3882339912eb797fc5951fcaef1dba0c7394b116560fc1e217f3fb78973567e",
+    "block": 43952880,
+    "gasUsed": 192227,
+    "requestHash": "0xad8073f854858d12552aa612daf3e39d4b0c0a3b74725aa9efd0fc91a7701ec2"
+   },
+   "bind_tx": {
+    "tx": "0xc43579f608eec10ce873a3f279336caf965ec1a29ad0bb263c2ca5c6e091391a",
+    "block": 43952885,
+    "gasUsed": 189152
+   },
+   "openBook_tx": {
+    "tx": "0x802096c88e2d545f91c0b450c4dcad4efc9e8569dcd21d6e0880fde42ea6f794",
+    "block": 43952888,
+    "gasUsed": 62041
+   }
+  },
+  "wren": {
+   "agentId": 322,
+   "register_tx": {
+    "tx": "0x9f1032f42b2a6f8ec78a287b4c45d12037f3508a3b8c37ee3caaa92f76f25656",
+    "block": 43952653
+   },
+   "validationRequest_tx": {
+    "tx": "0x33d94248b9027eeae16f379d7b87a27fcfd8c9f8ed4b02861f1f43a279f9504f",
+    "block": 43952892,
+    "gasUsed": 192227,
+    "requestHash": "0x899033ec01a27ca76abea8e6da892863d213673495ac850682aae587d00c6d0c"
+   },
+   "bind_tx": {
+    "tx": "0x8a1517f2e717457c9f37acb7a544057e691174b68ca906d7bdfb1704e8c7653b",
+    "block": 43952896,
+    "gasUsed": 189178
+   },
+   "openBook_tx": {
+    "tx": "0xc4d6e300500e77cfc4f49f728681bdcc2229d94b0636fc9c649947680501866a",
+    "block": 43952900,
+    "gasUsed": 62041
+   }
+  },
+  "checked_by": "script/ops/fill_004.py at 296 block 43954204: the fund's agentIds() = [320, 321, 322], each book's trader equals exactly one curator key"
+ },
+ "drafted_in": "71f38d9",
+ "utc_filled": "2026-12-05T07:53:20Z",
+ "files_sha256_before": {
+  "agents/fleet.json": "afa07a956aa0397a1e7a584945743b58d3057d076f471f1613e82651f0eb54ed"
+ },
+ "files_sha256_after": {
+  "agents/fleet.json": "64bc2bc9cc3b65593463b221b02d51f8f1b1f55935a839d3886ada233febfb58",
+  "agents/hcurator.py": "14c797332d875fed085e630a2e9835862792dfd96541508537989d7dd8666038",
+  "agents/hfund.py": "648109de23873f444dca3f5a35c512bbb5391a66d2649e595eac77af3c7d7428",
+  "agents/allocator.py": "b9d6fd18b8a3b4b0ab42e38fce37273c18a1c02bbfcf91fa45002ed0befc9ae9",
+  "agents/hwatchdog.py": "5d7371e358e5eb9b76d2dcd52df858343a9cf5cc3b14895f98ac31c4c1163067"
+ },
+ "mirror_code_sha256_after": "1c15cf406eda6e9af9fb77e4ca9977377bfbc00e8953c37294b630e2af390a2e"
 }

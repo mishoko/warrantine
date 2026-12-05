@@ -74,28 +74,46 @@
    "feedDeviationPct": 0.5,
    "triggerPct": 1,
    "periodicHours": 3,
-   "allocatorPeriodicHours": 6
+   "allocatorPeriodicHours": 6,
+   "minAskGapMinutes": 15
   },
   "curators": [
    {
     "name": "heron",
     "key": "HED_CURATOR1",
-    "mandate": "Trend. Hold HBAR while its price is rising and tUSD while it is falling."
+    "mandate": "Trend. Hold HBAR while its price is rising and tUSD while it is falling.",
+    "agentId": 320
    },
    {
     "name": "plover",
     "key": "HED_CURATOR2",
-    "mandate": "Contrarian. Buy modest dips in HBAR and sell modest rises."
+    "mandate": "Contrarian. Buy modest dips in HBAR and sell modest rises.",
+    "agentId": 321
    },
    {
     "name": "wren",
     "key": "HED_CURATOR3",
-    "mandate": "Cautious. Preserve the book's value; hold mostly tUSD and take small positions only."
+    "mandate": "Cautious. Preserve the book's value; hold mostly tUSD and take small positions only.",
+    "agentId": 322
    }
   ],
   "allocator": {
    "name": "allocator",
    "key": "HED_ALLOCATOR"
+  },
+  "fund": "0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2",
+  "clock": "0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38",
+  "clockGasLimit": 11886017,
+  "clockPerTickGas": 1887736,
+  "watch": {
+   "floorsHbar": {
+    "HED_CURATOR1": 3,
+    "HED_CURATOR2": 3,
+    "HED_CURATOR3": 3,
+    "HED_ALLOCATOR": 1,
+    "HED_OPS": 5
+   },
+   "budgetTicks": 3
   }
  }
 }
