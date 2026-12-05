@@ -511,5 +511,22 @@
   "gasPriceTinybar": 202,
   "feedAnswer": 4514386,
   "planUnix": 1796454247
+ },
+ "clockRun": {
+  "contract_id": "0.0.11741474",
+  "transaction_id": "0.0.7314364-1796454540-071280981",
+  "consensus_timestamp": "1796459943.109740208",
+  "result": "SUCCESS",
+  "charged_tx_fee_tinybar": 327096630,
+  "currentSeq": 2,
+  "nextCheck": 1796465341,
+  "feesTinybar": [
+   327096630
+  ],
+  "perTickAssumptionTinybar": 571984008,
+  "balanceTinybar": 14565738059,
+  "ticksCovered": 25,
+  "ticksLeftToEnd": 17,
+  "utc": "2026-12-05T08:39:44Z"
  }
 }
