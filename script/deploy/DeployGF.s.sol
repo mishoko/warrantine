@@ -32,6 +32,7 @@ contract DeployGF is HederaBase {
     uint256 internal constant HSS_RESCHEDULE = 1_507_879; // G0 live kick gas (audits/g0/hedera.json hss)
 
     address internal ops;
+    uint256 internal n0; // OPS's nonce before stage 2: tUSD n0, venue n0+1, fund n0+2, checkpoint n0+3, FundClock n0+4
     address internal allocator;
     address[3] internal cur;
     uint256[3] internal aid;
@@ -111,6 +112,7 @@ contract DeployGF is HederaBase {
 
     function _deployPair() internal {
         uint256 n = vm.getNonce(ops);
+        n0 = n;
         console2.log("PLAN_OPS_NONCE", n);
         address predicted = vm.computeCreateAddress(ops, n + 2);
         bytes memory iT = abi.encodePacked(type(TUSD).creationCode, abi.encode(ops, vm.envUint("GF_SUPPLY")));
@@ -260,7 +262,9 @@ contract DeployGF is HederaBase {
         // the fork's 0x16b is a stub whose failing probe burns the forwarded gas (TRAPS); the test model of HSS stands
         // in (its costs are not HSS's, hence the GAS_LIMIT - HSS_RESCHEDULE limit for the fork tick)
         vm.etch(address(0x16b), address(new HssMock()).code);
-        uint256 n = vm.getNonce(ops);
+        // a pranked call bumps no nonce here, but the live checkpoint (stage 6) is OPS's tx at n0+3
+        uint256 n = n0 + 4;
+        vm.setNonce(ops, uint64(n));
         bytes memory iC = abi.encodePacked(type(FundClock).creationCode, abi.encode(address(f), gasLimit, grace));
         vm.startPrank(ops);
         clk = FundClock(payable(_create(iC, "CLOCK")));
