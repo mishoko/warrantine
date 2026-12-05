@@ -34,7 +34,9 @@ def fleet():
 
 
 def agents():
-    return ['mirror', 'watchdog'] + [c['name'] for c in fleet()['sepolia']['curators']]
+    h = fleet()['hedera']  # every agent run is published, the Hedera agents too (deviation 004)
+    return ['mirror', 'watchdog'] + [c['name'] for c in fleet()['sepolia']['curators']] + \
+        [c['name'] for c in h['curators']] + [h['allocator']['name'], 'hwatchdog']
 
 
 def secrets():
@@ -150,6 +152,9 @@ def curator_cell(c, rs, now=None):
     since = sum(1 for e in entries[entries.index(st):] if e.get('kind') == 'ask')
     counts = (f'{since} {"ask" if since == 1 else "asks"} since that start ({asks} in [its log](audits/logs/{n}.jsonl)), '
               f'{ok_tx} {tx_word}')
+    q = [r for r in rs if r.get('purpose') == 'referee quarantine' and r.get('agent') == n and r.get('status') == 'ok']
+    if q:  # the licence outcome, from the recorded quarantine transaction (public review s10 M1)
+        counts += f'; quarantined in block {q[-1]["block"]:,} (tx `{q[-1]["tx"][:10]}…`), its process still asks'
     if running(n, now):
         return f'`{n}` running since {dev_link(st.get("boundTo"))}: {counts}', 'tx' if ok_tx else 'running'
     return f'`{n}` stopped (last start {st["utc"]}): {counts}', 'built'

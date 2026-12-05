@@ -1,0 +1,13 @@
+{"utc": "2026-12-05T07:59:46Z", "kind": "start", "boundTo": "004", "fund": "0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2", "clock": "0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38", "resumedFrom": {}}
+{"utc": "2026-12-05T07:59:47Z", "kind": "alert", "subject": "alive:heron", "msg": "heron has never reported", "notified": true}
+{"utc": "2026-12-05T07:59:47Z", "kind": "alert", "subject": "alive:plover", "msg": "plover has never reported", "notified": true}
+{"utc": "2026-12-05T07:59:47Z", "kind": "alert", "subject": "alive:wren", "msg": "wren has never reported", "notified": true}
+{"utc": "2026-12-05T07:59:47Z", "kind": "alert", "subject": "alive:allocator", "msg": "allocator has never reported", "notified": true}
+{"utc": "2026-12-05T08:00:01Z", "block": 43954395, "kind": "licence-baseline", "agentId": 320, "value": ["ACTIVE", "NONE"]}
+{"utc": "2026-12-05T08:00:01Z", "block": 43954395, "kind": "licence-baseline", "agentId": 321, "value": ["ACTIVE", "NONE"]}
+{"utc": "2026-12-05T08:00:01Z", "block": 43954395, "kind": "licence-baseline", "agentId": 322, "value": ["ACTIVE", "NONE"]}
+{"utc": "2026-12-05T08:01:02Z", "kind": "alert", "subject": "alive:heron", "msg": "heron has never reported", "notified": false}
+{"utc": "2026-12-05T08:01:02Z", "kind": "alert", "subject": "alive:plover", "msg": "plover has never reported", "notified": false}
+{"utc": "2026-12-05T08:01:02Z", "kind": "alert", "subject": "alive:wren", "msg": "wren has never reported", "notified": false}
+{"utc": "2026-12-05T08:02:16Z", "kind": "alert", "subject": "alive:plover", "msg": "plover has never reported", "notified": false}
+{"utc": "2026-12-05T08:02:16Z", "kind": "alert", "subject": "alive:wren", "msg": "wren has never reported", "notified": false}
