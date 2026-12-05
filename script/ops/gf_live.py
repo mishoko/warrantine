@@ -209,14 +209,15 @@ def code_unchanged(base, head, cwd=ROOT):
     return r.returncode == 0
 
 
-def fund_at_predicted(sends, predicted, live=None):
+def fund_at_predicted(sends, predicted, live=None, require_live=False):
     """gfx1-6: the fork replay's created address (and the live receipt's, when given) equals the predicted one. A plan
-    made before forkContractAddress was stored falls back to the replay's own comparison (forkProblems)."""
+    made before forkContractAddress was stored falls back to the replay's own comparison (forkProblems). At verify
+    (require_live) a missing live receipt address is a failure, never a vacuous pass (gfx2-2, F-032(a))."""
     s = next(x for x in sends if x['purpose'] == 'GF fund create')
     fork = s.get('forkContractAddress')
     fork_ok = same(fork, predicted) if fork is not None else \
         bool(s.get('forkOk')) and not any(str(x).startswith('created') for x in s.get('forkProblems', ['missing']))
-    ok = fork_ok and (live is None or same(live, predicted))
+    ok = fork_ok and (same(live, predicted) if live is not None else not require_live)
     return ok, {'fork': fork or ('== predicted (replay comparison)' if fork_ok else 'differs'), 'live': live}
 
 
@@ -1305,7 +1306,7 @@ def verify():
         bad.append(f'fund creation {size} B > {CREATE_MAX}')
     frc = wt.receipt(CHAIN, rec['txs']['GF fund create']['tx'], tries=3) or {}
     assertions_ = json.loads(json.dumps(p['assertions']))
-    ok, where = fund_at_predicted(p['sends'], p['simulation']['addr_FUND'], frc.get('contractAddress'))
+    ok, where = fund_at_predicted(p['sends'], p['simulation']['addr_FUND'], frc.get('contractAddress'), require_live=True)
     assertions_['fund at the predicted address (OPS nonce n+2)'] = {
         'value': where, 'bound': p['simulation']['addr_FUND'], 'pass': ok,
         'note': "the fork replay's and the live receipt's created address (gfx1-6)"}
@@ -1530,6 +1531,7 @@ def selftest():
     assert not fund_at_predicted(sd, '0x' + 'ce' * 20)[0] and not fund_at_predicted(sd, fa, '0x' + 'ce' * 20)[0]
     legacy = [{'purpose': 'GF fund create', 'forkOk': True, 'forkProblems': []}]
     assert fund_at_predicted(legacy, fa)[0]
+    assert not fund_at_predicted(sd, fa, None, require_live=True)[0] and fund_at_predicted(sd, fa, fa, require_live=True)[0]
     assert not fund_at_predicted([{**legacy[0], 'forkProblems': ['created 0x1 != predicted 0x2']}], fa)[0]
     # gfx1-1: the record built from a stub plan carries every evidence key; a missing key or a failing assertion refuses
     stub = {'commit': 'c' * 40, 'forkBlock': 1, 'r_max': 1.0, 'r_max_raw': 1.0, 'ratios': {}, 'calibration': {},
