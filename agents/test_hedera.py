@@ -203,14 +203,16 @@ class CuratorAsk(Tmp):
         self.assertEqual(e['chainlinkRound']['answer'], ANSWER)
         self.assertEqual(e['state']['chainlinkRound']['roundId'], '18446744073709599421')
 
-    def test_heartbeat_on_refused_and_on_no_answer(self):
-        s, e, mem = self.run_ask(dec('buy', 9))
+    def test_heartbeat_on_refused_but_not_on_no_answer(self):
+        s, e, mem = self.run_ask(dec('buy', 9))  # the model answered; the guardrail refused: still a liveness signal
         self.assertEqual(s.sigs(), [hfund.HEARTBEAT])
         self.assertFalse(e['completed'])
         self.assertTrue(mem['retry'])
-        s, e, _ = self.run_ask(None)
-        self.assertEqual(s.sigs(), [hfund.HEARTBEAT])
+        s, e, mem = self.run_ask(None)  # d4-1: no structured output (rate limit, timeout, other model): no heartbeat
+        self.assertEqual(s.sigs(), [])
+        self.assertNotIn('heartbeat', e)
         self.assertEqual(e['guardrail'], 'no structured output')
+        self.assertTrue(mem['retry'])
 
     def test_no_heartbeat_when_nothing_was_asked(self):
         def missing():
@@ -429,11 +431,12 @@ class Transport(Tmp):
 
 class Watchdog(unittest.TestCase):
     def test_clock(self):
-        a = hw.clock_rules(10.0, 3_000_000, 190, NOW + 60, NOW, 3)  # 5.7 HBAR a run: 10 < 17.1
+        # reserve 3,000,000 x 190 = 5.7 HBAR + 3 runs x 1,000,000 x 190 = 5.7 HBAR: the line is 11.4 HBAR
+        a = hw.clock_rules(11.3, 3_000_000, 1_000_000, 190, NOW + 60, NOW, 3)
         self.assertEqual([s for s, _ in a], ['clock:budget'])
-        self.assertEqual(hw.clock_rules(100.0, 3_000_000, 190, NOW + 60, NOW, 3), [])
-        self.assertEqual([s for s, _ in hw.clock_rules(100.0, 3_000_000, 190, NOW - 301, NOW, 3)], ['clock:nextCheck'])
-        self.assertEqual(hw.clock_rules(100.0, 3_000_000, 190, NOW - 299, NOW, 3), [])
+        self.assertEqual(hw.clock_rules(11.5, 3_000_000, 1_000_000, 190, NOW + 60, NOW, 3), [])
+        self.assertEqual([s for s, _ in hw.clock_rules(100.0, 3_000_000, 1_000_000, 190, NOW - 301, NOW, 3)], ['clock:nextCheck'])
+        self.assertEqual(hw.clock_rules(100.0, 3_000_000, 1_000_000, 190, NOW - 299, NOW, 3), [])
 
     def test_balances(self):
         out = hw.balance_rules({'HED_CURATOR1': 0.9, 'HED_CURATOR2': 5.0}, {'HED_CURATOR1': 1, 'HED_CURATOR2': 1})

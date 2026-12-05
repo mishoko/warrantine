@@ -48,13 +48,15 @@ def alert(subject, msg, **kv):
 
 # ------------------------------------------------------------------ pure rules (tested offline)
 
-def clock_rules(balance_hbar, gas_limit, gas_price_tinybar, next_check, now, budget_ticks):
-    """[(subject, message)] for the FundClock: budget below budgetTicks runs, or nextCheck missed."""
+def clock_rules(balance_hbar, gas_limit, per_tick_gas, gas_price_tinybar, next_check, now, budget_ticks):
+    """[(subject, message)] for the FundClock: below the reserve (HSS prepays the full gas limit of the next run and
+    refunds the rest) plus budgetTicks runs at the measured gas per run (billing is gas used), or nextCheck missed."""
     out = []
-    per_run = gas_limit * gas_price_tinybar / 1e8
-    if balance_hbar < per_run * budget_ticks:
-        out.append(('clock:budget', f'FundClock holds {balance_hbar:.2f} HBAR, below {budget_ticks} runs at '
-                                    f'{per_run:.2f} HBAR each (gasLimit {gas_limit} x {gas_price_tinybar} tinybar)'))
+    reserve, per_run = gas_limit * gas_price_tinybar / 1e8, per_tick_gas * gas_price_tinybar / 1e8
+    if balance_hbar < reserve + per_run * budget_ticks:
+        out.append(('clock:budget', f'FundClock holds {balance_hbar:.2f} HBAR, below the reserve {reserve:.2f} HBAR '
+                                    f'(gasLimit {gas_limit}) + {budget_ticks} runs at {per_run:.2f} HBAR each '
+                                    f'({per_tick_gas} gas x {gas_price_tinybar} tinybar)'))
     if next_check and now > next_check + NEXT_CHECK_GRACE:
         out.append(('clock:nextCheck', f'nextCheck {hfund.utc(next_check)} missed by {int(now - next_check)} s: '
                                        f'the scheduled loop has stopped'))
@@ -149,7 +151,7 @@ def tick(h, a, prev):
     clock = h['clock']
     gp = int(wt.cast(hfund.CHAIN, 'gas-price')) // 10**10  # weibar -> tinybar per gas
     nc = wt.to_int(r.call(clock, 'nextCheck()(uint256)')[0])
-    for s, m in clock_rules(r.balance_hbar(clock), h['clockGasLimit'], gp, nc, now, w['budgetTicks']):
+    for s, m in clock_rules(r.balance_hbar(clock), h['clockGasLimit'], h['clockPerTickGas'], gp, nc, now, w['budgetTicks']):
         alert(s, m)
     books = {aid: hfund.read_book(r, a['fund'], aid) for aid in a['agentIds']}
     binds = {aid: wt.to_int(hfund._tuple(r.call(a['warrant'], TERMS, str(aid)))[1]) for aid in a['agentIds']}
@@ -169,8 +171,8 @@ TERMS = 'terms(uint256)((address,uint64,uint32,address,uint64,uint16,uint32,uint
 def run(once):
     wt.load_env()
     h = hcurator.FLEET['hedera']
-    if not h.get('fund') or not h.get('clock') or not h.get('clockGasLimit') or not h.get('watch'):
-        wt.refuse('hedera.fund, clock, clockGasLimit or watch is not in fleet.json yet (deviation 004 fill)')
+    if not h.get('fund') or not h.get('clock') or not h.get('clockGasLimit') or not h.get('clockPerTickGas') or not h.get('watch'):
+        wt.refuse('hedera.fund, clock, clockGasLimit, clockPerTickGas or watch is not in fleet.json yet (deviation 004 fill)')
     hcurator.require_bound(FILES)
     bound = wt.check_binding()
     a = hfund.addresses(hfund.Reader(), h['fund'])

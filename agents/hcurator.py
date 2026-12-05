@@ -211,11 +211,11 @@ def ask_and_act(c, p, a, st, why, mem, statef, template, schema_text, dry, *, as
     prompt = runtime.fill(template, {**prompt_values(c, p, a['endTime']), 'state_json': json.dumps(view, indent=1)})
     entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'chainlinkRound': st['round'], 'state': view,
              'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}
-    asked = done = hazard = False
+    answered = done = hazard = False
     try:
         ready()
-        asked = True
         dec, meta = ask(prompt, schema_text)
+        answered = dec is not None  # the pre-registered model returned structured output: only that attests liveness
         entry.update(decision=dec, **meta)
         ok, reason, order = check(dec, st, p, now) if dec is not None else (False, 'no structured output', None)
         entry['guardrail'] = reason
@@ -250,7 +250,7 @@ def ask_and_act(c, p, a, st, why, mem, statef, template, schema_text, dry, *, as
     except Exception as e:  # a CLI timeout too: the entry and the heartbeat still go
         entry.setdefault('error', wt.redact(str(e))[:300])
     finally:
-        if asked and not hazard:
+        if answered and not hazard:  # d4-1: no model answer, no heartbeat (the harness alone never attests liveness)
             entry['heartbeat'] = heartbeat(c, a, st, dry, send)
         mem.update(lastAskTs=int(now), retry=not done)
         if done:
@@ -264,7 +264,7 @@ def ask_and_act(c, p, a, st, why, mem, statef, template, schema_text, dry, *, as
 
 
 def heartbeat(c, a, st, dry, send):
-    """`heartbeat(agentId)` after every ask, logged. A dry-run revert (latched, VOID, END) sends nothing and is logged;
+    """`heartbeat(agentId)` after every ask the model answered (structured output, whatever the guardrail said), logged. A dry-run revert (latched, VOID, END) sends nothing and is logged;
     an unresolved send re-raises (the agent stops before reusing the nonce)."""
     out = {'lateBefore': st['isLate']}
     try:

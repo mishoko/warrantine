@@ -66,17 +66,21 @@ def build(dep, ids_by_name, fund_ids, block):
         'previous_record': 'audits/deviations/003.json', 'previous_record_anchor_tx': prev_anchor['tx'],
         'previous_record_anchor_commit': prev_anchor['commit']}
     tx = dep['txs']
-    d['the_fund'] = {
+    per_agent = {k for k in tx if any(k.startswith(f'GF {n} ') for n in ids_by_name)}
+    d['diff_since_previous_record'] = d['diff_since_previous_record'].replace('<003 anchor commit>', prev_anchor['commit'][:7])
         'chain': 'hedera-testnet (296)', 'addresses': dep['addresses'], 'GAS_LIMIT': dep['GAS_LIMIT'],
         'END_TIME_utc': dep['inputs']['END_TIME_utc'], 'deploy_record': 'audits/gf/deploy.json',
         'deploy_record_commit': git_out('log', '-1', '--format=%h', '--', 'audits/gf/deploy.json'),
         'verified_block': dep['block'], 'source_commit': dep['commit'],
-        'creates': {k: tx[k] for k in tx if k.endswith('create')},
+        'transactions': {k: tx[k] for k in tx if k not in per_agent},  # d4-2: every deploy tx not listed per agent
         'checked_by': 'script/ops/gf_live.py verify (checks == "ok" in the deploy record)'}
     d['the_binds'] = {n: {
         'agentId': aid, 'register_tx': runs_tx(f'GF {n} register'),
         'validationRequest_tx': tx[f'GF {n} validationRequest'], 'bind_tx': tx[f'GF {n} bind'],
         'openBook_tx': tx[f'GF {n} openBook']} for n, aid in ids_by_name.items()}
+    listed = set(d['the_fund']['transactions']) | {k for n in ids_by_name for k in tx if k.startswith(f'GF {n} ')}
+    if listed != set(tx) or not all(f'GF {n} {s}' in tx for n in ids_by_name for s in ('validationRequest', 'bind', 'openBook')):
+        wt.refuse('the record does not list every deploy transaction')
     d['the_binds']['checked_by'] = (f'script/ops/fill_004.py at 296 block {block}: the fund\'s agentIds() = {fund_ids}, '
                                     'each book\'s trader equals exactly one curator key')
     d['drafted_in'] = git_out('log', '--diff-filter=A', '--format=%h', '--', 'audits/deviations/004.json').split()[-1:] or None
@@ -89,6 +93,7 @@ def fleet_with(ids_by_name, dep):
     f = json.loads(FLEET.read_text())
     h = f['hedera']
     h['fund'], h['clock'], h['clockGasLimit'] = dep['addresses']['fund'], dep['addresses']['clock'], dep['GAS_LIMIT']
+    h['clockPerTickGas'] = dep['clockBudget']['per_tick_gas']  # d4-4: the plan's measured gas per scheduled run
     for c in h['curators']:
         c['agentId'] = ids_by_name[c['name']]
     h['params']['minAskGapMinutes'] = MIN_ASK_GAP_MINUTES
@@ -102,6 +107,8 @@ def main(check=False):
         wt.refuse('004 is anchored; publish a new record instead')
     if not PREV.with_name('003.anchor.json').exists():
         wt.refuse('003 is not anchored')
+    if git_out('status', '--porcelain', '--', 'audits/gf/deploy.json'):
+        wt.refuse('audits/gf/deploy.json has uncommitted changes (d4-5)')
     dep = json.loads(DEPLOY.read_text())
     if dep.get('checks') != 'ok':
         wt.refuse('the deploy record has not passed `gf_live.py verify`')
@@ -114,7 +121,10 @@ def main(check=False):
             wt.refuse('agents/fleet.json differs from the deploy record and the chain')
         for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
             d[k] = old.get(k)
-        d['the_binds']['checked_by'] = old['the_binds'].get('checked_by')  # names the fill's block
+        listed = set(d['the_fund']['transactions']) | {k for n in ids_by_name for k in tx if k.startswith(f'GF {n} ')}
+    if listed != set(tx) or not all(f'GF {n} {s}' in tx for n in ids_by_name for s in ('validationRequest', 'bind', 'openBook')):
+        wt.refuse('the record does not list every deploy transaction')
+    d['the_binds']['checked_by'] = old['the_binds'].get('checked_by')  # names the fill's block
         if d != old:
             wt.refuse(f'the filled record no longer matches its sources: {[k for k in set(d) | set(old) if d.get(k) != old.get(k)]}')
         for p, h in old['files_sha256_after'].items():
