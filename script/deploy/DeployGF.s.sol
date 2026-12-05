@@ -12,6 +12,7 @@ import {OracleSwap} from "../../src/hedera/OracleSwap.sol";
 import {FundClock} from "../../src/hedera/FundClock.sol";
 import {TUSD} from "../../src/hedera/TUSD.sol";
 import {Terms} from "../../src/hedera/IHedera.sol";
+import {HssMock} from "../../test/hedera/HssMock.sol";
 
 /// @notice PLAN ONLY (never broadcast): the 296 deploy of GF (spec §4.3 item 2, item 12, decision 26), simulated on a
 ///         fork (`GF_FORK_URL`, normally the anvil fork `script/ops/gf_live.py plan` runs) from the real key addresses.
@@ -20,7 +21,7 @@ import {Terms} from "../../src/hedera/IHedera.sol";
 ///         - `GF_MODE=deploy`: the whole sequence with the caps, salts and agent ids gf_live.py passes: tUSD, the venue
 ///           naming the fund's CREATE address, the REAL WarrantFund (its constructor checks the pairing), each bind
 ///           (validationRequest with the request hash computed here from §3.2, bind, openBook), one honest checkpoint,
-///           FundClock, its HBAR, the first outside tick (0x16b is a stub on the fork), the venue's inventory. Every
+///           FundClock, its HBAR, the first outside tick (0x16b etched with the test HSS model), the venue's inventory. Every
 ///           immutable is read back and checked; the calldata of every send is printed for gf_live.py to replay on the
 ///           fork at its explicit limit, and later to send. Values are in tinybars (the EVM unit on 296).
 contract DeployGF is HederaBase {
@@ -256,6 +257,9 @@ contract DeployGF is HederaBase {
     }
 
     function _clock() internal {
+        // the fork's 0x16b is a stub whose failing probe burns the forwarded gas (TRAPS); the test model of HSS stands
+        // in (its costs are not HSS's, hence the GAS_LIMIT - HSS_RESCHEDULE limit for the fork tick)
+        vm.etch(address(0x16b), address(new HssMock()).code);
         uint256 n = vm.getNonce(ops);
         bytes memory iC = abi.encodePacked(type(FundClock).creationCode, abi.encode(address(f), gasLimit, grace));
         vm.startPrank(ops);

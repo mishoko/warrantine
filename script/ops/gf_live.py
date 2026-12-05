@@ -853,7 +853,10 @@ def replay(a, sends, glimit, sim, out):
              'GF fund create': sim['addr_FUND'], 'GF FundClock create': sim['addr_CLOCK']}
     keyaddr = out['addresses']
     names = {c['key']: c['name'] for c in curators()}
+    hss = json.loads((ROOT / 'out' / 'HssMock.sol' / 'HssMock.json').read_text())['deployedBytecode']['object']
     for s in sends:
+        if s['kind'] == 'tick':  # the fork's 0x16b stub burns the forwarded gas: the test HSS model stands in
+            a.cast('rpc', 'anvil_setCode', '0x' + '0' * 37 + '16b', hss)
         frm = keyaddr['OPS'] if s['key'] == 'HED_OPS' else keyaddr[names[s['key']]]
         create = s['kind'] == 'create'
         est = None
