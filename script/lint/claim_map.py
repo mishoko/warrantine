@@ -305,7 +305,10 @@ def _run_selftest(cmd):
         p = subprocess.run([sys.executable, path] + argv[1:], cwd=ROOT, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
         return 'timed out'
-    return True if p.returncode == 0 else f'failed (exit {p.returncode}): {(p.stdout + p.stderr).strip()[-120:]}'
+    if p.returncode != 0:
+        return f'failed (exit {p.returncode}): {(p.stdout + p.stderr).strip()[-120:]}'
+    # an exit 0 alone proves nothing (a typo can run the plain lint): the selftest must report itself (tools r1-M1)
+    return True if re.search(r'selftest (ok|OK)', p.stdout + p.stderr) else 'ran, but printed no "selftest OK" line'
 
 
 def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=(), run_selftest=None):
@@ -533,6 +536,10 @@ def selftest():
     e = lint({'rows': [dict(oos, ruling='', cells=['test_A_'])]}, [], names, {})
     assert any('must cite its ruling' in x for x in e) and any('out-of-scope row names cells' in x for x in e), e
     assert 'names no script' in _run_selftest('script/lint/nope.py selftest')
+    # tools r1-M1: an exit 0 without a selftest line is refused; the real selftest passes (control)
+    assert _run_selftest('script/lint/no_admin.py') is not True, 'a plain lint run counted as a selftest'
+    assert _run_selftest('script/lint/no_admin.py selftset') is not True, 'a typo counted as a selftest'
+    assert _run_selftest('script/lint/no_admin.py selftest') is True, 'PC: the real selftest'
     print('claim-map selftest OK')
 
 

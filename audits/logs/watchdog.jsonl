@@ -1114,3 +1114,8 @@
 {"utc": "2026-12-05T17:01:07Z", "kind": "alert", "subject": "licence:kestrel", "msg": "kestrel: breaches/pending/mode/bond (24, 1, 'EXITED', 999999998844674121547673) -> (24, 0, 'EXITED', 999999998844674121547673)", "notified": false}
 {"utc": "2026-12-05T17:01:12Z", "kind": "licence-event", "who": "magpie", "before": [23, 0, "EXITED", 999995611896296762447305], "after": [24, 0, "EXITED", 999995611896296762447305], "block": 12277107}
 {"utc": "2026-12-05T17:01:12Z", "kind": "alert", "subject": "licence:magpie", "msg": "magpie: breaches/pending/mode/bond (23, 0, 'EXITED', 999995611896296762447305) -> (24, 0, 'EXITED', 999995611896296762447305)", "notified": true}
+{"utc": "2026-12-05T17:45:25Z", "kind": "licence-event", "who": "kestrel", "before": [24, 0, "EXITED", 999999998844674121547673], "after": [25, 0, "EXITED", 999999998844674121547673], "block": 12277305}
+{"utc": "2026-12-05T17:45:25Z", "kind": "alert", "subject": "licence:kestrel", "msg": "kestrel: breaches/pending/mode/bond (24, 0, 'EXITED', 999999998844674121547673) -> (25, 0, 'EXITED', 999999998844674121547673)", "notified": true}
+{"utc": "2026-12-05T17:45:30Z", "kind": "licence-event", "who": "magpie", "before": [24, 0, "EXITED", 999995611896296762447305], "after": [25, 0, "EXITED", 999995611896296762447305], "block": 12277306}
+{"utc": "2026-12-05T17:45:30Z", "kind": "alert", "subject": "licence:magpie", "msg": "magpie: breaches/pending/mode/bond (24, 0, 'EXITED', 999995611896296762447305) -> (25, 0, 'EXITED', 999995611896296762447305)", "notified": true}
+{"utc": "2026-12-05T18:27:28Z", "kind": "alert", "subject": "deciding:kestrel:incomplete", "msg": "kestrel: ask did not complete (ok)", "notified": true}
