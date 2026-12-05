@@ -4,8 +4,8 @@
   python3 script/ops/status.py publish    copy each agent's log (output/agents/<agent>.jsonl) to audits/logs/, after a
                                           secret scan (no .env value may appear in it)
   python3 script/ops/status.py rows       print the derived rows
-  python3 script/ops/status.py write      publish, then rewrite the README rows "Price mirror" and
-                                          "Curator agents (Ethereum)" from the derivation
+  python3 script/ops/status.py write      publish, then rewrite the README rows "Price mirror", "Curator agents
+                                          (Ethereum)", the registry row and the Hedera fund row from the derivation
   python3 script/ops/status.py check      exit 1 if the README rows differ from the derivation (run before each
                                           public commit that touches status)
 
@@ -27,6 +27,7 @@ LIVE_S = 600
 ROW_MIRROR = '| Price mirror |'
 ROW_CURATORS = '| Curator agents (Ethereum) |'
 ROW_REGISTRY = '| WarrantCore + WarrantRegistry (Ethereum) |'
+ROW_HFUND = '| Swap venue, fund and scheduled checks (Hedera) |'
 
 
 def fleet():
@@ -175,6 +176,44 @@ def registry_row(dep=None, rs=None):
             + (f': {names}' if bound else '') + ' |')
 
 
+def hfund_row(dep=None, gh=None, names=None):
+    """The Hedera fund row from public records only: audits/gf/deploy.json (addresses, the first scheduled run) and
+    audits/gf/gh.json (every scheduled run paid by the clock and the allocations, written by gh_evidence.py). None
+    until the deploy is recorded (the README row is then left as it is)."""
+    gf = ROOT / 'audits' / 'gf'
+    dep = dep if dep is not None else (json.loads((gf / 'deploy.json').read_text()) if (gf / 'deploy.json').exists() else {})
+    gh = gh if gh is not None else (json.loads((gf / 'gh.json').read_text()) if (gf / 'gh.json').exists() else {})
+    names = names if names is not None else {c['agentId']: c['name'] for c in fleet()['hedera']['curators']}
+    ad = dep.get('addresses') or {}
+    if not all(ad.get(k) for k in ('fund', 'venue', 'clock')):
+        return None
+    head = (f"{ROW_HFUND} ✅ fund `{ad['fund']}`, venue `{ad['venue']}`, scheduled clock `{ad['clock']}` "
+            f"([audits/gf/deploy.json](audits/gf/deploy.json))")
+    runs_ = [r for r in gh.get('scheduledRuns') or []]
+    if not runs_:
+        cr = dep.get('clockRun') or {}
+        if cr.get('result') != 'SUCCESS':
+            return head + ' |'
+        return head + (f"; the clock's first scheduled check ran on its own (Hedera transaction "
+                       f"`{cr['transaction_id']}`, SUCCESS) |")
+    n = len(runs_)
+    out = head + (f"; {n} scheduled {'check' if n == 1 else 'checks'} ran on their own, each paid by the clock "
+                  f"([audits/gf/gh.json](audits/gf/gh.json)), the first in tx `{runs_[0]['hash'][:10]}…`")
+    al = [r for r in runs_ if r.get('allocated')]
+    if al:
+        r = al[0]
+        usd = sum(x['usd'] for x in r['allocated'])
+        w = r['basis']['weightsBps']
+        ids = gh['agentIds']
+        split = ', '.join(f"`{names.get(i, i)}` {x / 1e6:g}" for i, x in
+                          ((x['agentId'], x['usd']) for x in r['allocated']))
+        out += (f"; the first capital allocation, {usd / 1e6:g} tUSD by the Claude allocator's weights "
+                f"({'/'.join(str(b) for b in w)} bps for {', '.join(f'`{names.get(i, i)}`' for i in ids)}, set in tx "
+                f"`{r['basis']['weightsFrom']['tx'][:10]}…`), ran in the scheduled check of {r['utc']} "
+                f"(tx `{r['hash'][:10]}…`, block {r['block']:,}): {split} tUSD")
+    return out + ' |'
+
+
 def rows(now=None):
     rs = runs()
     cells = [curator_cell(c, rs, now) for c in fleet()['sepolia']['curators']]
@@ -194,6 +233,9 @@ def rows(now=None):
     reg = registry_row()
     if reg:
         out[ROW_REGISTRY] = reg
+    hf = hfund_row()
+    if hf:
+        out[ROW_HFUND] = hf
     return out
 
 
@@ -218,9 +260,27 @@ def selftest_registry_row():
     assert '✅' in r and '1 agent bound' in r and 'kestrel' in r and 'magpie' not in r, r
 
 
+def selftest_hfund_row():
+    dep = {'addresses': {'fund': '0xF', 'venue': '0xV', 'clock': '0xC'},
+           'clockRun': {'result': 'SUCCESS', 'transaction_id': '0.0.1-2-3'}}
+    assert hfund_row({}, {}, {}) is None, 'no deploy: no row'
+    assert 'first scheduled check ran on its own (Hedera transaction `0.0.1-2-3`' in hfund_row(dep, {}, {})
+    run0 = {'hash': '0x' + 'a' * 64, 'allocated': [], 'utc': 'T0', 'block': 1}
+    run1 = {'hash': '0x' + 'b' * 64, 'utc': '2026-12-05T10:09:01Z', 'block': 43_958_198,
+            'allocated': [{'agentId': 320, 'usd': 10_000_000}, {'agentId': 321, 'usd': 9_999_000}],
+            'basis': {'weightsBps': [3334, 3333, 3333], 'weightsFrom': {'tx': '0x' + 'c' * 64}}}
+    r = hfund_row(dep, {'agentIds': [320, 321, 322], 'scheduledRuns': [run0, run1]}, {320: 'heron', 321: 'plover'})
+    assert '2 scheduled checks ran' in r and 'first in tx `0xaaaaaaaa…`' in r, r
+    assert '19.999 tUSD' in r and '3334/3333/3333 bps' in r and '`heron` 10, `plover` 9.999 tUSD' in r, r
+    assert 'block 43,958,198' in r and '`0xcccccccc…`' in r, r
+    r = hfund_row(dep, {'agentIds': [320], 'scheduledRuns': [run0]}, {})
+    assert '1 scheduled check ran' in r and 'allocation' not in r, 'no allocation claimed without an Allocated event'
+
+
 def selftest():
     import tempfile
     selftest_registry_row()
+    selftest_hfund_row()
     global OUT, LOGS, PID_ALIVE
     o, l, pa = OUT, LOGS, PID_ALIVE
     PID_ALIVE = lambda a: True  # noqa: E731

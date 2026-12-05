@@ -951,3 +951,60 @@
 {"utc": "2026-12-05T08:42:03Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
 {"utc": "2026-12-05T08:43:14Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
 {"utc": "2026-12-05T08:43:14Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T08:44:28Z", "kind": "alert", "subject": "deciding:kestrel:incomplete", "msg": "kestrel: ask did not complete (ok)", "notified": true}
+{"utc": "2026-12-05T08:44:28Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T08:45:46Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T08:57:40Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": true}
+{"utc": "2026-12-05T08:58:51Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:00:03Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:00:03Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:01:20Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:01:20Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:02:36Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": true}
+{"utc": "2026-12-05T09:02:36Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:03:53Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:03:53Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:05:12Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:05:12Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:06:33Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:06:33Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:07:48Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:18:32Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:19:52Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:19:52Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:21:28Z", "kind": "licence-event", "who": "kestrel", "before": [13, 0, "EXITED", 999999998844674121547673], "after": [14, 0, "EXITED", 999999998844674121547673], "block": 12275104}
+{"utc": "2026-12-05T09:21:28Z", "kind": "alert", "subject": "licence:kestrel", "msg": "kestrel: breaches/pending/mode/bond (13, 0, 'EXITED', 999999998844674121547673) -> (14, 0, 'EXITED', 999999998844674121547673)", "notified": true}
+{"utc": "2026-12-05T09:21:33Z", "kind": "licence-event", "who": "magpie", "before": [13, 0, "EXITED", 999995611896296762447305], "after": [14, 0, "EXITED", 999995611896296762447305], "block": 12275105}
+{"utc": "2026-12-05T09:21:33Z", "kind": "alert", "subject": "licence:magpie", "msg": "magpie: breaches/pending/mode/bond (13, 0, 'EXITED', 999995611896296762447305) -> (14, 0, 'EXITED', 999995611896296762447305)", "notified": true}
+{"utc": "2026-12-05T09:41:53Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": true}
+{"utc": "2026-12-05T09:43:04Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": true}
+{"utc": "2026-12-05T09:43:04Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:44:16Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:44:16Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:45:31Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:45:31Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:46:47Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:46:47Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:48:05Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:48:05Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:49:20Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:49:20Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T09:50:37Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:01:35Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:01:35Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:02:54Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:02:54Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:04:09Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:04:09Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:05:32Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:05:32Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:05:44Z", "kind": "licence-event", "who": "kestrel", "before": [14, 0, "EXITED", 999999998844674121547673], "after": [15, 0, "EXITED", 999999998844674121547673], "block": 12275303}
+{"utc": "2026-12-05T10:05:44Z", "kind": "alert", "subject": "licence:kestrel", "msg": "kestrel: breaches/pending/mode/bond (14, 0, 'EXITED', 999999998844674121547673) -> (15, 0, 'EXITED', 999999998844674121547673)", "notified": true}
+{"utc": "2026-12-05T10:05:53Z", "kind": "licence-event", "who": "magpie", "before": [14, 0, "EXITED", 999995611896296762447305], "after": [15, 0, "EXITED", 999995611896296762447305], "block": 12275304}
+{"utc": "2026-12-05T10:05:53Z", "kind": "alert", "subject": "licence:magpie", "msg": "magpie: breaches/pending/mode/bond (14, 0, 'EXITED', 999995611896296762447305) -> (15, 0, 'EXITED', 999995611896296762447305)", "notified": true}
+{"utc": "2026-12-05T10:06:53Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:06:53Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:08:14Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:08:14Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:09:33Z", "kind": "alert", "subject": "deciding:kestrel:outside", "msg": "kestrel: reference outside the range with no ask for over 10 min", "notified": false}
+{"utc": "2026-12-05T10:09:33Z", "kind": "alert", "subject": "deciding:magpie:outside", "msg": "magpie: reference outside the range with no ask for over 10 min", "notified": false}
