@@ -25,10 +25,17 @@ audits/runs.json by script (agents/wt.py), never typed by hand.
   gf_live.py fund-ops --amount H --approved-hbar N   one recorded transfer HED_FALLBACK -> HED_OPS (<= 800 HBAR, §14
                                     row 40), only after the owner approved the cost table.
   gf_live.py verify                 at ONE pinned block: F-021(a) runtime == build with immutables masked, every
-                                    immutable and the pairing, G_MIN, GAS_LIMIT, the binds, the clock, the inventory, the
-                                    ratio record's method and baselines; writes audits/gf/deploy.json.
+                                    immutable and the pairing, G_MIN, GAS_LIMIT, the binds (terms by position), the clock
+                                    (balance >= budget - recorded clock fees), the inventory, the ratio record's method and
+                                    baselines. Sends nothing, but NOT read-only: it runs `forge build` (refuses on a failed
+                                    build) and writes. HEAD may differ from the plan's commit only outside src lib
+                                    foundry.toml script/deploy (gfx1-2). Every check passes: writes the full record
+                                    (assertions, formula, sepoliaRatio, clockBudget, inventory, cells, sizes, inputs; gfx1-1)
+                                    to audits/gf/deploy.json; otherwise writes output/gf-live/verify-failed.json and refuses.
   gf_live.py verify-clock           after the first nextCheck: the mirror's scheduled CONTRACTCALL paid by the clock
-                                    (SUCCESS), the next Scheduled, the fee; recorded in audits/gf/deploy.json.
+                                    (transaction_id payer = the clock, SUCCESS), the next Scheduled, each fee <= the
+                                    budget's per-tick assumption (refuses above it), the ticks the balance still covers;
+                                    recorded in audits/gf/deploy.json.
   gf_live.py --selftest             offline unit tests of the pure logic.
 
 Units: tUSD 6 dp; native HBAR in the EVM is tinybars (8 dp); a JSON-RPC tx value is weibar (tinybar x 1e10). On the
@@ -177,6 +184,98 @@ def mask(code_hex, refs):
     return b.hex()
 
 
+TERMS_FIELDS = (('owner', 0), ('heartbeat', 2), ('wallet', 3), ('maxDrawdownBps', 5), ('minTradeInterval', 6),
+                ('maxNotionalUsd', 7), ('version', 8), ('requestHash', 9), ('policyHash', 10))
+
+
+def terms_problems(t, want):
+    """gfx1-3: the stored Terms compared field by field, by position (never a substring of the printed tuple)."""
+    if len(t) != 11:
+        return [f'terms has {len(t)} fields, not 11']
+    return [f'terms.{k} = {t[i]} != {want[k]}' for k, i in TERMS_FIELDS if not same(t[i], want[k])]
+
+
+def clock_balance_ok(balance_tb, budget_tb, fees_tb):
+    """gfx1-3: the clock holds its budget less the clock fees recorded so far (verify-clock)."""
+    return balance_tb >= budget_tb - sum(fees_tb)
+
+
+def code_unchanged(base, head, cwd=ROOT):
+    """gfx1-2: HEAD may differ from the plan's commit only outside the code the deploy built."""
+    r = subprocess.run(['git', 'diff', '--quiet', base, head, '--', 'src', 'lib', 'foundry.toml', 'script/deploy'],
+                       cwd=cwd, capture_output=True, text=True)
+    if r.returncode not in (0, 1):
+        wt.refuse(f'git diff {base[:12]} {head[:12]} failed: {r.stderr.strip()[:200]}')
+    return r.returncode == 0
+
+
+def fund_at_predicted(sends, predicted, live=None):
+    """gfx1-6: the fork replay's created address (and the live receipt's, when given) equals the predicted one. A plan
+    made before forkContractAddress was stored falls back to the replay's own comparison (forkProblems)."""
+    s = next(x for x in sends if x['purpose'] == 'GF fund create')
+    fork = s.get('forkContractAddress')
+    fork_ok = same(fork, predicted) if fork is not None else \
+        bool(s.get('forkOk')) and not any(str(x).startswith('created') for x in s.get('forkProblems', ['missing']))
+    ok = fork_ok and (live is None or same(live, predicted))
+    return ok, {'fork': fork or ('== predicted (replay comparison)' if fork_ok else 'differs'), 'live': live}
+
+
+RECORD_KEYS = {'assertions': (), 'formula': ('honest_fork', 'honest_x_r_max', 'HSS_RESCHEDULE', 'expression', 'GAS_LIMIT'),
+               'sepoliaRatio': ('live_execution', 'live_method', 'fork_execution', 'fork_estimate',
+                                'fork_empty_estimate', 'fork_method', 'ratio'),
+               'clockBudget': ('tinybar', 'derivation', 'per_tick_gas', 'ticks_to_end'),
+               'inventory': ('answer', 'tinybar', 'tusd', 'rule', 'live'), 'cells': ('control', 'real'),
+               'sizes': ('fundCreationSize', 'fundCreationSizeLive', 'runtimes'), 'inputs': ('gasPriceTinybar', 'feedAnswer')}
+
+
+def deploy_record(p, live):
+    """gfx1-1: the committed record = the plan's evidence (assertions, formula terms, the Sepolia ratio with its method
+    and baselines, the clock-budget derivation, the inventory with its feed answer, the cell results, the sizes, the
+    inputs) + the live reads (live: block, addresses, txs, clock, inventory counters, fund creation size, ...)."""
+    sim = p['simulation']
+    return {**{k: v for k, v in live.items() if k not in ('inventory', 'fundCreationSize')},
+            'caps': p['caps'], 'G_MIN': p['formula']['G_MIN'], 'GAS_LIMIT': p['formula']['GAS_LIMIT'],
+            'r_max': p['r_max'], 'r_max_raw': p.get('r_max_raw'), 'ratios': p['ratios'],
+            'calibration': p['calibration'], 'calibTarget': p['calibTarget'], 'planCommit': p['commit'],
+            'forkBlock': p.get('forkBlock'), 'assertions': p['assertions'], 'formula': p['formula'],
+            'sepoliaRatio': p['sepoliaRatio'], 'clockBudget': p['clockBudget'],
+            'inventory': {**p['inventory'], 'live': live.get('inventory')}, 'cells': p['cells'],
+            'sizes': {'fundCreationSize': sim.get('fundCreationSize'), 'fundCreationSizeLive': live.get('fundCreationSize'),
+                      'runtimes': p.get('runtimes')},
+            'inputs': p['inputs'], 'fundCreationSize': live.get('fundCreationSize')}
+
+
+def record_problems(rec):
+    """gfx1-1's standing check: every evidence key and sub-key present, every assertion present and passing."""
+    bad = []
+    for k, subs in RECORD_KEYS.items():
+        if not rec.get(k):
+            bad.append(f'record lacks {k}')
+            continue
+        bad += [f'record lacks {k}.{s}' for s in subs if rec[k].get(s) is None]
+    if rec.get('assertions'):
+        bad += [f'assertion fails: {k}' for k, v in rec['assertions'].items() if v.get('pass') is not True]
+    res = ((rec.get('cells') or {}).get('real') or {}).get('results') or {}
+    if rec.get('cells') and (not res or any(v.get('logs') is None for v in res.values())):
+        bad.append("record lacks the real cells' results with their logs")
+    return bad
+
+
+def clock_runs(txs, cid):
+    """gfx1-5 / gfd1-5: scheduled CONTRACTCALLs PAID by the clock (transaction_id payer prefix = its id)."""
+    return [t for t in txs if t.get('scheduled') and t.get('name') == 'CONTRACTCALL'
+            and str(t.get('transaction_id', '')).startswith(cid + '-')]
+
+
+def per_tick_tinybar(per_tick_gas, price_tb):
+    """The budget's per-tick assumption (gfd1-2): (HSS_RESCHEDULE + honest x r_max) x price x 1.5."""
+    return math.ceil(per_tick_gas * price_tb * 1.5)
+
+
+def clock_fee_problems(fees, per_tick_tb):
+    return [f'a clock run charged {f} tinybar > the per-tick assumption {per_tick_tb}' for f in fees if f > per_tick_tb]
+
+
 def logged(log, tag):
     """The value printed as `tag value` (console2.log) on one line."""
     m = re.search(rf'^\s*{re.escape(tag)} (\S+)\s*$', log, re.M)
@@ -262,6 +361,21 @@ def once(purpose, send):
 
 def failed_entries(purpose):
     return [r for r in json.loads(wt.RUNS.read_text()) if r.get('purpose') == purpose and r.get('status') == 'FAILED']
+
+
+def refuse_failed_creates(sends):
+    """gfx1-4 (design: no automatic #2): after a FAILED create of any contract, nothing is sent; the operator re-plans."""
+    bad = [s['purpose'] for s in sends if s['kind'] == 'create' and failed_entries(s['purpose'])]
+    if bad:
+        wt.refuse(f'a create FAILED ({", ".join(bad)}): no automatic redo; the operator re-plans (the orphaned '
+                  'contracts are listed in the record)')
+
+
+def recorded(purpose):
+    """This purpose's open runs.json row on 296 (its flags, e.g. adoptedOutsider), None if none."""
+    rows = [r for r in json.loads(wt.RUNS.read_text()) if r.get('purpose') == purpose and r.get('chain') == CHAIN
+            and open_entry(r)]
+    return rows[0] if rows else None
 
 
 def live_tx(key, to, data, limit, purpose, value_weibar=0, create=False, extra=None):
@@ -872,6 +986,8 @@ def replay(a, sends, glimit, sim, out):
         bad = []
         if not s['forkOk']:
             bad.append('reverted (GasGuard or another error) at its limit')
+        if create:
+            s['forkContractAddress'] = rc.get('contractAddress')
         if create and not same(rc.get('contractAddress'), addrs[s['purpose']]):
             bad.append(f"created {rc.get('contractAddress')} != predicted {addrs[s['purpose']]}")
         if s['kind'] == 'checkpoint' and logs_with(rc, t_step):
@@ -926,8 +1042,9 @@ def assertions(out, caps, gmin, honest, worst, xcons, cell_limit, cell_gmin, ctr
     probs = {s['purpose']: s['forkProblems'] for s in out['sends'] if s['forkProblems']}
     add('every send replayed at its limit: no GasGuard / StepFailed / CheckpointFailed', probs or 'none', 'none',
         not probs)
-    add('fund at the predicted address (OPS nonce n+2)', out['simulation']['addr_FUND'],
-        'computeCreateAddress(OPS, n+2)', True, 'DeployGF requires it and the fork replay compared it')
+    ok, where = fund_at_predicted(out['sends'], out['simulation']['addr_FUND'])
+    add('fund at the predicted address (OPS nonce n+2)', where, out['simulation']['addr_FUND'], ok,
+        'the fork replay\'s created address (DeployGF also requires it)')
     out['assertions'] = A
 
 
@@ -993,6 +1110,7 @@ def send(approved):
     ct = p['costTable']
     if approved is None or approved < ct['totalHbar']:
         wt.refuse(f"--approved-hbar {approved} is below the plan's total {ct['totalHbar']:.3f} HBAR (the owner's number)")
+    refuse_failed_creates(p['sends'])
     sends = {s['purpose']: s for s in p['sends']}
     started = prior('GF tUSD create') is not None
     if not started:
@@ -1015,6 +1133,8 @@ def send(approved):
     def go(purpose, **kw):
         s = sends[purpose]
         create = s['kind'] == 'create'
+        if create and failed_entries(purpose):
+            refuse_failed_creates(p['sends'])
         rc = once(purpose, lambda: live_tx(s['key'], s['to'], s['data'], s['limit'], purpose,
                                             tinybar_to_weibar(s['valueTinybar']), create, extra={'stage': 'GF deploy'}))
         rec.setdefault('txs', {})[purpose] = {'tx': rc['tx'], 'block': int(rc['blockNumber'], 16),
@@ -1027,9 +1147,6 @@ def send(approved):
         rc = go(purpose)
         if not same(rc['contractAddress'], sim[key]):
             wt.refuse(f"{purpose}: created {rc['contractAddress']}, the plan predicted {sim[key]}")
-    if failed_entries('GF fund create'):
-        wt.refuse('a fund create FAILED: the pair is redone under "#2" purposes after a fresh plan; the orphaned '
-                  'venue is listed in the record (gfd1-3) - the operator re-plans')
     rc = go('GF fund create')
     if not same(rc['contractAddress'], sim['addr_FUND']):
         wt.refuse(f"the fund landed at {rc['contractAddress']}, not the predicted {sim['addr_FUND']}")
@@ -1086,7 +1203,7 @@ def send(approved):
     rc = go('GF clock first tick')
     if logs_with(rc, topic('CheckpointFailed(uint256)'), clock):
         wt.refuse('the first tick emitted CheckpointFailed')
-    if not logs_with(rc, sched, clock) and not prior('GF clock first tick').get('adoptedOutsider'):
+    if not logs_with(rc, sched, clock) and not (recorded('GF clock first tick') or {}).get('adoptedOutsider'):
         wt.refuse('the first tick scheduled nothing (ScheduleFailed): the operator decides')
     # stage 9: the inventory, after the pairing is re-read (h-m1)
     if not (same(wt.call(CHAIN, venue, 'FUND()(address)')[0], fund)
@@ -1122,6 +1239,7 @@ def artifact(name):
 
 
 def verify():
+    """Sends nothing; runs `forge build` and writes (see the module docstring)."""
     wt.load_env()
     p, rec = load('plan'), load('deploy')
     if not rec.get('addresses'):
@@ -1129,9 +1247,15 @@ def verify():
     blk = wt.block_number(CHAIN)
     A, bad = rec['addresses'], []
     head = clean_tree()
-    if head != p['commit']:
-        bad.append(f"HEAD {head[:12]} is not the plan's commit {p['commit'][:12]}")
-    subprocess.run([str(LOCK), 'forge', 'build'], cwd=ROOT, capture_output=True, text=True)
+    if head != p['commit'] and not code_unchanged(p['commit'], head):
+        bad.append(f"HEAD {head[:12]} differs from the plan's commit {p['commit'][:12]} in src, lib, foundry.toml or "
+                   'script/deploy')
+    b = subprocess.run([str(LOCK), 'forge', 'build'], cwd=ROOT, capture_output=True, text=True)
+    STATE.mkdir(parents=True, exist_ok=True)
+    (STATE / 'verify-build.log').write_text(b.stdout + b.stderr)
+    if b.returncode != 0:
+        wt.refuse(f'forge build failed (exit {b.returncode}, see {STATE}/verify-build.log): no comparison with stale '
+                  'artifacts')
     for name, a in (('TUSD', A['tusd']), ('OracleSwap', A['venue']), ('WarrantFund', A['fund']),
                     ('HederaWarrant', A['warrant']), ('FundClock', A['clock'])):
         code, refs = artifact(name)
@@ -1174,25 +1298,36 @@ def verify():
     size = (len(ftx['input']) - 2) // 2
     if size > CREATE_MAX:
         bad.append(f'fund creation {size} B > {CREATE_MAX}')
+    frc = wt.receipt(CHAIN, rec['txs']['GF fund create']['tx'], tries=3) or {}
+    assertions_ = json.loads(json.dumps(p['assertions']))
+    ok, where = fund_at_predicted(p['sends'], p['simulation']['addr_FUND'], frc.get('contractAddress'))
+    assertions_['fund at the predicted address (OPS nonce n+2)'] = {
+        'value': where, 'bound': p['simulation']['addr_FUND'], 'pass': ok,
+        'note': "the fork replay's and the live receipt's created address (gfx1-6)"}
     raw = wt.call(CHAIN, A['fund'], 'agentIds()(uint256[3])', block=blk)[0]
     ids = [wt.to_int(x) for x in (raw if isinstance(raw, list) else re.findall(r'\d+', str(raw)))]
     if ids != [p['agentIds'][c['name']] for c in curators()]:
         bad.append(f'agentIds {ids} != the registrations')
+    policy = logged((STATE / 'deploygf-deploy.log').read_text(), 'PLAN_POLICY_HASH')
     for c in curators():
         aid, me = p['agentIds'][c['name']], p['addresses'][c['name']]
         tr = wt.call(CHAIN, A['fund'], 'book(uint256)((address,uint64,uint64,uint64,uint8,uint64,bool,uint8,uint64,'
                                        'int256,uint128,uint128,uint128))', str(aid), block=blk)[0]
-        if me.lower() not in str(tr).lower():
-            bad.append(f"{c['name']}: book trader is not its key")
-        t = str(wt.call(CHAIN, A['warrant'], 'terms(uint256)((address,uint64,uint32,address,uint64,uint16,uint32,uint64,'
-                                             'uint32,bytes32,bytes32))', str(aid), block=blk)[0]).lower()
+        if not same(tr[0], me):
+            bad.append(f"{c['name']}: book trader {tr[0]} is not its key")
+        t = wt.call(CHAIN, A['warrant'], 'terms(uint256)((address,uint64,uint32,address,uint64,uint16,uint32,uint64,'
+                                         'uint32,bytes32,bytes32))', str(aid), block=blk)[0]
         rh = next(s['requestHash'] for s in p['sends'] if s['purpose'] == f"GF {c['name']} validationRequest")
-        for want in (me.lower(), str(pre['HEARTBEAT']), str(pre['maxDrawdownBps']), str(pre['MAX_NOTIONAL']),
-                     str(pre['minTradeInterval']), rh.lower()):
-            if want not in t:
-                bad.append(f"{c['name']}: the stored terms lack {want}")
+        bad += [f"{c['name']}: {x}" for x in terms_problems(t, {
+            'owner': me, 'wallet': me, 'heartbeat': pre['HEARTBEAT'], 'maxDrawdownBps': pre['maxDrawdownBps'],
+            'minTradeInterval': pre['minTradeInterval'], 'maxNotionalUsd': pre['MAX_NOTIONAL'], 'version': 1,
+            'requestHash': rh, 'policyHash': policy})]
     nxt = wt.to_int(wt.call(CHAIN, A['clock'], 'nextCheck()(uint256)', block=blk)[0])
     bal = int(wt.cast(CHAIN, 'balance', A['clock'], block=blk))
+    fees = rec.get('clockFeesTinybar', [])
+    if not clock_balance_ok(bal // 10 ** 10, p['clockBudget']['tinybar'], fees):
+        bad.append(f"clock balance {bal // 10 ** 10} tinybar < budget {p['clockBudget']['tinybar']} - recorded clock "
+                   f'fees {sum(fees)}')
     inv = [wt.to_int(wt.call(CHAIN, A['venue'], f'{k}()(uint256)', block=blk)[0]) for k in ('hbarInventory', 'tusdInventory')]
     if inv != [p['inventory']['tinybar'], T_STOCK]:
         bad.append(f'inventory counters {inv} != {[p["inventory"]["tinybar"], T_STOCK]}')
@@ -1201,26 +1336,28 @@ def verify():
             bad.append(f'ratio {k}: method/baseline mismatch or provisional ({v.get("live_method")} vs {v["fork_method"]})')
     if nxt <= int(time.time()) and not rec.get('clockVerified'):
         bad.append('nextCheck is not in the future (run verify-clock after it fires)')
-    out = {'block': blk, 'utc': wt.now_utc(), 'commit': head, 'addresses': A, 'txs': rec.get('txs'),
-           'caps': p['caps'], 'G_MIN': p['formula']['G_MIN'], 'GAS_LIMIT': p['formula']['GAS_LIMIT'],
-           'r_max': p['r_max'], 'ratios': p['ratios'], 'calibration': p['calibration'], 'calibTarget': p['calibTarget'],
-           'confirmation': rec.get('confirmation'), 'fundCreationSize': size, 'clock': {'nextCheck': nxt,
-           'balanceWeibar': str(bal), 'budgetTinybar': p['clockBudget']['tinybar']},
-           'inventory': {'hbarTinybar': inv[0], 'tusd': inv[1]}, 'approvedHbar': rec.get('approvedHbar'),
-           'checks': 'ok' if not bad else bad}
+    out = deploy_record({**p, 'assertions': assertions_}, {
+        'block': blk, 'utc': wt.now_utc(), 'commit': head, 'addresses': A, 'txs': rec.get('txs'),
+        'confirmation': rec.get('confirmation'), 'fundCreationSize': size, 'policyHash': policy,
+        'clock': {'nextCheck': nxt, 'balanceWeibar': str(bal), 'budgetTinybar': p['clockBudget']['tinybar'],
+                  'recordedClockFeesTinybar': fees},
+        'inventory': {'hbarTinybar': inv[0], 'tusd': inv[1]}, 'approvedHbar': rec.get('approvedHbar')})
+    bad += record_problems(out)
+    out['checks'] = 'ok' if not bad else bad
+    if bad:
+        (STATE / 'verify-failed.json').write_text(json.dumps(out, indent=1) + '\n')
+        wt.refuse(f'verify (written to {STATE}/verify-failed.json, the committed record untouched): ' + '; '.join(bad))
     d = ROOT / 'audits' / 'gf'
     d.mkdir(parents=True, exist_ok=True)
     old = json.loads((d / 'deploy.json').read_text()) if (d / 'deploy.json').exists() else {}
     (d / 'deploy.json').write_text(json.dumps({**old, **out}, indent=1) + '\n')
-    if bad:
-        wt.refuse('verify: ' + '; '.join(bad))
     print(f'GF verified at block {blk}: every runtime equals the build (immutables masked), every immutable and the '
-          'pairing equal the plan; written audits/gf/deploy.json')
+          'pairing equal the plan, every assertion passes; written audits/gf/deploy.json')
 
 
 def verify_clock():
     wt.load_env()
-    rec = load('deploy')
+    rec, plan_ = load('deploy'), load('plan')
     clock = rec.get('addresses', {}).get('clock')
     if not clock:
         wt.refuse('nothing deployed yet')
@@ -1229,7 +1366,7 @@ def verify_clock():
         wt.refuse(f'mirror /contracts/{clock}: HTTP {code}')
     cid = c['contract_id']
     code, d = curl_json(f'{MIRROR}/transactions?account.id={cid}&order=desc&limit=50')
-    runs = [t for t in (d or {}).get('transactions', []) if t.get('scheduled') and t.get('name') == 'CONTRACTCALL']
+    runs = clock_runs((d or {}).get('transactions', []), cid)
     ok = [t for t in runs if t.get('result') == 'SUCCESS']
     if not ok:
         wt.refuse(f'no scheduled CONTRACTCALL paid by the clock {cid} with SUCCESS yet ({len(runs)} scheduled calls)')
@@ -1237,18 +1374,30 @@ def verify_clock():
     nxt = wt.to_int(wt.call(CHAIN, clock, 'nextCheck()(uint256)')[0])
     if seq < 2 or nxt <= int(time.time()):
         wt.refuse(f'no next schedule after the first run (currentSeq {seq}, nextCheck {nxt})')
+    per_tick = per_tick_tinybar(plan_['clockBudget']['per_tick_gas'], plan_['inputs']['gasPriceTinybar'])
+    fees = [int(t.get('charged_tx_fee') or 0) for t in runs]
+    bal = int(wt.cast(CHAIN, 'balance', clock)) // 10 ** 10
+    left = ticks_to_end(plan_['inputs']['END_TIME'], int(time.time()), plan_['inputs']['CHECK_INTERVAL'])
     first = ok[-1]
     p = ROOT / 'audits' / 'gf' / 'deploy.json'
     d0 = json.loads(p.read_text()) if p.exists() else {}
     d0['clockRun'] = {'contract_id': cid, 'transaction_id': first['transaction_id'],
                       'consensus_timestamp': first['consensus_timestamp'], 'result': first['result'],
                       'charged_tx_fee_tinybar': first.get('charged_tx_fee'), 'currentSeq': seq, 'nextCheck': nxt,
-                      'utc': wt.now_utc()}
+                      'feesTinybar': fees, 'perTickAssumptionTinybar': per_tick, 'balanceTinybar': bal,
+                      'ticksCovered': bal // per_tick, 'ticksLeftToEnd': left, 'utc': wt.now_utc()}
+    probs = clock_fee_problems(fees, per_tick)
+    if probs:
+        d0['clockRun']['problems'] = probs
     p.write_text(json.dumps(d0, indent=1) + '\n')
+    if probs:
+        wt.refuse('verify-clock: ' + '; '.join(probs) + ' (the budget under-models a tick: the owner rules)')
     rec['clockVerified'] = True
+    rec['clockFeesTinybar'] = fees
     save('deploy', rec)
-    print(f"clock {cid}: scheduled run {first['transaction_id']} SUCCESS, fee {first.get('charged_tx_fee')} tinybar; "
-          f'next schedule seq {seq} at {nxt}')
+    print(f"clock {cid}: scheduled run {first['transaction_id']} SUCCESS, fee {first.get('charged_tx_fee')} tinybar "
+          f'(<= {per_tick} per tick); next schedule seq {seq} at {nxt}; balance covers {bal // per_tick} ticks, '
+          f'{left} left to END_TIME')
 
 
 # ------------------------------------------------------------------ selftest
@@ -1333,8 +1482,94 @@ def selftest():
         except wt.Refused:
             pass
         assert 'w' not in sends
+        # gfx1-4: a FAILED create of any contract (not only the fund) refuses before any send
+        creates = [{'purpose': p, 'kind': 'create'} for p in ('GF tUSD create', 'GF venue create', 'GF fund create')]
+        refuse_failed_creates(creates)  # positive control: no FAILED entry, no refusal
+        wt.record(CHAIN, 'GF venue create', '0xdd', status='FAILED')
+        try:
+            refuse_failed_creates(creates)
+            raise AssertionError('a FAILED venue create must refuse before any send')
+        except wt.Refused:
+            pass
+        # gfx1-6: the adoptedOutsider flag is read from the runs.json row (prior() returns a receipt)
+        wt.record(CHAIN, 'GF clock first tick', '0xee', status='ok', adoptedOutsider=True)
+        assert recorded('GF clock first tick').get('adoptedOutsider') is True
+        assert recorded('GF no such purpose') is None
     finally:
         wt.RUNS, wt.receipt = real
+    # gfx1-3: terms by position; 1800 in place of 800 (maxDrawdownBps) fails, where the old substring test passed
+    me, rh, ph = '0x' + 'ab' * 20, '0x' + '11' * 32, '0x' + '22' * 32
+    want = {'owner': me, 'wallet': me, 'heartbeat': 21600, 'maxDrawdownBps': 800, 'minTradeInterval': 1800,
+            'maxNotionalUsd': 5_000_000, 'version': 1, 'requestHash': rh, 'policyHash': ph}
+    good = [me, 1, 21600, me, 2, 800, 1800, 5_000_000, 1, rh, ph]
+    assert terms_problems(good, want) == []
+    wrong = good[:5] + [1800] + good[6:]
+    assert '800' in str(wrong) and terms_problems(wrong, want) == ['terms.maxDrawdownBps = 1800 != 800']
+    assert terms_problems(good[:10], want)
+    assert clock_balance_ok(100, 100, []) and not clock_balance_ok(99, 100, []) and clock_balance_ok(90, 100, [10])
+    # gfx1-5: only runs paid by the clock count; a fee above the per-tick assumption refuses
+    txs = [{'scheduled': True, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.77-1-2'},
+           {'scheduled': True, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.777-1-2'},
+           {'scheduled': False, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.77-1-3'}]
+    assert clock_runs(txs, '0.0.77') == txs[:1]
+    pt = per_tick_tinybar(1_887_736, 202)
+    assert pt == math.ceil(1_887_736 * 202 * 1.5) and clock_fee_problems([pt], pt) == []
+    assert clock_fee_problems([pt + 1], pt)
+    # gfx1-6: the fund row is computed from the replay's (and the live) created address
+    fa = '0x' + 'cd' * 20
+    sd = [{'purpose': 'GF fund create', 'forkContractAddress': fa, 'forkOk': True, 'forkProblems': []}]
+    assert fund_at_predicted(sd, fa)[0] and fund_at_predicted(sd, fa, fa.upper().replace('0X', '0x'))[0]
+    assert not fund_at_predicted(sd, '0x' + 'ce' * 20)[0] and not fund_at_predicted(sd, fa, '0x' + 'ce' * 20)[0]
+    legacy = [{'purpose': 'GF fund create', 'forkOk': True, 'forkProblems': []}]
+    assert fund_at_predicted(legacy, fa)[0]
+    assert not fund_at_predicted([{**legacy[0], 'forkProblems': ['created 0x1 != predicted 0x2']}], fa)[0]
+    # gfx1-1: the record built from a stub plan carries every evidence key; a missing key or a failing assertion refuses
+    stub = {'commit': 'c' * 40, 'forkBlock': 1, 'r_max': 1.0, 'r_max_raw': 1.0, 'ratios': {}, 'calibration': {},
+            'calibTarget': {}, 'caps': {'final': {}},
+            'assertions': {'C_STEP >= 2 x worst step x r_max': {'value': 700_000, 'bound': 650_638, 'pass': True}},
+            'formula': {'G_MIN': 1, 'GAS_LIMIT': 2, 'honest_fork': 379_857, 'honest_x_r_max': 379_857,
+                        'HSS_RESCHEDULE': HSS_RESCHEDULE, 'expression': 'e'},
+            'sepoliaRatio': {'live_execution': 368_016, 'live_method': 'm', 'fork_execution': 89_527,
+                             'fork_estimate': 1, 'fork_empty_estimate': 1, 'fork_method': 'm', 'ratio': 4.1107},
+            'clockBudget': {'tinybar': 1, 'derivation': 'd', 'per_tick_gas': 1, 'ticks_to_end': 1},
+            'inventory': {'answer': 4_514_386, 'tinybar': 1, 'tusd': 1, 'rule': 'r'},
+            'cells': {'control': {'results': {}}, 'real': {'results': {'test_a': {'pass': True, 'logs': {'x': 1}}}}},
+            'simulation': {'fundCreationSize': 28_203}, 'runtimes': {'FUND': 1}, 'inputs': {'gasPriceTinybar': 202,
+                                                                                            'feedAnswer': 4_514_386}}
+    live = {'block': 1, 'fundCreationSize': 28_203, 'inventory': {'hbarTinybar': 1, 'tusd': 1}}
+    r = deploy_record(stub, live)
+    assert record_problems(r) == [], record_problems(r)
+    assert r['sepoliaRatio']['ratio'] == 4.1107 and r['inventory']['answer'] == 4_514_386
+    assert r['sizes']['fundCreationSizeLive'] == 28_203 and r['formula']['honest_fork'] == 379_857
+    for k in RECORD_KEYS:
+        assert record_problems({**r, k: None}), f'a record without {k} must refuse'
+    assert record_problems({**r, 'sepoliaRatio': {**r['sepoliaRatio'], 'fork_method': None}})
+    fail = {**r, 'assertions': {'x': {'pass': False}}}
+    assert record_problems(fail) == ['assertion fails: x']
+    # gfx1-2: a commit touching only audits/ keeps the plan valid; one touching src/ does not (a scratch repo)
+    g = pathlib.Path(tempfile.mkdtemp(prefix='gf-git-'))
+
+    def git(*a):
+        return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=g, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    git('init', '-q')
+    for d_, n_ in (('src', 'A.sol'), ('audits', 'runs.json'), ('script/deploy', 'D.s.sol'), ('script/ops', 'o.py')):
+        (g / d_).mkdir(parents=True, exist_ok=True)
+        (g / d_ / n_).write_text('0')
+    git('add', '-A')
+    git('commit', '-qm', 'plan')
+    base = git('rev-parse', 'HEAD')
+    (g / 'audits' / 'runs.json').write_text('1')
+    (g / 'script' / 'ops' / 'o.py').write_text('1')
+    git('commit', '-qam', 'record and ops')
+    assert code_unchanged(base, git('rev-parse', 'HEAD'), cwd=g)
+    (g / 'src' / 'A.sol').write_text('1')
+    git('commit', '-qam', 'src')
+    assert not code_unchanged(base, git('rev-parse', 'HEAD'), cwd=g)
+    (g / 'src' / 'A.sol').write_text('0')
+    (g / 'script' / 'deploy' / 'D.s.sol').write_text('1')
+    git('commit', '-qam', 'deploy script')
+    assert not code_unchanged(base, git('rev-parse', 'HEAD'), cwd=g)
     print('gf_live selftest: ok')
 
 
