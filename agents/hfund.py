@@ -6,8 +6,8 @@ Units (spec §4.3 GH1 item 11; audits/g0/hedera.json):
 - over JSON-RPC a balance or a tx value is in weibar (18 dp): `cast balance` / 1e18 = HBAR.
 The fills use the venue's own formulas (OracleSwap.swap), each a single floor division against the trader.
 
-The ABI is hand-written from the source signatures (src/hedera/*.sol; setWeights and the FundClock from spec §4.3,
-whose code arrives at GF). Nothing here builds or reads `out/`.
+The ABI is hand-written from the source signatures (src/hedera/*.sol, the GF code included). Nothing here builds or
+reads `out/`.
 """
 import json, pathlib, sys, datetime as dt
 from decimal import Decimal, ROUND_FLOOR
@@ -29,7 +29,9 @@ STATUS_SIG = 'status(uint256)(uint8,uint8,uint64)'
 ROUND = 'latestRoundData()(uint80,int256,uint256,uint256,uint80)'
 TRADE = 'trade(uint256,uint8,uint256,uint256)'
 HEARTBEAT = 'heartbeat(uint256)'
-SET_WEIGHTS = 'setWeights(uint16[])'  # spec §4.3; the GF code is not in src/ yet
+MARK = 'mark(uint256)((uint128,uint128,uint128,bool,uint128,uint128,uint128))'
+MARK_FIELDS = ('peak', 'nps', 'allocated', 'pending', 'pTusd', 'pHbar', 'pShares')
+SET_WEIGHTS = 'setWeights(uint16[])'  # WarrantFund.setWeights(uint16[] calldata bps)
 T_TRADED = 'Traded(uint256,uint8,uint256,uint256,uint256,uint80)'
 TRADED_TOPIC = '0xf4529e93a21fb1a769080e01b8c1b77379f04afc2787b6e0aceff6dfcde85711'  # cast keccak T_TRADED (tested)
 
@@ -67,6 +69,24 @@ def read_book(r, fund, agent_id):
         else:
             b[k] = wt.to_int(b[k])
     return b
+
+
+def read_mark(r, fund, agent_id):
+    """WarrantFund.mark: peak and nps are navPerShare in 1e18 units (1e18 = 1 USD per 1e18 shares), both as of the
+    last fresh checkpoint (nps 0 = never minted)."""
+    m = dict(zip(MARK_FIELDS, _tuple(r.call(fund, MARK, str(agent_id)))))
+    return {k: (m[k] in (True, 'true')) if k == 'pending' else wt.to_int(m[k]) for k in MARK_FIELDS}
+
+
+def drawdown(mark, max_drawdown_pct):
+    """The licence's drawdown figures as of the last fresh checkpoint (spec §14 row 39, D2/D3): navPerShare and
+    peak in USD, the drawdown from peak in %, and the floor. None before the first mint."""
+    if not mark['nps'] or not mark['peak']:
+        return {'navPerShareUsd': None, 'peakNavPerShareUsd': None, 'drawdownFromPeakPct': None,
+                'drawdownFloorPct': max_drawdown_pct}
+    return {'navPerShareUsd': mark['nps'] / 1e18, 'peakNavPerShareUsd': mark['peak'] / 1e18,
+            'drawdownFromPeakPct': round(max(0, mark['peak'] - mark['nps']) / mark['peak'] * 100, 3),
+            'drawdownFloorPct': max_drawdown_pct}
 
 
 def read_status(r, warrant, agent_id):

@@ -31,17 +31,23 @@ def book(**kw):
     return b
 
 
-def state(answer=ANSWER, **bk):
+MARK0 = {'peak': 0, 'nps': 0, 'allocated': 0, 'pending': False, 'pTusd': 0, 'pHbar': 0, 'pShares': 0}
+MARK1 = {**MARK0, 'peak': 10**18, 'nps': 95 * 10**16, 'allocated': 10_000_000}  # 5% below its peak
+
+
+def state(answer=ANSWER, mark=MARK1, **bk):
     return {'block': 43_936_715, 'round': {'roundId': '18446744073709599421', 'answer': answer, 'updatedAt': NOW - 600,
                                            'answeredInRound': '18446744073709599421'},
-            'book': book(**bk), 'licence': {'status': 'ACTIVE', 'rule': 'NONE', 'reasonCode': 0, 'sinceBlock': 1},
+            'book': book(**bk), 'mark': mark,
+            'licence': {'status': 'ACTIVE', 'rule': 'NONE', 'reasonCode': 0, 'sinceBlock': 1},
             'isLate': False, 'endTime': ADDR['endTime']}
 
 
 class FakeReader:
     """Answers the hand-written ABI the way `cast call --json` does (numbers or decimal strings, nested tuples)."""
-    def __init__(self, books, statuses, answer=ANSWER, pending=0):
+    def __init__(self, books, statuses, answer=ANSWER, pending=0, marks=None):
         self.block, self.books, self.statuses, self.answer, self.pending = 7, books, statuses, answer, pending
+        self.marks = marks or {}
 
     def call(self, to, sig, *args):
         if sig == hfund.ROUND:
@@ -49,6 +55,9 @@ class FakeReader:
         if sig == hfund.BOOK:
             b = self.books[int(args[0])]
             return [[b[k] if k != 'voidShares' else bool(b[k]) for k in hfund.BOOK_FIELDS]]
+        if sig == hfund.MARK:
+            m = self.marks.get(int(args[0]), MARK0)
+            return [[str(m[k]) if k != 'pending' else m[k] for k in hfund.MARK_FIELDS]]
         if sig == hfund.STATUS_SIG:
             s, r = self.statuses[int(args[0])]
             return [s, r, 5]
@@ -363,6 +372,23 @@ class Reads(unittest.TestCase):
         self.assertEqual(hfund.read_status(r, WARRANT, 101)['status'], 'QUARANTINED')
         self.assertEqual(hfund.read_status(r, WARRANT, 101)['rule'], 'MISSED_HEARTBEAT')
         self.assertEqual(hfund.read_round(r, FEED)['answer'], ANSWER)
+
+    def test_mark_decode_and_drawdown(self):
+        r = FakeReader({101: book()}, {101: (1, 0)}, marks={101: {**MARK1, 'pending': True}})
+        m = hfund.read_mark(r, FUND, 101)
+        self.assertEqual((m['peak'], m['nps'], m['pending']), (10**18, 95 * 10**16, True))
+        self.assertEqual(hfund.drawdown(m, 8), {'navPerShareUsd': 0.95, 'peakNavPerShareUsd': 1.0,
+                                                'drawdownFromPeakPct': 5.0, 'drawdownFloorPct': 8})
+        self.assertIsNone(hfund.drawdown(MARK0, 8)['drawdownFromPeakPct'])  # never minted: no figure, not 0
+
+    def test_state_shows_the_drawdown(self):  # spec §14 row 39 (D2, D3)
+        v = hc.shown(state(), {}, P, NOW, 'test')
+        self.assertEqual(v['atLastFreshCheckpoint']['drawdownFromPeakPct'], 5.0)
+        self.assertEqual(v['atLastFreshCheckpoint']['drawdownFloorPct'], P['maxDrawdownPct'])
+        books = {i: book() for i in IDS}
+        st = al.read_state(FakeReader(books, {i: (1, 0) for i in IDS}, marks={102: MARK1}), ADDR)
+        rows = al.shown(st, NOW, 'test', P['maxDrawdownPct'])['agents']
+        self.assertEqual([g['atLastFreshCheckpoint']['drawdownFromPeakPct'] for g in rows], [None, 5.0, None])
 
     def test_traded_topic(self):
         if shutil.which('cast'):

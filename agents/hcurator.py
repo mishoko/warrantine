@@ -92,9 +92,11 @@ def read_state(r, a, agent_id):
     """One consistent read at one block: the Chainlink round, the book, the licence, lateness."""
     rnd = hfund.read_round(r, a['feed'])
     book = hfund.read_book(r, a['fund'], agent_id)
+    mark = hfund.read_mark(r, a['fund'], agent_id)
     lic = hfund.read_status(r, a['warrant'], agent_id)
     late = bool(r.call(a['fund'], 'isLate(uint256)(bool)', str(agent_id))[0])
-    return {'block': r.block, 'round': rnd, 'book': book, 'licence': lic, 'isLate': late, 'endTime': a['endTime']}
+    return {'block': r.block, 'round': rnd, 'book': book, 'mark': mark, 'licence': lic, 'isLate': late,
+            'endTime': a['endTime']}
 
 
 def terminal(st, now):
@@ -127,6 +129,7 @@ def shown(st, mem, p, now, why):
         'lastTradeUtc': hfund.utc(b['lastTrade']) if b['lastTrade'] else None,
         'nextTradeAllowedInMinutes': round(wait / 60, 1),
         'licence': {'status': st['licence']['status'], 'rule': st['licence']['rule']},
+        'atLastFreshCheckpoint': hfund.drawdown(st['mark'], p['maxDrawdownPct']),
     }
 
 

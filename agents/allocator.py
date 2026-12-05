@@ -52,12 +52,12 @@ def read_state(r, a):
     agents = []
     for aid in a['agentIds']:
         agents.append({'agentId': aid, 'licence': hfund.read_status(r, a['warrant'], aid),
-                       'book': hfund.read_book(r, a['fund'], aid)})
+                       'book': hfund.read_book(r, a['fund'], aid), 'mark': hfund.read_mark(r, a['fund'], aid)})
     pending = wt.to_int(r.call(a['fund'], 'pendingDeposit()(uint256)')[0])
     return {'block': r.block, 'round': rnd, 'agents': agents, 'pendingDeposit': pending, 'endTime': a['endTime']}
 
 
-def shown(st, now, why):
+def shown(st, now, why, floor_pct):
     """The model's STATE: each agent's warrant check and measured numbers. No mandate, name or other free text."""
     ans = st['round']['answer']
     rows = []
@@ -68,6 +68,7 @@ def shown(st, now, why):
                      'licence': {'status': lic['status'], 'rule': lic['rule'], 'sinceBlock': lic['sinceBlock']},
                      'book': {'valueUsd': round(v, 6), 'tUSD': b['tusd'] / 1e6, 'HBAR': b['hbar'] / 1e8,
                               'shares': b['shares']},
+                     'atLastFreshCheckpoint': hfund.drawdown(g['mark'], floor_pct),
                      'hoursSinceLastTrade': round((now - b['lastTrade']) / 3600, 2) if b['lastTrade'] else None,
                      'hoursSinceLastHeartbeat': round((now - b['lastHeartbeat']) / 3600, 2) if b['lastHeartbeat'] else None})
     return {'nowUtc': hfund.utc(now), 'trigger': why, 'hbarUsd': ans / 1e8,
@@ -143,7 +144,7 @@ def ask_and_act(al, p, a, st, why, mem, statef, template, schema_text, dry, *, a
     send = send or wt.send
     reread = reread or (lambda: read_state(hfund.Reader(), a))
     now = time.time() if now is None else now
-    view = shown(st, now, why)
+    view = shown(st, now, why, p['maxDrawdownPct'])
     prompt = runtime.fill(template, {'perAgentCapUsd': p['perAgentCapUsd'], 'state_json': json.dumps(view, indent=1)})
     entry = {'kind': 'ask', 'trigger': why, 'block': st['block'], 'chainlinkRound': st['round'], 'state': view,
              'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}
@@ -263,7 +264,7 @@ def show():
     al, p, fund = config()
     a = hfund.addresses(hfund.Reader(), fund)
     st = read_state(hfund.Reader(), a)
-    view = shown(st, time.time(), 'show')
+    view = shown(st, time.time(), 'show', p['maxDrawdownPct'])
     prompt = runtime.fill(PROMPT.read_text(), {'perAgentCapUsd': p['perAgentCapUsd'], 'state_json': json.dumps(view, indent=1)})
     print(json.dumps({'state': view, 'promptSha256': hashlib.sha256(prompt.encode()).hexdigest()}, indent=1))
 
