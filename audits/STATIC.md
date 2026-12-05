@@ -117,3 +117,110 @@ No external entry is restricted by the tool's caller classes. `quarantine`, `syn
 - Read-side completeness is false. The open routes are staticcalls into the registry and the ERC-8004 registries through `WarrantCore`'s read helpers, and a staticcall cannot write.
 - The contract summary carries an "unattributed storage (derived)" abstention marker at `addr`. That entry's own row reports a complete, empty write set.
 - This is a fact about this build. It applies to a deployed address once that address's runtime code is shown to equal this build's.
+
+# Static analysis at G4: all of `src/`, including the Hedera contracts
+
+Tools run on source `68639d3` (also `f761c8e`: `src/` unchanged since `ed8f953`, whose FundClock diff is comments only), solc 0.8.26, `cancun`, `via_ir`. Line numbers are those of `68639d3`. Raw outputs are stored beside this file:
+- `audits/static/slither-src-g4.json`
+- `audits/static/aderyn-src-g4.json` (all of `src/` except `WarrantFund.sol`, unmodified source)
+- `audits/static/aderyn-fund-probe-g4.json` (all of `src/`, on a copy with one line of `WarrantFund.sol` rewritten; see "Aderyn")
+
+| Tool | Version | Command | Results |
+|---|---|---|---|
+| Slither | 0.11.5 | `slither . --foundry-compile-all --filter-paths …` (scope `src/`; exit 255 = findings exist) | 157 results: 4 High, 27 Medium, 36 Low, 90 Informational |
+| Aderyn | 0.6.8 | `aderyn . --src src -x src/hedera/WarrantFund.sol` | 53 instances (the probe's rows minus `WarrantFund.sol`'s) |
+| Aderyn (probe) | 0.6.8 | `aderyn . --src src` on the one-line rewrite | 3 High detectors (38 instances), 10 Low detectors (72 instances) |
+
+**Verdict: no finding needs a code change; no true positive.** The findings located in `_settleExit`, `_allocate`, `withdrawExit` and `OracleSwap.swap` were reviewed by the Exploit auditor (0 BLOCKING, 0 MAJOR, 1 MINOR): every one is a false positive or by design, each with its derivation below. The MINOR: a sequence of exits and allocations made only by OPS and the allocator (both ours) can mint 0 shares for a 1-wei tUSD allocation to an empty book; at most about 1 wei of tUSD is then unreachable by exit or recall, no status changes, and no outsider can cause it. The comment at `WarrantFund.sol:521-525` overstates this; the deployed code is unchanged.
+
+## Scope and counts
+
+| Scope | Slither results | Status |
+|---|---|---|
+| `src/hedera/` | 119 (53 naming, 66 others) | new, triaged below |
+| `WarrantRegistry.sol`, `WarrantCore.sol` | 33 | the same detectors and code as the f2dbb21 triage above (naming 22, assembly 4, cyclomatic 1, missing-zero-check 2, uninitialized-local 2, unused-return 2); verdicts unchanged |
+| `WarrantResolver.sol` | 5 | new: `_dec` `v == 0` (:326) and the counters `n` (:327), `count` (:270) are false positives (a loop guard and counters from 0); too-many-digits on the ERC-7930 keys (:57-58) is informational |
+
+## Aderyn: the crash and how `WarrantFund` was covered
+
+- `aderyn . --src src` panics at `aderyn_core/src/context/browser/storage_vars.rs:531` (`left: 3, right: 1`) whenever `src/hedera/WarrantFund.sol` is in scope. Each other file of `src/` runs alone with exit 0.
+- **Cause:** `uint256 id = [A0, A1, A2][i];` (`WarrantFund.step`, :474), an index into an inline array literal. Found by blanking function bodies on a scratch copy; a 9-line contract with only this line reproduces the panic. It is a tool bug, not a code property.
+- **The raw report of record** excludes only `WarrantFund.sol` and runs on the unmodified source.
+- **WarrantFund's rows** come from the same run on a scratch copy where line 474 alone reads `uint256 id; if (i == 0) id = A0; else if (i == 1) id = A1; else if (i == 2) id = A2; else revert();` (same line, so every line number holds). Its rows outside `WarrantFund.sol` equal the raw report's exactly. Its `empty-require-revert` at :474 comes from the rewrite and is discarded.
+
+## Slither, `src/hedera`: High and Medium
+
+| Detector | Where | Triage |
+|---|---|---|
+| `arbitrary-send-erc20` | `WarrantFund.deposit` (:354), `OracleSwap.stock` (:110) | False positives: `from` is the immutable `OPS`, and each function first requires `msg.sender == OPS` (:338, :108). |
+| `arbitrary-send-erc20` | `OracleSwap.swap` (:95) | **Exploit auditor.** `from` is `FUND`, and :72 requires `msg.sender == FUND`. |
+| `reentrancy-balance` | `OracleSwap.withdraw` (:122-125) | False positive: OPS only, at or after `END_TIME`; the inventory is zeroed first (:123); TUSD is our OpenZeppelin ERC-20, with no hooks. |
+| `divide-before-multiply` | `_settleExit` (:543-545, 2 rows), `_allocate` (:565/:574) | **Exploit auditor.** |
+| `divide-before-multiply` | `step` (:496/:498) | By design: `nps` is the stored measure, floored once; the drawdown compares it with `peak`, itself a stored `nps`. |
+| `incorrect-equality` | `FundClock._schedule` (:66, :81) | False positives: an HSS bool word and an HSS response code (22), not balances. |
+| `locked-ether` | `FundClock` (`receive`, :40) | By design: the HBAR pays the HSS fees, charged to the clock as payer. There is no withdraw because `src/` has no admin. |
+| `reentrancy-no-eth` | `checkpoint` (:446/:456), `step` (:512) | False positives: `_lock` is `IN_CHECKPOINT` from :419 to :466; `step` requires `msg.sender == this` and `_lock == 2` (:473); every other mutator refuses while `_lock != 0`; the callees are `this` and the fund's own `WARRANT`, whose Validation write is capped at `G_REC`. (The `checkpoint` row names `_allocate`'s writes; listed for the Exploit auditor too.) |
+| `uninitialized-local` | `FundClock._schedule` `rc`, `sched`; `setWeights` `sum`; `step` `valued` | False positives: 0 / false is the intended start (not created; accumulator; not valued). |
+| `uninitialized-local` | `_settleExit` `burned` (:535) | **Exploit auditor.** |
+| `unused-return` | `HederaWarrant._read` (:243) | False positive: it returns `readAddress`'s whole `(ok, address)` tuple and every caller checks `ok` (as `_ownerOf` above). |
+| `unused-return` | `checkpoint` (:433), `_latchVoid` (:324), `setWeights` (:401), `step` (:526) | False positives: a failed feed read returns answer 0, which `PriceRead.fresh` rejects (:35); the round id and the status's reason are not needed. |
+| `unused-return` | `trade` (:243, `approve`) | Informational: TUSD returns true or reverts; the venue pulls exactly `amountIn`, so the allowance returns to 0. |
+
+## Slither, `src/hedera`: Low and Informational
+
+| Detector | Count | Triage |
+|---|---|---|
+| `missing-zero-check` | 2 | `HederaWarrant`'s `identity` and `validation` (:80). Fails closed as in the registry: a codeless Identity makes `bind` revert `IdentityRead`; a codeless Validation makes it revert `BadRequest`. |
+| `calls-loop` | 4 | Loops over at most 3 slots; the callees are `this` (under try/catch after the `G_MIN` check) and `WARRANT`'s views. |
+| `reentrancy-benign` | 7 | `trade` is `nonReentrant` and its venue is checked at construction (:178-182); the venue's only callback is `receive()`, which accepts only `VENUE` and writes nothing. `quarantine` sets `responded[rh]` before the Validation call (:150). The checkpoint rows are covered by the lock above. `_schedule` calls the HSS system contract. |
+| `reentrancy-events` | 7 | Event order only, after calls under the locks above. The `OracleSwap.swap` row (:87/:95/:96 → :102) is listed for the Exploit auditor. |
+| `timestamp` | 14 | The spec's time rules (`END_TIME`, heartbeat, freshness, `minTradeInterval`, the HSS grace). The 1-2 s early timestamp inside an HSS call is handled (PriceRead:37). The `OracleSwap.swap` row (:74) is listed for the Exploit auditor. |
+| `naming-convention` | 53 | Immutables and their getters are in UPPER_CASE on purpose. |
+| `low-level-calls` | 4 | Native HBAR needs `call`; every `sent` is checked. The `withdrawExit` (:379) and `swap` (:96) rows are listed for the Exploit auditor. |
+| `assembly` | 1 | `PriceRead.read`: a capped `staticcall` that must return exactly 160 bytes (MU-200, MU-201, MU-301, MU-302). |
+| `cyclomatic-complexity` | 2 | `checkpoint`, `step`: every clause carries a mutant tag. |
+| `missing-inheritance` | 1 | `HederaWarrant` does not declare `IHederaWarrant`. |
+
+## Aderyn, `src/hedera`
+
+| Detector | Where | Triage |
+|---|---|---|
+| Contract locks Ether (H) | `FundClock:15` | As Slither `locked-ether`. |
+| Incorrect assembly shift order (H) | `PriceRead:19` `shl(224, 0xfeaf968c)` | False positive: `shl(shift, value)` is the EVM order, which puts the selector in the top 4 bytes. With the order reversed, every feed read would fail. |
+| Reentrancy: state change after external call (H, 25) | FundClock:35; HederaWarrant:91, 95, 100, 136, 137, 141, 142, 143, 173; OracleSwap:110, 122; WarrantFund:180, 203, 236, 243, 244, 307, 345, 401, 443, 446, 480, 512, 526 | False positives. Each call is one of: a `view` interface call compiled to STATICCALL; a read in a constructor; a call to our TUSD or venue under `nonReentrant`; `this.step` or `recordQuarantine` under the checkpoint lock; the fund's `nonReentrant` latches, before `responded` is set first. None is in the four functions of D6. |
+| Unsafe ERC20 operation (L, 7) | OracleSwap:110, 125; WarrantFund:243, 354 | False positives: every `transfer`/`transferFrom` result is checked (`approve` as above). OracleSwap:87, 95 (`swap`) and WarrantFund:378 (`withdrawExit`) are listed for the Exploit auditor. |
+| Unchecked return (L) | WarrantFund:243 | As Slither `unused-return` on `approve`. |
+| Uninitialized local (L) | PriceRead:16 (`w`), WarrantFund:168 (loop `i`) | `w` is read only when the return is 160 bytes (as WarrantCore:64); `i` starts at 0. |
+| Missing inheritance (L) | OracleSwap:12, WarrantFund:19 | Informational. |
+| Loop contains require/revert (L) | WarrantFund:342, 397, 441 | All-or-nothing by design: refuse a deposit while an identity is unknown; refuse a weight for a non-ACTIVE agent; re-raise `GasGuard`. :538 and :561 are listed for the Exploit auditor. |
+| Costly operations inside loop (L) | WarrantFund:422, 457 | 3 iterations. :538 and :561 are listed for the Exploit auditor. |
+| Literal instead of constant (L, 33) | OracleSwap 6, WarrantFund 27 | The 3 slots, the decimal scales and 64/63. The instances at :534, :535, :538 (`_settleExit`) and :559, :561 (`_allocate`) are listed for the Exploit auditor. |
+| Public function not used internally (L) | WarrantFund:619 `isAgent` | `HederaWarrant.bind` calls it from outside. |
+
+Outside `src/hedera`, Aderyn's rows are those of the f2dbb21 triage at shifted lines (Registry reentrancy 11, large numeric literal 2, WarrantCore uninitialized local 1 and literal 2), plus 11 informational literal-instead-of-constant rows in `WarrantResolver.sol`.
+
+## For the Exploit auditor (D6: not closed by this triage)
+
+| Function | Tool / detector | Lines | The code |
+|---|---|---|---|
+| `_settleExit` | Slither `divide-before-multiply` ×2 | :543-545 | `sh = uint256(s.shares) * wad / WAD; t = uint256(s.tusd) * sh / s.shares; h = uint256(s.hbar) * sh / s.shares;` |
+| `_settleExit` | Slither `uninitialized-local` | :535 | `uint256[3] memory burned;` (emitted in `ExitSettled`) |
+| `_settleExit` | Aderyn require/revert in loop; costly loop; literal ×3 | :534, :535, :538 | `for (i; i < 3; ++i)`; SafeCast and checked subtraction at :547-549 |
+| `_allocate` | Slither `divide-before-multiply` | :565/:574 | `usd = base * weights[i] / BPS; ... shares = usd * 1e30 / nps;` with `room = CAP - m.allocated` (:566) |
+| `_allocate` | Aderyn require/revert in loop; costly loop; literal ×2 | :559, :561 | `for (i; i < 3; ++i)`; SafeCast at :575; `_mint` (:592-599) |
+| `_allocate` (via `checkpoint`) | Slither `reentrancy-no-eth`, `reentrancy-benign` | :446 `this.step` → :456 `_allocate` → :575, :595-598 | writes after the self-call, under `_lock == 2` |
+| `withdrawExit` | Slither `low-level-calls` | :379 | `(bool sent,) = OPS.call{value: h}(""); if (!sent) revert BadAmount();` after `(exitTusd, exitHbar) = (0, 0)` (:376), `nonReentrant`, OPS only |
+| `withdrawExit` | Aderyn unsafe ERC20 | :378 | `if (!IERC20(TUSD).transfer(OPS, t)) revert BadAmount();` |
+| `OracleSwap.swap` | Slither `arbitrary-send-erc20` | :95 | `transferFrom(FUND, address(this), amountIn)`; FUND-only (:72); the fund approves exactly `amountIn` (WarrantFund:243) |
+| `OracleSwap.swap` | Slither `reentrancy-events` | :87, :95, :96 → :102 | `Swapped` after the token moves and `FUND.call{value: out}` |
+| `OracleSwap.swap` | Slither `low-level-calls` | :96 | `(bool sent,) = FUND.call{value: out}(""); if (!sent) revert` |
+| `OracleSwap.swap` | Slither `timestamp` | :74 | `if (block.timestamp >= END_TIME) revert Ended();` |
+| `OracleSwap.swap` | Aderyn unsafe ERC20 ×2 | :87, :95 | checked `transfer` / `transferFrom` on TUSD |
+
+## The deployed FundClock against a `7b6f0f9` build
+
+**MATCH, metadata aside.** The FundClock at `0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38` (Hedera testnet, `cast code` via `testnet.hashio.io`) was compared with `FundClock` built from a `git worktree` at `7b6f0f9` (`forge build --offline src/hedera/FundClock.sol`, solc 0.8.26+commit.8a97fa7a, `cancun`, `via_ir`, optimizer 200 runs; `lib/` linked to the same submodule commits).
+- Runtime: 1,529 bytes on both sides. The CBOR metadata is 51 bytes on both sides (length from the last 2 bytes), and its IPFS hash differs. FundClock's only later change (`ed8f953`) is in comments.
+- With the metadata stripped: 1,476 bytes on both sides. The build's `immutableReferences` hold 8 references of 32 bytes (256 bytes), all of which were masked. After masking, 0 bytes differ.
+- The immutables were read from the chain, both in the masked slots and through the getters. They agree: `FUND` = `0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2`, `INTERVAL` = 5400, `GAS_LIMIT` = 11,886,017, `GRACE` = 600.
+- The comparison script's output is in `output/s12/static/fundclock-bytecode-compare.txt`.

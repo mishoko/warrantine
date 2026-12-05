@@ -1,0 +1,949 @@
+{
+  "files_summary": {
+    "total_source_units": 12,
+    "total_sloc": 1565
+  },
+  "files_details": {
+    "files_details": [
+      {
+        "file_path": "src/WarrantCore.sol",
+        "n_sloc": 80
+      },
+      {
+        "file_path": "src/WarrantRegistry.sol",
+        "n_sloc": 333
+      },
+      {
+        "file_path": "src/WarrantResolver.sol",
+        "n_sloc": 237
+      },
+      {
+        "file_path": "src/hedera/FundClock.sol",
+        "n_sloc": 56
+      },
+      {
+        "file_path": "src/hedera/HederaWarrant.sol",
+        "n_sloc": 167
+      },
+      {
+        "file_path": "src/hedera/IHedera.sol",
+        "n_sloc": 67
+      },
+      {
+        "file_path": "src/hedera/OracleSwap.sol",
+        "n_sloc": 99
+      },
+      {
+        "file_path": "src/hedera/PriceRead.sol",
+        "n_sloc": 27
+      },
+      {
+        "file_path": "src/hedera/TUSD.sol",
+        "n_sloc": 10
+      },
+      {
+        "file_path": "src/hedera/WarrantFund.sol",
+        "n_sloc": 451
+      },
+      {
+        "file_path": "src/interfaces/IERC8004.sol",
+        "n_sloc": 31
+      },
+      {
+        "file_path": "src/interfaces/IWarrant.sol",
+        "n_sloc": 7
+      }
+    ]
+  },
+  "issue_count": {
+    "high": 3,
+    "low": 10
+  },
+  "high_issues": {
+    "issues": [
+      {
+        "title": "Contract locks Ether without a withdraw function",
+        "description": "It appears that the contract includes a payable function to accept Ether but lacks a corresponding function to withdraw it, which leads to the Ether being locked in the contract. To resolve this issue, please implement a public or external function that allows for the withdrawal of Ether from the contract.",
+        "detector_name": "contract-locks-ether",
+        "instances": [
+          {
+            "contract_path": "src/hedera/FundClock.sol",
+            "line_no": 15,
+            "src": "1132:9",
+            "src_char": "1131:9"
+          }
+        ]
+      },
+      {
+        "title": "Incorrect Assembly Shift Parameter Order",
+        "description": "Example: `shl(shifted, 4)` will shift the right constant `4` by `a` bits. The correct order is `shl(4, shifted)`.",
+        "detector_name": "incorrect-shift-order",
+        "instances": [
+          {
+            "contract_path": "src/hedera/PriceRead.sol",
+            "line_no": 19,
+            "src": "752:20",
+            "src_char": "750:20"
+          }
+        ]
+      },
+      {
+        "title": "Reentrancy: State change after external call",
+        "description": "Changing state after an external call can lead to re-entrancy attacks.Use the checks-effects-interactions pattern to avoid this issue.",
+        "detector_name": "reentrancy-state-change",
+        "instances": [
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 168,
+            "src": "6891:44",
+            "src_char": "6887:44",
+            "hint": "State is changed at: `VAULT_CODE_HASH = ITsFactory(factory).VAULT_CODE_HASH()`, `IDENTITY = IIdentityRegistry(identity)`, `VALIDATION = validation`, `BUNDLER_CODE_HASH = bundlerCodeHash`, `EXPECTED_TIER_MASKED = keccak256(abi.encode(expected))`, `REF_POOL = expected.REF_POOL`, `EPOCH = expected.EPOCH`, `GRID = expected.GRID`, `EPOCH_FLOOR = uint32(refInitBlock / expected.EPOCH)`, `FEE = fee`, `SPACING = spacing`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 169,
+            "src": "6945:55",
+            "src_char": "6941:55",
+            "hint": "State is changed at: `IDENTITY = IIdentityRegistry(identity)`, `VALIDATION = validation`, `BUNDLER_CODE_HASH = bundlerCodeHash`, `EXPECTED_TIER_MASKED = keccak256(abi.encode(expected))`, `REF_POOL = expected.REF_POOL`, `EPOCH = expected.EPOCH`, `GRID = expected.GRID`, `EPOCH_FLOOR = uint32(refInitBlock / expected.EPOCH)`, `FEE = fee`, `SPACING = spacing`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 201,
+            "src": "8605:43",
+            "src_char": "8600:43",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 206,
+            "src": "8845:80",
+            "src_char": "8840:80",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 210,
+            "src": "9116:55",
+            "src_char": "9111:55",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 214,
+            "src": "9329:37",
+            "src_char": "9324:37",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 215,
+            "src": "9380:60",
+            "src_char": "9375:60",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 220,
+            "src": "9608:161",
+            "src_char": "9603:161",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 231,
+            "src": "10145:61",
+            "src_char": "10140:61",
+            "hint": "State is changed at: `(w.vault, w.bindBlock, w.synced) = (vault, uint64(block.number), EPOCH_FLOOR)`, `(w.hook, w.maxBreaches) = (hook, uint8(p.maxBreaches))`, `(w.owner, w.wallet) = (owner_, wallet)`, `(w.maxBondBurn, w.minBond) = (p.maxBondBurn, p.minBond)`, `(w.requestHash, w.policyHash) = (rh, ph)`, `agentOf[vault] = agentId`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 271,
+            "src": "12345:54",
+            "src_char": "12339:54",
+            "hint": "State is changed at: `(w.acc, w.synced) = (acc, uint32(e + n))`"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 311,
+            "src": "13878:48",
+            "src_char": "13871:48",
+            "hint": "State is changed at: `responded[rh] = true`, `(w.qBlock, w.qReason) = (uint64(block.number), r)`, `quarantinedSubject[w.vault] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/FundClock.sol",
+            "line_no": 35,
+            "src": "2123:32",
+            "src_char": "2121:32",
+            "hint": "State is changed at: `(GAS_LIMIT, GRACE) = (gasLimit, grace)`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 91,
+            "src": "4018:22",
+            "src_char": "4016:22",
+            "hint": "State is changed at: `(t.owner, t.bindTime, t.heartbeat) = (owner_, uint64(block.timestamp), p.heartbeat)`, `(t.wallet, t.bindBlock, t.maxDrawdownBps, t.minTradeInterval) =\n            (wallet, uint64(block.number), p.maxDrawdownBps, p.minTradeInterval)`, `(t.maxNotionalUsd, t.version, t.requestHash, t.policyHash) = (p.maxNotionalUsd, p.version, rh, ph)`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 95,
+            "src": "4232:137",
+            "src_char": "4230:137",
+            "hint": "State is changed at: `(t.owner, t.bindTime, t.heartbeat) = (owner_, uint64(block.timestamp), p.heartbeat)`, `(t.wallet, t.bindBlock, t.maxDrawdownBps, t.minTradeInterval) =\n            (wallet, uint64(block.number), p.maxDrawdownBps, p.minTradeInterval)`, `(t.maxNotionalUsd, t.version, t.requestHash, t.policyHash) = (p.maxNotionalUsd, p.version, rh, ph)`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 100,
+            "src": "4523:267",
+            "src_char": "4521:267",
+            "hint": "State is changed at: `(t.owner, t.bindTime, t.heartbeat) = (owner_, uint64(block.timestamp), p.heartbeat)`, `(t.wallet, t.bindBlock, t.maxDrawdownBps, t.minTradeInterval) =\n            (wallet, uint64(block.number), p.maxDrawdownBps, p.minTradeInterval)`, `(t.maxNotionalUsd, t.version, t.requestHash, t.policyHash) = (p.maxNotionalUsd, p.version, rh, ph)`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 136,
+            "src": "6610:23",
+            "src_char": "6608:23",
+            "hint": "State is changed at: `responded[rh] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 137,
+            "src": "6643:34",
+            "src_char": "6641:34",
+            "hint": "State is changed at: `responded[rh] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 141,
+            "src": "6857:52",
+            "src_char": "6855:52",
+            "hint": "State is changed at: `responded[rh] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 142,
+            "src": "6945:34",
+            "src_char": "6943:34",
+            "hint": "State is changed at: `responded[rh] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 143,
+            "src": "6993:22",
+            "src_char": "6991:22",
+            "hint": "State is changed at: `responded[rh] = true`, `responded[rh] = false`"
+          },
+          {
+            "contract_path": "src/hedera/HederaWarrant.sol",
+            "line_no": 173,
+            "src": "8521:34",
+            "src_char": "8518:34",
+            "hint": "State is changed at: `responded[rh] = true`, `delete responded[rh]`"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 110,
+            "src": "4643:65",
+            "src_char": "4642:65",
+            "hint": "State is changed at: `(hbarInventory, tusdInventory) = (hbarInventory + msg.value, tusdInventory + tusd)`"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 122,
+            "src": "5192:49",
+            "src_char": "5191:49",
+            "hint": "State is changed at: `(hbarInventory, tusdInventory) = (0, 0)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 180,
+            "src": "8003:238",
+            "src_char": "8000:238",
+            "hint": "State is changed at: `(IDENTITY, FEED, VENUE, TUSD, OPS, ALLOCATOR) = (c.identity, c.feed, c.venue, c.tusd, c.ops, c.allocator)`, `(END_TIME, MAX_PRICE_AGE, CHECK_INTERVAL, MAX_NOTIONAL) =\n            (c.endTime, c.maxPriceAge, c.checkInterval, c.maxNotional)`, `(G_ID, G_FEED, CAP) = (c.gId, c.gFeed, c.cap)`, `G_MIN = (c.cStep + 4 * (c.gId * 64 / 63 + c.gPost) + (c.gFeed * 64 / 63 + c.gPost) + (c.gRec * 64 / 63 + c.gPost))\n            * 64 / 63`, `A0 = c.agentIds[0]`, `A1 = n > 1 ? c.agentIds[1] : 0`, `A2 = n > 2 ? c.agentIds[2] : 0`, `WARRANT = new HederaWarrant(c.identity, c.validation, c.gId, c.gVal, c.gRec, c.gPost, c.cFrame, c.endTime)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 203,
+            "src": "9476:39",
+            "src_char": "9472:39",
+            "hint": "State is changed at: `b.trader = msg.sender`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 236,
+            "src": "10720:88",
+            "src_char": "10716:88",
+            "hint": "State is changed at: `(b.lastTrade, b.lastHeartbeat) = (uint64(block.timestamp), uint64(block.timestamp))`, `(b.hbar, b.tusd) = (b.hbar - SafeCast.toUint128(amountIn), b.tusd + SafeCast.toUint128(out))`, `(bookHbar, bookTusd) = (bookHbar - amountIn, bookTusd + out)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 243,
+            "src": "11178:37",
+            "src_char": "11174:37",
+            "hint": "State is changed at: `(b.lastTrade, b.lastHeartbeat) = (uint64(block.timestamp), uint64(block.timestamp))`, `(b.tusd, b.hbar) = (b.tusd - SafeCast.toUint128(amountIn), b.hbar + SafeCast.toUint128(out))`, `(bookTusd, bookHbar) = (bookTusd - amountIn, bookHbar + out)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 244,
+            "src": "11229:70",
+            "src_char": "11225:70",
+            "hint": "State is changed at: `(b.lastTrade, b.lastHeartbeat) = (uint64(block.timestamp), uint64(block.timestamp))`, `(b.tusd, b.hbar) = (b.tusd - SafeCast.toUint128(amountIn), b.hbar + SafeCast.toUint128(out))`, `(bookTusd, bookHbar) = (bookTusd - amountIn, bookHbar + out)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 307,
+            "src": "14248:83",
+            "src_char": "14244:83",
+            "hint": "State is changed at: `(b.qBlock, b.qReason) = (uint64(block.number), REASON_MISSED_HEARTBEAT)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 345,
+            "src": "16235:38",
+            "src_char": "16231:38",
+            "hint": "State is changed at: `pendingDeposit += amount`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 401,
+            "src": "18679:50",
+            "src_char": "18675:50",
+            "hint": "State is changed at: `weights = [bps[0], bps[1], bps[2]]`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 443,
+            "src": "20935:35",
+            "src_char": "20930:35",
+            "hint": "State is changed at: `_lock = 0`, `m.peak = m.nps`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 446,
+            "src": "21084:441",
+            "src_char": "21079:441",
+            "hint": "State is changed at: `_lock = 0`, `m.peak = m.nps`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 480,
+            "src": "22858:34",
+            "src_char": "22853:34",
+            "hint": "State is changed at: `(_snap[i].st, _snap[i].alloc) = (uint8(st) + 1, st == WarrantCore.Status.ACTIVE)`, `(b.qBlock, b.qReason) = (uint64(block.number), REASON_MISSED_HEARTBEAT)`, `(m.pending, m.pTusd, m.pHbar, m.pShares) = (true, s.tusd, s.hbar, s.shares)`, `(m.nps, m.pending, valued) = (SafeCast.toUint128(nps), false, true)`, `(b.qBlock, b.qReason) = (uint64(block.number), REASON_DRAWDOWN)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 512,
+            "src": "24942:28",
+            "src_char": "24937:28",
+            "hint": "State is changed at: `(_snap[i].st, _snap[i].alloc) = (uint8(st) + 1, st == WarrantCore.Status.ACTIVE)`, `(m.pending, m.pTusd, m.pHbar, m.pShares) = (true, s.tusd, s.hbar, s.shares)`"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 526,
+            "src": "26092:46",
+            "src_char": "26086:46",
+            "hint": "State is changed at: `(_snap[i].st, _snap[i].alloc) = (uint8(st) + 1, st == WarrantCore.Status.ACTIVE)`"
+          }
+        ]
+      }
+    ]
+  },
+  "low_issues": {
+    "issues": [
+      {
+        "title": "Costly operations inside loop",
+        "description": "Invoking `SSTORE` operations in loops may waste gas. Use a local variable to hold the loop computation result.",
+        "detector_name": "costly-loop",
+        "instances": [
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 422,
+            "src": "19688:234",
+            "src_char": "19683:234"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 457,
+            "src": "21716:415",
+            "src_char": "21711:415"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 538,
+            "src": "26843:785",
+            "src_char": "26837:785"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 561,
+            "src": "28127:732",
+            "src_char": "28121:732"
+          }
+        ]
+      },
+      {
+        "title": "Empty `require()` / `revert()` Statement",
+        "description": "Use descriptive reason strings or custom errors for revert paths.",
+        "detector_name": "empty-require-revert",
+        "instances": [
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 474,
+            "src": "22615:6",
+            "src_char": "22610:6"
+          }
+        ]
+      },
+      {
+        "title": "Large Numeric Literal",
+        "description": "Large literal values multiples of 10000 can be replaced with scientific notation.Use `e` notation, for example: `1e18`, instead of its full numeric value.",
+        "detector_name": "large-numeric-literal",
+        "instances": [
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 94,
+            "src": "3778:9",
+            "src_char": "3774:9"
+          },
+          {
+            "contract_path": "src/WarrantRegistry.sol",
+            "line_no": 95,
+            "src": "3826:6",
+            "src_char": "3822:6"
+          }
+        ]
+      },
+      {
+        "title": "Literal Instead of Constant",
+        "description": "Define and use `constant` variables instead of using literals. If the same constant literal value is used multiple times, create a constant state variable and reference it throughout the contract.",
+        "detector_name": "literal-instead-of-constant",
+        "instances": [
+          {
+            "contract_path": "src/WarrantCore.sol",
+            "line_no": 74,
+            "src": "3805:3",
+            "src_char": "3801:3"
+          },
+          {
+            "contract_path": "src/WarrantCore.sol",
+            "line_no": 95,
+            "src": "4746:3",
+            "src_char": "4742:3"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 131,
+            "src": "6509:1",
+            "src_char": "6506:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 131,
+            "src": "6538:1",
+            "src_char": "6535:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 134,
+            "src": "6657:1",
+            "src_char": "6654:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 141,
+            "src": "6921:1",
+            "src_char": "6918:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 148,
+            "src": "7206:1",
+            "src_char": "7203:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 320,
+            "src": "14716:1",
+            "src_char": "14713:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 328,
+            "src": "14972:2",
+            "src_char": "14969:2"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 330,
+            "src": "15048:2",
+            "src_char": "15045:2"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 330,
+            "src": "15083:2",
+            "src_char": "15080:2"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 341,
+            "src": "15477:1",
+            "src_char": "15474:1"
+          },
+          {
+            "contract_path": "src/WarrantResolver.sol",
+            "line_no": 342,
+            "src": "15497:1",
+            "src_char": "15494:1"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 83,
+            "src": "3385:3",
+            "src_char": "3384:3"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 83,
+            "src": "3406:4",
+            "src_char": "3405:4"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 83,
+            "src": "3413:3",
+            "src_char": "3412:3"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 91,
+            "src": "3814:4",
+            "src_char": "3813:4"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 91,
+            "src": "3822:3",
+            "src_char": "3821:3"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 91,
+            "src": "3851:3",
+            "src_char": "3850:3"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 164,
+            "src": "7187:1",
+            "src_char": "7184:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8854:2",
+            "src_char": "8850:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8859:2",
+            "src_char": "8855:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8886:2",
+            "src_char": "8882:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8891:2",
+            "src_char": "8887:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8917:2",
+            "src_char": "8913:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 190,
+            "src": "8922:2",
+            "src_char": "8918:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 191,
+            "src": "8951:2",
+            "src_char": "8947:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 191,
+            "src": "8956:2",
+            "src_char": "8952:2"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 237,
+            "src": "10853:4",
+            "src_char": "10849:4"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 237,
+            "src": "10865:4",
+            "src_char": "10861:4"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 341,
+            "src": "16092:1",
+            "src_char": "16088:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 342,
+            "src": "16150:1",
+            "src_char": "16146:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 394,
+            "src": "18448:1",
+            "src_char": "18444:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 395,
+            "src": "18488:1",
+            "src_char": "18484:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 397,
+            "src": "18567:1",
+            "src_char": "18563:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 420,
+            "src": "19551:1",
+            "src_char": "19546:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 422,
+            "src": "19708:1",
+            "src_char": "19703:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 441,
+            "src": "20838:1",
+            "src_char": "20833:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 457,
+            "src": "21736:1",
+            "src_char": "21731:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 496,
+            "src": "23940:4",
+            "src_char": "23935:4"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 534,
+            "src": "26610:1",
+            "src_char": "26604:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 535,
+            "src": "26665:1",
+            "src_char": "26659:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 538,
+            "src": "26863:1",
+            "src_char": "26857:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 559,
+            "src": "28060:1",
+            "src_char": "28054:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 561,
+            "src": "28147:1",
+            "src_char": "28141:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 623,
+            "src": "31007:1",
+            "src_char": "31001:1"
+          }
+        ]
+      },
+      {
+        "title": "Missing Inheritance",
+        "description": "There is an interface / abstract contract that is potentially missing (not included in) the inheritance of this contract.",
+        "detector_name": "missing-inheritance",
+        "instances": [
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 12,
+            "src": "716:10",
+            "src_char": "715:10",
+            "hint": "Is this contract supposed to implement an interface? Consider extending one of the following: IOracleSwap"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 19,
+            "src": "1314:11",
+            "src_char": "1312:11",
+            "hint": "Is this contract supposed to implement an interface? Consider extending one of the following: IFundCheckpoint, IWarrantFund"
+          }
+        ]
+      },
+      {
+        "title": "Loop Contains `require`/`revert`",
+        "description": "Avoid `require` / `revert` statements in a loop because a single bad item can cause the whole transaction to fail. It's better to forgive on fail and return failed elements post processing of the loop",
+        "detector_name": "require-revert-in-loop",
+        "instances": [
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 342,
+            "src": "16158:318",
+            "src_char": "16154:318"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 397,
+            "src": "18575:258",
+            "src_char": "18571:258"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 441,
+            "src": "20846:689",
+            "src_char": "20841:689"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 538,
+            "src": "26871:757",
+            "src_char": "26865:757"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 561,
+            "src": "28155:704",
+            "src_char": "28149:704"
+          }
+        ]
+      },
+      {
+        "title": "Unchecked Return",
+        "description": "Function returns a value but it is ignored. Consider checking the return value.",
+        "detector_name": "unchecked-return",
+        "instances": [
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 243,
+            "src": "11178:37",
+            "src_char": "11174:37"
+          }
+        ]
+      },
+      {
+        "title": "Uninitialized Local Variable",
+        "description": "Initialize all the variables. If a variable is meant to be initialized to zero, explicitly set it to zero to improve code readability.",
+        "detector_name": "uninitialized-local-variable",
+        "instances": [
+          {
+            "contract_path": "src/WarrantCore.sol",
+            "line_no": 64,
+            "src": "3279:1",
+            "src_char": "3275:1"
+          },
+          {
+            "contract_path": "src/hedera/PriceRead.sol",
+            "line_no": 16,
+            "src": "659:1",
+            "src_char": "657:1"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 168,
+            "src": "7353:1",
+            "src_char": "7350:1"
+          }
+        ]
+      },
+      {
+        "title": "Unsafe ERC20 Operation",
+        "description": "ERC20 functions may not behave as expected. For example: return values are not always meaningful. It is recommended to use OpenZeppelin's SafeERC20 library.",
+        "detector_name": "unsafe-erc20-operation",
+        "instances": [
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 87,
+            "src": "3605:21",
+            "src_char": "3604:21"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 95,
+            "src": "4043:25",
+            "src_char": "4042:25"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 110,
+            "src": "4657:25",
+            "src_char": "4656:25"
+          },
+          {
+            "contract_path": "src/hedera/OracleSwap.sol",
+            "line_no": 125,
+            "src": "5344:21",
+            "src_char": "5343:21"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 243,
+            "src": "11178:20",
+            "src_char": "11174:20"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 354,
+            "src": "16544:25",
+            "src_char": "16540:25"
+          },
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 378,
+            "src": "17633:21",
+            "src_char": "17629:21"
+          }
+        ]
+      },
+      {
+        "title": "Public Function Not Used Internally",
+        "description": "If a function is marked public but is not used internally, consider marking it as `external`.",
+        "detector_name": "unused-public-function",
+        "instances": [
+          {
+            "contract_path": "src/hedera/WarrantFund.sol",
+            "line_no": 619,
+            "src": "30809:7",
+            "src_char": "30803:7"
+          }
+        ]
+      }
+    ]
+  },
+  "detectors_used": [
+    "abi-encode-packed-hash-collision",
+    "arbitrary-transfer-from",
+    "assert-state-change",
+    "block-timestamp-deadline",
+    "boolean-equality",
+    "builtin-symbol-shadowing",
+    "centralization-risk",
+    "constant-function-changes-state",
+    "constant-function-contains-assembly",
+    "contract-locks-ether",
+    "costly-loop",
+    "dangerous-unary-operator",
+    "dead-code",
+    "delegate-call-unchecked-address",
+    "delegatecall-in-loop",
+    "delete-nested-mapping",
+    "deprecated-oz-function",
+    "division-before-multiplication",
+    "dynamic-array-length-assignment",
+    "ecrecover",
+    "empty-block",
+    "empty-require-revert",
+    "enumerable-loop-removal",
+    "eth-send-unchecked-address",
+    "experimental-encoder",
+    "function-initializing-state",
+    "function-pointer-in-constructor",
+    "function-selector-collision",
+    "inconsistent-type-names",
+    "incorrect-caret-operator",
+    "incorrect-erc20-interface",
+    "incorrect-erc721-interface",
+    "incorrect-shift-order",
+    "incorrect-use-of-modifier",
+    "internal-function-used-once",
+    "large-numeric-literal",
+    "literal-instead-of-constant",
+    "local-variable-shadowing",
+    "missing-inheritance",
+    "misused-boolean",
+    "modifier-used-only-once",
+    "msg-value-in-loop",
+    "multiple-constructors",
+    "multiple-placeholders",
+    "nested-struct-in-mapping",
+    "non-reentrant-not-first",
+    "out-of-order-retryable",
+    "pre-declared-local-variable-usage",
+    "push-zero-opcode",
+    "redundant-statement",
+    "reentrancy-state-change",
+    "require-revert-in-loop",
+    "return-bomb",
+    "reused-contract-name",
+    "rtlo",
+    "selfdestruct",
+    "signed-integer-storage-array",
+    "solmate-safe-transfer-lib",
+    "state-change-without-event",
+    "state-no-address-check",
+    "state-variable-could-be-constant",
+    "state-variable-could-be-immutable",
+    "state-variable-init-order",
+    "state-variable-read-external",
+    "state-variable-shadowing",
+    "storage-array-length-not-cached",
+    "storage-array-memory-edit",
+    "strict-equality-contract-balance",
+    "tautological-compare",
+    "tautology-or-contradiction",
+    "todo",
+    "tx-origin-used-for-auth",
+    "unchecked-low-level-call",
+    "unchecked-return",
+    "unchecked-send",
+    "uninitialized-local-variable",
+    "unprotected-initializer",
+    "unsafe-casting",
+    "unsafe-erc20-operation",
+    "unsafe-oz-erc721-mint",
+    "unspecific-solidity-pragma",
+    "unused-error",
+    "unused-import",
+    "unused-public-function",
+    "unused-state-variable",
+    "void-constructor",
+    "weak-randomness",
+    "yul-return"
+  ]
+}
