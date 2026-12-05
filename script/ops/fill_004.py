@@ -24,6 +24,18 @@ ADD = ['agents/hcurator.py', 'agents/hfund.py', 'agents/allocator.py', 'agents/h
 MIN_ASK_GAP_MINUTES = 15
 FLOORS_HBAR = {'HED_CURATOR1': 3, 'HED_CURATOR2': 3, 'HED_CURATOR3': 3, 'HED_ALLOCATOR': 1, 'HED_OPS': 5}
 BUDGET_TICKS = 3
+CLOCK_KEYS = ('clockRun', 'clockVerified', 'clockFeesTinybar')  # the fields gf_live.py verify-clock adds
+
+
+def hashes_now():
+    """The record's three hash fields recomputed from the tree exactly as deviation_hashes.py writes them."""
+    import hashlib
+    before, _ = wt.bound_hashes()
+    now = {f: wt.sha256(ROOT / f) for f in [*before, *ADD]}
+    return {'files_sha256_before': {f: before[f] for f in before if before[f] != now[f]},
+            'files_sha256_after': {f: now[f] for f in now if before.get(f) != now[f]},
+            'mirror_code_sha256_after': hashlib.sha256((ROOT / 'agents/mirror.py').read_bytes() +
+                                                       (ROOT / 'agents/wt.py').read_bytes()).hexdigest()}
 
 
 def git_out(*a):
@@ -120,11 +132,18 @@ def main(check=False):
         old = json.loads(REC.read_text())
         if json.loads(FLEET.read_text()) != f:
             wt.refuse('agents/fleet.json differs from the deploy record and the chain')
-        for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
-            d[k] = old.get(k)
+        d['utc_filled'] = old.get('utc_filled')
+        d.update(hashes_now())  # f4-2: recomputed from the tree, never carried over
         d['the_binds']['checked_by'] = old['the_binds'].get('checked_by')  # names the fill's block
         # a later commit of deploy.json (verify-clock adds clockRun) does not change what the record states
-        d['the_fund']['deploy_record_commit'] = old['the_fund'].get('deploy_record_commit')
+        drc = old['the_fund'].get('deploy_record_commit')
+        if subprocess.run(['git', 'merge-base', '--is-ancestor', drc, 'HEAD'], cwd=ROOT).returncode != 0:
+            wt.refuse(f'deploy_record_commit {drc} is not an ancestor of HEAD')
+        then = json.loads(git_out('show', f'{drc}:audits/gf/deploy.json'))
+        strip = lambda x: {k: v for k, v in x.items() if k not in CLOCK_KEYS}  # noqa: E731
+        if strip(then) != strip(dep):
+            wt.refuse('audits/gf/deploy.json changed since the fill beyond the verify-clock fields')
+        d['the_fund']['deploy_record_commit'] = drc
         if any(m in json.dumps(old, ensure_ascii=False) for m in ('<003', '⟨')):
             wt.refuse('the record still holds a placeholder (d4-3)')
         if d != old:

@@ -11,8 +11,9 @@ Every POLL seconds it checks, and alerts (output/agents/hwatchdog.jsonl, a macOS
 - heartbeat due: a book whose last heartbeat (or bind) is older than HEARTBEAT minus HEARTBEAT_WARN (before the
   fund's own lateness latch can fire);
 - balances: every Hedera key against its floor (fleet.json `hedera.watch.floorsHbar`);
-- the FundClock: its HBAR budget below `budgetTicks` scheduled runs at the live gas price
-  (gasLimit x gas price per run, spec §4.3: it needs >= gasLimit x 169 tinybar before each run), and `nextCheck()`
+- the FundClock: its HBAR below the reserve for the next run (gasLimit x the live gas price: HSS prepays the full
+  limit and refunds the rest) plus `budgetTicks` runs at `clockPerTickGas` x the live gas price (billing is gas
+  used), and `nextCheck()`
   missed by more than NEXT_CHECK_GRACE (a 0 balance or a too-low limit stops the loop silently);
 - licence events: any change of an agent's status or rule (the first sample is logged).
 An alert notifies at most once per REPEAT seconds per subject; every occurrence is logged.

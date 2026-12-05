@@ -214,6 +214,25 @@ class CuratorAsk(Tmp):
         self.assertEqual(e['guardrail'], 'no structured output')
         self.assertTrue(mem['retry'])
 
+    def test_heartbeat_after_an_answer_even_if_the_reread_raises(self):  # f4-3
+        def boom():
+            raise RuntimeError('RPC down')
+        s, e, mem = self.run_ask(dec('buy', 2), reread=boom)
+        self.assertEqual(s.sigs(), [hfund.HEARTBEAT])
+        self.assertIn('RPC down', e['error'])
+        self.assertTrue(mem['retry'])
+
+    def test_no_heartbeat_when_the_ask_raises(self):  # f4-3: a CLI timeout or crash is not a model answer
+        st, sends, statef = state(), Sends(), self.d / 'heron.state.json'
+        def ask(pr, sc):
+            raise TimeoutError('claude -p timed out')
+        hc.ask_and_act(CUR, P, ADDR, st, 'test', {}, statef, hc.PROMPT.read_text(), '{}', False, ask=ask, send=sends,
+                       reread=lambda: st, now=NOW, ready=lambda: None)
+        e = self.entries('heron')[-1]
+        self.assertEqual(sends.sigs(), [])
+        self.assertNotIn('heartbeat', e)
+        self.assertIn('timed out', e['error'])
+
     def test_no_heartbeat_when_nothing_was_asked(self):
         def missing():
             wt.refuse('the pinned CLI is missing')

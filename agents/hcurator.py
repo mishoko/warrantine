@@ -11,8 +11,10 @@ moved `triggerPct`% or more since the last ask, when the last ask did not comple
 sooner than `minAskGapMinutes` after the last ask. No ask once the book is latched (quarantined or VOID) or at/after
 END_TIME: nothing the model decides can then act.
 
-Every ask (spec §4.3, r3-M2): after the decision, whatever it is (a noop, a refused decision, no answer at all), the
-harness sends `heartbeat(agentId)` from the curator's key and logs the tx. The only exception: a trade whose send is
+Every ask the model answered (spec §4.3, r3-M2, as narrowed by deviation 004 D8): after a decision with structured
+output, whatever it is (a noop, a decision the guardrails refused, a trade), the harness sends `heartbeat(agentId)`
+from the curator's key and logs the tx. No answer (a rate limit, a timeout, non-JSON output, another model, a missing
+CLI) sends no heartbeat: the harness alone never attests liveness. One more exception: a trade whose send is
 unresolved ("recorded as pending") stops the agent before anything else is sent from that key.
 
 Guardrails, in order (a refused decision trades nothing, is logged with its reason, and the heartbeat still goes):
