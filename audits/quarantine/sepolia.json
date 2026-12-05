@@ -1,0 +1,145 @@
+{
+ "chain": "sepolia",
+ "chainId": 11155111,
+ "registry": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+ "validation": "0x8004Cb1BF31DAf7788923b405b754f57acEB4272",
+ "readingBlock": 12277068,
+ "tag": "warrant:v1",
+ "agents": [
+  {
+   "agent": "kestrel",
+   "agentId": 11586,
+   "vault": "0x731aD0fCA264f784C812d91580bE4c747f54F1b9",
+   "tx": "0xd44238d89350f89c9fa208b86d948e540a47dac240c21f0705fea79524906214",
+   "block": 12272705,
+   "recordedUtc": "2026-12-05T00:21:54Z",
+   "source": "audits/runs.json referee quarantine (status ok)",
+   "events": [
+    {
+     "event": "Quarantined",
+     "logIndex": 152,
+     "agentId": 11586,
+     "vault": "0x731ad0fca264f784c812d91580be4c747f54f1b9",
+     "reason": 1
+    },
+    {
+     "event": "ValidationResponse",
+     "logIndex": 153,
+     "emitter": "0x8004cb1bf31daf7788923b405b754f57aceb4272",
+     "validator": "0x9677af793ebb16b2b285feb4b8a95a1d74e9c1e1",
+     "agentId": 11586,
+     "requestHash": "0x7061a51c570153f4b0776d3e29d70a505903f44dd1b6ad8425aca5c3ddfabe2d",
+     "response": 0,
+     "responseURI": "warrantine:quarantine:v1",
+     "responseHash": "0xf875e08f77dde773e480a93197c9a041be2595134a531e4555d3edaae55b724a",
+     "tag": "warrant:v1"
+    },
+    {
+     "event": "Recorded",
+     "logIndex": 154,
+     "agentId": 11586,
+     "requestHash": "0x7061a51c570153f4b0776d3e29d70a505903f44dd1b6ad8425aca5c3ddfabe2d",
+     "responseHash": "0xf875e08f77dde773e480a93197c9a041be2595134a531e4555d3edaae55b724a"
+    }
+   ],
+   "expectedResponseHash": "0xf875e08f77dde773e480a93197c9a041be2595134a531e4555d3edaae55b724a",
+   "warrant": {
+    "vault": "0x731ad0fca264f784c812d91580be4c747f54f1b9",
+    "bindBlock": 12268134,
+    "synced": 102306,
+    "hook": "0x72ef34fbf99f4dae3a3e933bc5623fef57f2e0a0",
+    "qBlock": 12272705,
+    "qReason": 1,
+    "maxBreaches": 2,
+    "owner": "0x04039d5ce50180f638d267a70b9d1e1425b72799",
+    "voidBlock": 0,
+    "voidReason": 0,
+    "wallet": "0x04039d5ce50180f638d267a70b9d1e1425b72799",
+    "maxBondBurn": 49999999950000000000000,
+    "minBond": 499999999500000000000000,
+    "acc": 155325878452327,
+    "requestHash": "0x7061a51c570153f4b0776d3e29d70a505903f44dd1b6ad8425aca5c3ddfabe2d",
+    "policyHash": "0x6764d02c2097584488d2ead8706d48c64dc55db7b3c50dcacaf8f20c4c900cbf",
+    "block": 12277068
+   },
+   "status": {
+    "validator": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+    "agentId": 11586,
+    "response": 0,
+    "responseHash": "0xf875e08f77dde773e480a93197c9a041be2595134a531e4555d3edaae55b724a",
+    "tag": "warrant:v1",
+    "lastUpdate": 1796430120,
+    "block": 12277068
+   }
+  },
+  {
+   "agent": "magpie",
+   "agentId": 11587,
+   "vault": "0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1",
+   "tx": "0xe9489fc1edf3752d7a7dcd0a276b9a1464f8d96b73fbdbf80c95b3b1242634ce",
+   "block": 12272706,
+   "recordedUtc": "2026-12-05T00:22:07Z",
+   "source": "audits/runs.json referee quarantine (status ok)",
+   "events": [
+    {
+     "event": "Quarantined",
+     "logIndex": 517,
+     "agentId": 11587,
+     "vault": "0x1a1a9a8eae9f621ed373a2740220a255c3d041e1",
+     "reason": 1
+    },
+    {
+     "event": "ValidationResponse",
+     "logIndex": 518,
+     "emitter": "0x8004cb1bf31daf7788923b405b754f57aceb4272",
+     "validator": "0x9677af793ebb16b2b285feb4b8a95a1d74e9c1e1",
+     "agentId": 11587,
+     "requestHash": "0x104108760c08dc28e04a793380e733b6044aebbf2cca14b2a02ee261b6475e49",
+     "response": 0,
+     "responseURI": "warrantine:quarantine:v1",
+     "responseHash": "0x48ccf820e67d64794788b6af2a09d77cc732825ac967281bc2b6b7388bbdb21b",
+     "tag": "warrant:v1"
+    },
+    {
+     "event": "Recorded",
+     "logIndex": 519,
+     "agentId": 11587,
+     "requestHash": "0x104108760c08dc28e04a793380e733b6044aebbf2cca14b2a02ee261b6475e49",
+     "responseHash": "0x48ccf820e67d64794788b6af2a09d77cc732825ac967281bc2b6b7388bbdb21b"
+    }
+   ],
+   "expectedResponseHash": "0x48ccf820e67d64794788b6af2a09d77cc732825ac967281bc2b6b7388bbdb21b",
+   "warrant": {
+    "vault": "0x1a1a9a8eae9f621ed373a2740220a255c3d041e1",
+    "bindBlock": 12268137,
+    "synced": 102306,
+    "hook": "0xe0ab65831d7bb2612c6dc83ec53c1cf0797620a0",
+    "qBlock": 12272706,
+    "qReason": 1,
+    "maxBreaches": 2,
+    "owner": "0x47b62112fb9dc5f51738bbd44d6395af51b5d168",
+    "voidBlock": 0,
+    "voidReason": 0,
+    "wallet": "0x47b62112fb9dc5f51738bbd44d6395af51b5d168",
+    "maxBondBurn": 49999999950000000000000,
+    "minBond": 499999999500000000000000,
+    "acc": 4387103703237552695,
+    "requestHash": "0x104108760c08dc28e04a793380e733b6044aebbf2cca14b2a02ee261b6475e49",
+    "policyHash": "0x269c90c6dfa63c8b52d1ecb6179adb154a82762ba62026f643cdd60aff1700ba",
+    "block": 12277068
+   },
+   "status": {
+    "validator": "0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1",
+    "agentId": 11587,
+    "response": 0,
+    "responseHash": "0x48ccf820e67d64794788b6af2a09d77cc732825ac967281bc2b6b7388bbdb21b",
+    "tag": "warrant:v1",
+    "lastUpdate": 1796430132,
+    "block": 12277068
+   }
+  }
+ ],
+ "problems": [],
+ "utc": "2026-12-05T16:51:37Z",
+ "method": "python3 script/ops/quarantine_evidence.py write (receipts by tx hash from audits/runs.json; warrant() and getValidationStatus() at readingBlock)"
+}
