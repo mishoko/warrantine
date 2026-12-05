@@ -32,8 +32,8 @@ abstract contract HederaBase is Test {
     uint256 internal constant CHECK_INTERVAL = 90 minutes;
     uint256 internal constant MAX_NOTIONAL = 5e6; // $5, 6 dp
     uint256 internal constant RUN = 60 hours;
-    uint256 internal constant G_POST = 40_000;
-    uint256 internal constant C_FRAME = 20_000;
+    uint256 internal constant DEFAULT_G_POST = 40_000;
+    uint256 internal constant DEFAULT_C_FRAME = 20_000;
     uint256 internal constant C_STEP = 700_000; // >= 2x the measured worst step(i) (325,319 gas; test_GF_C_STEP_covers_twice_the_measured_worst_step)
     uint256 internal constant CAP = 10e6; // $10 per book (§3.6)
     uint8 internal constant BUY = 0;
@@ -47,6 +47,8 @@ abstract contract HederaBase is Test {
     uint256 internal G_VAL;
     uint256 internal G_FEED;
     uint256 internal G_REC;
+    uint256 internal G_POST; // DEFAULT_G_POST unless GF_G_POST is set (gfd2-4)
+    uint256 internal C_FRAME; // DEFAULT_C_FRAME unless GF_C_FRAME is set (gfd2-4)
     uint256 internal END;
 
     TUSD internal tusd;
@@ -58,6 +60,7 @@ abstract contract HederaBase is Test {
     function setUp() public virtual {
         vm.createSelectFork("hedera_testnet", vm.envOr("FORK_BLOCK_296", DEFAULT_FORK_BLOCK_296));
         _measureCaps();
+        _applyCapOverrides();
         END = block.timestamp + RUN;
         for (uint256 i; i < 3; ++i) {
             CURATOR[i] = makeAddr(string.concat("curator", vm.toString(i)));
@@ -262,6 +265,17 @@ abstract contract HederaBase is Test {
         uint256 rec = 4 * (g0 - gasleft());
         vm.revertToState(snap); // reverts this contract's storage too, so assign after
         (G_ID, G_VAL, G_REC) = (4 * _max3(idFirst, gO, gW), 4 * (val > valFirst ? val : valFirst), rec);
+    }
+
+    /// @dev gfd2-4: the 296 deploy plan re-runs the GF cells with the real caps. Each variable, when set, replaces the
+    ///      measured cap (or G_POST's and C_FRAME's default); when unset, nothing changes.
+    function _applyCapOverrides() internal {
+        G_ID = vm.envOr("GF_G_ID", G_ID);
+        G_VAL = vm.envOr("GF_G_VAL", G_VAL);
+        G_FEED = vm.envOr("GF_G_FEED", G_FEED);
+        G_REC = vm.envOr("GF_G_REC", G_REC);
+        G_POST = vm.envOr("GF_G_POST", DEFAULT_G_POST);
+        C_FRAME = vm.envOr("GF_C_FRAME", DEFAULT_C_FRAME);
     }
 
     /// @dev The cost of one successful read.
