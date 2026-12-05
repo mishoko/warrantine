@@ -1,0 +1,240 @@
+{
+ "block": 43952925,
+ "utc": "2026-12-05T07:10:14Z",
+ "commit": "04c5fb128cd41ecb07d334a19f2cec47e8a0c315",
+ "addresses": {
+  "tusd": "0xC9E0Af44268fCF5e1D4B0EBB85f0f22f44796086",
+  "venue": "0x3633f88CdAABa267BCeD6Fb58C79310E16237160",
+  "fund": "0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2",
+  "warrant": "0x5040b931727F96225DbC737CcC73eb30f3E912Fb",
+  "clock": "0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38"
+ },
+ "txs": {
+  "GF tUSD create": {
+   "tx": "0x2a606afd6917841cf822787f18135631b8eef283490e9d4d05aa3cf19e193110",
+   "block": 43952856,
+   "gasUsed": 494211
+  },
+  "GF venue create": {
+   "tx": "0xd9c4d9fa1245a98d8065d24e39ec44e589c3840983db90cab287d4276b746654",
+   "block": 43952859,
+   "gasUsed": 741441
+  },
+  "GF fund create": {
+   "tx": "0xf7855df615d758b9a514047841a06f1238f2060a3c36f82763b07b7e2c1ac8b8",
+   "block": 43952862,
+   "gasUsed": 5312868
+  },
+  "GF heron validationRequest": {
+   "tx": "0x90049feb3fed7dbbc10d320bcc7ac43f3e4532db87586e61212eb0fcb5c92e79",
+   "block": 43952868,
+   "gasUsed": 209327,
+   "requestHash": "0xbcd237b4387fc2a8dd3f49f4f8b67b67a72852a146a7c719619bda4870c12a09"
+  },
+  "GF heron bind": {
+   "tx": "0x9ab38bb5dc42ce076c71f334336f32e9e671ac20c0aea46a3e35dc8e79bb23c9",
+   "block": 43952872,
+   "gasUsed": 189126
+  },
+  "GF heron openBook": {
+   "tx": "0x64e318af7b385d5df8b2ba53b89047b7a9fcb0eaddcd4d2b8fbab1523f865a4e",
+   "block": 43952876,
+   "gasUsed": 62041
+  },
+  "GF plover validationRequest": {
+   "tx": "0xa3882339912eb797fc5951fcaef1dba0c7394b116560fc1e217f3fb78973567e",
+   "block": 43952880,
+   "gasUsed": 192227,
+   "requestHash": "0xad8073f854858d12552aa612daf3e39d4b0c0a3b74725aa9efd0fc91a7701ec2"
+  },
+  "GF plover bind": {
+   "tx": "0xc43579f608eec10ce873a3f279336caf965ec1a29ad0bb263c2ca5c6e091391a",
+   "block": 43952885,
+   "gasUsed": 189152
+  },
+  "GF plover openBook": {
+   "tx": "0x802096c88e2d545f91c0b450c4dcad4efc9e8569dcd21d6e0880fde42ea6f794",
+   "block": 43952888,
+   "gasUsed": 62041
+  },
+  "GF wren validationRequest": {
+   "tx": "0x33d94248b9027eeae16f379d7b87a27fcfd8c9f8ed4b02861f1f43a279f9504f",
+   "block": 43952892,
+   "gasUsed": 192227,
+   "requestHash": "0x899033ec01a27ca76abea8e6da892863d213673495ac850682aae587d00c6d0c"
+  },
+  "GF wren bind": {
+   "tx": "0x8a1517f2e717457c9f37acb7a544057e691174b68ca906d7bdfb1704e8c7653b",
+   "block": 43952896,
+   "gasUsed": 189178
+  },
+  "GF wren openBook": {
+   "tx": "0xc4d6e300500e77cfc4f49f728681bdcc2229d94b0636fc9c649947680501866a",
+   "block": 43952900,
+   "gasUsed": 62041
+  },
+  "GF checkpoint (gff1-3 confirmation)": {
+   "tx": "0xec486f202a38210b9804485516866be2b3a32f099e8997f06e1ab5f20e5f9615",
+   "block": 43952904,
+   "gasUsed": 377052
+  },
+  "GF FundClock create": {
+   "tx": "0x2989d360a8be34b47d4b2974f944f768de235401125f42b100231a3ed0f3672e",
+   "block": 43952907,
+   "gasUsed": 390137
+  },
+  "GF clock budget": {
+   "tx": "0x399bd15caff4e00d940c0910fe3a684cb1ac23fe3da34d532d592ee17151393b",
+   "block": 43952911,
+   "gasUsed": 21067
+  },
+  "GF clock first tick": {
+   "tx": "0xd499248c94926e8409fe309ba8459547a3928bd8572efdf68cdb3c06f83300e5",
+   "block": 43952916,
+   "gasUsed": 1765160
+  },
+  "GF tUSD approve venue": {
+   "tx": "0x906d36ed3436cfabf6df44a7990674afd57cb840350bfec48671b9411dadb0b1",
+   "block": 43952920,
+   "gasUsed": 45921
+  },
+  "GF venue stock": {
+   "tx": "0xabb4f4d7fc53f6a4eca8fa5d0562b8e582ccf0b8fa09f85894d3d3365357fed2",
+   "block": 43952924,
+   "gasUsed": 100626
+  }
+ },
+ "caps": {
+  "final": {
+   "G_ID": 42724,
+   "G_VAL": 95704,
+   "G_FEED": 74312,
+   "G_REC": 1110030,
+   "G_POST": 40000,
+   "C_FRAME": 20000
+  },
+  "fork": {
+   "G_ID": 42724,
+   "G_VAL": 95704,
+   "G_FEED": 74312,
+   "G_REC_FORK": 270036
+  },
+  "hashioReadExecutions": {
+   "ownerOf": 8190,
+   "getAgentWallet": 8360,
+   "getValidationStatus": 22603,
+   "latestRoundData": 16635
+  },
+  "method": "read caps: max(4x fork cold cost (_measureCaps), 4x the live Hashio execution (estimate - empty-call estimate to the no-entity target - calldata)); G_REC = 4x the fork first validationResponse x the Sepolia s2 ratio"
+ },
+ "G_MIN": 2353521,
+ "GAS_LIMIT": 11886017,
+ "r_max": 1.0,
+ "ratios": {
+  "register heron": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 110896,
+   "fork_execution": 110896,
+   "class": "write",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0xe6cd354050f0065b5e055cc437ecfef3b81846ea516dd8b5ceac08d3558333e4"
+  },
+  "register plover": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 110896,
+   "fork_execution": 110896,
+   "class": "write",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0x6cbf64066806a1a577c328986d7304231d760178bae519617d77e020c84995c6"
+  },
+  "register wren": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 110896,
+   "fork_execution": 110896,
+   "class": "write",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0x9f1032f42b2a6f8ec78a287b4c45d12037f3508a3b8c37ee3caaa92f76f25656"
+  },
+  "read latestRoundData": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 15642,
+   "fork_execution": 15642,
+   "class": "read",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0x1e5ecb432052c7ef63a99092229fc832cbe89197736fe695d76dbcbc581b936f"
+  },
+  "read ownerOf": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 7607,
+   "fork_execution": 7607,
+   "class": "read",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0x0164ca921c4467fe6c5e1be4f536138ae902a144fb5e3c92aadd35494c79d5ff"
+  },
+  "read getAgentWallet": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 7769,
+   "fork_execution": 7769,
+   "class": "read",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0xca65be75fbc69fa1bac4f6b7fc4231690f3ae72461ce538836ef6ced0064c265"
+  },
+  "read getValidationStatus": {
+   "r": 1.0,
+   "provisional": false,
+   "live_execution": 21288,
+   "fork_execution": 21288,
+   "class": "read",
+   "live_method": "receipt gasUsed, baseline the live empty-tx receipt",
+   "fork_method": "anvil replay at the parent block, receipt gasUsed, baseline the fork empty-tx receipt",
+   "tx": "0xa27e72f7020bea102abd5b3ea2d6e036ffe4caa971faa0d91fa38f1e093ccfd3"
+  }
+ },
+ "calibration": {
+  "provisional": false,
+  "live_empty": 21000,
+  "fork_empty": 21000,
+  "live_100B": 25000,
+  "fork_100B": 25000,
+  "exact": true,
+  "target": "0x7a11000000000000000000000000000000000001"
+ },
+ "calibTarget": {
+  "address": "0x7a11000000000000000000000000000000000001",
+  "accounts": 404,
+  "contracts": 404,
+  "no_entity": true,
+  "hashio_estimate_empty": 22225
+ },
+ "confirmation": {
+  "liveExecution": 355988,
+  "forkExecution": 355988,
+  "predicted": 355988.0,
+  "ratio": 1.0,
+  "tolerance": 1.25
+ },
+ "fundCreationSize": 28203,
+ "clock": {
+  "nextCheck": 1796459943,
+  "balanceWeibar": "148928346890000000000",
+  "budgetTinybar": 14892834689
+ },
+ "inventory": {
+  "hbarTinybar": 133000000000,
+  "tusd": 1000000000
+ },
+ "approvedHbar": 1510.0,
+ "checks": "ok"
+}
