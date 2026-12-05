@@ -8,7 +8,8 @@ import {IFundCheckpoint} from "./IHedera.sol";
 ///         scheduled `tick(seq)` FIRST reschedules `tick(seq + 1)`, THEN runs the checkpoint under try/catch, so a
 ///         failing checkpoint never kills the loop. Only the scheduled call itself (`msg.sender == address(this)`)
 ///         reschedules, and only for `seq == currentSeq`, so a delayed old call cannot start a second chain; an outside
-///         `tick(currentSeq)` restarts the loop only when no schedule is pending (past `nextCheck + GRACE`). It runs
+///         `tick(currentSeq)` may restart the loop only past `nextCheck + GRACE` (GRACE cannot observe a pending schedule: a
+///         late HSS fire can leave one stale schedule, which runs one checkpoint and never reschedules). It runs
 ///         while its HBAR budget lasts: a balance of 0 or a failed schedule stops it silently (the watchdog alerts on a
 ///         missed `nextCheck`). No owner, no proxy, no setter.
 contract FundClock {
@@ -41,7 +42,7 @@ contract FundClock {
     /// @notice The scheduled call (`seq == currentSeq` reschedules), or an outside restart of a dead loop. Never compares
     ///         `block.timestamp` with `nextCheck` inside the scheduled call (it reads 1-2 s early on HSS).
     function tick(uint256 seq) external {
-        // an outside call: only the current seq, only when no schedule is pending [MU-508] [MU-509] [MU-510]
+        // an outside call: only the current seq, only past nextCheck + GRACE [MU-508] [MU-509] [MU-510]
         if (msg.sender != address(this) && (seq != currentSeq || block.timestamp <= nextCheck + GRACE)) revert NotDue();
         // FIRST the reschedule, only from the current seq [MU-511] [MU-534]
         if (seq == currentSeq) _schedule(seq);
