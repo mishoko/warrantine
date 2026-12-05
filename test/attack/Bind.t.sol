@@ -542,7 +542,8 @@ contract BindTest is RegistryBase {
         vm.prank(squatter);
         VALIDATION.validationRequest(address(reg), sid, "squat", rh);
         vm.prank(K_OWNER);
-        vm.expectRevert(); // the registry refuses a second request with the same hash
+        // the registry refuses a second request with the same hash: Error("exists") (G4 D3: the exact revert, pinned)
+        vm.expectRevert(bytes("exists"));
         VALIDATION.validationRequest(address(reg), a.id, "warrantine:bind", rh);
         vm.expectRevert(WarrantRegistry.BadRequest.selector); // the squatted hash names another agentId
         reg.bind(a.id, a.vault, SV, a.p, a.key, a.salt);

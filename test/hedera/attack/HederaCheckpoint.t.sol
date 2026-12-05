@@ -581,6 +581,70 @@ contract HederaCheckpointTest is HederaBase {
         test_PC_H1_a_real_loss_latches();
     }
 
+    // ================================================================== X-m2 (G4 D9)
+
+    /// One fresh round at `a` (a new round id), an outsider's checkpoint, then a replay of the same round and a second
+    /// checkpoint; book 0 heartbeats in between, so only the price can latch.
+    function _freshRoundTwice(int256 a) internal {
+        _at(10 minutes);
+        _heartbeat(0);
+        _serve(a);
+        vm.prank(STRANGER);
+        fund.checkpoint();
+        _at(1 minutes);
+        vm.prank(STRANGER);
+        fund.checkpoint();
+        assertEq(fund.staleRun(), 0, "the replayed checkpoint read a fresh price (r1-m5)");
+    }
+
+    /// X-m2: anyone can sample the peak finely. A replay of fresh rounds, a small rise then a fall, with a checkpoint
+    /// after each (and each round checkpointed twice), takes no latch while the fall from the peak stays smaller than
+    /// maxDrawdownBps: the extra checkpoints raise the peak only to a real fresh value, and they add no latch.
+    function test_Xm2_fresh_rounds_with_a_checkpoint_after_each_take_no_latch_above_the_floor() public {
+        _liveWithHbar(0, 5e6);
+        uint256 dd = hw.terms(ids[0]).maxDrawdownBps;
+        int16[9] memory path = [int16(300), 600, 900, 600, 300, 0, -300, -500, -600];
+        for (uint256 k; k < path.length; ++k) {
+            int256 a = _pct(path[k]);
+            uint256 peak0 = fund.mark(ids[0]).peak;
+            uint256 want = _bnps(0, a);
+            assertGe(want * 1e4, peak0 * (1e4 - dd), "fixture: each fall stays above the floor");
+            _freshRoundTwice(a);
+            (uint64 q,) = _q(0);
+            assertEq(q, 0, "no latch for a fall smaller than maxDrawdownBps");
+            assertEq(fund.mark(ids[0]).nps, want, "valued at the fresh round");
+            assertEq(fund.mark(ids[0]).peak, want > peak0 ? want : peak0, "the peak moves only to a fresh value");
+        }
+        // the whole walk reached the fixture's depth: the last fall from the finely sampled peak is past half the floor
+        uint256 peak = fund.mark(ids[0]).peak;
+        assertLt(fund.mark(ids[0]).nps * 1e4, peak * (1e4 - dd / 2), "fixture: a real fall from the peak");
+        (WarrantCore.Status st,) = _status(0);
+        assertEq(uint8(st), uint8(WarrantCore.Status.ACTIVE));
+    }
+
+    /// PC (X-m2): the same walk, then one fresh round past the floor: the outsider's checkpoint latches DRAWDOWN.
+    function test_PC_Xm2_a_fall_past_the_floor_latches_drawdown() public {
+        _liveWithHbar(0, 5e6);
+        uint256 dd = hw.terms(ids[0]).maxDrawdownBps;
+        int16[4] memory path = [int16(300), 600, 900, 0];
+        for (uint256 k; k < path.length; ++k) {
+            _freshRoundTwice(_pct(path[k]));
+        }
+        (uint64 q,) = _q(0);
+        assertEq(q, 0);
+        int256 a = _pct(-1000);
+        assertLt(_bnps(0, a) * 1e4, uint256(fund.mark(ids[0]).peak) * (1e4 - dd), "fixture: past the floor");
+        _at(10 minutes);
+        _heartbeat(0);
+        _serve(a);
+        vm.prank(STRANGER);
+        fund.checkpoint();
+        uint8 r;
+        (q, r) = _q(0);
+        assertEq(q, vm.getBlockNumber(), "DRAWDOWN latched");
+        assertEq(r, R_DD);
+    }
+
     // ================================================================== H10 (checkpoint half)
 
     /// H10: every re-entrant call from a hostile Validation registry during the checkpoint's record call reverts

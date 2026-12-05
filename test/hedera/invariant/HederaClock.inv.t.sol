@@ -231,10 +231,26 @@ contract HederaClockInvariantTest is HederaBase {
         assertGt(refused, 0, "coverage: no refused outside tick");
         // positive controls (gff1-2): each assertion was checked on a state where it could fail
         assertGt(strong, 0, "PC: no state within GRACE with a pending schedule (the strong assertion never bit)");
-        assertGt(multi, 0, "PC: the late branch (two pending schedules) was never reached");
         assertGt(graceLate, 0, "PC: no fire later than GRACE");
+        // The rare states (two pending schedules, a stale pending schedule and its fire) need not occur by
+        // run 16 (s11: the 256x128 campaign failed here at run 16 with every I_CLOCK assertion holding), so they are
+        // asserted on the campaign's last run: once the summed run count reaches the configured one. A campaign that
+        // never reaches a state still fails, at its end. (forge calls afterInvariant once more, on the replay whose logs
+        // it prints, so the "PC-final" line below shows in the log; a failure's shrink replays also call it.)
+        if (runs < _campaignRuns()) return;
+        console2.log("PC-final: rare positive controls asserted at run", runs);
+        assertGt(multi, 0, "PC: the late branch (two pending schedules) was never reached");
         assertGt(staleS, 0, "PC: no stale pending schedule (the stale bound never bit)");
         assertGt(staleF, 0, "PC: no stale schedule fired (its no-reschedule never bit)");
+    }
+
+    /// The configured run count: FOUNDRY_INVARIANT_RUNS if set, else foundry.toml's (256 in the `invariant` profile,
+    /// 64 by default). This suite has one invariant function, so one campaign = this many afterInvariant calls.
+    function _campaignRuns() internal view returns (uint256) {
+        bytes32 p = keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("default"))));
+        // the `mutation` profile runs 16 (r1-m4)
+        uint256 dflt = p == keccak256("invariant") ? 256 : p == keccak256("mutation") ? 16 : 64;
+        return vm.envOr("FOUNDRY_INVARIANT_RUNS", dflt);
     }
 
     function _acc(string memory key, uint256 add) internal returns (uint256 sum) {

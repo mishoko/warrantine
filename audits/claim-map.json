@@ -177,7 +177,15 @@
     "MU-100",
     "MU-104",
     "MU-105"
-   ]
+   ],
+   "named": {
+    "A3": [
+     "test_TACC_burns_across_epochs_sum_exactly",
+     "test_TACC_a_top_up_never_offsets_a_burn",
+     "test_bound_counts_only_the_oldest_K_unsynced_epochs"
+    ]
+   },
+   "note": "A3 (cherry-picked epochs: a repeat sync, a skipped or out-of-window epoch, a top-up offsetting a burn) is named by test ID in `named`, each with its positive control in the same test (g4 D4)"
   },
   {
    "id": "C5",
@@ -279,7 +287,8 @@
     "test_(PC_)?H14_",
     "test_TQ2_",
     "test_GF_(staleRun|recordQuarantine|first_latch|void_on_time|late_book_with|C_STEP)",
-    "test_PC_H1_a_real_loss"
+    "test_PC_H1_a_real_loss",
+    "test_(PC_)?Xm2_"
    ],
    "invariants": [
     "I_MONO",
@@ -376,8 +385,9 @@
    "id": "C8s",
    "gate": "G3",
    "claim": "Capital only to ACTIVE; exits never gated (the Sepolia allocator)",
-   "status": "pending gate",
-   "note": "A13, I-EXIT, I-ALLOC and the Sepolia allocator mutants (spec §9.4, with C8 at GF)"
+   "status": "out of scope",
+   "note": "A13 (allocator TOCTOU on Sepolia), I-EXIT, I-ALLOC and the Sepolia allocator mutants: no Sepolia allocator exists, so there is nothing to test; the Hedera allocator is row C8",
+   "ruling": "spec §14 row 43 (s10): the Sepolia allocator is cut; G3 is met on Hedera (C8: H2, H11, the GF recall cells). g4 D4: A13 is out of scope"
   },
   {
    "id": "C9",
@@ -571,10 +581,13 @@
     "MU-447"
    ],
    "static": [
-    "A12: script/lint/no_admin.py over src/ (0 findings)",
+    "A12: script/lint/no_admin.py over src/ (0 findings); its selftest (planted owner, proxy, setter, sender-gate and unlisted-writer samples each caught; positive control: a clean registry sample passes) is run by claim_map.py through `selftests`",
     "A8: cpg-solidity, no storage write outside WarrantResolver's constructor (audits/STATIC.md)"
    ],
-   "note": "the live lock (X2) and the warrant-check lock-predicate mutants (F-025) are row C20 at G4"
+   "note": "the live lock (X2) and the warrant-check lock-predicate mutants (F-025) are row C20 at M4 (owner ruling s12 on g4 D5)",
+   "selftests": {
+    "A12": "script/lint/no_admin.py selftest"
+   }
   },
   {
    "id": "C13",
@@ -912,10 +925,10 @@
   },
   {
    "id": "C20",
-   "gate": "G4",
+   "gate": "M4",
    "claim": "No admin can rewrite a name or status: the live lock (X2) and the lock predicate in warrant-check",
    "status": "pending gate",
-   "note": "spec §9.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025)"
+   "note": "spec §9.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025); moved from G4 to M4 by owner ruling s12 (g4 D5). X2 does not depend on it (the T-LOCK fork tests prove the lock). Until this row is green no public text says \"LOCKED\" (claims-lint)"
   }
  ]
 }

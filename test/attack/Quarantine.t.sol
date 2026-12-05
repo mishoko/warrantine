@@ -208,12 +208,14 @@ contract QuarantineTest is RegistryBase {
         vm.roll(vm.getBlockNumber() + 3);
         (,, uint64 sinceLive) = reg.status(a.id);
         assertEq(sinceLive, reg.warrant(a.id).bindBlock, "a live VOID's since is the bind block (r6 c-m1)");
-        vm.recordLogs();
         vm.expectRevert(WarrantRegistry.NotBreached.selector);
         reg.quarantine(a.id);
-        assertEq(_validationLogs(vm.getRecordedLogs()), 0, "no 0 for a VOID alone");
         vm.roll(vm.getBlockNumber() + 1);
+        // G4 D3 (AV-13): the logs are counted on the VOID latch, a call that does not revert (a reverted frame keeps no
+        // log, so counting the refused quarantine's could never fail); the PC that a 0 shows up as one log is test_VS_*
+        vm.recordLogs();
         reg.latchVoid(a.id);
+        assertEq(_validationLogs(vm.getRecordedLogs()), 0, "no 0 for a VOID alone");
         uint64 since;
         (s, r, since) = reg.status(a.id);
         assertEq(uint8(s), uint8(WarrantCore.Status.VOID));

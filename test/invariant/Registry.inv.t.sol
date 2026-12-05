@@ -35,6 +35,9 @@ contract Handler {
     uint64[2] public firstVoidBlock;
     bool[2] public walletCleared;
     uint256 public calls;
+    // coverage ghost (G4 D2): either hook's breach count rose above its value at setUp, at any step of the run
+    uint32[2] internal breach0;
+    bool public breached;
 
     constructor(
         WarrantRegistry r,
@@ -50,6 +53,14 @@ contract Handler {
     ) {
         (reg, ids, vaults, hooks, bundlers, owners) = (r, ids_, v, h, b, o);
         (relayer, driver, refPool, grid) = (relayer_, driver_, refPool_, grid_);
+        (breach0[0], breach0[1]) = (ITouchstoneHook(h[0]).obs().breachSeq, ITouchstoneHook(h[1]).obs().breachSeq);
+    }
+
+    function _seeBreach() internal {
+        if (breached) return;
+        for (uint256 j; j < 2; ++j) {
+            if (ITouchstoneHook(hooks[j]).obs().breachSeq > breach0[j]) breached = true;
+        }
     }
 
     function keep(uint8 n) public {
@@ -62,6 +73,7 @@ contract Handler {
                 IVaultT(vaults[j]).poke();
             }
         }
+        _seeBreach();
         ++calls;
     }
 
@@ -73,6 +85,7 @@ contract Handler {
         bool down = target < s;
         vm.prank(relayer);
         try IRefDriverT(driver).swap(down, down ? 2_000_000e6 : 1_000e18, target) {} catch {}
+        _seeBreach();
         ++calls;
     }
 
@@ -85,6 +98,7 @@ contract Handler {
             cc - 1000, cc + 1000, PreSwap(false, false, 0), TickMath.getSqrtPriceAtTick(up ? ref + 55 : ref - 55),
             type(uint256).max
         ) {} catch {}
+        _seeBreach();
         ++calls;
     }
 
@@ -120,6 +134,7 @@ contract Handler {
         WarrantRegistry.Warrant memory w = reg.warrant(ids[i]);
         if (firstQBlock[i] == 0 && w.qBlock != 0) (firstQBlock[i], firstQReason[i]) = (w.qBlock, w.qReason);
         if (firstVoidBlock[i] == 0 && w.voidBlock != 0) firstVoidBlock[i] = w.voidBlock;
+        _seeBreach();
     }
 }
 
@@ -232,10 +247,36 @@ contract RegistryInvariantTest is RegistryBase {
         }
     }
 
-    /// Coverage: what each run reached (quarantine latches, VOID latches, breaches), logged for the record.
-    function afterInvariant() public view {
+    /// Coverage (G4 D2): what each run reached, logged; and a campaign-wide check that the handler latched a quarantine
+    /// (with its record, I-WRITE's `responded` branch), latched a VOID and drove a breach, so a vacuous campaign cannot
+    /// pass. A single run need not reach all three, so as in Hedera.inv.t.sol the runs of >= 48 calls are counted in the
+    /// process environment (summed across this suite's invariant functions), and the check fires from the 16th such run.
+    function afterInvariant() public {
         console2.log("coverage q0 q1 v0", h.firstQBlock(0), h.firstQBlock(1), h.firstVoidBlock(0));
-        console2.log("coverage v1 breaches0 calls", h.firstVoidBlock(1), _obs(K_HOOK).breachSeq, h.calls());
+        console2.log("coverage v1 breached calls", h.firstVoidBlock(1), h.breached() ? 1 : 0, h.calls());
+        if (h.calls() < 48) return;
+        bool q = h.firstQBlock(0) != 0 || h.firstQBlock(1) != 0;
+        bool rec = reg.responded(ka.rh) || reg.responded(ma.rh);
+        bool v = h.firstVoidBlock(0) != 0 || h.firstVoidBlock(1) != 0;
+        uint256 runs = _acc("RINV_RUNS", 1);
+        uint256 qs = _acc("RINV_QUARANTINES", q ? 1 : 0);
+        uint256 recs = _acc("RINV_RECORDS", rec ? 1 : 0);
+        uint256 voids = _acc("RINV_VOIDS", v ? 1 : 0);
+        uint256 breaches = _acc("RINV_BREACHES", h.breached() ? 1 : 0);
+        console2.log("cum runs quarantines records", runs, qs, recs);
+        console2.log("cum voids breaches", voids, breaches);
+        if (runs < 16) return;
+        assertGt(qs, 0, "coverage: no quarantine latch");
+        assertGt(recs, 0, "coverage: no quarantine record (I-WRITE's responded branch never bit)");
+        assertGt(voids, 0, "coverage: no VOID latch");
+        // a breach is reached in about 28% of runs (64x64): asserted from 64 counted runs, so a vacuous campaign still
+        // fails while an honest one cannot fail by early sampling (r1-m1)
+        if (runs >= 64) assertGt(breaches, 0, "coverage: no breach");
+    }
+
+    function _acc(string memory key, uint256 add) internal returns (uint256 sum) {
+        sum = vm.envOr(key, uint256(0)) + add;
+        vm.setEnv(key, vm.toString(sum));
     }
 
     /// I-BIND: the bound subject's fields never change after bind.
