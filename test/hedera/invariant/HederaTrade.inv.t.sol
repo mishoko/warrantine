@@ -180,9 +180,9 @@ contract HederaTradeInvariantTest is HederaBase {
         targetSelector(FuzzSelector({addr: address(h), selectors: sel}));
         targetContract(address(h));
         // F-037: the handler never reads msg.sender (it pranks the curators and OPS), so the only fuzz sender is pinned
-        // to this test contract, a local account. Unpinned, forge drew senders from the state dictionary (s12: a
-        // 105.2 HBAR balance read as an address), and each one the fork does not hold is an account lookup on the
-        // 296 RPC, which Hashio timed out (HTTP 504) in three 256x128 set-ups.
+        // to this test contract, a local account. Unpinned, forge drew senders at random or from the state dictionary
+        // (one was a 105.2 HBAR balance read as an address); each the fork did not hold was an account lookup on the
+        // 296 RPC mid-campaign, which Hashio failed (HTTP 504 twice, 525 once) in three 256x128 runs.
         targetSender(address(this));
     }
 
