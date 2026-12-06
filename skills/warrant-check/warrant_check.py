@@ -20,8 +20,9 @@ contract's status word, its rule (reason) and its since block. This script repor
 whether to allocate capital to the agent.
 
 Exit codes: 0 answered; 2 usage or a bad record; 3 UNVERIFIED; 4 a read failed (RPC error).
-Environment: ETH_SEPOLIA_RPC_URL (else the public node the page uses), HEDERA_RPC_URL (else Hashio). Writes nothing
-except `commit --out` and `build`. Sends no transaction.
+Environment: ETH_SEPOLIA_RPC_URL (else the public node the page uses), HEDERA_RPC_URL (else Hashio). The seed-block
+reads need log history from block 12,265,321: they try the configured RPC, then HISTORY_RPC; if every source fails, the
+read failed (exit 4). Writes nothing except `commit --out` and `build`. Sends no transaction.
 """
 import datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, urllib.request
 
@@ -38,6 +39,11 @@ FACTORY_ABI = ROOT / 'out' / 'ITouchstoneFactory.sol' / 'ITouchstoneFactory.json
 
 SEPOLIA, HEDERA = 11155111, 296
 PUBLIC_RPC = {SEPOLIA: 'https://ethereum-sepolia-rpc.publicnode.com', HEDERA: 'https://testnet.hashio.io/api'}
+# public Sepolia endpoints that served the seed block's logs and pre-seed code (s13); used for those two reads only
+HISTORY_RPC = ['https://sepolia.gateway.tenderly.co', 'https://ethereum-sepolia.gateway.tatum.io']
+ARCHIVE_HINT = 'set ETH_SEPOLIA_RPC_URL to an archive node'
+X2_LOCK = ROOT / 'audits' / 'x2' / 'lock.json'
+RESOLVER_BASE = ROOT / 'test' / 'fork' / 'ens' / 'ResolverBase.sol'
 RPC_ENV = {SEPOLIA: 'ETH_SEPOLIA_RPC_URL', HEDERA: 'HEDERA_RPC_URL'}
 PIN_LAG = 2  # as the page: every node behind a load-balanced public RPC already has the pinned block
 MAX_BEHIND = 10  # spec §2: the pinned block is at most 10 behind the head, else "unknown (stale read)"
@@ -163,6 +169,36 @@ class Rpc:
         return res['result']
 
 
+class HistoryRpc:
+    """For the seed-block reads only: each call tries the sources in order and returns the first answer. A fallback
+    source must first answer Sepolia's chain id. Labels only are printed, never URLs."""
+
+    def __init__(self, sources):
+        self.sources = sources  # [(label, callable, check_chain)]
+        self.chain_ok = set()
+
+    def __call__(self, method, *params):
+        errs = []
+        for label, src, check_chain in self.sources:
+            try:
+                if check_chain and label not in self.chain_ok:
+                    cid = int(src('eth_chainId'), 16)
+                    if cid != SEPOLIA:
+                        raise ReadFailed(f'answered chain {cid}')
+                    self.chain_ok.add(label)
+                return src(method, *params)
+            except ReadFailed as e:
+                errs.append(f'{label}: {str(e)[:100]}')
+        pruned = any(re.search(r'prun|histor|missing trie|state', x, re.I) for x in errs)
+        raise ReadFailed(f'seed-block read {method} failed at every source ({"; ".join(errs)})'
+                         + (f'; {ARCHIVE_HINT}' if pruned else ''))
+
+
+def history_rpc(rpc):
+    return HistoryRpc([('the configured RPC', rpc, False)] +
+                      [(f'fallback {i + 1}', Rpc(SEPOLIA, u), True) for i, u in enumerate(HISTORY_RPC)])
+
+
 def _hex(n):
     return hex(int(n))
 
@@ -201,12 +237,41 @@ def find_entry(names, query=None, chain=None, agent=None):
     return None
 
 
-def load_commit(path, names):
-    """The lock commitment (pre-registered before the lock) or None. It must name the record's registry and resolver."""
-    if path is None or not pathlib.Path(path).exists():
+def resolver_base_constants():
+    """ETH_REGISTRY and USER_REGISTRY_IMPL as the fork tests pin them (ResolverBase.sol), read from the source."""
+    try:
+        src = RESOLVER_BASE.read_text()
+    except OSError as e:
+        raise BadRecord(f'cannot read {RESOLVER_BASE}: {e}') from None
+    out = {}
+    for k, pat in (('ethRegistry', r'\bETH_REGISTRY\s*=\s*\w+\((0x[0-9a-fA-F]{40})\)'),
+                   ('userRegistryImpl', r'\bUSER_REGISTRY_IMPL\s*=\s*(0x[0-9a-fA-F]{40})\b')):
+        m = re.findall(pat, src)
+        if len(m) != 1:
+            raise BadRecord(f'{RESOLVER_BASE.name}: expected one {k} constant, found {len(m)}')
+        out[k] = m[0]
+    return out
+
+
+def first_lock_block():
+    txs = load_json(X2_LOCK).get('txs') or []
+    blocks = [int(t['block']) for t in txs if isinstance(t, dict) and 'block' in t]
+    if not blocks:
+        raise BadRecord(f'{X2_LOCK} records no lock tx block')
+    return min(blocks)
+
+
+def load_commit(path, names, explicit=False):
+    """The lock commitment or None (only when the default file is absent). It must name the record's registry and
+    resolver, be read before the first X2 lock tx, and name the fork tests' .eth registry and UserRegistry impl."""
+    if path is None:
+        return None
+    if not pathlib.Path(path).exists():
+        if explicit:
+            raise BadRecord(f'--commit {path}: no such file')
         return None
     c = load_json(path)
-    need = ['universalResolverHops', 'urCodeHash', 'root', 'rootCodeHash', 'ethRegistry', 'ethRegistryCodeHash',
+    need = ['readAtBlock', 'universalResolverHops', 'urCodeHash', 'root', 'rootCodeHash', 'ethRegistry', 'ethRegistryCodeHash',
             'verifiableFactory', 'userRegistryImpl', 'parentLabel', 'userRegistry', 'resolver']
     miss = [k for k in need if k not in c]
     if miss:
@@ -215,6 +280,12 @@ def load_commit(path, names):
         raise BadRecord(f'{path} names another UserRegistry or resolver than the deploy record')
     if f"{c['parentLabel']}.eth" != names['parent']:
         raise BadRecord(f'{path} names another parent than the deploy record')
+    lock_block = first_lock_block()
+    if not isinstance(c['readAtBlock'], int) or not 0 < c['readAtBlock'] < lock_block:
+        raise BadRecord(f"{path} was read at block {c['readAtBlock']}, not before the lock (block {lock_block})")
+    for k, v in resolver_base_constants().items():
+        if str(c[k]).lower() != v.lower():
+            raise BadRecord(f'{path}: {k} {c[k]} is not {RESOLVER_BASE.name}\'s {v}')
     return c
 
 
@@ -251,8 +322,9 @@ def seed_check(rpc, vault, seed_block, factory, topic):
     return True, 'the seed block is the tier factory\'s only Deployed log for the vault'
 
 
-def run_check(e, names, commit, rpc, block=None, artifact=None):
-    """Every read at one pinned block. Returns the report dict (no printing)."""
+def run_check(e, names, commit, rpc, block=None, artifact=None, history=None):
+    """Every read at one pinned block (the seed-block reads at their own historical blocks, via `history`). Returns
+    the report dict (no printing)."""
     artifact = artifact or load_json(ARTIFACT)
     chain_id = int(rpc('eth_chainId'), 16)
     if chain_id != SEPOLIA:
@@ -271,7 +343,7 @@ def run_check(e, names, commit, rpc, block=None, artifact=None):
         raise ReadFailed(f"the node ran the call at block {r['pinned']}, not {pinned}")
     rep = {'name': e['name'], 'chain': int(e['chain']), 'agentId': int(e['agentId']), 'contract': e['contract'],
            'head': head, 'block': pinned, 'blockTime': r['timestamp'], 'resolver': r['resolver'],
-           'expectedResolver': names['resolver'], 'checks': {}, 'failures': []}
+           'expectedResolver': names['resolver'], 'vault': r['vault'], 'checks': {}, 'failures': []}
 
     def chk(k, ok, why):
         rep['checks'][k] = bool(ok)
@@ -284,16 +356,29 @@ def run_check(e, names, commit, rpc, block=None, artifact=None):
     chk('entry', r['entry'], "the resolver's entry for this name is not the deploy record's (chain, contract, agentId, seedBlock)")
     if r['entry']:
         tier_factory = load_json(SEPOLIA_DEPLOY)['touchstone']['factory']
-        ok, why = seed_check(rpc, r['vault'], int(e['seedBlock']), tier_factory, artifact['deployedTopic'])
+        ok, why = seed_check(history or history_rpc(rpc), r['vault'], int(e['seedBlock']), tier_factory, artifact['deployedTopic'])
         chk('seedBlock', ok, why)
     else:
         chk('seedBlock', False, 'not checked: the entry differs')
-    rep['verified'] = not rep['failures'] and r['verified']
+    rep['verified'] = bool(not rep['failures'] and r['verified'])
     if r['statusOk']:
         rep['status'] = {'status': _w(STATUS, r['status']), 'reason': _w(REASON, r['reason']), 'since': r['since']}
     else:
         rep['statusError'] = 'status() reverted or returned something else'
     rep['lock'] = lock_report(r, commit)
+    return finalize(rep)
+
+
+def finalize(rep):
+    """`warranted`: true/false from the status word; null, with no status, when the resolver is UNVERIFIED or the
+    status read failed (an UNVERIFIED name gives no warrant answer, in text or JSON)."""
+    if rep['verified'] is False:
+        rep.pop('status', None)
+        rep.pop('statusError', None)
+        rep['warranted'] = None
+    else:
+        st = rep.get('status')
+        rep['warranted'] = (st['status'] == 'ACTIVE') if st else None
     return rep
 
 
@@ -341,6 +426,8 @@ def hedera_report(agent, rpc, block=None):
         raise ReadFailed(f'the Hedera RPC answered chain {chain_id}')
     head = int(rpc('eth_blockNumber'), 16)
     pinned = head - PIN_LAG if block is None else int(block)
+    if pinned > head or pinned < 1:
+        raise BadRecord(f'block {pinned} is not at or below the head {head}')
     ret = rpc('eth_call', {'to': warrant, 'data': SEL['status'] + _word(int(agent)).hex()}, _hex(pinned))
     rep = {'name': None, 'chain': HEDERA, 'agentId': int(agent), 'contract': warrant, 'head': head, 'block': pinned,
            'verified': None, 'checks': {}, 'failures': [],
@@ -351,7 +438,7 @@ def hedera_report(agent, rpc, block=None):
         rep['status'] = {'status': _w(STATUS, s), 'reason': _w(REASON, rs), 'since': since}
     else:
         rep['statusError'] = 'status() returned something else'
-    return rep
+    return finalize(rep)
 
 
 def answer_lines(rep):
@@ -396,8 +483,9 @@ def _addr_of(word_hex):
 
 
 def commit_cmd(ur, factory, out, block=None):
-    """Reads, at one pinned block, the values a lock commitment freezes, and writes them to `out` for review. The
-    commitment is only meaningful if it is published before the lock; this command never publishes it."""
+    """Reads, at one pinned block, the values a lock commitment freezes, and writes them to `out` for review. A
+    commitment is meaningful only if it is read at a block before the lock, which anyone can re-derive with
+    `commit --block <that block>` on an archive node; this command never publishes it."""
     names = load_json(NAMES)
     rpc = Rpc(SEPOLIA)
     head = int(rpc('eth_blockNumber'), 16)
@@ -418,8 +506,8 @@ def commit_cmd(ur, factory, out, block=None):
     if ureg.lower() != names['userRegistry'].lower():
         raise BadRecord(f"{names['parent']} points at {ureg}, not the deploy record's UserRegistry")
     impl = _addr_of(rpc('eth_call', {'to': factory, 'data': SEL['verifyContract'] + _word(int(ureg, 16)).hex()}, b))
-    c = {'_doc': 'warrant-check lock commitment candidate (spec §2 check 0): values read at readAtBlock; '
-                 'a commitment binds only once published before the lock',
+    c = {'_doc': 'warrant-check lock commitment candidate (spec §2 check 0): values read at readAtBlock, which must '
+                 'be before the lock; anyone can re-derive them with `commit --block <readAtBlock>` on an archive node',
          'chain': SEPOLIA, 'readAtBlock': int(b, 16), 'universalResolverHops': hops, 'urCodeHash': codehash(hops[-1]),
          'root': root, 'rootCodeHash': codehash(root), 'ethRegistry': eth, 'ethRegistryCodeHash': codehash(eth),
          'verifiableFactory': factory, 'userRegistryImpl': impl, 'parentLabel': parent,
@@ -549,6 +637,9 @@ def selftest():
         t(False, 'an unknown name is refused')
     except BadRecord:
         pass
+    selftest_seed(t)
+    selftest_records(t, nm)
+    selftest_live_seed(t, nm)
     if fails:
         for f in fails:
             print('FAIL', f)
@@ -556,6 +647,161 @@ def selftest():
         return 1
     print('warrant-check selftest OK')
     return 0
+
+
+def _raises(exc, fn, *a, **k):
+    try:
+        fn(*a, **k)
+    except exc as e:
+        return str(e) or True
+    return False
+
+
+class StubRpc:
+    """A stub JSON-RPC: `answers` maps a method to a value or to fn(*params); every call is logged."""
+
+    def __init__(self, **answers):
+        self.answers, self.calls = answers, []
+
+    def __call__(self, method, *params):
+        self.calls.append((method, params))
+        a = self.answers.get(method)
+        if isinstance(a, Exception):
+            raise a
+        if a is None:
+            raise ReadFailed(f'{method}: not stubbed')
+        return a(*params) if callable(a) else a
+
+
+def selftest_seed(t):
+    """WC-M1: every seed_check branch, each with its control (spec §9.1 A7: the committed seedBlock matches; a
+    shifted one does not)."""
+    fac, topic, seed = '0x' + 'fa' * 20, '0x' + 'dd' * 32, 12265321
+    vault, other, zero = '0x' + '00' * 12 + 'ab' * 20, '0x' + '00' * 12 + 'cd' * 20, '0x' + '00' * 20
+    log = lambda v: {'data': '0x' + v[2:].rjust(64, '0') + '00' * 32}  # noqa: E731 (vault, then a second word)
+
+    def stub(logs, code='0x'):
+        return StubRpc(eth_getLogs=lambda q: [log(v) for v in logs] if q['fromBlock'] == q['toBlock'] == _hex(seed)
+                       and q['address'] == fac and q['topics'] == [topic] else [log(vault), log(vault)],
+                       eth_getCode=lambda a, b: code if (a, b) == (vault, _hex(seed - 1)) else '0x' + '60' * 4)
+    whys = set()
+
+    def run(rpc, v, sb, want, msg):
+        ok, why = seed_check(rpc, v, sb, fac, topic)
+        whys.add(re.sub(r'\d+', 'N', why))
+        t(ok is want, f'seed_check: {msg} (got {ok}: {why})')
+        return rpc
+
+    good = run(stub([vault]), vault, seed, True, 'one matching log, no prior code passes (control)')
+    t([m for m, _ in good.calls] == ['eth_getLogs', 'eth_getCode'], 'seed_check reads the logs, then the prior code')
+    run(stub([]), vault, seed, False, 'zero Deployed logs fail')
+    run(stub([vault, vault]), vault, seed, False, 'two Deployed logs fail')
+    run(stub([other]), vault, seed, False, 'a log for another vault fails')
+    run(stub([other, vault]), vault, seed, True, 'a log for another vault beside ours passes (control)')
+    run(stub([vault], code='0x6080'), vault, seed, False, 'code at seedBlock-1 fails')
+    run(stub([vault]), vault, seed + 1, False, 'a shifted seed (+1) fails')
+    run(stub([vault]), vault, seed - 1, False, 'a shifted seed (-1) fails')
+    u = run(StubRpc(), zero, 0, True, 'an unbound agent with seed 0 passes (control)')
+    t(u.calls == [], 'an unbound agent needs no read')
+    run(StubRpc(), zero, seed, False, 'an unbound agent with a seed fails')
+    run(StubRpc(), vault, 0, False, 'a bound agent with seed 0 fails')
+    # every return site of seed_check produced its own reason (a new branch without a case fails here)
+    import inspect
+    returns = len(re.findall(r'^\s+return\b', inspect.getsource(seed_check), re.M))
+    t(len(whys) == returns + 1, f'seed_check: {len(whys)} distinct reasons covered, {returns + 1} branches')
+    # WC-M2: the history reads fall back past a pruned source; when all fail, exit 4 with the archive hint
+    pruned = ReadFailed('eth_getLogs: pruned history unavailable')
+    sep = hex(SEPOLIA)
+    h = HistoryRpc([('a', StubRpc(eth_getLogs=pruned), False),
+                    ('b', StubRpc(eth_chainId=sep, eth_getLogs=[log(vault)]), True)])
+    t(h('eth_getLogs', {}) == [log(vault)], 'history: a pruned source falls back to the next (control)')
+    h = HistoryRpc([('a', StubRpc(eth_getLogs=pruned), False), ('b', StubRpc(eth_chainId='0x1', eth_getLogs=[]), True)])
+    e = _raises(ReadFailed, h, 'eth_getLogs', {})
+    t(e and ARCHIVE_HINT in e, 'history: a fallback on another chain is not used; all failed gives the archive hint')
+    e = _raises(ReadFailed, HistoryRpc([('a', StubRpc(eth_getLogs=ReadFailed('eth_getLogs: HTTPError')), False)]),
+                'eth_getLogs', {})
+    t(e and ARCHIVE_HINT not in e, 'history: a transport failure gives no archive hint (control)')
+    import contextlib, io
+    g, real = globals(), globals()['run_check']
+
+    def failing(*a, **k):
+        raise ReadFailed(f'seed-block read eth_getLogs failed at every source; {ARCHIVE_HINT}')
+    g['run_check'] = failing
+    try:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = main(['check', 'kestrel'])
+        t(code == 4 and ARCHIVE_HINT in err.getvalue(), 'CLI: every history source failed exits 4 with the hint')
+        with contextlib.redirect_stderr(io.StringIO()):
+            t(main(['check', 'kestrel', '--commit', str(ROOT / 'no-such-commit.json')]) == 2,
+              'CLI: an explicit missing --commit exits 2')
+    finally:
+        g['run_check'] = real
+
+
+def selftest_records(t, nm):
+    """WC-m1 (JSON withholds the status when UNVERIFIED), WC-m2 (an explicit --commit must exist), WC-m3 (the
+    commitment was read before the lock and names the fork tests' constants; Hedera --block <= head)."""
+    import tempfile
+    st = {'status': 'ACTIVE', 'reason': 'NONE', 'since': 90}
+    v = finalize({'verified': True, 'status': dict(st)})
+    t(v['warranted'] is True and v['status']['status'] == 'ACTIVE', 'JSON: VERIFIED keeps the status (control)')
+    u = json.loads(json.dumps(finalize({'verified': False, 'status': dict(st)})))
+    t(u['warranted'] is None and 'status' not in u, 'JSON: UNVERIFIED has warranted null and no status')
+    t(finalize({'verified': None, 'status': dict(st, status='QUARANTINED')})['warranted'] is False,
+      'JSON: a Hedera status gives warranted false')
+    base = load_json(DEFAULT_COMMIT)
+    t(load_commit(DEFAULT_COMMIT, nm, True) is not None, 'the shipped commitment loads (control)')
+    t(load_commit(ROOT / 'no-such-commit.json', nm, False) is None, 'a missing default commitment is not evaluated')
+    t(_raises(BadRecord, load_commit, ROOT / 'no-such-commit.json', nm, True), 'an explicit missing --commit is refused')
+    lock_block = first_lock_block()
+    t(lock_block == 12280711 and base['readAtBlock'] < lock_block, 'the X2 lock block is read from lock.json')
+    consts = resolver_base_constants()
+    t(consts['userRegistryImpl'].lower() == base['userRegistryImpl'].lower(), 'ResolverBase USER_REGISTRY_IMPL is read')
+    with tempfile.TemporaryDirectory() as d:
+        def bad(msg, **over):
+            c = dict(base, **over)
+            for k in [k for k, x in over.items() if x is None]:
+                del c[k]
+            f = pathlib.Path(d) / 'c.json'
+            f.write_text(json.dumps(c))
+            t(_raises(BadRecord, load_commit, f, nm, True), f'commitment refused: {msg}')
+        bad('read at the lock block', readAtBlock=lock_block)
+        bad('read after the lock', readAtBlock=lock_block + 100)
+        bad('no readAtBlock', readAtBlock=None)
+        bad('another UserRegistry impl', userRegistryImpl='0x' + '11' * 20)
+        bad('another .eth registry', ethRegistry='0x' + '22' * 20)
+        f = pathlib.Path(d) / 'ok.json'
+        f.write_text(json.dumps(dict(base, readAtBlock=lock_block - 1)))
+        t(load_commit(f, nm, True) is not None, 'a commitment read one block before the lock loads (control)')
+    word = lambda n: _word(n).hex()  # noqa: E731
+    h = lambda: StubRpc(eth_chainId=hex(HEDERA), eth_blockNumber=hex(100),  # noqa: E731
+                        eth_call='0x' + word(1) + word(0) + word(42))
+    t(_raises(BadRecord, hedera_report, 320, h(), 101), 'Hedera: --block above the head is refused')
+    r = hedera_report(320, h(), 100)
+    t(r['status']['status'] == 'ACTIVE' and r['block'] == 100 and r['warranted'] is True,
+      'Hedera: --block at the head reads (control)')
+
+
+def selftest_live_seed(t, nm):
+    """WC-M1 live (archive-gated): the recorded seed of the first name passes and seed+-1 fail, on ETH_SEPOLIA_RPC_URL
+    only (no fallback); skipped without it."""
+    if not os.environ.get(RPC_ENV[SEPOLIA]):
+        print(f'selftest: live seed case skipped ({RPC_ENV[SEPOLIA]} unset)')
+        return
+    e = nm['names'][0]
+    rpc = Rpc(SEPOLIA)
+    try:
+        rep = run_check(e, nm, None, rpc, history=rpc)
+        fac = load_json(SEPOLIA_DEPLOY)['touchstone']['factory']
+        topic = load_json(ARTIFACT)['deployedTopic']
+        seed = int(e['seedBlock'])
+        t(rep['checks'].get('seedBlock') is True, f"live: {e['label']}'s recorded seed {seed} passes")
+        for sb in (seed - 1, seed + 1):
+            t(seed_check(rpc, rep['vault'], sb, fac, topic)[0] is False, f"live: {e['label']} seed {sb} fails")
+        print(f"selftest: live seed case ran ({e['label']}, seed {seed} and +-1)")
+    except ReadFailed as x:
+        t(False, f'live seed case: read failed ({x})')
 
 
 # ------------------------------------------------------------------ CLI
@@ -590,7 +836,7 @@ def main(argv):
             return 0
         if cmd == 'check':
             blk, chain, agent = _arg(rest, '--block'), _arg(rest, '--chain'), _arg(rest, '--agent')
-            cpath = _arg(rest, '--commit', str(DEFAULT_COMMIT))
+            cpath = _arg(rest, '--commit')
             as_json = '--json' in rest
             rest = [x for x in rest if x != '--json']
             if blk is not None and not re.fullmatch(r'\d+', blk):
@@ -607,7 +853,8 @@ def main(argv):
                 e = find_entry(names, rest[0] if rest else None, chain, agent)
                 if e is None:
                     raise BadRecord(f'no name in the deploy record for chain {chain}, agent {agent}')
-                rep = run_check(e, names, load_commit(cpath, names), Rpc(SEPOLIA), blk)
+                rep = run_check(e, names, load_commit(cpath or DEFAULT_COMMIT, names, cpath is not None),
+                                Rpc(SEPOLIA), blk)
             print(json.dumps(rep, indent=1) if as_json else '\n'.join(answer_lines(rep)))
             return exit_code(rep)
         print(__doc__)

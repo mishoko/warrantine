@@ -21,6 +21,12 @@ python3 skills/warrant-check/warrant_check.py check --chain 296 --agent 320     
 Python 3.9+ and the standard library only. Reads go to `ETH_SEPOLIA_RPC_URL` (or `HEDERA_RPC_URL`); without one, the
 script uses the same public RPCs as the live page. The script sends no transaction.
 
+The seed-block check needs log history from block 12,265,321, which pruned public nodes do not keep. For those two
+reads only, the script tries the configured RPC, then a short list of public Sepolia endpoints that keep history
+(`HISTORY_RPC` in the script; each must answer Sepolia's chain id). If every source fails, the answer is "unknown
+(read failed)" (exit 4); when a source said its history is pruned, the message adds "set ETH_SEPOLIA_RPC_URL to an
+archive node".
+
 ## What it checks, all at one pinned block
 
 The pinned block is the head minus 2, or `--block N`. Every read below is made at that one block.
@@ -36,13 +42,15 @@ The pinned block is the head minus 2, or `--block N`. Every read below is made a
    It also checks the seed block. The tier factory must have exactly one `Deployed` log for the bound vault in the
    recorded seedBlock, and the vault must have had no code in the block before.
 
-   If any of these differs, the name is `UNVERIFIED`. The script then exits 3 and gives no warrant answer.
+   If any of these differs, the name is `UNVERIFIED`. The script then exits 3 and gives no warrant answer: the text
+   says "not answered", and `--json` has `"warranted": null` and no `status`.
 3. **The warrant.** The same call reads `status(agentId)` from the recorded contract. The answer is one of two:
    - "warranted", when the status is `ACTIVE`;
    - "not warranted", for any other status.
 
    Either way the script prints the status word, the rule that decided it (`reason`) and its `since` block.
-4. **The lock.** This step needs a lock commitment (`--commit FILE`, by default `audits/x2/lock-commit.json`). The
+4. **The lock.** This step needs a lock commitment (`--commit FILE`, by default `audits/x2/lock-commit.json`; a
+   `--commit` path that does not exist is refused, exit 2). The
    commitment holds the Universal Resolver's proxy hops, the ENS root, the `.eth` registry, their code hashes, the
    factory and the UserRegistry implementation that ENS publishes. Given one, the same call evaluates the lock rule: checks 0–3
    and the expiry, in order, first match wins. It prints one of these outcomes:
@@ -56,6 +64,12 @@ The pinned block is the head minus 2, or `--block N`. Every read below is made a
    A `LOCKED` outcome covers resolution through the committed Universal Resolver only. Without a commitment the
    lock is reported as not evaluated.
 
+   The shipped commitment was read at block 12,280,700, before the lock transactions at 12,280,711-712, and anyone
+   can re-derive it with `commit --block 12280700` on an archive node. It was added to the repository after the lock,
+   so its basis is that pre-lock block, not its publication time. The script refuses a commitment whose `readAtBlock`
+   is not before the first lock transaction recorded in `audits/x2/lock.json`, or whose `.eth` registry or
+   UserRegistry implementation differs from the constants in `test/fork/ens/ResolverBase.sol`.
+
 A call that reverts counts as a failed check. An RPC error is "unknown (read failed)" (exit 4).
 
 ## Output
@@ -67,7 +81,8 @@ warrant: warranted: ACTIVE, rule NONE, since block 12268134
 lock: not evaluated: no lock commitment was given (--commit)
 ```
 
-`--json` prints the same as one object, with each check and each lock conjunct.
+`--json` prints the same as one object, with each check and each lock conjunct, and `warranted` (true, false, or
+null when there is no answer).
 
 ## Exit codes
 
@@ -82,10 +97,14 @@ lock: not evaluated: no lock commitment was given (--commit)
 
 - `warrant_check.py selftest` runs offline and prints "selftest OK". It checks that the shipped creation code was
   built from the current `WarrantCheck.sol`, the ABI encoding (against `cast abi-encode` when Foundry is
-  installed), the outcome texts and the record lookups.
+  installed), the outcome texts, the record lookups, every seed-block branch against a stub RPC (each with its
+  control), the history fallback, the JSON for an UNVERIFIED name, and the commitment and `--block` checks. With
+  `ETH_SEPOLIA_RPC_URL` set (an archive node), it also checks live that the recorded seed block passes and the blocks
+  either side of it fail; without it, that case is reported as skipped.
 - `warrant_check.py build` refreshes `WarrantCheck.initcode.json` from forge's `out/`.
-- `warrant_check.py commit --ur <address> --factory <address> --out <file>` writes a candidate lock commitment, read
-  at one block. A commitment means something only if it is published before the lock.
+- `warrant_check.py commit --ur <address> --factory <address> --out <file> [--block N]` writes a candidate lock
+  commitment, read at one block. A commitment means something only if it is read at a block before the lock, which
+  anyone can re-derive on an archive node.
 - `test/fork/ens/WarrantCheck.t.sol` runs this same creation code against the lock fixtures of `Lock.t.sol` on a
   Sepolia fork, and checks each outcome against the reference predicate `LockCheck.sol`. Each conjunct of the
   predicate is a tagged mutant in `audits/mutants.json`.
