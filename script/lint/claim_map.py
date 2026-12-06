@@ -9,7 +9,9 @@ Across the map:
   - every mutant in audits/mutants.json belongs to at least one row;
   - a row's `named` attack cells ({cell: [test IDs]}) each name a test that exists and that one of the row's cell
     patterns matches; a row's `selftests` ({cell: "script args"}) each run and exit 0 (spec §9.4 C4/C12, g4 D4);
-  - a row with status "out of scope" cites its `ruling` and names no evidence (g4 D4: A13, spec §14 row 43);
+  - a row with status "out of scope" cites its `ruling` and names no evidence (g4 D4: A13, spec §14 row 43); the
+    ruling names a spec §14 row ("spec §14 row <n>") and that row exists (internal/tools/spec-section.py 14:<n>;
+    in a tree without internal/ the row's existence is not checked and the lint says so; tools r1-m6);
   - every row names a known gate; every Hedera mutant (its file or an EQUIVALENT anchor under src/hedera/) belongs to
     a row of a Hedera gate, and every Hedera cell (a test in test/hedera/) is named by a row of a Hedera gate (spec
     §4.3 item 14: h3-m2, h2-m3);
@@ -17,7 +19,7 @@ Across the map:
     guard if its find string (or an EQUIVALENT entry's anchor) covers that statement; an EQUIVALENT entry marked
     `"covers": "guard"` covers every clause (if dropping the whole guard changes nothing, dropping one clause
     changes nothing either).
-Usage: claim_map.py [selftest]
+Usage: claim_map.py [selftest | --selftest]   (any other argument: usage, exit 2)
 """
 import json, os, re, subprocess, sys
 
@@ -311,7 +313,33 @@ def _run_selftest(cmd):
     return True if re.search(r'selftest (ok|OK)', p.stdout + p.stderr) else 'ran, but printed no "selftest OK" line'
 
 
-def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=(), run_selftest=None):
+SPEC_SECTION = os.path.join(ROOT, 'internal', 'tools', 'spec-section.py')
+RULING_ROW = re.compile(r'\bspec §14 row (\d+)\b')
+
+
+def _spec_row_exists(n):
+    """True / False if spec §14 row n exists, None if the spec tool is absent (a public clone has no internal/).
+    spec-section.py prints only the table header for a missing row and still exits 0, so the row line is the test."""
+    if not os.path.isfile(SPEC_SECTION):
+        return None
+    p = subprocess.run([sys.executable, SPEC_SECTION, f'14:{n}'], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    return p.returncode == 0 and re.search(rf'^\|\s*{n}\s*\|', p.stdout, re.M) is not None
+
+
+def ruling_problem(ruling, row_exists=None):
+    """Why an out-of-scope row's ruling is not a citable spec §14 row, or None (tools r1-m6)."""
+    if not ruling:
+        return 'an out-of-scope row must cite its ruling'
+    m = RULING_ROW.search(ruling)
+    if not m:
+        return 'an out-of-scope ruling must name a spec §14 row ("spec §14 row <n>")'
+    if (row_exists or _spec_row_exists)(int(m.group(1))) is False:
+        return f'its ruling names spec §14 row {m.group(1)}, which does not exist'
+    return None
+
+
+def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcells=(), run_selftest=None,
+         row_exists=None):
     """`copies`: (check, src file, copy file, expression); `files`: path -> text for those files; `hcells`: the test
     names defined under test/hedera/."""
     errs = gate_assignment(cmap, muts, hcells)
@@ -327,8 +355,9 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
     for r in cmap['rows']:
         rid = r.get('id', '?')
         if r.get('status') == 'out of scope':  # g4 D4: a cut row cites the ruling and claims no evidence
-            if not r.get('ruling'):
-                errs.append(f'{rid}: an out-of-scope row must cite its ruling')
+            why = ruling_problem(r.get('ruling'), row_exists)
+            if why:
+                errs.append(f'{rid}: {why}')
             for col in ('cells', 'invariants', 'mutants', 'named', 'selftests'):
                 if r.get(col):
                     errs.append(f'{rid}: an out-of-scope row names {col}')
@@ -535,16 +564,41 @@ def selftest():
     assert lint({'rows': [oos]}, [], names, {}) == [], lint({'rows': [oos]}, [], names, {})
     e = lint({'rows': [dict(oos, ruling='', cells=['test_A_'])]}, [], names, {})
     assert any('must cite its ruling' in x for x in e) and any('out-of-scope row names cells' in x for x in e), e
+    # tools r1-m6: the ruling names an existing spec §14 row; a ruling with no row, or a row that does not exist, is
+    # refused; the real row 43 passes through spec-section.py (control)
+    rows = lambda n: n == 43
+    assert lint({'rows': [oos]}, [], names, {}, row_exists=rows) == [], 'PC: ruling names row 43'
+    e = lint({'rows': [dict(oos, ruling='owner said so in s10')]}, [], names, {}, row_exists=rows)
+    assert any('must name a spec §14 row' in x for x in e), ('m6 no row', e)
+    e = lint({'rows': [dict(oos, ruling='spec §14 row 9999')]}, [], names, {}, row_exists=rows)
+    assert any('row 9999, which does not exist' in x for x in e), ('m6 missing row', e)
+    if os.path.isfile(SPEC_SECTION):
+        assert _spec_row_exists(43) is True and _spec_row_exists(9999) is False, 'spec-section row lookup'
     assert 'names no script' in _run_selftest('script/lint/nope.py selftest')
     # tools r1-M1: an exit 0 without a selftest line is refused; the real selftest passes (control)
     assert _run_selftest('script/lint/no_admin.py') is not True, 'a plain lint run counted as a selftest'
     assert _run_selftest('script/lint/no_admin.py selftset') is not True, 'a typo counted as a selftest'
     assert _run_selftest('script/lint/no_admin.py selftest') is True, 'PC: the real selftest'
+    # tools r1-m1: both selftest spellings select the selftest, no argument the lint, anything else is refused
+    assert _mode(['selftest']) == _mode(['--selftest']) == 'selftest', 'm1 PC: both spellings'
+    assert _mode([]) == 'lint', 'm1 PC: no argument lints'
+    for bad in (['bogus'], ['selftset'], ['--selftest', 'x'], ['-v']):
+        assert _mode(bad) is None, ('m1: unknown argument not refused', bad)
     print('claim-map selftest OK')
 
 
+def _mode(argv):
+    if argv in (['selftest'], ['--selftest']):
+        return 'selftest'
+    return 'lint' if not argv else None
+
+
 if __name__ == '__main__':
-    if sys.argv[1:] == ['selftest']:
+    mode = _mode(sys.argv[1:])
+    if mode is None:
+        print('usage: claim_map.py [selftest | --selftest]', file=sys.stderr)
+        sys.exit(2)
+    if mode == 'selftest':
         selftest()
         sys.exit(0)
     cmap = json.load(open(os.path.join(ROOT, 'audits/claim-map.json')))
@@ -560,4 +614,6 @@ if __name__ == '__main__':
     cut = sum(1 for r in cmap['rows'] if r.get('status') == 'out of scope')
     print(f'claim-map lint: {len(errs)} error(s); {gated} rows checked, '
           f'{len(cmap["rows"]) - gated - cut} pending a later gate, {cut} out of scope; {len(muts)} mutants')
+    if not os.path.isfile(SPEC_SECTION) and cut:
+        print('note: internal/tools/spec-section.py is absent; out-of-scope rulings checked for a row name only')
     sys.exit(1 if errs else 0)

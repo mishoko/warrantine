@@ -21,6 +21,10 @@ for that agent:
 - `getValidationStatus(requestHash)` at one recorded reading block: (qe-8) response 0, tag `warrant:v1`, validator
   the registry, agentId the agent, responseHash the one written, lastUpdate > 0;
 - (qe-9) the RPC's chainId is 11155111 and the registry's VALIDATION() is the spec's ERC-8004 Validation registry.
+Offline (`check`, `load()`) the record is also held to (qe-10): its agents are exactly agents/fleet.json's Sepolia
+curators (name, agentId, vault), every status and warrant read is at `readingBlock`, and `warrant.qReason` equals the
+Quarantined event's `reason`. The offline `check` trusts the recorded `expectedResponseHash` (recomputing it needs
+`cast abi-encode`; `write` derives it from the registry's formula, and qe-7 holds the events to it).
 
 For status.py: `load()` returns the record after re-judging it offline (refuses on a problem), so a status row can be
 derived as `{a['agent']: a['status']['response'] == 0 for a in load()['agents']}` with the tx hash at a['tx'].
@@ -167,10 +171,27 @@ def chain_problems(chain_id, validation):
     return p
 
 
-def record_problems(rec):
-    """Re-judge a written record offline (the `check` mode and `load`)."""
+def fleet_curators():
+    return json.loads((ROOT / 'agents' / 'fleet.json').read_text())['sepolia']['curators']
+
+
+def record_problems(rec, curators=None):
+    """Re-judge a written record offline (the `check` mode and `load`); `curators` defaults to agents/fleet.json's."""
     p = chain_problems(rec['chainId'], rec['validation'])
+    curators = fleet_curators() if curators is None else curators
+    want = sorted((c['name'], c['agentId'], c['vault'].lower()) for c in curators)
+    have = sorted((a['agent'], a['agentId'], a['vault'].lower()) for a in rec['agents'])
+    if have != want:
+        p.append(f'agents {have} are not the fleet curators {want} (qe-10)')
     for a in rec['agents']:
+        for k in ('status', 'warrant'):
+            if a[k].get('block') != rec.get('readingBlock'):
+                p.append(f'{a["agent"]}: {k} read at block {a[k].get("block")}, not readingBlock '
+                         f'{rec.get("readingBlock")} (qe-10)')
+        qs = [e for e in a['events'] if e['event'] == 'Quarantined' and e.get('agentId') == a['agentId']]
+        if 'qReason' in a['warrant'] and len(qs) == 1 and a['warrant']['qReason'] != qs[0]['reason']:
+            p.append(f'{a["agent"]}: warrant qReason {a["warrant"]["qReason"]} is not the Quarantined reason '
+                     f'{qs[0]["reason"]} (qe-10)')
         evs = a['events']
         p += tx_problems(a['agent'], a['agentId'], a['vault'], rec['registry'], evs, a['block'],
                          a['warrant']['requestHash'], a['expectedResponseHash'])
@@ -298,15 +319,17 @@ def selftest():
         s1 = enc_str(uri)
         return '0x' + '%064x' % resp + '%064x' % 128 + rhash[2:] + '%064x' % (128 + len(s1) // 2) + s1 + enc_str(tag)
 
-    def logs(resp=0, tag=TAG, validator=REG, pending=False, drop=None, aid=7):
+    def logs(resp=0, tag=TAG, validator=REG, pending=False, drop=None, aid=7, uri=RESPONSE_URI, dup=False):
         L = [{'address': REG, 'logIndex': '0x10', 'topics': [tp['Quarantined'], hex(aid), b32(VAULT)],
               'data': '0x' + '%064x' % 3},
              {'address': VAL, 'logIndex': '0x11', 'topics': [tp['ValidationResponse'], b32(validator), hex(aid), RH],
-              'data': vr_data(resp, tag=tag)},
+              'data': vr_data(resp, uri=uri, tag=tag)},
              {'address': '0x' + 'dd' * 20, 'logIndex': '0x12', 'topics': [tp['Recorded'], hex(aid)], 'data': '0x'},
              ({'address': REG, 'logIndex': '0x13', 'topics': [tp['RecordPending'], hex(aid)], 'data': '0x' + RH[2:]}
               if pending else
               {'address': REG, 'logIndex': '0x13', 'topics': [tp['Recorded'], hex(aid)], 'data': '0x' + RH[2:] + RESP[2:]})]
+        if dup:  # a second ValidationResponse for the same agent in the same receipt
+            L.insert(2, dict(L[1], logIndex='0x12'))
         return [l for l in L if l['topics'][0] != (tp[drop] if drop else None)]
 
     def probs(**k):
@@ -325,6 +348,11 @@ def selftest():
     assert any('qe-2' in x for x in tx_problems('x', 8, VAULT, REG, ev, 100, RH, RESP)), 'events for another agent'
     assert any('qe-3' in x for x in probs(resp=100)), 'a non-zero response refused'
     assert any('qe-4' in x for x in probs(tag='warrant:v2')), 'a foreign tag refused'
+    # tools r1-m2: the responseURI half of qe-4 and the duplicate-event half of qe-2, each with its control
+    assert any('qe-4' in x and 'responseURI' in x for x in probs(uri='warrantine:quarantine:v2')), 'a foreign URI'
+    assert probs(uri=RESPONSE_URI) == [], 'PC: the WarrantCore responseURI'
+    assert any('qe-2' in x and '2 ValidationResponse' in x for x in probs(dup=True)), 'two ValidationResponse refused'
+    assert probs(dup=False) == [], 'PC: one ValidationResponse'
     assert any('qe-5' in x for x in probs(validator='0x' + 'ee' * 20)), 'a foreign validator refused'
     assert any('qe-6' in x for x in tx_problems('x', 7, VAULT, REG, ev, 100, '0x' + '33' * 32, RESP)), 'qe-6'
     assert any('qe-7' in x for x in tx_problems('x', 7, VAULT, REG, ev, 100, RH, '0x' + '44' * 32)), 'qe-7 hash'
@@ -340,14 +368,29 @@ def selftest():
     assert chain_problems(CHAIN_ID, gf_live.VALIDATION) == [], 'control: chain'
     assert any('qe-9' in x for x in chain_problems(1, gf_live.VALIDATION)), 'qe-9 chainId'
     assert any('qe-9' in x for x in chain_problems(CHAIN_ID, VAL)), 'qe-9 validation address'
-    rec = {'chainId': CHAIN_ID, 'validation': gf_live.VALIDATION, 'registry': REG,
-           'agents': [{'agent': 'x', 'agentId': 7, 'vault': VAULT, 'block': 100, 'events': ev, 'status': st,
-                       'expectedResponseHash': RESP, 'warrant': {'requestHash': RH, 'qBlock': 100}}]}
-    assert record_problems(rec) == [], 'control: record'
+    fl = [{'name': 'x', 'agentId': 7, 'vault': VAULT.upper().replace('0X', '0x')}]
+    rec = {'chainId': CHAIN_ID, 'validation': gf_live.VALIDATION, 'registry': REG, 'readingBlock': 200,
+           'agents': [{'agent': 'x', 'agentId': 7, 'vault': VAULT, 'block': 100, 'events': ev,
+                       'status': {**st, 'block': 200}, 'expectedResponseHash': RESP,
+                       'warrant': {'requestHash': RH, 'qBlock': 100, 'qReason': 3, 'block': 200}}]}
+    assert record_problems(rec, fl) == [], 'control: record'
     bad = copy.deepcopy(rec)
     bad['agents'][0]['warrant']['qBlock'] = 99
-    assert any('qBlock' in x for x in record_problems(bad)), 'qe-7 qBlock'
-    assert record_problems({**rec, 'agents': []}) == ['no agent in the record']
+    assert any('qBlock' in x for x in record_problems(bad, fl)), 'qe-7 qBlock'
+    assert any('no agent in the record' in x for x in record_problems({**rec, 'agents': []}, fl))
+    # tools r1-m3 (qe-10): the fleet's agents, one reading block, the warrant's qReason; each with its control
+    two = fl + [{'name': 'y', 'agentId': 8, 'vault': VAULT}]
+    assert any('qe-10' in x and 'fleet curators' in x for x in record_problems(rec, two)), 'qe-10 an agent dropped'
+    assert any('qe-10' in x for x in record_problems(rec, [dict(fl[0], agentId=9)])), 'qe-10 a foreign agentId'
+    assert any('qe-10' in x for x in record_problems(rec, [dict(fl[0], name='z')])), 'qe-10 a foreign name'
+    for k in ('status', 'warrant'):
+        bad = copy.deepcopy(rec)
+        bad['agents'][0][k]['block'] = 199
+        assert any('qe-10' in x and 'readingBlock' in x for x in record_problems(bad, fl)), f'qe-10 {k} block'
+    bad = copy.deepcopy(rec)
+    bad['agents'][0]['warrant']['qReason'] = 2
+    assert any('qe-10' in x and 'qReason' in x for x in record_problems(bad, fl)), 'qe-10 qReason'
+    assert record_problems(copy.deepcopy(rec), fl) == [], 'PC: qe-10 (same agents, block and reason)'
     print('quarantine_evidence selftest ok')
 
 
