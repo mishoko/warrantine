@@ -54,7 +54,9 @@ SEL = {'status': '0x42d21ef7', 'ROOT_REGISTRY': '0xc92cc49a', 'getSubregistry': 
 # WarrantCore's enum order (the same tables as frontend/app.js and script/ops/names_live.py)
 STATUS = ['UNBOUND', 'ACTIVE', 'LAPSED', 'STALE', 'QUARANTINED', 'VOID']
 REASON = ['NONE', 'BREACHES', 'BOND_BURN', 'UNLATCHED_BREACHES', 'UNLATCHED_BOND_BURN', 'VOID_OWNER', 'VOID_WALLET',
-          'STALE_REF', 'STALE_LAG', 'IDENTITY_UNKNOWN', 'BOND', 'RETIRED']
+          'STALE_REF', 'STALE_LAG', 'IDENTITY_UNKNOWN', 'BOND', 'RETIRED',
+          # Hedera reasons 12-17 (src/hedera/IHedera.sol, HederaWarrant.sol R_*)
+          'DRAWDOWN', 'MISSED_HEARTBEAT', 'UNLATCHED_HEARTBEAT', 'ENDED', 'STALE_PRICE', 'STALE_CHECK']
 # WarrantCheckLib.Outcome order (= LockCheck.Outcome)
 OUTCOME = ['LOCKED', 'UNKNOWN_STALE', 'UNKNOWN_READ_FAILED', 'NOT_LOCKED_ROOT_CHANGED', 'LOCK_ENDED', 'NOT_LOCKED']
 
