@@ -1,0 +1,20 @@
+{
+ "_doc": "warrant-check lock commitment candidate (spec \u00a72 check 0): values read at readAtBlock; a commitment binds only once published before the lock",
+ "chain": 11155111,
+ "readAtBlock": 12280700,
+ "universalResolverHops": [
+  "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "0x6d80f2172cfdec5730fe683860c33d26fc42e6f1",
+  "0x24e1d8e068620b647ca097f961a61055f4f42d72"
+ ],
+ "urCodeHash": "0xba000662dd1e21589f13962b7d6c23638d040698cb74006e1f9d78fd10a74753",
+ "root": "0xb458d6a3a77919449d03e7a6903c26827c1ec43f",
+ "rootCodeHash": "0xddb7698fc2857f7a9e726491025fead241791f113a19714149db8cbf87688e98",
+ "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+ "ethRegistryCodeHash": "0xddb7698fc2857f7a9e726491025fead241791f113a19714149db8cbf87688e98",
+ "verifiableFactory": "0xDa70306C98E97eCe36F997a21368e53298572991",
+ "userRegistryImpl": "0x9bd8a88719068d09ecee662f36c0e3856708366a",
+ "parentLabel": "warrantine",
+ "userRegistry": "0x7C1cb7EdCC611F5DCAF20d996c60a6978B255563",
+ "resolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2"
+}

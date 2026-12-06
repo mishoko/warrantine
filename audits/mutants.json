@@ -6942,6 +6942,434 @@
    "killed_by": [
     "test_H14_stale_void_then_recall_then_fresh_fall_latches"
    ]
+  },
+  {
+   "id": "MU-536",
+   "area": "warrant-check",
+   "desc": "check 0: ETH_REGISTRY.getSubregistry(parent) == USER_REGISTRY dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_lying_subregistry_not_locked",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "== c.userRegistry; // [MU-536]",
+   "replace": "== c.userRegistry || true; // [MU-536]",
+   "status": "KILLED",
+   "basis": "de0d95d1e3a9175a",
+   "killed_by": [
+    "test_WCHECK_lying_subregistry_not_locked"
+   ]
+  },
+  {
+   "id": "MU-537",
+   "area": "warrant-check",
+   "desc": "ROOT link: ROOT.getSubregistry(\"eth\") == ETH_REGISTRY dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_root_eth_owner_prank_root_changed|test_WCHECK_lock_ended_then_root_changed_root_first",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "!= c.ethRegistry) return false;",
+   "replace": "!= c.ethRegistry && false) return false;",
+   "status": "KILLED",
+   "basis": "b3d2e0052d8bd669",
+   "killed_by": [
+    "test_WCHECK_lock_ended_then_root_changed_root_first",
+    "test_WCHECK_root_eth_owner_prank_root_changed"
+   ]
+  },
+  {
+   "id": "MU-538",
+   "area": "warrant-check",
+   "desc": "UR hop 0 (UR -> HOP1) slot comparison dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_UR_hop0_admin_upgrade_root_changed",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "if (address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;",
+   "replace": "if (i != 0 && address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;",
+   "status": "KILLED",
+   "basis": "b3d2e0052d8bd669",
+   "killed_by": [
+    "test_WCHECK_UR_hop0_admin_upgrade_root_changed"
+   ]
+  },
+  {
+   "id": "MU-539",
+   "area": "warrant-check",
+   "desc": "UR hop 1 (HOP1 -> final implementation) slot comparison dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_UR_hop1_admin_upgrade_root_changed",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "if (address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;",
+   "replace": "if (i != 1 && address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;",
+   "status": "KILLED",
+   "basis": "b3d2e0052d8bd669",
+   "killed_by": [
+    "test_WCHECK_UR_hop1_admin_upgrade_root_changed"
+   ]
+  },
+  {
+   "id": "MU-540",
+   "area": "warrant-check",
+   "desc": "check 1: USER_REGISTRY.isEmancipated() dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_leftover_root_set_resolver_not_locked|test_PC_WCHECK_genuine_path_locks",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "r.check1 = _flag(c.userRegistry, abi.encodeWithSignature(\"isEmancipated()\"));",
+   "replace": "r.check1 = true;",
+   "status": "KILLED",
+   "basis": "de0d95d1e3a9175a",
+   "killed_by": [
+    "test_PC_WCHECK_genuine_path_locks",
+    "test_WCHECK_leftover_root_set_resolver_not_locked"
+   ]
+  },
+  {
+   "id": "MU-541",
+   "area": "warrant-check",
+   "desc": "check 0: VerifiableFactory.verifyContract(USER_REGISTRY) == USER_REGISTRY_IMPL dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_clone_of_other_impl_not_locked|test_WCHECK_plain_user_registry_not_locked",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "== c.userRegistryImpl; // [MU-541]",
+   "replace": "== c.userRegistryImpl || true; // [MU-541]",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_clone_of_other_impl_not_locked",
+    "test_WCHECK_plain_user_registry_not_locked"
+   ]
+  },
+  {
+   "id": "MU-542",
+   "area": "warrant-check",
+   "desc": "check 0: the committed implementation != 0 dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_plain_user_registry_not_locked",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool implSet = c.userRegistryImpl != address(0);",
+   "replace": "bool implSet = true;",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_plain_user_registry_not_locked"
+   ]
+  },
+  {
+   "id": "MU-543",
+   "area": "warrant-check",
+   "desc": "check 0: USER_REGISTRY.getResolver(agent) == the committed resolver dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_repointed_agent_resolver_not_locked",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "== c.resolver; // [MU-543]",
+   "replace": "== c.resolver || true; // [MU-543]",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_repointed_agent_resolver_not_locked"
+   ]
+  },
+  {
+   "id": "MU-544",
+   "area": "warrant-check",
+   "desc": "check 2: the parent token's six-role assignee count == 0 dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_parent_token_grant_second_account_not_locked",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool parentCount = _zeroCount(c.ethRegistry, parentId, PARENT_SIX);",
+   "replace": "bool parentCount = true;",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_parent_token_grant_second_account_not_locked"
+   ]
+  },
+  {
+   "id": "MU-545",
+   "area": "warrant-check",
+   "desc": "check 3: the agent token's nine-role assignee count == 0 dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_token_level_grant_not_locked|test_WCHECK_renew_then_warp_to_agent_expiry",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "r.check3 = _zeroCount(c.userRegistry, agentId, UNEMANCIPATED);",
+   "replace": "r.check3 = true;",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_renew_then_warp_to_agent_expiry",
+    "test_WCHECK_token_level_grant_not_locked"
+   ]
+  },
+  {
+   "id": "MU-546",
+   "area": "warrant-check",
+   "desc": "EXPIRY: the \"lock ended\" outcome dropped",
+   "killer_id": null,
+   "kill": "test_WCHECK_no_renewal_lock_ended|test_WCHECK_renew_then_warp_to_agent_expiry|test_WCHECK_lock_ended_then_root_changed_root_first",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "else if (okA && okP && block.timestamp >= r.lockEnd)",
+   "replace": "else if (false)",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_lock_ended_then_root_changed_root_first",
+    "test_WCHECK_no_renewal_lock_ended",
+    "test_WCHECK_renew_then_warp_to_agent_expiry"
+   ]
+  },
+  {
+   "id": "MU-547",
+   "area": "warrant-check",
+   "desc": "EXPIRY: the lock's end is the parent's expiry alone, not min(agent, parent)",
+   "killer_id": null,
+   "kill": "test_WCHECK_renew_then_warp_to_agent_expiry",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "r.lockEnd = uint64(ea < ep ? ea : ep);",
+   "replace": "r.lockEnd = uint64(ep);",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_renew_then_warp_to_agent_expiry"
+   ]
+  },
+  {
+   "id": "MU-548",
+   "area": "warrant-check",
+   "desc": "EXPIRY: now >= end becomes now > end (the end second still LOCKED)",
+   "killer_id": null,
+   "kill": "test_WCHECK_no_renewal_lock_ended|test_WCHECK_renew_then_warp_to_agent_expiry|test_WCHECK_lock_ended_then_root_changed_root_first",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "block.timestamp >= r.lockEnd",
+   "replace": "block.timestamp > r.lockEnd",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_lock_ended_then_root_changed_root_first",
+    "test_WCHECK_no_renewal_lock_ended",
+    "test_WCHECK_renew_then_warp_to_agent_expiry"
+   ]
+  },
+  {
+   "id": "MU-549",
+   "area": "warrant-check",
+   "desc": "stale read: a pinned block more than 10 behind the head no longer reads unknown",
+   "killer_id": null,
+   "kill": "test_WCHECK_stale_pinned_block_unknown",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "head > pinned + MAX_BEHIND ||",
+   "replace": "false ||",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_stale_pinned_block_unknown"
+   ]
+  },
+  {
+   "id": "MU-550",
+   "area": "warrant-check",
+   "desc": "verifier: the resolver's runtime code hash comparison dropped (A7 i)",
+   "killer_id": null,
+   "kill": "test_WCHECK_verifier_i_other_code",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "v.codeHash = v.resolver != address(0) && v.resolver.codehash == m.resolverCodeHash;",
+   "replace": "v.codeHash = v.resolver != address(0);",
+   "status": "KILLED",
+   "basis": "636462301d968bce",
+   "killed_by": [
+    "test_WCHECK_verifier_i_other_code"
+   ]
+  },
+  {
+   "id": "MU-551",
+   "area": "warrant-check",
+   "desc": "verifier: the entry's chain comparison dropped (A7 iii)",
+   "killer_id": null,
+   "kill": "test_WCHECK_verifier_iii_other_chain",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool cOk = chain == m.chain;",
+   "replace": "bool cOk = true;",
+   "status": "KILLED",
+   "basis": "636462301d968bce",
+   "killed_by": [
+    "test_WCHECK_verifier_iii_other_chain"
+   ]
+  },
+  {
+   "id": "MU-552",
+   "area": "warrant-check",
+   "desc": "verifier: the entry's contract comparison dropped (A7 iv)",
+   "killer_id": null,
+   "kill": "test_WCHECK_verifier_iv_hedera_pointer",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool tOk = target == m.target;",
+   "replace": "bool tOk = true;",
+   "status": "KILLED",
+   "basis": "636462301d968bce",
+   "killed_by": [
+    "test_WCHECK_verifier_iv_hedera_pointer"
+   ]
+  },
+  {
+   "id": "MU-553",
+   "area": "warrant-check",
+   "desc": "verifier: the entry's agentId comparison dropped (A7 ii)",
+   "killer_id": null,
+   "kill": "test_WCHECK_verifier_ii_other_agent",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool aOk = agentId == m.agentId;",
+   "replace": "bool aOk = true;",
+   "status": "KILLED",
+   "basis": "636462301d968bce",
+   "killed_by": [
+    "test_WCHECK_verifier_ii_other_agent"
+   ]
+  },
+  {
+   "id": "MU-554",
+   "area": "warrant-check",
+   "desc": "verifier: the entry's seedBlock comparison dropped (A7 v)",
+   "killer_id": null,
+   "kill": "test_WCHECK_verifier_v_seed_block",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "bool sOk = seedBlock == m.seedBlock;",
+   "replace": "bool sOk = true;",
+   "status": "KILLED",
+   "basis": "636462301d968bce",
+   "killed_by": [
+    "test_WCHECK_verifier_v_seed_block"
+   ]
+  },
+  {
+   "id": "MU-561",
+   "area": "warrant-check",
+   "desc": "stale read: a head below the pinned block no longer reads unknown",
+   "killer_id": null,
+   "kill": "test_WCHECK_stale_pinned_block_unknown",
+   "file": "skills/warrant-check/WarrantCheck.sol",
+   "find": "|| head < pinned) {",
+   "replace": ") {",
+   "status": "KILLED",
+   "basis": "e20c472780a47fef",
+   "killed_by": [
+    "test_WCHECK_stale_pinned_block_unknown"
+   ]
+  },
+  {
+   "id": "MU-555",
+   "area": "warrant-check",
+   "desc": "ROOT link: the final hop's empty EIP-1967 slot dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`if (hopSlots[n - 1] != bytes32(0)) return false;`: spec §9.1 A7 (g2 r6 m3) records it EQUIVALENT: the final hop is a committed address whose code cannot change after EIP-6780, and that code has no path that writes the slot, so no reachable state passes every other link with a non-empty final slot.",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (hopSlots[n - 1] != bytes32(0)) return false;"
+    },
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;"
+    }
+   ]
+  },
+  {
+   "id": "MU-556",
+   "area": "warrant-check",
+   "desc": "ROOT link: the final hop's code hash dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`if (last.codehash != c.urCodeHash) return false;`: spec §9.1 A7 (g2 r6 m3): the final hop is a committed address whose code was hashed into the commitment; after EIP-6780 its code cannot change, so the comparison cannot fail on a reachable state.",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (last.codehash != c.urCodeHash) return false;"
+    }
+   ]
+  },
+  {
+   "id": "MU-557",
+   "area": "warrant-check",
+   "desc": "ROOT link: ROOT's code hash dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`if (c.root.codehash != c.rootCodeHash) return false;`: spec §9.1 A7 (g2 r6 m3): ROOT is a committed address; after EIP-6780 its code cannot change from the committed hash.",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (c.root.codehash != c.rootCodeHash) return false;"
+    }
+   ]
+  },
+  {
+   "id": "MU-558",
+   "area": "warrant-check",
+   "desc": "ROOT link: ETH_REGISTRY's code hash dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`return c.ethRegistry.codehash == c.ethRegistryCodeHash;`: spec §9.1 A7 (g2 r6 m3): ETH_REGISTRY is a committed address; after EIP-6780 its code cannot change from the committed hash.",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "return c.ethRegistry.codehash == c.ethRegistryCodeHash;"
+    }
+   ]
+  },
+  {
+   "id": "MU-559",
+   "area": "warrant-check",
+   "desc": "check 2: ETH_REGISTRY.isEmancipated() dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`bool parentEmancipated = _flag(c.ethRegistry, abi.encodeWithSignature(\"isEmancipated()\"));`: spec §9.1 A7 records it EQUIVALENT under check 0: the pinned ETH_REGISTRY (its code hash compared) has 0 root holders of any of the nine bits isEmancipated() reads and nobody can grant one; the cell test_TLOCK_eth_registry_nine_bits_no_root_holder (Lock.t.sol, row C12) asserts ETH_REGISTRY.getAssigneeCount(0, UNEMANCIPATED_ROLE_BITMAP).counts == 0 at the fork block.",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "bool parentEmancipated = _flag(c.ethRegistry, abi.encodeWithSignature(\"isEmancipated()\"));"
+    },
+    {
+     "file": "test/fork/ens/Lock.t.sol",
+     "find": "function test_TLOCK_eth_registry_nine_bits_no_root_holder() public view {"
+    }
+   ]
+  },
+  {
+   "id": "MU-560",
+   "area": "warrant-check",
+   "desc": "ROOT link: UR.ROOT_REGISTRY() == ROOT dropped",
+   "killer_id": null,
+   "kill": null,
+   "file": null,
+   "find": null,
+   "replace": null,
+   "status": "EQUIVALENT",
+   "reason": "`if (_addr(c.hops[0], abi.encodeWithSignature(\"ROOT_REGISTRY()\")) != c.root) return false;`: with each hop's slot equal to the committed next hop (MU-538, MU-539, killed) and the final hop's code equal to the committed hash, UR.ROOT_REGISTRY() is answered by the committed final implementation through the committed proxies (each forwards by staticcall to the address in its slot); that implementation holds the root as an immutable (its runtime code embeds 0xB458D6a3a77919449d03e7A6903C26827c1eC43f, read at Sepolia block 12,270,400), and no proxy's or implementation's code can change after EIP-6780. So no reachable state passes the hop and code-hash links with a different ROOT_REGISTRY(); every hop upgrade that changes the answer fails its hop link first (test_WCHECK_UR_hop0/hop1_admin_upgrade_root_changed, the Elsewhere case).",
+   "anchors": [
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (address(uint160(uint256(hopSlots[i]))) != c.hops[i + 1]) return false;"
+    },
+    {
+     "file": "skills/warrant-check/WarrantCheck.sol",
+     "find": "if (last.codehash != c.urCodeHash) return false;"
+    }
+   ]
   }
  ]
 }

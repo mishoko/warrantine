@@ -365,6 +365,12 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
         if r.get('gate') not in REACHED:
             if r.get('status') != 'pending gate':
                 errs.append(f'{rid}: a row of an unreached gate must say "pending gate"')
+            # its mutants belong to it already (checked in full once its gate is reached); a name must still exist
+            for mid in r.get('mutants', []):
+                if mid in by_id:
+                    inrow.add(mid)
+                else:
+                    errs.append(f'{rid}: unknown mutant {mid}')
             continue
         for col in ('cells', 'invariants', 'mutants'):
             if not r.get(col):

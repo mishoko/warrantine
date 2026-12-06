@@ -17,7 +17,7 @@ applied the runner keeps the original as `<file>.mutorig` and writes `output/MUT
                                             # (capped by the memory guard below)
   python3 script/mutate.py --full           # the full suite per mutant instead of the named killer
   python3 script/mutate.py --selftest       # apply_write keeps only this run's killers
-  python3 script/mutate.py --audit          # every // [MU-xxx] tag in src/ has a mutant and every wired mutant
+  python3 script/mutate.py --audit          # every // [MU-xxx] tag in src/ or skills/ has a mutant and every wired mutant
                                             # has its tag in its file
   python3 script/mutate.py --write          # also store each verdict (and a KILLED mutant's basis) in mutants.json
 
@@ -75,6 +75,8 @@ HOT = ()
 # the vault's routing into its extension (spec §4.12): in the basis of every extension mutant
 ROUTE = ('unlockCallback', '_dispatch', '_extension', '_delegate')
 HOT_AREAS = ()
+# the trees whose .sol files carry `// [MU-xxx]` tags and may be mutated
+MUTABLE = ('src', 'skills')
 
 
 def load():
@@ -97,7 +99,8 @@ def wired(m):
 
 def audit(muts):
     tags = {}
-    for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
+    # src/ and the skills' predicates (skills/warrant-check/WarrantCheck.sol: F-025, claim-map row C20)
+    for d, _, fs in (w for top in MUTABLE for w in os.walk(os.path.join(ROOT, top))):
         for f in fs:
             if f.endswith('.sol'):
                 p = os.path.relpath(os.path.join(d, f), ROOT)
@@ -324,7 +327,7 @@ def drop_new_failures(root, before):
 
 def restore_leftovers(root=ROOT):
     """Restores any file left mutated by an interrupted run (its `.mutorig` backup is the original)."""
-    for d, _, fs in os.walk(os.path.join(root, 'src')):
+    for d, _, fs in (w for top in MUTABLE for w in os.walk(os.path.join(root, top))):
         for f in fs:
             if f.endswith('.mutorig'):
                 orig = os.path.join(d, f)

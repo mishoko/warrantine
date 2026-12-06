@@ -928,7 +928,73 @@
    "gate": "M4",
    "claim": "No admin can rewrite a name or status: the live lock (X2) and the lock predicate in warrant-check",
    "status": "pending gate",
-   "note": "spec §9.1 A7 lock-predicate mutants (getSubregistry, ROOT, each UR hop, check 1 isEmancipated) are owed by warrant-check (F-025); moved from G4 to M4 by owner ruling s12 (g4 D5). X2 does not depend on it (the T-LOCK fork tests prove the lock). Until this row is green no public text says \"LOCKED\" (claims-lint)"
+   "cells": [
+    "test_WCHECK_",
+    "test_PC_WCHECK_"
+   ],
+   "invariants": [
+    "I_LOCK"
+   ],
+   "mutants": [
+    "MU-536",
+    "MU-537",
+    "MU-538",
+    "MU-539",
+    "MU-540",
+    "MU-541",
+    "MU-542",
+    "MU-543",
+    "MU-544",
+    "MU-545",
+    "MU-546",
+    "MU-547",
+    "MU-548",
+    "MU-549",
+    "MU-550",
+    "MU-551",
+    "MU-552",
+    "MU-553",
+    "MU-554",
+    "MU-555",
+    "MU-556",
+    "MU-557",
+    "MU-558",
+    "MU-559",
+    "MU-560",
+    "MU-561"
+   ],
+   "named": {
+    "A7-lock": [
+     "test_PC_WCHECK_genuine_path_locks",
+     "test_PC_WCHECK_no_commitment_is_not_evaluated",
+     "test_WCHECK_lying_subregistry_not_locked",
+     "test_WCHECK_clone_of_other_impl_not_locked",
+     "test_WCHECK_plain_user_registry_not_locked",
+     "test_WCHECK_repointed_agent_resolver_not_locked",
+     "test_WCHECK_leftover_root_set_resolver_not_locked",
+     "test_WCHECK_parent_token_grant_second_account_not_locked",
+     "test_WCHECK_token_level_grant_not_locked",
+     "test_WCHECK_root_eth_owner_prank_root_changed",
+     "test_WCHECK_UR_hop0_admin_upgrade_root_changed",
+     "test_WCHECK_UR_hop1_admin_upgrade_root_changed",
+     "test_WCHECK_stale_pinned_block_unknown",
+     "test_WCHECK_no_renewal_lock_ended",
+     "test_WCHECK_lock_ended_then_root_changed_root_first",
+     "test_WCHECK_renew_then_warp_to_agent_expiry"
+    ],
+    "A7-verifier": [
+     "test_PC_WCHECK_verifier_canonical_passes_and_reads_status",
+     "test_WCHECK_verifier_i_other_code",
+     "test_WCHECK_verifier_ii_other_agent",
+     "test_WCHECK_verifier_iii_other_chain",
+     "test_WCHECK_verifier_iv_hedera_pointer",
+     "test_WCHECK_verifier_v_seed_block"
+    ]
+   },
+   "selftests": {
+    "warrant-check": "skills/warrant-check/warrant_check.py selftest"
+   },
+   "note": "spec §9.1 A7 lock-predicate mutants (F-025): skills/warrant-check/WarrantCheck.sol is the skill's predicate, a port of test/fork/ens/LockCheck.sol run by the skill as one deployless eth_call at the pinned block; test/fork/ens/WarrantCheck.t.sol runs that creation code against the Lock.t.sol fixture states on a Sepolia fork and asserts LockCheck's outcome (positive control: they agree on every fixture). Hop mutants MU-538/539 are killed by a hop upgraded to code that still answers the committed root (the Lock.t.sol `Elsewhere` upgrade also fails UR.ROOT_REGISTRY()). EQUIVALENT: MU-555..558 (codehash and final-slot links, g2 r6 m3), MU-559 (check 2 isEmancipated, g2 r6 m4), MU-560 (UR.ROOT_REGISTRY under the hop and code-hash links). Moved from G4 to M4 by owner ruling s12 (g4 D5). X2 does not depend on it (the T-LOCK fork tests prove the lock). Until this row is green no public text says \"LOCKED\" (claims-lint)"
   }
  ]
 }
