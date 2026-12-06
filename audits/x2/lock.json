@@ -1,0 +1,74 @@
+{
+ "_doc": "X2 ENSv2 lock (spec \u00a72 THE LOCK checks 1-3; Lock.t.sol _lock; g4 D7), written by script/ops/lock_live.py verify; every value read at verifiedAtBlock",
+ "chain": 11155111,
+ "userRegistry": "0x7C1cb7EdCC611F5DCAF20d996c60a6978B255563",
+ "ethRegistry": "0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4",
+ "deployer": "0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213",
+ "revokedRoot": "0x1000000000000000000000000111110110000000000000000000000001111100",
+ "revokedParent": "0x110000000000000000000000000000001100000",
+ "planBlock": 12280708,
+ "verifiedAtBlock": 12280712,
+ "verifiedBlockHash": "0x2c180583c115861c03014b9c43b2a6577cd6fc3303a4e42660279a70d70bf02b",
+ "verifiedUtc": "2026-12-06T06:38:17Z",
+ "reads": {
+  "check1_userRegistryEmancipated": true,
+  "rootRoles": "0x1",
+  "rootRoleCount": "0x1",
+  "rootUnemancipatedCounts": "0x0",
+  "check2_parentSixCounts": "0x0",
+  "check2_ethRegistryEmancipated": true,
+  "parentTokenRoles": "0x1000000000000000000000000000000000000000",
+  "parentSubregistry": "0x7C1cb7EdCC611F5DCAF20d996c60a6978B255563",
+  "parentOwner": "0x07F30b8e65938aBC2F728878e8AFc51FfEdB8213",
+  "factoryVerifies": "0x9BD8a88719068D09ecee662f36C0E3856708366a",
+  "parentExpiry": 2584650696
+ },
+ "names": [
+  {
+   "label": "kestrel",
+   "name": "kestrel.warrantine.eth",
+   "node": "0x7d3381969cf959633464406b112362adb5a4193a9c4530eaa05e4e382d322f9e",
+   "agentId": 11586,
+   "resolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "subregistry": "0x0000000000000000000000000000000000000000",
+   "unemancipatedCounts": "0x0",
+   "expiry": 2584650696,
+   "lockEnd": 2584650696,
+   "urResolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "warrantViaUR": "QUARANTINED/BREACHES;since=12272705",
+   "statusFormatted": "QUARANTINED/BREACHES;since=12272705"
+  },
+  {
+   "label": "magpie",
+   "name": "magpie.warrantine.eth",
+   "node": "0xe03da9078a2c68e30fe2c61765860ed3774aad7687589451cc44b510c4cbb9a6",
+   "agentId": 11587,
+   "resolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "subregistry": "0x0000000000000000000000000000000000000000",
+   "unemancipatedCounts": "0x0",
+   "expiry": 2584650696,
+   "lockEnd": 2584650696,
+   "urResolver": "0xE29E4a235383c9dE849897Eb271F8d336583C2E2",
+   "warrantViaUR": "QUARANTINED/BREACHES;since=12272706",
+   "statusFormatted": "QUARANTINED/BREACHES;since=12272706"
+  }
+ ],
+ "txs": [
+  {
+   "purpose": "X2 lock 1/2 revokeRootRoles UserRegistry",
+   "tx": "0xe32e2c23f2f7ce3014a4677874b6d862639a4f120f66acf62f33b294e32629ae",
+   "block": 12280711,
+   "status": "ok",
+   "gasUsed": 53262
+  },
+  {
+   "purpose": "X2 lock 2/2 revokeRoles warrantine.eth",
+   "tx": "0xb7cd785c120bca99c6398d15894a2da9435d7ecc81e9b54532635cf64aba86aa",
+   "block": 12280712,
+   "status": "ok",
+   "gasUsed": 183926
+  }
+ ],
+ "ok": true,
+ "errors": []
+}
