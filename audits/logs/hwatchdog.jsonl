@@ -17,3 +17,463 @@
 {"utc": "2026-12-05T15:58:38Z", "kind": "alert", "subject": "deciding:heron:error", "msg": "heron: error: cast call failed: Error: server returned an error response: error code 3: [Request ID: 3b2868d2-eedc-4683-a002-1ffb8d35bd9e] execution reverted: FAIL_", "notified": true}
 {"utc": "2026-12-05T15:58:38Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: Error: server returned an error response: error code 3: [Request ID: 37529835-fd3f-4715-be51-b76b045902f9] execution reverted: FAIL_", "notified": true}
 {"utc": "2026-12-05T17:05:38Z", "kind": "alert", "subject": "deciding:plover:error", "msg": "plover: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: d3bb4b4d-3d62-4266-b482-821b05aac34", "notified": true}
+{"utc": "2026-12-05T22:33:35Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: 1f48ff88-951b-4b0e-834c-5699e242746", "notified": true}
+{"utc": "2026-12-06T00:47:19Z", "kind": "alert", "subject": "deciding:heron:error", "msg": "heron: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: abdb6d06-e85e-46af-bae9-b79bd6ba3ca", "notified": true}
+{"utc": "2026-12-06T00:59:41Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T00:59:41Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T00:59:41Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T01:00:56Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: e51efce7-1dfe-449c-bb7f-74571a62b7c", "notified": true}
+{"utc": "2026-12-06T01:14:34Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T01:15:51Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T01:15:51Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T01:30:48Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T01:30:48Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T01:30:48Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T01:45:31Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T01:45:31Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T01:45:31Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:01:29Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:01:29Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:01:29Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:16:17Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:16:17Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:16:17Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:31:01Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:32:15Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:32:15Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:42:04Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:47:00Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:47:00Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T02:47:00Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T02:58:00Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:01:53Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:01:53Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:01:53Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:13:02Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:17:57Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:17:57Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:17:57Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:29:06Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:32:47Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:32:47Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:32:47Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:42:39Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 420 min", "notified": true}
+{"utc": "2026-12-06T03:43:53Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:43:53Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 421 min", "notified": false}
+{"utc": "2026-12-06T03:45:07Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 423 min", "notified": false}
+{"utc": "2026-12-06T03:46:21Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 424 min", "notified": false}
+{"utc": "2026-12-06T03:47:35Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T03:47:35Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 425 min", "notified": false}
+{"utc": "2026-12-06T03:48:48Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:48:48Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T03:48:48Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 426 min", "notified": false}
+{"utc": "2026-12-06T03:50:03Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 428 min", "notified": false}
+{"utc": "2026-12-06T03:51:17Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 429 min", "notified": false}
+{"utc": "2026-12-06T03:52:32Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 430 min", "notified": false}
+{"utc": "2026-12-06T03:53:47Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 431 min", "notified": false}
+{"utc": "2026-12-06T03:55:02Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 433 min", "notified": false}
+{"utc": "2026-12-06T03:56:16Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 434 min", "notified": false}
+{"utc": "2026-12-06T03:57:31Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 435 min", "notified": false}
+{"utc": "2026-12-06T03:58:44Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 436 min", "notified": false}
+{"utc": "2026-12-06T04:00:05Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:00:05Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 438 min", "notified": false}
+{"utc": "2026-12-06T04:01:20Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 439 min", "notified": false}
+{"utc": "2026-12-06T04:02:37Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 440 min", "notified": false}
+{"utc": "2026-12-06T04:03:55Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:03:55Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:03:55Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:03:55Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 441 min", "notified": false}
+{"utc": "2026-12-06T04:05:15Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 443 min", "notified": false}
+{"utc": "2026-12-06T04:06:28Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 444 min", "notified": false}
+{"utc": "2026-12-06T04:07:43Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 445 min", "notified": false}
+{"utc": "2026-12-06T04:08:56Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 446 min", "notified": false}
+{"utc": "2026-12-06T04:10:09Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: Error: HTTP error 500 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32020,\"message\":\"[Request ID: 83c37d88-7691-46cd-8fb5-f14a9f1794a", "notified": true}
+{"utc": "2026-12-06T04:10:09Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 448 min", "notified": false}
+{"utc": "2026-12-06T04:11:23Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 449 min", "notified": false}
+{"utc": "2026-12-06T04:12:37Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 450 min", "notified": false}
+{"utc": "2026-12-06T04:13:51Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 451 min", "notified": true}
+{"utc": "2026-12-06T04:15:05Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:15:05Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 453 min", "notified": false}
+{"utc": "2026-12-06T04:16:18Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 454 min", "notified": false}
+{"utc": "2026-12-06T04:17:32Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 455 min", "notified": false}
+{"utc": "2026-12-06T04:18:46Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:18:46Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:18:46Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:18:46Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 456 min", "notified": false}
+{"utc": "2026-12-06T04:19:59Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 457 min", "notified": false}
+{"utc": "2026-12-06T04:21:12Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 459 min", "notified": false}
+{"utc": "2026-12-06T04:22:26Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 460 min", "notified": false}
+{"utc": "2026-12-06T04:23:40Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 461 min", "notified": false}
+{"utc": "2026-12-06T04:24:53Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 462 min", "notified": false}
+{"utc": "2026-12-06T04:26:07Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 464 min", "notified": false}
+{"utc": "2026-12-06T04:27:21Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 465 min", "notified": false}
+{"utc": "2026-12-06T04:28:35Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 466 min", "notified": false}
+{"utc": "2026-12-06T04:29:50Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 467 min", "notified": false}
+{"utc": "2026-12-06T04:31:03Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:31:03Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 469 min", "notified": false}
+{"utc": "2026-12-06T04:32:17Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 470 min", "notified": false}
+{"utc": "2026-12-06T04:33:30Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 471 min", "notified": false}
+{"utc": "2026-12-06T04:34:44Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:34:44Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:34:44Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:34:44Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 472 min", "notified": false}
+{"utc": "2026-12-06T04:35:58Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 473 min", "notified": false}
+{"utc": "2026-12-06T04:37:12Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 475 min", "notified": false}
+{"utc": "2026-12-06T04:38:25Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 476 min", "notified": false}
+{"utc": "2026-12-06T04:39:38Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 477 min", "notified": false}
+{"utc": "2026-12-06T04:40:51Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 478 min", "notified": false}
+{"utc": "2026-12-06T04:42:07Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 480 min", "notified": false}
+{"utc": "2026-12-06T04:43:22Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 481 min", "notified": false}
+{"utc": "2026-12-06T04:44:35Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 240 min", "notified": true}
+{"utc": "2026-12-06T04:44:35Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 240 min", "notified": true}
+{"utc": "2026-12-06T04:44:36Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 240 min", "notified": true}
+{"utc": "2026-12-06T04:44:36Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 482 min", "notified": true}
+{"utc": "2026-12-06T04:45:49Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 241 min", "notified": false}
+{"utc": "2026-12-06T04:45:49Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 241 min", "notified": false}
+{"utc": "2026-12-06T04:45:49Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 242 min", "notified": false}
+{"utc": "2026-12-06T04:45:49Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T04:45:49Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 483 min", "notified": false}
+{"utc": "2026-12-06T04:47:03Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 243 min", "notified": false}
+{"utc": "2026-12-06T04:47:03Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 243 min", "notified": false}
+{"utc": "2026-12-06T04:47:03Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 243 min", "notified": false}
+{"utc": "2026-12-06T04:47:03Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 485 min", "notified": false}
+{"utc": "2026-12-06T04:48:16Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 244 min", "notified": false}
+{"utc": "2026-12-06T04:48:16Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 244 min", "notified": false}
+{"utc": "2026-12-06T04:48:16Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 244 min", "notified": false}
+{"utc": "2026-12-06T04:48:16Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 486 min", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 245 min", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 245 min", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 245 min", "notified": false}
+{"utc": "2026-12-06T04:49:29Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 487 min", "notified": false}
+{"utc": "2026-12-06T04:50:44Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 246 min", "notified": false}
+{"utc": "2026-12-06T04:50:44Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 246 min", "notified": false}
+{"utc": "2026-12-06T04:50:44Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 246 min", "notified": false}
+{"utc": "2026-12-06T04:50:44Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 488 min", "notified": false}
+{"utc": "2026-12-06T04:51:58Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 247 min", "notified": false}
+{"utc": "2026-12-06T04:51:58Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 248 min", "notified": false}
+{"utc": "2026-12-06T04:51:58Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 248 min", "notified": false}
+{"utc": "2026-12-06T04:51:58Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 489 min", "notified": false}
+{"utc": "2026-12-06T04:53:14Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 249 min", "notified": false}
+{"utc": "2026-12-06T04:53:14Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 249 min", "notified": false}
+{"utc": "2026-12-06T04:53:14Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 249 min", "notified": false}
+{"utc": "2026-12-06T04:53:14Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 491 min", "notified": false}
+{"utc": "2026-12-06T04:54:29Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 250 min", "notified": false}
+{"utc": "2026-12-06T04:54:29Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 250 min", "notified": false}
+{"utc": "2026-12-06T04:54:29Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 250 min", "notified": false}
+{"utc": "2026-12-06T04:54:29Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 492 min", "notified": false}
+{"utc": "2026-12-06T04:55:45Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 251 min", "notified": false}
+{"utc": "2026-12-06T04:55:45Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 251 min", "notified": false}
+{"utc": "2026-12-06T04:55:45Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 251 min", "notified": false}
+{"utc": "2026-12-06T04:55:45Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 493 min", "notified": false}
+{"utc": "2026-12-06T04:57:00Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 252 min", "notified": false}
+{"utc": "2026-12-06T04:57:00Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 253 min", "notified": false}
+{"utc": "2026-12-06T04:57:00Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 253 min", "notified": false}
+{"utc": "2026-12-06T04:57:00Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 494 min", "notified": false}
+{"utc": "2026-12-06T04:58:14Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 254 min", "notified": false}
+{"utc": "2026-12-06T04:58:14Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 254 min", "notified": false}
+{"utc": "2026-12-06T04:58:14Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 254 min", "notified": false}
+{"utc": "2026-12-06T04:58:14Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 496 min", "notified": false}
+{"utc": "2026-12-06T04:59:27Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 255 min", "notified": false}
+{"utc": "2026-12-06T04:59:27Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 255 min", "notified": false}
+{"utc": "2026-12-06T04:59:27Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 255 min", "notified": false}
+{"utc": "2026-12-06T04:59:27Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 497 min", "notified": false}
+{"utc": "2026-12-06T05:00:48Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 256 min", "notified": false}
+{"utc": "2026-12-06T05:00:48Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 256 min", "notified": false}
+{"utc": "2026-12-06T05:00:48Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 257 min", "notified": false}
+{"utc": "2026-12-06T05:00:48Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 498 min", "notified": false}
+{"utc": "2026-12-06T05:02:09Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 258 min", "notified": false}
+{"utc": "2026-12-06T05:02:09Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 258 min", "notified": false}
+{"utc": "2026-12-06T05:02:09Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 258 min", "notified": false}
+{"utc": "2026-12-06T05:02:09Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:02:09Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 500 min", "notified": false}
+{"utc": "2026-12-06T05:03:26Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 259 min", "notified": false}
+{"utc": "2026-12-06T05:03:26Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 259 min", "notified": false}
+{"utc": "2026-12-06T05:03:26Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 259 min", "notified": false}
+{"utc": "2026-12-06T05:03:26Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 501 min", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 260 min", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 260 min", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 260 min", "notified": false}
+{"utc": "2026-12-06T05:04:43Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 502 min", "notified": false}
+{"utc": "2026-12-06T05:05:57Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 261 min", "notified": false}
+{"utc": "2026-12-06T05:05:57Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 262 min", "notified": false}
+{"utc": "2026-12-06T05:05:57Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 262 min", "notified": false}
+{"utc": "2026-12-06T05:05:57Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 503 min", "notified": false}
+{"utc": "2026-12-06T05:07:10Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 263 min", "notified": false}
+{"utc": "2026-12-06T05:07:10Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 263 min", "notified": false}
+{"utc": "2026-12-06T05:07:10Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 263 min", "notified": false}
+{"utc": "2026-12-06T05:07:10Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 505 min", "notified": false}
+{"utc": "2026-12-06T05:08:24Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 264 min", "notified": false}
+{"utc": "2026-12-06T05:08:24Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 264 min", "notified": false}
+{"utc": "2026-12-06T05:08:24Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 264 min", "notified": false}
+{"utc": "2026-12-06T05:08:24Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 506 min", "notified": false}
+{"utc": "2026-12-06T05:09:38Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 265 min", "notified": false}
+{"utc": "2026-12-06T05:09:38Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 265 min", "notified": false}
+{"utc": "2026-12-06T05:09:38Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 265 min", "notified": false}
+{"utc": "2026-12-06T05:09:38Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 507 min", "notified": false}
+{"utc": "2026-12-06T05:10:52Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 266 min", "notified": false}
+{"utc": "2026-12-06T05:10:52Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 266 min", "notified": false}
+{"utc": "2026-12-06T05:10:52Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 267 min", "notified": false}
+{"utc": "2026-12-06T05:10:52Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 508 min", "notified": false}
+{"utc": "2026-12-06T05:12:07Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 268 min", "notified": false}
+{"utc": "2026-12-06T05:12:07Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 268 min", "notified": false}
+{"utc": "2026-12-06T05:12:07Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 268 min", "notified": false}
+{"utc": "2026-12-06T05:12:07Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 510 min", "notified": false}
+{"utc": "2026-12-06T05:13:22Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 269 min", "notified": false}
+{"utc": "2026-12-06T05:13:22Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 269 min", "notified": false}
+{"utc": "2026-12-06T05:13:22Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 269 min", "notified": false}
+{"utc": "2026-12-06T05:13:22Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 511 min", "notified": false}
+{"utc": "2026-12-06T05:14:36Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 270 min", "notified": true}
+{"utc": "2026-12-06T05:14:36Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 270 min", "notified": true}
+{"utc": "2026-12-06T05:14:36Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 270 min", "notified": true}
+{"utc": "2026-12-06T05:14:36Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 512 min", "notified": true}
+{"utc": "2026-12-06T05:14:53Z", "kind": "alert", "subject": "hwatchdog:error", "msg": "cast call failed: Error: server returned an error response: error code 3: [Request ID: 33e73137-7f29-410a-a173-1691192901d2] execution reverted: FAIL_INVALID, data: \"\"", "notified": true}
+{"utc": "2026-12-06T05:15:53Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 271 min", "notified": false}
+{"utc": "2026-12-06T05:15:53Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 271 min", "notified": false}
+{"utc": "2026-12-06T05:15:53Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 272 min", "notified": false}
+{"utc": "2026-12-06T05:15:53Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 513 min", "notified": false}
+{"utc": "2026-12-06T05:17:08Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 273 min", "notified": false}
+{"utc": "2026-12-06T05:17:08Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 273 min", "notified": false}
+{"utc": "2026-12-06T05:17:08Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 273 min", "notified": false}
+{"utc": "2026-12-06T05:17:08Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:17:09Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 515 min", "notified": false}
+{"utc": "2026-12-06T05:18:22Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 274 min", "notified": false}
+{"utc": "2026-12-06T05:18:22Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 274 min", "notified": false}
+{"utc": "2026-12-06T05:18:22Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 274 min", "notified": false}
+{"utc": "2026-12-06T05:18:22Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 516 min", "notified": false}
+{"utc": "2026-12-06T05:19:36Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 275 min", "notified": false}
+{"utc": "2026-12-06T05:19:36Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 275 min", "notified": false}
+{"utc": "2026-12-06T05:19:36Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 275 min", "notified": false}
+{"utc": "2026-12-06T05:19:36Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 517 min", "notified": false}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 276 min", "notified": false}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 276 min", "notified": false}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 277 min", "notified": false}
+{"utc": "2026-12-06T05:20:50Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 518 min", "notified": false}
+{"utc": "2026-12-06T05:22:03Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 278 min", "notified": false}
+{"utc": "2026-12-06T05:22:03Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 278 min", "notified": false}
+{"utc": "2026-12-06T05:22:03Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 278 min", "notified": false}
+{"utc": "2026-12-06T05:22:03Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 520 min", "notified": false}
+{"utc": "2026-12-06T05:23:18Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 279 min", "notified": false}
+{"utc": "2026-12-06T05:23:18Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 279 min", "notified": false}
+{"utc": "2026-12-06T05:23:18Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 279 min", "notified": false}
+{"utc": "2026-12-06T05:23:18Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 521 min", "notified": false}
+{"utc": "2026-12-06T05:24:32Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 280 min", "notified": false}
+{"utc": "2026-12-06T05:24:32Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 280 min", "notified": false}
+{"utc": "2026-12-06T05:24:32Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 280 min", "notified": false}
+{"utc": "2026-12-06T05:24:32Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 522 min", "notified": false}
+{"utc": "2026-12-06T05:25:47Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 281 min", "notified": false}
+{"utc": "2026-12-06T05:25:47Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 281 min", "notified": false}
+{"utc": "2026-12-06T05:25:47Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 282 min", "notified": false}
+{"utc": "2026-12-06T05:25:47Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 523 min", "notified": false}
+{"utc": "2026-12-06T05:27:01Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 282 min", "notified": false}
+{"utc": "2026-12-06T05:27:01Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 283 min", "notified": false}
+{"utc": "2026-12-06T05:27:01Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 283 min", "notified": false}
+{"utc": "2026-12-06T05:27:01Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 524 min", "notified": false}
+{"utc": "2026-12-06T05:28:14Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 284 min", "notified": false}
+{"utc": "2026-12-06T05:28:14Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 284 min", "notified": false}
+{"utc": "2026-12-06T05:28:14Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 284 min", "notified": false}
+{"utc": "2026-12-06T05:28:14Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 526 min", "notified": false}
+{"utc": "2026-12-06T05:29:28Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 285 min", "notified": false}
+{"utc": "2026-12-06T05:29:28Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 285 min", "notified": false}
+{"utc": "2026-12-06T05:29:28Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 285 min", "notified": false}
+{"utc": "2026-12-06T05:29:28Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 527 min", "notified": false}
+{"utc": "2026-12-06T05:30:42Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 286 min", "notified": false}
+{"utc": "2026-12-06T05:30:42Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 286 min", "notified": false}
+{"utc": "2026-12-06T05:30:42Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 286 min", "notified": false}
+{"utc": "2026-12-06T05:30:42Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 528 min", "notified": false}
+{"utc": "2026-12-06T05:31:56Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 287 min", "notified": false}
+{"utc": "2026-12-06T05:31:56Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 288 min", "notified": false}
+{"utc": "2026-12-06T05:31:56Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 288 min", "notified": false}
+{"utc": "2026-12-06T05:31:56Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 529 min", "notified": false}
+{"utc": "2026-12-06T05:33:09Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 289 min", "notified": false}
+{"utc": "2026-12-06T05:33:09Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 289 min", "notified": false}
+{"utc": "2026-12-06T05:33:09Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 289 min", "notified": false}
+{"utc": "2026-12-06T05:33:09Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:33:09Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 531 min", "notified": false}
+{"utc": "2026-12-06T05:34:23Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 290 min", "notified": false}
+{"utc": "2026-12-06T05:34:23Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 290 min", "notified": false}
+{"utc": "2026-12-06T05:34:23Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 290 min", "notified": false}
+{"utc": "2026-12-06T05:34:23Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 532 min", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 291 min", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 291 min", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 291 min", "notified": false}
+{"utc": "2026-12-06T05:35:37Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 533 min", "notified": false}
+{"utc": "2026-12-06T05:36:51Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 292 min", "notified": false}
+{"utc": "2026-12-06T05:36:51Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 292 min", "notified": false}
+{"utc": "2026-12-06T05:36:51Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 293 min", "notified": false}
+{"utc": "2026-12-06T05:36:51Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 534 min", "notified": false}
+{"utc": "2026-12-06T05:38:04Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 294 min", "notified": false}
+{"utc": "2026-12-06T05:38:04Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 294 min", "notified": false}
+{"utc": "2026-12-06T05:38:04Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 294 min", "notified": false}
+{"utc": "2026-12-06T05:38:04Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 536 min", "notified": false}
+{"utc": "2026-12-06T05:39:19Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 295 min", "notified": false}
+{"utc": "2026-12-06T05:39:19Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 295 min", "notified": false}
+{"utc": "2026-12-06T05:39:19Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 295 min", "notified": false}
+{"utc": "2026-12-06T05:39:19Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 537 min", "notified": false}
+{"utc": "2026-12-06T05:40:33Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 296 min", "notified": false}
+{"utc": "2026-12-06T05:40:33Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 296 min", "notified": false}
+{"utc": "2026-12-06T05:40:33Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 296 min", "notified": false}
+{"utc": "2026-12-06T05:40:33Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 538 min", "notified": false}
+{"utc": "2026-12-06T05:41:46Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 297 min", "notified": false}
+{"utc": "2026-12-06T05:41:46Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 297 min", "notified": false}
+{"utc": "2026-12-06T05:41:46Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 298 min", "notified": false}
+{"utc": "2026-12-06T05:41:46Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 539 min", "notified": false}
+{"utc": "2026-12-06T05:43:00Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 298 min", "notified": false}
+{"utc": "2026-12-06T05:43:00Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 299 min", "notified": false}
+{"utc": "2026-12-06T05:43:00Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 299 min", "notified": false}
+{"utc": "2026-12-06T05:43:00Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 540 min", "notified": false}
+{"utc": "2026-12-06T05:44:14Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 300 min", "notified": false}
+{"utc": "2026-12-06T05:44:14Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 300 min", "notified": false}
+{"utc": "2026-12-06T05:44:14Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 300 min", "notified": false}
+{"utc": "2026-12-06T05:44:14Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 542 min", "notified": false}
+{"utc": "2026-12-06T05:44:24Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 300 min ago; the latch fires after 360 min", "notified": true}
+{"utc": "2026-12-06T05:44:24Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 300 min ago; the latch fires after 360 min", "notified": true}
+{"utc": "2026-12-06T05:44:24Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 300 min ago; the latch fires after 360 min", "notified": true}
+{"utc": "2026-12-06T05:45:28Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 301 min", "notified": true}
+{"utc": "2026-12-06T05:45:28Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 301 min", "notified": true}
+{"utc": "2026-12-06T05:45:28Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 301 min", "notified": true}
+{"utc": "2026-12-06T05:45:28Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 543 min", "notified": true}
+{"utc": "2026-12-06T05:45:38Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 301 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:45:38Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 301 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:45:38Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 301 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:46:42Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 302 min", "notified": false}
+{"utc": "2026-12-06T05:46:42Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 302 min", "notified": false}
+{"utc": "2026-12-06T05:46:42Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 302 min", "notified": false}
+{"utc": "2026-12-06T05:46:42Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 544 min", "notified": false}
+{"utc": "2026-12-06T05:46:52Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 302 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:46:52Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 302 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:46:52Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 303 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:47:56Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 303 min", "notified": false}
+{"utc": "2026-12-06T05:47:56Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 304 min", "notified": false}
+{"utc": "2026-12-06T05:47:56Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 304 min", "notified": false}
+{"utc": "2026-12-06T05:47:56Z", "kind": "alert", "subject": "deciding:allocator:incomplete", "msg": "allocator: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:47:56Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 545 min", "notified": false}
+{"utc": "2026-12-06T05:48:07Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 304 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:48:07Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 304 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:48:07Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 304 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:49:11Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 305 min", "notified": false}
+{"utc": "2026-12-06T05:49:11Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 305 min", "notified": false}
+{"utc": "2026-12-06T05:49:11Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 305 min", "notified": false}
+{"utc": "2026-12-06T05:49:11Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 547 min", "notified": false}
+{"utc": "2026-12-06T05:49:21Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 305 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:49:21Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 305 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:49:21Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 305 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:50:24Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 306 min", "notified": false}
+{"utc": "2026-12-06T05:50:24Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 306 min", "notified": false}
+{"utc": "2026-12-06T05:50:24Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 306 min", "notified": false}
+{"utc": "2026-12-06T05:50:24Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 548 min", "notified": false}
+{"utc": "2026-12-06T05:50:37Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 306 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:50:37Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 306 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:50:37Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 306 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:51:40Z", "kind": "alert", "subject": "deciding:heron:incomplete", "msg": "heron: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:51:40Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 307 min", "notified": false}
+{"utc": "2026-12-06T05:51:40Z", "kind": "alert", "subject": "deciding:plover:incomplete", "msg": "plover: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:51:41Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 307 min", "notified": false}
+{"utc": "2026-12-06T05:51:41Z", "kind": "alert", "subject": "deciding:wren:incomplete", "msg": "wren: ask did not complete (no structured output)", "notified": true}
+{"utc": "2026-12-06T05:51:41Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 307 min", "notified": false}
+{"utc": "2026-12-06T05:51:41Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 549 min", "notified": false}
+{"utc": "2026-12-06T05:51:52Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 307 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:51:52Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 307 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:51:52Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 308 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:52:56Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 308 min", "notified": false}
+{"utc": "2026-12-06T05:52:56Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 309 min", "notified": false}
+{"utc": "2026-12-06T05:52:56Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 309 min", "notified": false}
+{"utc": "2026-12-06T05:52:56Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 550 min", "notified": false}
+{"utc": "2026-12-06T05:53:06Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 309 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:53:06Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 309 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:53:06Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 309 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:54:10Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 310 min", "notified": false}
+{"utc": "2026-12-06T05:54:10Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 310 min", "notified": false}
+{"utc": "2026-12-06T05:54:10Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 310 min", "notified": false}
+{"utc": "2026-12-06T05:54:10Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 552 min", "notified": false}
+{"utc": "2026-12-06T05:54:19Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 310 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:54:19Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 310 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:54:19Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 310 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:55:23Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 311 min", "notified": false}
+{"utc": "2026-12-06T05:55:23Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 311 min", "notified": false}
+{"utc": "2026-12-06T05:55:23Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 311 min", "notified": false}
+{"utc": "2026-12-06T05:55:23Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 553 min", "notified": false}
+{"utc": "2026-12-06T05:55:32Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 311 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:55:32Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 311 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:55:32Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 311 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:56:36Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 312 min", "notified": false}
+{"utc": "2026-12-06T05:56:36Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 312 min", "notified": false}
+{"utc": "2026-12-06T05:56:36Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 312 min", "notified": false}
+{"utc": "2026-12-06T05:56:36Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 554 min", "notified": false}
+{"utc": "2026-12-06T05:56:46Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 312 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:56:46Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 312 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:56:46Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 312 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:57:50Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 313 min", "notified": false}
+{"utc": "2026-12-06T05:57:50Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 313 min", "notified": false}
+{"utc": "2026-12-06T05:57:50Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 314 min", "notified": false}
+{"utc": "2026-12-06T05:57:50Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 555 min", "notified": false}
+{"utc": "2026-12-06T05:57:59Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 313 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:57:59Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 314 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:57:59Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 314 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:59:03Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 315 min", "notified": false}
+{"utc": "2026-12-06T05:59:03Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 315 min", "notified": false}
+{"utc": "2026-12-06T05:59:03Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 315 min", "notified": false}
+{"utc": "2026-12-06T05:59:03Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 557 min", "notified": false}
+{"utc": "2026-12-06T05:59:17Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 315 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:59:17Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 315 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T05:59:17Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 315 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:00:21Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 316 min", "notified": false}
+{"utc": "2026-12-06T06:00:21Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 316 min", "notified": false}
+{"utc": "2026-12-06T06:00:21Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 316 min", "notified": false}
+{"utc": "2026-12-06T06:00:21Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 558 min", "notified": false}
+{"utc": "2026-12-06T06:00:31Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 316 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:00:31Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 316 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:00:31Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 316 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:01:35Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 317 min", "notified": false}
+{"utc": "2026-12-06T06:01:35Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 317 min", "notified": false}
+{"utc": "2026-12-06T06:01:35Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 317 min", "notified": false}
+{"utc": "2026-12-06T06:01:35Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 559 min", "notified": false}
+{"utc": "2026-12-06T06:01:45Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 317 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:01:45Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 317 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:01:45Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 317 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:02:49Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 318 min", "notified": false}
+{"utc": "2026-12-06T06:02:49Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 318 min", "notified": false}
+{"utc": "2026-12-06T06:02:49Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 319 min", "notified": false}
+{"utc": "2026-12-06T06:02:49Z", "kind": "alert", "subject": "deciding:allocator:stale", "msg": "allocator: no completed decision for 560 min", "notified": false}
+{"utc": "2026-12-06T06:02:59Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 318 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:02:59Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 319 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:02:59Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 319 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:04:03Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 320 min", "notified": false}
+{"utc": "2026-12-06T06:04:03Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 320 min", "notified": false}
+{"utc": "2026-12-06T06:04:03Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 320 min", "notified": false}
+{"utc": "2026-12-06T06:04:12Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 320 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:04:12Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 320 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:04:12Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 320 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:05:16Z", "kind": "alert", "subject": "deciding:heron:stale", "msg": "heron: no completed decision for 321 min", "notified": false}
+{"utc": "2026-12-06T06:05:16Z", "kind": "alert", "subject": "deciding:plover:stale", "msg": "plover: no completed decision for 321 min", "notified": false}
+{"utc": "2026-12-06T06:05:16Z", "kind": "alert", "subject": "deciding:wren:stale", "msg": "wren: no completed decision for 321 min", "notified": false}
+{"utc": "2026-12-06T06:05:25Z", "kind": "alert", "subject": "heartbeat:320", "msg": "agent 320: last heartbeat 321 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:05:25Z", "kind": "alert", "subject": "heartbeat:321", "msg": "agent 321: last heartbeat 321 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T06:05:25Z", "kind": "alert", "subject": "heartbeat:322", "msg": "agent 322: last heartbeat 321 min ago; the latch fires after 360 min", "notified": false}
+{"utc": "2026-12-06T09:52:19Z", "kind": "alert", "subject": "hwatchdog:error", "msg": "cast balance failed: -footer-item-ip\"),c=a.getElementById(\"cf-footer-ip-reveal\");b&&\"classList\"in b&&(b.classList.remove(\"hidden\"),c.addEventListener(\"click\",function(){c.classList.add(\"hidden\");a.get", "notified": true}
+{"utc": "2026-12-06T10:00:40Z", "kind": "alert", "subject": "deciding:heron:skip", "msg": "heron: skip: no ask: END_TIME reached", "notified": true}
+{"utc": "2026-12-06T10:00:41Z", "kind": "alert", "subject": "deciding:plover:skip", "msg": "plover: skip: no ask: END_TIME reached", "notified": true}
+{"utc": "2026-12-06T10:00:55Z", "block": 44000035, "kind": "licence-event", "agentId": 320, "before": ["ACTIVE", "NONE"], "after": ["LAPSED", "ENDED"]}
+{"utc": "2026-12-06T10:00:55Z", "block": 44000035, "kind": "licence-event", "agentId": 321, "before": ["ACTIVE", "NONE"], "after": ["LAPSED", "ENDED"]}
+{"utc": "2026-12-06T10:00:55Z", "block": 44000035, "kind": "licence-event", "agentId": 322, "before": ["ACTIVE", "NONE"], "after": ["LAPSED", "ENDED"]}
+{"utc": "2026-12-06T10:00:55Z", "kind": "alert", "subject": "licence:320", "msg": "agent 320: ['ACTIVE', 'NONE'] -> ['LAPSED', 'ENDED']", "notified": true}
+{"utc": "2026-12-06T10:00:55Z", "kind": "alert", "subject": "licence:321", "msg": "agent 321: ['ACTIVE', 'NONE'] -> ['LAPSED', 'ENDED']", "notified": true}
+{"utc": "2026-12-06T10:00:55Z", "kind": "alert", "subject": "licence:322", "msg": "agent 322: ['ACTIVE', 'NONE'] -> ['LAPSED', 'ENDED']", "notified": true}
+{"utc": "2026-12-06T10:01:55Z", "kind": "alert", "subject": "deciding:wren:skip", "msg": "wren: skip: no ask: END_TIME reached", "notified": true}
+{"utc": "2026-12-06T10:01:56Z", "kind": "alert", "subject": "deciding:allocator:skip", "msg": "allocator: skip: no ask: END_TIME reached", "notified": true}
+{"utc": "2026-12-06T11:07:32Z", "kind": "alert", "subject": "hwatchdog:error", "msg": "cast balance failed: Error: HTTP error 500 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32020,\"message\":\"[Request ID: 27879644-f376-4392-a846-f37bfd951bb0] Mirror node upstream failure: statusCode=503", "notified": true}
+{"utc": "2026-12-06T11:08:32Z", "kind": "alert", "subject": "deciding:wren:error", "msg": "wren: error: cast call failed: Error: HTTP error 500 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32020,\"message\":\"[Request ID: 5b055db1-0615-48bb-91d8-d02cd8ce8a6", "notified": true}
+{"utc": "2026-12-06T11:08:32Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: -footer-item-ip\"),c=a.getElementById(\"cf-footer-ip-reveal\");b&&\"classList\"in b&&(b.classList.remove(\"hidden\"),c.addEventListener(\"cl", "notified": true}
+{"utc": "2026-12-06T11:27:55Z", "kind": "alert", "subject": "deciding:heron:error", "msg": "heron: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: 163c8ef9-7783-40f8-b7c6-b49d9970304", "notified": true}
+{"utc": "2026-12-06T11:27:55Z", "kind": "alert", "subject": "deciding:allocator:error", "msg": "allocator: error: cast call failed: Error: HTTP error 400 with body: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"[Request ID: 1e2f148c-af96-4ad6-bd47-11b212fcb0d", "notified": false}

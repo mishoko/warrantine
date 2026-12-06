@@ -41,6 +41,28 @@
     0
    ],
    "recordedUtc": "2026-12-05T14:41:44Z"
+  },
+  {
+   "tx": "0x12157815f348fd781d71ffdc08b989e96a7ce85b0d50cc06fff9c9d01333fb02",
+   "block": 43976770,
+   "logIndex": 0,
+   "bps": [
+    2013,
+    7987,
+    0
+   ],
+   "recordedUtc": "2026-12-05T20:41:55Z"
+  },
+  {
+   "tx": "0x6e822c7a1b062d7021bdb197667d6b68090dbef1779170a8649da8069314bcc8",
+   "block": 43993065,
+   "logIndex": 2,
+   "bps": [
+    0,
+    10000,
+    0
+   ],
+   "recordedUtc": "2026-12-06T06:03:38Z"
   }
  ],
  "scheduledRuns": [
@@ -489,9 +511,405 @@
      0
     ]
    }
+  },
+  {
+   "consensus_timestamp": "1796492334.176082208",
+   "utc": "2026-12-05T17:38:54Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x853a68830ab2bdf12cb4e3b6896eb9210a7e2cdf882ba7729b4ad04d93200123",
+   "block": 43971400,
+   "charged_tx_fee_tinybar": 334383509,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1004965062431301920,
+     "peak": 1016391263765213350,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 978704891779463730,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796497732.009209208",
+   "utc": "2026-12-05T19:08:52Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xe84aeee20b14b9841d025a4282e50044f3f2a8217364808e1392cd511ead0795",
+   "block": 43974046,
+   "charged_tx_fee_tinybar": 319865517,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 993620027652831400,
+     "peak": 1016391263765213350,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 975187343424430358,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796503130.105957104",
+   "utc": "2026-12-05T20:38:50Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xe2d4d56ad4c39f93d98e42a194f9582df2fed6c72b7ff8a05a76e48892ebe97a",
+   "block": 43976679,
+   "charged_tx_fee_tinybar": 323361315,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 994077499018962460,
+     "peak": 1016391263765213350,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 976519324209505452,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796508529.001230166",
+   "utc": "2026-12-05T22:08:49Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xfd2d7de925964634920b8745ea0cc500c934e56826754a15fc78869b2e447c5f",
+   "block": 43979325,
+   "charged_tx_fee_tinybar": 318168578,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1036686371445624380,
+     "peak": 1036686371445624380,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 980017869400710602,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796513928.072906512",
+   "utc": "2026-12-05T23:38:48Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xcd555d0ac0c10434d8c1ebcb5f81ec4ada2d904d7e3163a5145f9d0255dabaf9",
+   "block": 43981931,
+   "charged_tx_fee_tinybar": 299723588,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1078773598234899500,
+     "peak": 1078773598234899500,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 980191225185463079,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796519327.084754108",
+   "utc": "2026-12-06T01:08:47Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x6640b9600f4a57c127b4c05b7570bd0f646c894a35a38335bcf3f75b08a339b3",
+   "block": 43984577,
+   "charged_tx_fee_tinybar": 277960461,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1095539419030659200,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 972122673193745856,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796524725.063850917",
+   "utc": "2026-12-06T02:38:45Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xa037508466c8867b08b433397f27da125adfbba362cc7f023bcfdce58123e01b",
+   "block": 43987217,
+   "charged_tx_fee_tinybar": 278771040,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1073894265040297600,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 959693966765368938,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796530124.103870104",
+   "utc": "2026-12-06T04:08:44Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0xe6716477e85a7f39bdf0baa6714f6d3afde57180a931cab30e47bcb66d1f458a",
+   "block": 43989781,
+   "charged_tx_fee_tinybar": 296194230,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1064112887919267200,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 954077473357344978,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796535522.056958264",
+   "utc": "2026-12-06T05:38:42Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x89a55c3263116c14c2ff4aff14c7a00436dee05af159bce0e7b838b6ae412941",
+   "block": 43992332,
+   "charged_tx_fee_tinybar": 296194230,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1055559044020736000,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 949165832872072950,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796540921.074693922",
+   "utc": "2026-12-06T07:08:41Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x5d8da7a429cd84499b7079cbca8bfc81420894c4a1ad8017a315942ce6cb1717",
+   "block": 43994978,
+   "charged_tx_fee_tinybar": 305882325,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1048293690788235500,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 945334058139226136,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
+  },
+  {
+   "consensus_timestamp": "1796546319.107710784",
+   "utc": "2026-12-06T08:38:39Z",
+   "transaction_id": "0.0.7314364-1796454540-071280981",
+   "hash": "0x3ae09915c871a314caacc1f5195efbc81561b9f1d20f793017226ecaefa7e34d",
+   "block": 43997624,
+   "charged_tx_fee_tinybar": 305392325,
+   "checked": [
+    {
+     "event": "Checked",
+     "agentId": 320,
+     "fresh": true,
+     "navPerShare": 1048248657138514280,
+     "peak": 1095539419030659200,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 321,
+     "fresh": true,
+     "navPerShare": 945446132539700192,
+     "peak": 1000000000000000000,
+     "status": 1
+    },
+    {
+     "event": "Checked",
+     "agentId": 322,
+     "fresh": true,
+     "navPerShare": 1000000000000000000,
+     "peak": 1000000000000000000,
+     "status": 1
+    }
+   ],
+   "allocated": [],
+   "checkpointRan": true
   }
  ],
  "problems": [],
- "utc": "2026-12-05T16:56:33Z",
+ "utc": "2026-12-06T10:06:11Z",
  "method": "script/ops/gh_evidence.py write (mirror by consensus timestamp; state one block before each run)"
 }

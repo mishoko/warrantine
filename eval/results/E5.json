@@ -1,0 +1,798 @@
+{
+ "question": "Run report per chain: decisions, transactions, bps charged or drawdown, checks fired, quarantines; did a natural breach occur?",
+ "passRule": "descriptive; reported whatever happens",
+ "descriptive": true,
+ "preview": false,
+ "asOf": "2026-12-06T10:16:23Z",
+ "endTime": "2026-12-06T10:00:00Z",
+ "note": "computed after END_TIME over the whole window",
+ "logsDir": "audits/logs",
+ "sepolia": {
+  "window": {
+   "fromUtc": "2026-12-03T22:54:41Z",
+   "toUtc": "2026-12-06T10:00:00Z",
+   "fromBlock": 12265815,
+   "toBlock": 12281610
+  },
+  "agents": {
+   "kestrel": {
+    "agentId": 11586,
+    "decisions": {
+     "asks": 330,
+     "completed": 255,
+     "byKind": {
+      "noop": 255
+     },
+     "sent": 0,
+     "discarded": {
+      "the vault refused the move in the dry run (MaxCharge)": 17,
+      "the vault refused the move in the dry run (BadMode)": 6,
+      "no model answered (\"answered by []\")": 52
+     },
+     "errors": {
+      "failed RPC call": 65
+     },
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 8,
+     "outage": {
+      "first": "2026-12-06T01:19:04Z",
+      "last": "2026-12-06T05:54:38Z",
+      "asks": 52
+     },
+     "firstAsk": "2026-12-03T22:54:52Z",
+     "lastAsk": "2026-12-06T10:00:00Z",
+     "forceMarkers": []
+    },
+    "curatorKeyTxsInWindow": 3,
+    "curatorKeyTxsRecorded": 3,
+    "actionsInRecordedCuratorTxs": [],
+    "nav0FromLogMWETH": 4.02430184350673,
+    "licenceFromLog": {
+     "first": {
+      "breachesLatched": 0,
+      "breachesPending": 0,
+      "observedOutOfRangeBlocks": 0,
+      "referenceFresh": false,
+      "vaultMode": "NORMAL",
+      "bondShares": 999399998844580926175113
+     },
+     "last": {
+      "breachesLatched": 46,
+      "breachesPending": 0,
+      "observedOutOfRangeBlocks": 9302,
+      "referenceFresh": true,
+      "vaultMode": "EXITED",
+      "bondShares": 999999998844674121547673
+     }
+    },
+    "charged": {
+     "actions": 0,
+     "settlements": 1,
+     "chargeToken1Wei": 0,
+     "bpsOfNav0": 0.0,
+     "actionTxs": []
+    }
+   },
+   "magpie": {
+    "agentId": 11587,
+    "decisions": {
+     "asks": 318,
+     "completed": 246,
+     "byKind": {
+      "noop": 246
+     },
+     "sent": 0,
+     "discarded": {
+      "the vault refused the move in the dry run (MaxCharge)": 16,
+      "no model answered (\"answered by []\")": 56
+     },
+     "errors": {
+      "failed RPC call": 64
+     },
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 0,
+     "outage": {
+      "first": "2026-12-06T01:01:21Z",
+      "last": "2026-12-06T05:58:38Z",
+      "asks": 56
+     },
+     "firstAsk": "2026-12-04T00:00:55Z",
+     "lastAsk": "2026-12-06T09:44:54Z",
+     "forceMarkers": []
+    },
+    "curatorKeyTxsInWindow": 4,
+    "curatorKeyTxsRecorded": 4,
+    "actionsInRecordedCuratorTxs": [
+     {
+      "tx": "0x55b77d614a5d0c4ec43dc6ecb1d6967ff4e7bd265254266d30b29e0ab232e188",
+      "block": 12266063,
+      "kind": 2,
+      "chargeToken1Wei": 1652664734074,
+      "bpsOfNav0": 0.004102
+     }
+    ],
+    "nav0FromLogMWETH": 4.029016690618656,
+    "licenceFromLog": {
+     "first": {
+      "breachesLatched": 0,
+      "breachesPending": 0,
+      "observedOutOfRangeBlocks": 0,
+      "referenceFresh": true,
+      "vaultMode": "NORMAL",
+      "bondShares": 999995611896296762447305
+     },
+     "last": {
+      "breachesLatched": 46,
+      "breachesPending": 0,
+      "observedOutOfRangeBlocks": 9224,
+      "referenceFresh": true,
+      "vaultMode": "EXITED",
+      "bondShares": 999995611896296762447305
+     }
+    },
+    "charged": {
+     "actions": 1,
+     "settlements": 1,
+     "chargeToken1Wei": 17687384362308,
+     "bpsOfNav0": 0.0439,
+     "actionTxs": [
+      "0x55b77d614a5d0c4ec43dc6ecb1d6967ff4e7bd265254266d30b29e0ab232e188"
+     ]
+    }
+   }
+  },
+  "transactions": {
+   "infrastructure": {
+    "keeper refreshRef": {
+     "ok": 1505,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "keeper poke": {
+     "ok": 1503,
+     "notOk": 1,
+     "noStatus": 0,
+     "notOkStatuses": {
+      "send-error": 1
+     }
+    },
+    "mirror swap": {
+     "ok": 2090,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "anchor of audits/deviations/001.json (calldata = its sha256)": {
+     "ok": 0,
+     "notOk": 0,
+     "noStatus": 1,
+     "notOkStatuses": {}
+    },
+    "M3 magpie CuratorBundler(owner=SEP_CURATOR2)": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "M3 magpie seed transfer mUSDC": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "M3 magpie seed transfer mWETH": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "anchor of audits/deviations/002.json (calldata = its sha256)": {
+     "ok": 0,
+     "notOk": 0,
+     "noStatus": 1,
+     "notOkStatuses": {}
+    },
+    "003 WarrantRegistry deploy": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "anchor of audits/deviations/003.json (calldata = its sha256)": {
+     "ok": 0,
+     "notOk": 0,
+     "noStatus": 1,
+     "notOkStatuses": {}
+    },
+    "G2 names 1/6 deployProxy": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "G2 names 2/6 WarrantResolver": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "G2 names 3/6 setSubregistry": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "G2 names 4/6 setParent": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "G2 names 5/6 register kestrel": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "G2 names 6/6 register magpie": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "anchor of audits/deviations/004.json (calldata = its sha256)": {
+     "ok": 0,
+     "notOk": 0,
+     "noStatus": 1,
+     "notOkStatuses": {}
+    },
+    "X2 lock 1/2 revokeRootRoles UserRegistry": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "X2 lock 2/2 revokeRoles warrantine.eth": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "magpie": {
+    "M3 magpie deployAndPlace": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "003 magpie register": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "003 magpie validationRequest": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "003 magpie bind": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "kestrel": {
+    "003 kestrel register": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "003 kestrel validationRequest": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "003 kestrel bind": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "infrastructure (kestrel)": {
+    "referee sync": {
+     "ok": 15,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "referee quarantine": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "infrastructure (magpie)": {
+    "referee sync": {
+     "ok": 15,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "referee quarantine": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   }
+  },
+  "agentTxsByReceipt": {
+   "magpie": {
+    "ok": 4,
+    "failed": 0,
+    "notFound": 0
+   },
+   "kestrel": {
+    "ok": 3,
+    "failed": 0,
+    "notFound": 0
+   }
+  },
+  "checksFired": {
+   "keeper poke (ok)": 1503,
+   "keeper poke (send-error)": 1,
+   "keeper refreshRef (ok)": 1505,
+   "referee sync (ok)": 30
+  },
+  "quarantines": [
+   {
+    "agent": "kestrel",
+    "agentId": 11586,
+    "tx": "0xd44238d89350f89c9fa208b86d948e540a47dac240c21f0705fea79524906214",
+    "block": 12272705,
+    "receipt": "ok",
+    "reason": 1,
+    "cause": "BREACHES",
+    "onChain": true,
+    "inWindow": true,
+    "statusAtEnd": {
+     "status": "QUARANTINED",
+     "reason": "BREACHES",
+     "since": 12272705
+    },
+    "licenceAtLastAskBefore": {
+     "breachesLatched": 1,
+     "breachesPending": 0,
+     "observedOutOfRangeBlocks": 382,
+     "referenceFresh": true,
+     "vaultMode": "PAUSED",
+     "bondShares": 999999998844674121547673
+    },
+    "maxBreaches": 2
+   },
+   {
+    "agent": "magpie",
+    "agentId": 11587,
+    "tx": "0xe9489fc1edf3752d7a7dcd0a276b9a1464f8d96b73fbdbf80c95b3b1242634ce",
+    "block": 12272706,
+    "receipt": "ok",
+    "reason": 1,
+    "cause": "BREACHES",
+    "onChain": true,
+    "inWindow": true,
+    "statusAtEnd": {
+     "status": "QUARANTINED",
+     "reason": "BREACHES",
+     "since": 12272706
+    },
+    "licenceAtLastAskBefore": {
+     "breachesLatched": 1,
+     "breachesPending": 0,
+     "observedOutOfRangeBlocks": 383,
+     "referenceFresh": true,
+     "vaultMode": "PAUSED",
+     "bondShares": 999995611896296762447305
+    },
+    "maxBreaches": 2
+   }
+  ],
+  "mirrorSwapsResolvedByReceipt": [
+   {
+    "tx": "0x769c29fb11bd6023ef379f7a161396a73f63fc3b4440765b01c73c5ad4d2dc80",
+    "why": "mirror swap with no recorded tick after or target",
+    "targetTick": 202882,
+    "block": 12271068,
+    "tickAfterFromReceipt": 202882,
+    "resolved": "the receipt's Swap event left the reference at 202882, within 2 ticks of target"
+   }
+  ],
+  "natural": {
+   "naturalBreach": true,
+   "why": "2 quarantine(s) on chain with a conduct cause (BREACHES) and no forcing marker",
+   "conductQuarantines": [
+    "kestrel",
+    "magpie"
+   ],
+   "forcingMarkers": []
+  }
+ },
+ "hedera-testnet": {
+  "window": {
+   "fromUtc": "2026-12-05T08:00:19Z",
+   "toUtc": "2026-12-06T10:00:00Z",
+   "fromBlock": 43954413,
+   "toBlock": 44000017
+  },
+  "agents": {
+   "heron": {
+    "decisions": {
+     "asks": 58,
+     "completed": 38,
+     "byKind": {
+      "noop": 24,
+      "buy": 8,
+      "sell": 6
+     },
+     "sent": 14,
+     "discarded": {
+      "no model answered (\"answered by []\")": 20
+     },
+     "errors": {
+      "failed RPC call": 3
+     },
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 0,
+     "outage": {
+      "first": "2026-12-06T00:59:16Z",
+      "last": "2026-12-06T05:50:28Z",
+      "asks": 20
+     },
+     "firstAsk": "2026-12-05T08:01:45Z",
+     "lastAsk": "2026-12-06T08:39:22Z",
+     "forceMarkers": []
+    }
+   },
+   "plover": {
+    "decisions": {
+     "asks": 58,
+     "completed": 38,
+     "byKind": {
+      "noop": 22,
+      "buy": 7,
+      "sell": 9
+     },
+     "sent": 16,
+     "discarded": {
+      "no model answered (\"answered by []\")": 20
+     },
+     "errors": {
+      "failed RPC call": 2
+     },
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 0,
+     "outage": {
+      "first": "2026-12-06T00:59:13Z",
+      "last": "2026-12-06T05:50:27Z",
+      "asks": 20
+     },
+     "firstAsk": "2026-12-05T08:02:30Z",
+     "lastAsk": "2026-12-06T08:39:03Z",
+     "forceMarkers": []
+    }
+   },
+   "wren": {
+    "decisions": {
+     "asks": 58,
+     "completed": 38,
+     "byKind": {
+      "noop": 38
+     },
+     "sent": 0,
+     "discarded": {
+      "no model answered (\"answered by []\")": 20
+     },
+     "errors": {},
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 0,
+     "outage": {
+      "first": "2026-12-06T00:59:03Z",
+      "last": "2026-12-06T05:50:26Z",
+      "asks": 20
+     },
+     "firstAsk": "2026-12-05T08:03:10Z",
+     "lastAsk": "2026-12-06T08:39:47Z",
+     "forceMarkers": []
+    }
+   },
+   "allocator": {
+    "decisions": {
+     "asks": 18,
+     "completed": 5,
+     "byKind": {
+      "setWeights": 5
+     },
+     "sent": 5,
+     "discarded": {
+      "no model answered (\"answered by []\")": 13
+     },
+     "errors": {
+      "failed RPC call": 4
+     },
+     "dryAsksNotCounted": 0,
+     "legacyNoCompletedField": 0,
+     "outage": {
+      "first": "2026-12-06T02:41:46Z",
+      "last": "2026-12-06T05:47:48Z",
+      "asks": 13
+     },
+     "firstAsk": "2026-12-05T08:00:57Z",
+     "lastAsk": "2026-12-06T06:03:43Z",
+     "forceMarkers": []
+    }
+   }
+  },
+  "transactions": {
+   "allocator": {
+    "setWeights": {
+     "ok": 5,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "heron": {
+    "heartbeat": {
+     "ok": 38,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "trade": {
+     "ok": 14,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "plover": {
+    "heartbeat": {
+     "ok": 38,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "trade": {
+     "ok": 16,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "wren": {
+    "heartbeat": {
+     "ok": 38,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   },
+   "infrastructure": {
+    "OPS approve fund 30 tUSD": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    },
+    "OPS deposit 30 tUSD (owner approval s10)": {
+     "ok": 1,
+     "notOk": 0,
+     "noStatus": 0,
+     "notOkStatuses": {}
+    }
+   }
+  },
+  "agentTxsByReceipt": {
+   "allocator": {
+    "ok": 5,
+    "failed": 0,
+    "notFound": 0
+   },
+   "heron": {
+    "ok": 52,
+    "failed": 0,
+    "notFound": 0
+   },
+   "plover": {
+    "ok": 54,
+    "failed": 0,
+    "notFound": 0
+   },
+   "wren": {
+    "ok": 38,
+    "failed": 0,
+    "notFound": 0
+   }
+  },
+  "drawdown": {
+   "heron": {
+    "checks": 17,
+    "maxDrawdownPct": 4.3167,
+    "lastDrawdownPct": 4.3167,
+    "lastNavPerShareUsd": 1.0482486571385143,
+    "lastPeakUsd": 1.095539419030659,
+    "lastStatus": "ACTIVE",
+    "statuses": {
+     "ACTIVE": 17
+    },
+    "markAtEnd": {
+     "peakUsd": 1.095539419030659,
+     "navPerShareUsd": 1.0482486571385143,
+     "allocatedUsd": 10.0,
+     "drawdownPct": 4.3167
+    },
+    "bookAtEnd": {
+     "tUSD": 10.481704,
+     "HBAR": 0.01597046,
+     "shares": 10.0,
+     "qBlock": 0,
+     "qReason": "NONE"
+    },
+    "statusAtEnd": {
+     "status": "ACTIVE",
+     "reason": "NONE",
+     "since": 43952872
+    },
+    "tradedEvents": 14,
+    "allocatedEvents": [
+     {
+      "usd": 10.0,
+      "block": 43958198
+     }
+    ],
+    "stepFailedEvents": 0
+   },
+   "plover": {
+    "checks": 17,
+    "maxDrawdownPct": 5.4666,
+    "lastDrawdownPct": 5.4554,
+    "lastNavPerShareUsd": 0.9454461325397002,
+    "lastPeakUsd": 1.0,
+    "lastStatus": "ACTIVE",
+    "statuses": {
+     "ACTIVE": 17
+    },
+    "markAtEnd": {
+     "peakUsd": 1.0,
+     "navPerShareUsd": 0.9454461325397002,
+     "allocatedUsd": 10.0,
+     "drawdownPct": 5.4554
+    },
+    "bookAtEnd": {
+     "tUSD": 9.235991,
+     "HBAR": 4.45872649,
+     "shares": 10.00001325713843,
+     "qBlock": 0,
+     "qReason": "NONE"
+    },
+    "statusAtEnd": {
+     "status": "ACTIVE",
+     "reason": "NONE",
+     "since": 43952885
+    },
+    "tradedEvents": 16,
+    "allocatedEvents": [
+     {
+      "usd": 9.999,
+      "block": 43958198
+     },
+     {
+      "usd": 0.000666,
+      "block": 43960829
+     },
+     {
+      "usd": 0.000222,
+      "block": 43963467
+     },
+     {
+      "usd": 7.4e-05,
+      "block": 43966108
+     },
+     {
+      "usd": 3.8e-05,
+      "block": 43968754
+     }
+    ],
+    "stepFailedEvents": 0
+   },
+   "wren": {
+    "checks": 17,
+    "maxDrawdownPct": 0.0,
+    "lastDrawdownPct": 0.0,
+    "lastNavPerShareUsd": 1.0,
+    "lastPeakUsd": 1.0,
+    "lastStatus": "ACTIVE",
+    "statuses": {
+     "ACTIVE": 17
+    },
+    "markAtEnd": {
+     "peakUsd": 1.0,
+     "navPerShareUsd": 1.0,
+     "allocatedUsd": 9.999962,
+     "drawdownPct": 0.0
+    },
+    "bookAtEnd": {
+     "tUSD": 9.999962,
+     "HBAR": 0.0,
+     "shares": 9.999962,
+     "qBlock": 0,
+     "qReason": "NONE"
+    },
+    "statusAtEnd": {
+     "status": "ACTIVE",
+     "reason": "NONE",
+     "since": 43952896
+    },
+    "tradedEvents": 0,
+    "allocatedEvents": [
+     {
+      "usd": 9.999,
+      "block": 43958198
+     },
+     {
+      "usd": 0.000666,
+      "block": 43960829
+     },
+     {
+      "usd": 0.000222,
+      "block": 43963467
+     },
+     {
+      "usd": 7.4e-05,
+      "block": 43966108
+     }
+    ],
+    "stepFailedEvents": 0
+   }
+  },
+  "checksFired": {
+   "scheduledByHss": 17,
+   "scheduleFailed": 0,
+   "stale": 0,
+   "opsStartTick": 0,
+   "opsStartTickBeforeWindow": 1,
+   "otherCheckpoints": 0,
+   "clockCheckpointFailed": 0,
+   "scheduledBeforeWindow": 0,
+   "sinceDeploy": {
+    "scheduledByHss": 17,
+    "other": 1
+   },
+   "firstScheduled": "2026-12-05T08:39:01Z",
+   "lastScheduled": "2026-12-06T08:38:37Z",
+   "opsKeyIsHssPayer": false,
+   "otherRows": []
+  },
+  "quarantines": [],
+  "natural": {
+   "naturalBreach": false,
+   "why": "no quarantine on chain with a conduct cause in the window",
+   "conductQuarantines": [],
+   "forcingMarkers": []
+  }
+ },
+ "rpcCalls": {
+  "sepolia": 1753,
+  "hedera-testnet": 254
+ },
+ "computedUtc": "2026-12-06T10:35:07Z",
+ "method": "python3 script/evals/e5.py run"
+}
