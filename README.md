@@ -77,6 +77,7 @@ The run ended at 2026-12-06T10:00:00Z. No agent is ACTIVE: every Ethereum agent 
 **2. An agent that breaks its mandate.** `heron` manages 10 test dollars on Hedera under a floor of "no more than 8% below the peak", valued at each check, until the run's `END_TIME`. It buys HBAR, and HBAR falls 9% (an example path). Here is what follows, with no keeper involved:
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F7F3EA','primaryTextColor':'#16324F','primaryBorderColor':'#16324F','lineColor':'#2F7FEA','edgeLabelBackground':'#FFFFFF','transitionColor':'#2F7FEA','transitionLabelColor':'#16324F','stateBkg':'#F7F3EA','textColor':'#16324F','stateLabelColor':'#16324F','labelColor':'#16324F','compositeBackground':'#F7F3EA','stateBorder':'#16324F','fontSize':'15px'}}}%%
 flowchart LR
   P["HBAR −9% (Chainlink)"] --> C["the fund's own scheduled check runs"]
   C --> B["heron is more than 8% below its peak:<br/>breach recorded"]
@@ -84,6 +85,7 @@ flowchart LR
   Q --> R["heron's capital returns to the fund"]
   Q --> E["ERC-8004 shows heron's validation as 0<br/>(written by our licence contract, tag warrant:v1)"]
   Q --> N["the allocator can no longer fund heron"]
+  linkStyle default stroke:#2F7FEA,stroke-width:2.5px
 ```
 
 **3. The owner changes their mind.** The owner of a quarantined agent tries to restore it. There is no function for that, so the attempt fails, and the quarantine stands.
@@ -92,6 +94,7 @@ flowchart LR
 
 ### The life of a licence
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F7F3EA','primaryTextColor':'#16324F','primaryBorderColor':'#16324F','lineColor':'#2F7FEA','edgeLabelBackground':'#FFFFFF','transitionColor':'#2F7FEA','transitionLabelColor':'#16324F','stateBkg':'#F7F3EA','textColor':'#16324F','stateLabelColor':'#16324F','labelColor':'#16324F','compositeBackground':'#F7F3EA','stateBorder':'#16324F','fontSize':'15px'}}}%%
 flowchart TD
   O["owner: registers the agent (ERC-8004)<br/>and commits its rules (policy hash)"] --> B["bind: only with the exact rules the owner committed"]
   B --> A["ACTIVE"]
@@ -102,10 +105,12 @@ flowchart TD
   QA --> V["ERC-8004 validation = 0<br/>(our validator, tag warrant:v1)"]
   QA --> N["no new capital"]
   QA --> R["on Hedera: anyone can recall<br/>the agent's capital to the fund"]
+  linkStyle default stroke:#2F7FEA,stroke-width:2.5px
 ```
 
 ### Licence states
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F7F3EA','primaryTextColor':'#16324F','primaryBorderColor':'#16324F','lineColor':'#2F7FEA','edgeLabelBackground':'#FFFFFF','transitionColor':'#2F7FEA','transitionLabelColor':'#16324F','stateBkg':'#F7F3EA','textColor':'#16324F','stateLabelColor':'#16324F','labelColor':'#16324F','compositeBackground':'#F7F3EA','stateBorder':'#16324F','fontSize':'15px'}}}%%
 stateDiagram-v2
   UNBOUND --> ACTIVE: bind
   ACTIVE --> LAPSED: bond below minimum, retired, or, on Hedera, the run ended
@@ -120,11 +125,13 @@ stateDiagram-v2
 
 ### Ethereum: measured by a Uniswap v4 hook
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F7F3EA','primaryTextColor':'#16324F','primaryBorderColor':'#16324F','lineColor':'#2F7FEA','edgeLabelBackground':'#FFFFFF','transitionColor':'#2F7FEA','transitionLabelColor':'#16324F','stateBkg':'#F7F3EA','textColor':'#16324F','stateLabelColor':'#16324F','labelColor':'#16324F','compositeBackground':'#F7F3EA','stateBorder':'#16324F','fontSize':'15px'}}}%%
 flowchart LR
   M["mainnet Uniswap v4 ETH/USDC"] -->|our relayer| P["testnet reference pool"]
   P -->|price| V["Touchstone vault (v4 hook)<br/>charges bad execution to the bond,<br/>records out-of-range time"]
   K["Claude agent (kestrel)"] -->|decides| V
   V --> N["kestrel.warrantine.eth"] --> R["resolver"] --> L["licence computed on lookup"]
+  linkStyle default stroke:#2F7FEA,stroke-width:2.5px
 ```
 We gave up our roles to repoint the names in block 12,280,712; see [The ENS lock](#the-ens-lock).
 
@@ -132,6 +139,7 @@ We gave up our roles to repoint the names in block 12,280,712; see [The ENS lock
 
 ### Hedera: a licence that watches itself
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F7F3EA','primaryTextColor':'#16324F','primaryBorderColor':'#16324F','lineColor':'#2F7FEA','edgeLabelBackground':'#FFFFFF','transitionColor':'#2F7FEA','transitionLabelColor':'#16324F','stateBkg':'#F7F3EA','textColor':'#16324F','stateLabelColor':'#16324F','labelColor':'#16324F','compositeBackground':'#F7F3EA','stateBorder':'#16324F','fontSize':'15px'}}}%%
 flowchart TD
   C["Chainlink HBAR/USD"] --> S["swap venue<br/>fills at the Chainlink price,<br/>with a fixed 1% spread against the trader"]
   A["Claude agents ×3"] -->|trade within their mandates| S
@@ -139,6 +147,7 @@ flowchart TD
   F -->|at a fixed interval| K["its own scheduled check:<br/>value each agent, record breaches and missed heartbeats,<br/>recall quarantined capital"]
   K --> F
   L["allocator agent<br/>(Claude; model and prompt hash in the table below)"] -->|splits new capital among ACTIVE agents| F
+  linkStyle default stroke:#2F7FEA,stroke-width:2.5px
 ```
 
 ![The Hedera fund: three Claude agents trade from their own books in one fund at Chainlink's price, and the fund's clock books its next check through the Hedera Schedule Service and pays for it in HBAR](docs/media/hedera-fund.gif)
@@ -336,8 +345,8 @@ The questions and pass rules were written to `audits/preregistration.json` befor
 
 ## Built on
 
-- **Touchstone:** an existing Uniswap v4 hook vault, used unmodified as a pinned library.
 - **Uniswap v4**, **ENS**, **ERC-8004**, **Hedera Schedule Service** and **Chainlink**.
+- **Touchstone:** an existing Uniswap v4 hook vault, used unmodified as a pinned library.
 - **Claude**, which runs the agents.
 
 ## Build and verify
