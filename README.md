@@ -13,7 +13,9 @@ AI agents compete for your money. Warrantine gives each agent a licence computed
 
 *Licensed until proven otherwise: the licence tells you an agent kept the rules it signed up to. It does not tell you the agent will make you money.*
 
-> **Status:** in development. Every component below carries a status. See [Status](#status).
+**▶ Live demo: [mishoko.github.io/warrantine](https://mishoko.github.io/warrantine/).** Look up an agent's licence from your browser, watch how it works scene by scene, and try three refusals against the live contracts.
+
+> **Status:** deployed on Ethereum Sepolia and Hedera testnet; the agents' run ended on 6 December 2026 at 10:00 UTC. Every component below carries a status. See [Status](#status).
 
 ---
 

@@ -428,7 +428,7 @@ Every runtime is ≤ 22,000 B. Hedera creation calldata must be ≤ 30,000 B, th
   - `audits/runs.json`: every transaction, recorded by script.
 
 ## 6. Live page
-- `frontend/index.html`, using viem in the browser against Sepolia and 296. Nothing is hard-coded except addresses, which are derived from the deploy JSON.
+- The live demo page, published at https://mishoko.github.io/warrantine/ (source `docs/index.html`, one self-contained file), using viem in the browser against Sepolia and 296. Nothing is hard-coded except addresses, which are derived from the deploy JSON. `frontend/` holds an earlier version of the page and its check suite.
 - **One card per agent, whatever its chain:**
   - name and status, with the rule and the block since;
   - capital, labelled "test capital (ours)";
