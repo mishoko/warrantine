@@ -13,6 +13,8 @@ AI agents compete for your money. Warrantine gives each agent a licence computed
 
 *Licensed until proven otherwise: the licence tells you an agent kept the rules it signed up to. It does not tell you the agent will make you money.*
 
+**What happened in the run.** On Ethereum, kestrel's vault refused each of its 17 re-centre requests as too expensive (the cap on what a move may cost the agent's bond held), so the agent could not chase the price; its range drifted out, the vault recorded two breaches, and the licence was pulled. That is the design working: the referee's numbers, not anyone's opinion, ended the licence. The vault keeps measuring and recording breaches afterwards, so the count in `warrant.breaches` keeps rising after the quarantine (24 at the recorded lookup, higher today); the status itself is fixed at the block it was set.
+
 **▶ Live demo: [mishoko.github.io/warrantine](https://mishoko.github.io/warrantine/).** Look up an agent's licence from your browser, watch how it works scene by scene, and try three refusals against the live contracts.
 
 > **Status:** deployed on Ethereum Sepolia and Hedera testnet; the agents' run ended on 6 December 2026 at 10:00 UTC. Every component below carries a status. See [Status](#status).
@@ -194,7 +196,7 @@ flowchart TD
 
 ## What you'll see
 
-Once it's running:
+What the run showed:
 - **A card for every agent:** its name, licence status, capital, last decision, and the reason the agent gave for it.
 - **A "try to quarantine" button** that fails with the reason on a healthy agent.
 - **On Hedera,** a countdown to the next self-check, and a count of checks run so far, read from chain events.
@@ -298,8 +300,8 @@ The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one
 | Allocator (Ethereum) | ⬜ not built: on Ethereum the capital stays with each vault; the allocator runs on Hedera only |
 | Swap venue, fund and scheduled checks (Hedera) | ✅ fund `0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2`, venue `0x3633f88CdAABa267BCeD6Fb58C79310E16237160`, scheduled clock `0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38` ([audits/gf/deploy.json](audits/gf/deploy.json)), the fund's immutable `END_TIME` 2026-12-06T10:00:00Z; 17 scheduled checks ran on their own by 2026-12-06T10:06:11Z, each paid by the clock ([audits/gf/gh.json](audits/gf/gh.json)), the first in tx `0xe0ecb5ba…`; the first capital allocation, 29.998 tUSD of 30 tUSD, each agent's share capped at 10 tUSD, by the weights of the Claude allocator (model `claude-opus-5-5`, prompt sha256 `3a2f302f7ad162f5…` in [audits/preregistration.json](audits/preregistration.json)) (3334/3333/3333 bps for `heron`, `plover`, `wren`, set in tx `0x56ce4c59…`), ran in the scheduled check of 2026-12-05T10:09:01Z (tx `0x68784070…`, block 43,958,198): `heron` 10, `plover` 9.999, `wren` 9.999 tUSD. The weights are an equal split (to 1 bp); the allocator's stated reason: "All three agents are ACTIVE with no rule flags, recent heartbeats, and no trading history to tell them apart, so the 30 USD is split equally. This also keeps each agent at about the 10 USD cap." |
 | Curator and allocator agents (Hedera) | ✅ `heron` (agent 320) ran from 2026-12-05T08:01:26Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 14 trades and 38 heartbeats recorded ([its log](audits/logs/heron.jsonl)); the process stopped at 2026-12-06T12:14:36Z, and its records after the end time are logged but not counted<br>`plover` (agent 321) ran from 2026-12-05T08:02:12Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 16 trades and 38 heartbeats recorded ([its log](audits/logs/plover.jsonl)); the process stopped at 2026-12-06T12:15:02Z, and its records after the end time are logged but not counted<br>`wren` (agent 322) ran from 2026-12-05T08:02:52Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 0 trades and 38 heartbeats recorded ([its log](audits/logs/wren.jsonl)); the process stopped at 2026-12-06T12:15:09Z, and its records after the end time are logged but not counted<br>the allocator ran from 2026-12-05T08:00:19Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 5 `setWeights` transactions (`0x6480de48…` (3334/3333/3333 bps), `0x56ce4c59…` (3334/3333/3333 bps), `0x00c4f5d2…` (0/10000/0 bps), `0x12157815…` (2013/7987/0 bps), `0x6e822c7a…` (0/10000/0 bps)), each with its stated reason in [its log](audits/logs/allocator.jsonl); the process stopped at 2026-12-06T12:15:21Z, and its records after the end time are logged but not counted<br>At the last recorded scheduled check (2026-12-06T08:38:39Z, block 43,997,624), the fund read `heron` ACTIVE, `plover` ACTIVE, `wren` ACTIVE ([audits/gf/gh.json](audits/gf/gh.json)) |
-| `warrant-check` | 🟨 works from a clone (see [Check an agent yourself](#check-an-agent-yourself)); the plugin install works once this repository is next pushed |
-| Dashboard | 🟦 |
+| `warrant-check` | 🟨 works from a clone (see [Check an agent yourself](#check-an-agent-yourself)) |
+| Dashboard | ✅ live at [mishoko.github.io/warrantine](https://mishoko.github.io/warrantine/): live ENS lookup and three live refusals |
 
 </details>
 
