@@ -1,16 +1,16 @@
 # Disclosure: what existed before, what is new, and what is ours
 
-Work on this repository started on **2026-12-03 at 19:00 EET**. The commit tagged `event-start` is that boundary.
+Work on this repository started on **2026-12-03** with its first commit, `aa2606a`, which is the boundary below.
 
 ## Reused, pre-existing, unmodified
 | Project | What we use | Pin | Licence |
 |---|---|---|---|
-| [Touchstone](https://github.com/mishoko/touchstone) (the author's own project, created 2026-11-15) | The Uniswap v4 hook vault: execution measurement against a reference price, bond charging, breach latching, the vault factory and its Sepolia deployment. Warrantine reads its stored facts; it does not change them. | submodule `lib/touchstone` @ `b893fc6` | MIT |
+| [Touchstone](https://github.com/mishoko/touchstone) (the author's own library, created 2026-11-15) | The Uniswap v4 hook vault: execution measurement against a reference price, bond charging, breach latching, the vault factory and its Sepolia deployment. Warrantine reads its stored facts; it does not change them. | submodule `lib/touchstone` @ `b893fc6` | MIT |
 | [Touchstone Reagent](https://github.com/mishoko/touchstone-reagent) (the author's own project, created 2026-11-23) | Transaction transport and read helpers for Touchstone vaults, reused by the agent scripts | submodule `lib/touchstone-reagent` @ `606efac` | MIT |
 
 Nothing under `lib/` is modified. Third-party libraries (forge-std, Uniswap v4 core and periphery, OpenZeppelin) come through Touchstone's own pins.
 
-## Prepared before 19:00 EET on 2026-12-03
+## Prepared before the first commit
 - **Planning only, no code:** a written plan (specification), design discussions, research notes on the standards and networks used, and a draft of this README. They are kept as planning material and will be published with the rest of the planning record.
 - **Small process scripts** for the author's workflow (document linting, a run log, a wallet balance check, and a script that registered the ENS name below).
 - **The ENS name `warrantine.eth`** was registered on Sepolia (ENSv2) on 2026-12-02, transaction `0xc99cb984d4993d8de17870e786416e4a9b2be18b633ce898d164db4945420ca2`.
