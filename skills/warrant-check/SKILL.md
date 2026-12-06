@@ -76,11 +76,13 @@ A call that reverts counts as a failed check. An RPC error is "unknown (read fai
 
 ## Output
 
+For `check kestrel.warrantine.eth`, read at Sepolia block 12,282,208 with the shipped commitment:
+
 ```text
-kestrel.warrantine.eth: chain 11155111, agent 11586, read at block <pinned> (head <head>)
-resolver: VERIFIED 0xE29E… (code hash, entry and seed block match the deploy record)
-warrant: warranted: ACTIVE, rule NONE, since block 12268134
-lock: not evaluated: no lock commitment was given (--commit)
+kestrel.warrantine.eth: chain 11155111, agent 11586, read at block 12282208 (head 12282210)
+resolver: VERIFIED 0xe29e4a235383c9de849897eb271f8d336583c2e2 (code hash, entry and seed block match the deploy record)
+warrant: not warranted: QUARANTINED, rule BREACHES, since block 12272705
+lock: LOCKED: we cannot overrule this name until 2051-11-26 22:31 UTC (lockEnd 2584650696); this covers resolution through the pinned Universal Resolver only
 ```
 
 `--json` prints the same as one object, with each check and each lock conjunct, and `warranted` (true, false, or
