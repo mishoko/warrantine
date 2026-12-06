@@ -14,6 +14,10 @@
 //     another END_TIME, other agent ids, another runtime size, other code, another recorded navPerShare, another
 //     runs.json block) each give a failure (positive control: the real reads give none); a block past END_TIME gives
 //     the ended line, with no "running" wording;
+//     review r1: the checks are classified by sender (the schedule payer vs the ops key's start tick, which stays out
+//     of the count; a stale tick still counts), an unexplained revert and a failed book()/mark() each give a failure,
+//     the live render shows the recorded quarantines, the countdown stops at 0 with "re-read", and clock checks
+//     between the pin and END_TIME missing from gh.json are a WARN line until END_TIME, a FAIL after it;
 //  7. claims-lint over the page's strings (index.html text, and the string literals of app.js and hedera.js).
 import { readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -22,7 +26,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { CONFIG, clients, readSepolia, readHedera, readName, deployProblems, hederaEntries } from './app.js';
 import { HCONFIG, parseJsonBig, readFund, liveBlock, pinnedRecord, verifyPinned, tryQuarantine, runLine, nextCheckLine,
-  sepoliaQuarantines } from './hedera.js';
+  sepoliaQuarantines, renderHedera, startTickTx, unrecordedChecks, checksLine, clockIssuesLine } from './hedera.js';
 
 const here = (p) => new URL(p, import.meta.url);
 let fail = 0;
@@ -96,7 +100,7 @@ expect(h.expected, `Hedera chain ${h.chainId}, latest block ${h.block}; deploy r
 // 6. Hedera. One memoised client, so each stub re-reads only what it changes.
 const key = (m, a) => m + JSON.stringify(a, (k, v) => (typeof v === 'bigint' ? `${v}n` : v));
 const memo = {};
-for (const m of ['getChainId', 'getBlock', 'readContract', 'getBalance', 'getLogs', 'getCode', 'getTransactionReceipt', 'getBlockNumber']) {
+for (const m of ['getChainId', 'getBlock', 'readContract', 'getBalance', 'getLogs', 'getCode', 'getTransactionReceipt', 'getBlockNumber', 'getTransaction']) {
   const cache = new Map();
   memo[m] = (a) => { const k = key(m, a); if (!cache.has(k)) cache.set(k, hedera[m](a)); return cache.get(k); };
 }
@@ -110,10 +114,52 @@ const lb = await liveBlock(memo);
 const fl = await readFund(memo, gf, gh, lb);
 expect(fl.match && fl.agents.length === gh.agentIds.length && fl.agents.every((a) => a.status && a.book && a.quarantine.reverted !== null),
   `Hedera live at ${lb}: ${fl.agents.map((a) => `${a.agentId} ${a.status?.status}/${a.status?.reason} since ${a.status?.since}, quarantine ${a.quarantine.reverted ? a.quarantine.error : a.quarantine.reverted === false ? 'would succeed' : a.quarantine.error}`).join('; ')}; ` +
-  `checks ${fl.events.clockChecks} by the clock of ${fl.events.checkpoints}; END_TIME ${fl.endTime}, ended ${fl.ended}` + show(fl));
+  `checks ${fl.events.scheduled.length} scheduled + ${fl.events.startTick ? 1 : 0} start tick of ${fl.events.checkpoints}; END_TIME ${fl.endTime}, ended ${fl.ended}` + show(fl));
 expect(fl.codes.length === Object.keys(gf.addresses).length && fl.codes.every((c) => c.ok),
   `Hedera code: ${fl.codes.map((c) => `${c.name} ${c.size} B ${c.hash?.slice(0, 10)}`).join(', ')} equal their code at block ${gf.block} and the recorded sizes`);
-expect(fl.events.clockChecks > 0 && fl.agents.every((a) => a.checks > 0), `Hedera: ${fl.events.clockChecks} checks fired by the clock, ${fl.agents.map((a) => a.checks).join('/')} Checked per book`);
+expect(fl.events.scheduled.length > 0 && fl.agents.every((a) => a.checks > 0), `Hedera: ${fl.events.scheduled.length} checks scheduled by HSS, ${fl.agents.map((a) => a.checks).join('/')} Checked per book`);
+console.log(`     rendered: ${checksLine(fl.events, fl.block)}`);
+console.log(`     rendered: ${clockIssuesLine(fl.events)}`);
+
+// M-1: an independent classification by sender. Every Checked tx's `from` is read here; the count is the number sent
+// by the schedule payer (the `from` of gh.json's first recorded scheduled run) to the clock. Control: the deploy
+// record's "GF clock first tick" is sent by the ops key and lands outside the count.
+{
+  const all = [...fl.events.scheduled, ...fl.events.other, ...(fl.events.startTick ? [fl.events.startTick] : [])];
+  const payer = (await hedera.getTransaction({ hash: gh.scheduledRuns[0].hash })).from;
+  const first = startTickTx(gf);
+  let hss = 0, firstFrom;
+  for (const t of all) {
+    const x = await hedera.getTransaction({ hash: t.hash });
+    if (x.from.toLowerCase() === payer.toLowerCase() && x.to?.toLowerCase() === gf.addresses.clock.toLowerCase()) hss++;
+    if (t.hash.toLowerCase() === first.toLowerCase()) firstFrom = x.from;
+  }
+  expect(all.length === fl.events.checkpoints && hss === fl.events.scheduled.length,
+    `M-1: ${all.length} Checked txs read by sender: ${hss} sent by the schedule payer ${payer} to the clock = the page's count ${fl.events.scheduled.length}`);
+  expect(firstFrom && firstFrom.toLowerCase() !== payer.toLowerCase() && fl.events.startTick?.hash === first &&
+    !fl.events.scheduled.some((t) => t.hash === first),
+    `M-1 control: the deploy record's first tick ${first.slice(0, 10)} (from ${firstFrom}) is the start tick, outside the count`);
+  const recBefore = gh.scheduledRuns.filter((r) => BigInt(r.block) <= lb).map((r) => r.hash.toLowerCase());
+  expect(recBefore.every((h) => fl.events.scheduled.some((t) => t.hash.toLowerCase() === h)),
+    `M-1: all ${recBefore.length} gh.json scheduled runs are in the HSS count`);
+  // stub: the first tick read as sent by the schedule payer must fail (never silently counted)
+  const payerFirst = { ...memo, getTransaction: async (a) => {
+    const x = await memo.getTransaction(a);
+    return a.hash.toLowerCase() === first.toLowerCase() ? { ...x, from: payer } : x;
+  } };
+  const fs1 = await readFund(payerFirst, gf, gh, lb);
+  expect(fs1.match === false && fs1.failures.some((x) => /first tick/.test(x)) && fs1.events.scheduled.length === fl.events.scheduled.length,
+    `M-1 stub: the first tick sent by the schedule payer gives match === ${fs1.match}, count unchanged ${fs1.events.scheduled.length}`);
+  // stub: a scheduled tick with no Scheduled event (stale seq) still counts as scheduled, on the stale line
+  const dropTx = fl.events.scheduled.at(-1).hash;
+  const staleLogs = { ...memo, getLogs: async (a) => {
+    const r = await memo.getLogs(a);
+    return a.address === gf.addresses.clock ? r.filter((l) => !(l.eventName === 'Scheduled' && l.transactionHash === dropTx)) : r;
+  } };
+  const fs2 = await readFund(staleLogs, gf, gh, lb);
+  expect(fs2.events.scheduled.length === fl.events.scheduled.length && fs2.events.stale.length === fl.events.stale.length + 1,
+    `M-1 stub: a scheduled tick without Scheduled stays counted (${fs2.events.scheduled.length}) and reads stale (${fs2.events.stale.length}); control ${fl.events.stale.length}`);
+}
 
 const pin = pinnedRecord(gh, runs, gf.inputs.END_TIME);
 const vp = await verifyPinned(memo, gf, pin);
@@ -128,6 +174,80 @@ expect(ctl.reverted === true && ctl.error === 'NotBound', `control: quarantine o
 const qs = sepoliaQuarantines(qrec);
 expect(qs.length > 0 && qs.every((q) => q.tx && q.block && q.reason !== 'not in the record'),
   `recorded Sepolia quarantines: ${qs.map((q) => `${q.agent} ${q.reason} at ${q.block}`).join(', ')}`);
+
+// m-3: clock checks after the pin and before END_TIME that gh.json does not record. A WARN line (not a FAIL) until
+// END_TIME has passed and gh_evidence.py has re-written gh.json; after END_TIME, a FAIL.
+{
+  const g = await unrecordedChecks(memo, fl, gh, pin);
+  const gapMsg = `m-3: ${g.missing.length} clock-sent Checked tx(s) after the pin (block ${pin.block}) and before END_TIME missing from audits/gf/gh.json` +
+    (g.missing.length ? ` (blocks ${g.missing.map((t) => t.block).join(', ')})` : '') + `; ended ${g.ended}`;
+  if (g.severity === 'note') console.log(`WARN ${gapMsg}: re-run script/ops/gh_evidence.py write after END_TIME`);
+  else expect(g.severity === 'ok', gapMsg);
+  const ghAll = { ...gh, scheduledRuns: [...gh.scheduledRuns, ...g.missing.map((t) => ({ hash: t.hash, block: Number(t.block) }))] };
+  const gOk = await unrecordedChecks(memo, fl, ghAll, pin);
+  expect(gOk.severity === 'ok', `m-3 control: with every missing tx recorded, ${gOk.missing.length} missing`);
+  const gEnd = await unrecordedChecks(memo, { ...fl, ended: true, endTime: fl.blockTs + 1n }, gh, pin);
+  expect(g.missing.length === 0 || gEnd.severity === 'fail', `m-3 stub: past END_TIME, ${gEnd.missing.length} missing give severity ${gEnd.severity}`);
+}
+
+// m-1: an empty revert ("RPC Request failed.", data 0x) is not a refusal
+{
+  const emptyRevert = { ...memo, request: async (a) => {
+    if (a.method === 'eth_call') { const e = new Error('RPC Request failed.'); e.data = '0x'; throw e; }
+    return memo.request(a);
+  } };
+  const fr = await readFund(emptyRevert, gf, gh, pin.block);
+  expect(fr.match === false && fr.agents.every((a) => a.quarantine.reverted === null) && fr.failures.some((x) => /unexplained revert/.test(x)),
+    `m-1 stub: an eth_call reverting with data 0x gives match === ${fr.match} (${fr.failures.find((x) => /unexplained/.test(x))?.slice(0, 90)})`);
+}
+// m-2: a failed book() or mark() is a failure
+for (const fn of ['book', 'mark']) {
+  const bad = { ...memo, readContract: async (a) => { if (a.functionName === fn) throw new Error(`${fn} stub`); return memo.readContract(a); } };
+  const fb = await readFund(bad, gf, gh, pin.block);
+  expect(fb.match === false && fb.failures.some((x) => x.startsWith(`${fn}(`)), `m-2 stub: ${fn}() throwing gives match === ${fb.match}`);
+}
+
+// M-2: the live render (a minimal DOM shim) shows the recorded quarantines next to the refusals; m-1/m-2 cards go red
+{
+  class N {
+    constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; }
+    setAttribute(k, v) { this.attrs[k] = v; }
+    append(...k) { this.kids.push(...k); }
+    replaceChildren(...k) { this.kids = k; }
+    set textContent(v) { this.kids = [String(v)]; }
+    get textContent() { return this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(''); }
+    all(pred) { return [...(pred(this) ? [this] : []), ...this.kids.flatMap((k) => (k instanceof N ? k.all(pred) : []))]; }
+  }
+  globalThis.Node = N; globalThis.document = { createElement: (t) => new N(t) };
+  const names = {};
+  const live = new N('div');
+  renderHedera(live, fl, { gf, names, quarantines: qrec });
+  const txt = live.textContent;
+  expect(/Recorded quarantines on Ethereum Sepolia/.test(txt) && qs.every((q) => txt.includes(q.tx)) && /refused at block/.test(txt),
+    `M-2: the live render shows ${qs.length} recorded quarantines next to the refusals`);
+  const none = new N('div');
+  renderHedera(none, fl, { gf, names, quarantines: null });
+  expect(!qs.some((q) => none.textContent.includes(q.tx)) && /Could not load audits\/quarantine/.test(none.textContent),
+    'M-2 control: without the record the live render says it could not load it');
+  const fr = await readFund({ ...memo, request: async (a) => { if (a.method === 'eth_call') { const e = new Error('x'); e.data = '0x'; throw e; } return memo.request(a); } }, gf, gh, pin.block);
+  const red = new N('div'); renderHedera(red, fr, { gf, names, quarantines: qrec });
+  const cards = red.all((n) => n.tag === 'article');
+  expect(cards.length === 3 && cards.every((c) => /mismatch/.test(c.attrs.class)) && red.all((n) => n.attrs.role === 'alert').length > 0,
+    'm-1 render: an unexplained revert gives mismatch cards and an alert');
+  const okc = live.all((n) => n.tag === 'article');
+  expect(okc.length === 3 && okc.every((c) => /card ok/.test(c.attrs.class)) && live.all((n) => n.attrs.role === 'alert').length === 0,
+    'm-1 render control: the real reads give ok cards and no alert');
+  renderHedera(new N('div'), fl, { gf, names, quarantines: qrec, pin: pinnedRecord(gh, runs, gf.inputs.END_TIME), verified: vp }); // clears the live timer
+}
+
+// m-4: the live countdown stops at 0 ("re-read") when the check fell due after the read; past due only if due before it
+{
+  const nc = 1_000_000n;
+  const after = nextCheckLine(nc, Number(nc) + 5, 7n, false, Number(nc) - 10);
+  const before = nextCheckLine(nc, Number(nc) + 5, 7n, false, Number(nc) + 1);
+  expect(/re-read/.test(after) && !/past due/.test(after), `m-4: due after the read: "${after.slice(0, 80)}…"`);
+  expect(/past due/.test(before) && !/re-read/.test(before), `m-4 control: due before the read block: "${before.slice(0, 80)}…"`);
+}
 
 // stub cases: each must fail (the real reads above are the positive control)
 const FOREIGN2 = '0x000000000000000000000000000000000000dEaD';

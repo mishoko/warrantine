@@ -43,6 +43,7 @@ const CLOCK_ABI = parseAbi([
   'function nextCheck() view returns (uint256)',
   'function currentSeq() view returns (uint256)',
   'event Scheduled(uint256 indexed seq, uint256 expiry, address schedule)',
+  'event ScheduleFailed(uint256 indexed seq, uint256 rc, address schedule)',
   'event CheckpointFailed(uint256 indexed seq)',
 ]);
 const CHECKED = FUND_ABI.find((x) => x.type === 'event' && x.name === 'Checked');
@@ -87,12 +88,19 @@ export function runLine(endTime, blockTs, block) {
     'each check can change a status below.';
 }
 
-/** The next-check line, from FundClock.nextCheck() and a reference time (now, or the pinned block's time). */
-export function nextCheckLine(nextCheck, refTs, block, pinned) {
+/**
+ * The next-check line, from FundClock.nextCheck() and a reference time (now, or the pinned block's time). `blockTs` is
+ * the read block's time: a nextCheck before it was past due at that block; one between it and now fell due after the
+ * read, so the countdown stops at 0 and asks for a re-read rather than calling the check missed.
+ */
+export function nextCheckLine(nextCheck, refTs, block, pinned, blockTs = refTs) {
   const d = Number(nextCheck) - Number(refTs);
   const when = utc(nextCheck);
   const lead = pinned ? `At block ${block}, the next self-check was` : 'Next self-check';
   if (BigInt(nextCheck) === 0n) return `${lead}: none scheduled (FundClock.nextCheck() is 0 at block ${block}), while its HBAR lasts.`;
+  if (!pinned && d <= 0 && Number(nextCheck) >= Number(blockTs)) {
+    return `${lead} was due at ${when} (FundClock.nextCheck(), read at block ${block}), after this read: re-read to update.`;
+  }
   return d >= 0
     ? `${lead} in ${fmtDuration(d)} (FundClock.nextCheck() ${when}, read at block ${block}), while its HBAR lasts.`
     : `${lead} due at ${when}, ${fmtDuration(d)} past due (FundClock.nextCheck(), read at block ${block}), while its HBAR lasts.`;
@@ -125,8 +133,88 @@ export async function tryQuarantine(client, warrant, agentId, block) {
     let x = e, rev;
     while (x && rev === undefined) { if (typeof x.data === 'string' && x.data.startsWith('0x')) rev = x.data; x = x.cause; }
     if (rev === undefined) return { agentId, block, reverted: null, error: shortError(e) };
-    return { agentId, block, reverted: true, data: rev, error: ERROR_BY_SELECTOR[rev.slice(0, 10)] ?? `unknown error ${rev.slice(0, 10)}` };
+    // a refusal only when the revert data is one of quarantine()'s known custom errors; anything else is unexplained
+    const name = ERROR_BY_SELECTOR[rev.slice(0, 10)];
+    if (!name) return { agentId, block, reverted: null, data: rev, error: `an unexplained revert (data ${rev.slice(0, 10) || 'empty'}): ${shortError(e)}` };
+    return { agentId, block, reverted: true, data: rev, error: name };
   }
+}
+
+/** The deploy record's "GF clock first tick": the outside tick(0) our ops key sent to start the clock. */
+export function startTickTx(gf) {
+  return gf.txs?.['GF clock first tick']?.tx;
+}
+
+/**
+ * Each transaction with the fund's Checked events, classified by its sender (getTransaction `from`):
+ *  scheduled: sent by the Hedera Schedule Service's payer (the `from` of the first recorded scheduled run in
+ *             audits/gf/gh.json) to the clock; among them, `scheduleFailed` logged ScheduleFailed and `stale` logged
+ *             neither Scheduled nor ScheduleFailed (a tick whose seq is not currentSeq: it checks, never reschedules);
+ *  startTick: the deploy record's "GF clock first tick" (our ops key's outside tick, never counted as scheduled);
+ *  other:     any other sender or target (a direct checkpoint, open to anyone).
+ */
+export async function classifyChecks(client, gf, gh, checked, clockLogs, fail = () => {}) {
+  const byHash = new Map();
+  for (const l of checked) {
+    if (!byHash.has(l.transactionHash)) {
+      byHash.set(l.transactionHash, { hash: l.transactionHash, block: l.blockNumber,
+        ts: l.blockTimestamp === undefined || l.blockTimestamp === null ? undefined : BigInt(l.blockTimestamp) });
+    }
+  }
+  const txs = [...byHash.values()];
+  const rec = (gh.scheduledRuns ?? [])[0];
+  const start = startTickTx(gf);
+  let hssPayer, opsKey;
+  if (rec) hssPayer = (await client.getTransaction({ hash: rec.hash })).from;
+  else fail('audits/gf/gh.json records no scheduled run, so the schedule payer is unknown');
+  if (start) opsKey = (await client.getTransaction({ hash: start })).from;
+  else fail('the deploy record has no "GF clock first tick"');
+  const evIn = (name) => new Set(clockLogs.filter((l) => l.eventName === name).map((l) => l.transactionHash));
+  const sch = evIn('Scheduled'), sf = evIn('ScheduleFailed');
+  const out = { hssPayer, opsKey, startTick: null, scheduled: [], scheduleFailed: [], stale: [], other: [], checkpoints: txs.length };
+  for (const t of txs) {
+    const x = await client.getTransaction({ hash: t.hash });
+    Object.assign(t, { from: x.from, to: x.to });
+    if (same(t.hash, start)) {
+      out.startTick = t;
+      if (!same(x.from, opsKey) || same(x.from, hssPayer) || !same(x.to, gf.addresses.clock)) {
+        fail(`the deploy record's first tick ${t.hash} is sent by ${x.from} to ${x.to}, not by the ops key to the clock`);
+      }
+    } else if (hssPayer && same(x.from, hssPayer) && same(x.to, gf.addresses.clock)) {
+      out.scheduled.push(t);
+      if (sf.has(t.hash)) out.scheduleFailed.push(t);
+      else if (!sch.has(t.hash)) out.stale.push(t);
+    } else out.other.push(t);
+  }
+  return out;
+}
+
+/**
+ * Clock checks (sent by the schedule payer) after the pinned record and before END_TIME that audits/gf/gh.json does not
+ * record: while END_TIME has not passed this is a note (the record is written after the run); after it, a failure.
+ */
+export async function unrecordedChecks(client, f, gh, pin) { // check.mjs's standing check (review r1 m-3)
+  const recorded = new Set((gh.scheduledRuns ?? []).map((r) => String(r.hash).toLowerCase()));
+  const missing = [];
+  for (const t of f.events.scheduled) {
+    if (t.block <= pin.block || recorded.has(t.hash.toLowerCase())) continue;
+    const ts = t.ts ?? (await client.getBlock({ blockNumber: t.block })).timestamp;
+    if (ts < f.endTime) missing.push({ ...t, ts });
+  }
+  return { missing, ended: f.ended, severity: missing.length === 0 ? 'ok' : f.ended ? 'fail' : 'note' };
+}
+
+/** The checks line: scheduled by HSS, the start tick, ScheduleFailed and stale ticks, other checkpoints. */
+export function checksLine(e, block) {
+  const st = e.startTick ? `, plus 1 start tick sent by our ops key (the deploy record's "GF clock first tick", tx ${short(e.startTick.hash)})` : '';
+  return `Checks scheduled by the Hedera Schedule Service: ${e.scheduled.length}${st}; transactions with the fund's Checked events, blocks ${e.from} to ${block}, classified by sender. ` +
+    `Other checkpoints (anyone may call checkpoint): ${e.other.length}. Checkpoints in all: ${e.checkpoints}.`;
+}
+
+/** The line for scheduled ticks that did not reschedule, and the clock's failed checkpoints. */
+export function clockIssuesLine(e) {
+  return `Scheduled ticks whose reschedule failed (ScheduleFailed): ${e.scheduleFailed.length}. Stale scheduled ticks (an old seq: ` +
+    `it checks once, never reschedules): ${e.stale.length}. Failed checkpoints logged by the clock: ${e.failedCheckpoints}.`;
 }
 
 /**
@@ -166,9 +254,7 @@ export async function readFund(client, gf, gh, block, config = CONFIG) {
   const [checked, clockLogs] = await Promise.all([
     client.getLogs({ address: A.fund, event: CHECKED, fromBlock: from, toBlock: block }),
     client.getLogs({ address: A.clock, events: CLOCK_EVENTS, fromBlock: from, toBlock: block })]);
-  const checkTx = new Set(checked.map((l) => l.transactionHash));
-  const tickTx = new Set(clockLogs.filter((l) => l.eventName === 'Scheduled').map((l) => l.transactionHash));
-  out.events = { from, checkpoints: checkTx.size, clockChecks: [...checkTx].filter((t) => tickTx.has(t)).length,
+  out.events = { from, ...await classifyChecks(client, gf, gh, checked, clockLogs, fail),
     failedCheckpoints: clockLogs.filter((l) => l.eventName === 'CheckpointFailed').length };
 
   for (const id of recIds) {
@@ -177,13 +263,14 @@ export async function readFund(client, gf, gh, block, config = CONFIG) {
       const [s, r, since] = await read(A.warrant, WARRANT_ABI, 'status', [id]);
       a.status = { status: word(STATUS, Number(s)), reason: word(HREASON, Number(r)), since };
     } catch (e) { a.statusError = shortError(e); fail(`status(${id}) failed: ${a.statusError}`); }
-    try { a.book = await read(A.fund, FUND_ABI, 'book', [id]); } catch (e) { a.bookError = shortError(e); }
-    try { a.mark = await read(A.fund, FUND_ABI, 'mark', [id]); } catch (e) { a.markError = shortError(e); }
+    try { a.book = await read(A.fund, FUND_ABI, 'book', [id]); } catch (e) { a.bookError = shortError(e); fail(`book(${id}) failed: ${a.bookError}`); }
+    try { a.mark = await read(A.fund, FUND_ABI, 'mark', [id]); } catch (e) { a.markError = shortError(e); fail(`mark(${id}) failed: ${a.markError}`); }
     const mine = checked.filter((l) => l.args.agentId === id);
     a.checks = mine.length;
     const last = mine.at(-1);
     if (last) a.lastCheck = { block: last.blockNumber, tx: last.transactionHash, ...last.args };
     a.quarantine = await tryQuarantine(client, A.warrant, id, block);
+    if (a.quarantine.reverted === null) fail(`try to quarantine ${id} at block ${block}: ${a.quarantine.error}`);
     out.agents.push(a);
   }
 
@@ -303,7 +390,7 @@ function quarantineText(q) {
 
 function renderAgent(a, f, names, pin, verified) {
   const label = names[String(a.agentId)];
-  const ok = !a.statusError && a.quarantine.reverted !== null;
+  const ok = !a.statusError && !a.bookError && !a.markError && a.quarantine.reverted !== null;
   const card = el('article', { class: `card ${ok ? 'ok' : 'mismatch'}`, 'aria-labelledby': `hh-${a.agentId}` });
   card.append(el('h3', { id: `hh-${a.agentId}` }, label ? `${label} (agent ${a.agentId})` : `agent ${a.agentId}`));
   const dl = el('dl');
@@ -318,6 +405,7 @@ function renderAgent(a, f, names, pin, verified) {
       row(dl, 'Valued at its last check', `${fixed(a.book.shares * a.mark.nps / 10n ** 30n, 6, 2)} USD (shares × navPerShare ${fixed(a.mark.nps, 18, 4)}; peak ${fixed(a.mark.peak, 18, 4)})`, 'mono');
     }
   } else row(dl, 'Test capital (ours)', `read failed: ${a.bookError}`, 'mono warn');
+  if (a.markError) row(dl, 'Valued at its last check', `read failed: ${a.markError}`, 'mono warn');
   row(dl, 'Checks of this book', String(a.checks), 'mono');
   if (a.lastCheck) {
     row(dl, 'Last check', `block ${a.lastCheck.block}, navPerShare ${fixed(a.lastCheck.navPerShare, 18, 4)}, ${a.lastCheck.fresh ? 'fresh price' : 'stale price'}, ${word(STATUS, Number(a.lastCheck.status))}`, 'mono');
@@ -346,8 +434,8 @@ let timer;
 
 /** Renders the panel into #hedera-panel. */
 export function renderHedera(root, f, ctx) {
-  const { gf, names, pin, verified, quarantines, mode } = ctx;
-  clearInterval(timer);
+  const { gf, names, pin, verified, quarantines, reread } = ctx;
+  clearInterval(timer); clearTimeout(timer);
   const kids = [];
   const failures = [...f.failures, ...(verified?.failures ?? [])];
   if (failures.length) {
@@ -362,20 +450,28 @@ export function renderHedera(root, f, ctx) {
   }
   kids.push(el('p', {}, runLine(f.endTime, f.blockTs, f.block)));
   const nc = el('p', { 'aria-live': 'off' });
-  const tick = () => { nc.textContent = nextCheckLine(f.nextCheck, pin ? f.blockTs : Math.floor(Date.now() / 1000), f.block, !!pin); };
-  tick();
+  // live: the countdown stops at 0 (the read predates the check), then re-reads the chain once
+  const tick = () => {
+    const now = pin ? f.blockTs : Math.floor(Date.now() / 1000);
+    nc.textContent = nextCheckLine(f.nextCheck, now, f.block, !!pin, f.blockTs);
+    if (!pin && f.nextCheck > 0n && Number(f.nextCheck) <= now) {
+      clearInterval(timer);
+      if (reread && Number(f.nextCheck) >= Number(f.blockTs)) timer = setTimeout(reread, 30000);
+    }
+  };
   if (!pin) timer = setInterval(tick, 1000);
+  tick();
   kids.push(nc);
-  kids.push(el('p', {}, `Checks fired by the clock: ${f.events.clockChecks} (clock transactions with the fund's Checked events, blocks ${f.events.from} to ${f.block}), while its HBAR lasts. ` +
-    `Checkpoints in all: ${f.events.checkpoints} (anyone may call checkpoint). Failed checkpoints logged by the clock: ${f.events.failedCheckpoints}. ` +
-    `Clock balance at block ${f.block}: ${fixed(f.clockWei, 18, 2)} HBAR.`));
+  kids.push(el('p', {}, checksLine(f.events, f.block)));
+  kids.push(el('p', {}, `${clockIssuesLine(f.events)} Clock balance at block ${f.block}: ${fixed(f.clockWei, 18, 2)} HBAR, spent while its HBAR lasts.`));
   kids.push(el('div', { class: 'cards' }, ...f.agents.map((a) => renderAgent(a, f, names, pin, verified))));
-  if (pin) {
-    const qs = sepoliaQuarantines(quarantines);
-    kids.push(el('h3', {}, 'Recorded quarantines on Ethereum Sepolia'),
-      el('p', {}, 'Next to the refusals above: quarantines that went through, from ', el('code', {}, 'audits/quarantine/sepolia.json'), '.'),
+  // the positive control for "try to quarantine", in both modes (spec §6)
+  const qs = sepoliaQuarantines(quarantines);
+  kids.push(el('h3', {}, 'Recorded quarantines on Ethereum Sepolia'));
+  if (qs.length) {
+    kids.push(el('p', {}, 'Next to the refusals above: quarantines that went through, from ', el('code', {}, 'audits/quarantine/sepolia.json'), '.'),
       el('ul', {}, ...qs.map((q) => el('li', {}, `agents[${q.index}] ${q.agent} (agent ${q.agentId}): quarantined at Sepolia block ${q.block} (${q.utc}), reason ${q.reason}, tx `, el('code', {}, q.tx)))));
-  }
+  } else kids.push(el('p', { class: 'warn' }, 'Could not load audits/quarantine/sepolia.json, so the quarantines that went through are not shown.'));
   const tbl = el('ul', {}, ...f.codes.map((c) => el('li', { class: c.ok ? '' : 'alert' },
     `${c.name} `, el('code', {}, c.address), `: keccak256(code) `, el('code', {}, String(c.hash)),
     `, ${c.size} B at block ${f.block}; ${c.ok ? 'the same code as at the deploy record\'s block ' + gf.block + ', and the recorded size' : 'DIFFERS from the deploy record'}`)));
@@ -396,7 +492,7 @@ export async function startHedera(client) {
   const root = document.getElementById('hedera-panel');
   const state = document.getElementById('hedera-mode-state');
   const params = new URLSearchParams(location.search);
-  let gf, gh, fleet, quarantines;
+  let gf, gh, fleet;
   try {
     [gf, gh] = await Promise.all([getJson(HCONFIG.gfDeploy), getJson(HCONFIG.gh)]);
   } catch (e) {
@@ -404,6 +500,7 @@ export async function startHedera(client) {
     return;
   }
   fleet = await getJson(HCONFIG.fleet).catch(() => null);
+  const quarantines = await getJson(HCONFIG.quarantines).catch(() => null);
   const names = namesById(fleet);
   const run = async (mode) => {
     for (const b of document.querySelectorAll('[data-hmode]')) b.setAttribute('aria-pressed', String(b.dataset.hmode === mode));
@@ -412,15 +509,14 @@ export async function startHedera(client) {
     try {
       let pin, verified, block;
       if (mode === 'run') {
-        const [runs, q] = await Promise.all([getJson(HCONFIG.runs), getJson(HCONFIG.quarantines)]);
-        quarantines = q;
+        const runs = await getJson(HCONFIG.runs);
         const i = params.has('pin') ? Number(params.get('pin')) : undefined;
         pin = pinnedRecord(gh, runs, gf.inputs.END_TIME, i);
         block = pin.block;
         verified = await verifyPinned(client, gf, pin);
       } else block = await liveBlock(client);
       const f = await readFund(client, gf, gh, block);
-      renderHedera(root, f, { gf, names, pin, verified, quarantines, mode });
+      renderHedera(root, f, { gf, names, pin, verified, quarantines, reread: () => run('live') });
       state.textContent = '';
     } catch (e) {
       state.textContent = `Hedera read failed: ${shortError(e)}`;

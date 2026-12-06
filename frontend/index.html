@@ -51,7 +51,7 @@
     <h2 id="hedera-h">Hedera testnet (chain 296)</h2>
     <div class="panel">
       <p id="hedera-state" aria-live="polite">Reading Hedera testnet…</p>
-      <p class="lede">The fund's agents trade tUSD and HBAR inside one fund contract. Each card reads the warrant contract's <code>status()</code> and the fund's <code>book()</code> at one block; "try to quarantine" is an <code>eth_call</code> of <code>quarantine()</code> at that block, so it sends nothing. The fund's clock schedules its own checks through the Hedera Schedule Service and pays for them from its own HBAR.</p>
+      <p class="lede">The fund's agents trade tUSD and HBAR inside one fund contract. Each card reads the warrant contract's <code>status()</code> and the fund's <code>book()</code> at one block; "try to quarantine" is an <code>eth_call</code> of <code>quarantine()</code> at that block, so it sends nothing. After one start tick sent by our ops key, the fund's clock schedules its own checks through the Hedera Schedule Service and pays for them from its own HBAR; the panel counts each check by its sender.</p>
       <p role="group" aria-label="Hedera read mode">
         <button type="button" data-hmode="live" aria-pressed="false">Live</button>
         <button type="button" data-hmode="run" aria-pressed="false">During the run (a recorded block)</button>
