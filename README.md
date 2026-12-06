@@ -192,15 +192,16 @@ The skill is then available to Claude as `warrantine:warrant-check`. Or run the 
 python3 skills/warrant-check/warrant_check.py check kestrel.warrantine.eth
 ```
 
-The first lines of its output, read at Sepolia block 12,282,059:
+Its output, read at Sepolia block 12,282,183:
 
 ```
-kestrel.warrantine.eth: chain 11155111, agent 11586, read at block 12282059 (head 12282061)
+kestrel.warrantine.eth: chain 11155111, agent 11586, read at block 12282183 (head 12282185)
 resolver: VERIFIED 0xe29e4a235383c9de849897eb271f8d336583c2e2 (code hash, entry and seed block match the deploy record)
 warrant: not warranted: QUARANTINED, rule BREACHES, since block 12272705
+lock: LOCKED: we cannot overrule this name until 2051-11-26 22:31 UTC (lockEnd 2584650696); this covers resolution through the pinned Universal Resolver only
 ```
 
-For a name, the tool also evaluates the ENS lock and prints the result on a `lock:` line. At this block the result is the one described in [The ENS lock](#the-ens-lock): our roles to repoint the name are revoked, our repointing calls are refused, and this holds until the names expire on 26 Nov 2051, for resolution through the pinned Universal Resolver only.
+For a name, the tool also evaluates the ENS lock and prints the result on its `lock:` line. `LOCKED` means the lock described in [The ENS lock](#the-ens-lock) holds at the pinned block: our roles to repoint the name are revoked, so we cannot change where it points until the names expire on 26 Nov 2051. It covers resolution through the pinned Universal Resolver only.
 
 A Hedera agent has no ENS name, so it is checked by chain and agent ID:
 
@@ -276,7 +277,7 @@ The questions and pass rules were written to `audits/preregistration.json` befor
 | | Ethereum Sepolia | Hedera testnet |
 |---|---|---|
 | Window | 2026-12-03T22:54:41Z to 2026-12-06T10:00:00Z, blocks 12,265,815 to 12,281,610 | 2026-12-05T08:00:19Z to 2026-12-06T10:00:00Z, blocks 43,954,413 to 44,000,017 |
-| Decisions | `kestrel`: 330 asks, 255 answered (all no-op), 0 sent; discarded: 17 moves the vault refused in the dry run (`MaxCharge`), 6 more (`BadMode`), 52 with no model answer. `magpie`: 318 asks, 246 answered (all no-op), 0 sent; discarded: 16 refused (`MaxCharge`), 56 with no model answer | `heron`: 58 asks, 38 answered (24 no-op, 8 buy, 6 sell), 14 sent. `plover`: 58 asks, 38 answered (22 no-op, 7 buy, 9 sell), 16 sent. `wren`: 58 asks, 38 answered (all no-op), 0 sent. Allocator: 18 asks, 5 answered (`setWeights`), 5 sent. Discarded with no model answer: 20, 20, 20 and 13 |
+| Decisions | `kestrel`: 330 asks (its log has 331 up to the end time; the other one was asked under a dry start at 2026-12-03T22:24:13Z, before the window), 255 answered (all no-op), 0 sent; discarded: 17 moves the vault refused in the dry run (`MaxCharge`), 6 more (`BadMode`), 52 with no model answer. `magpie`: 318 asks, 246 answered (all no-op), 0 sent; discarded: 16 refused (`MaxCharge`), 56 with no model answer | `heron`: 58 asks, 38 answered (24 no-op, 8 buy, 6 sell), 14 sent. `plover`: 58 asks, 38 answered (22 no-op, 7 buy, 9 sell), 16 sent. `wren`: 58 asks, 38 answered (all no-op), 0 sent. Allocator: 18 asks, 5 answered (`setWeights`), 5 sent. Discarded with no model answer: 20, 20, 20 and 13 |
 | Transactions | From the curator keys: `kestrel` 3, `magpie` 4 (register, validation request, bind; and `magpie`'s initial placement), all succeeded. Ours: 2090 mirror swaps, 1505 reference refreshes, 1503 pokes (1 more failed to send), 30 registry syncs, 2 quarantines | `heron` 14 trades and 38 heartbeats, `plover` 16 trades and 38 heartbeats, `wren` 0 trades and 38 heartbeats, allocator 5 `setWeights`; all succeeded |
 | Charged or drawdown | Charged against NAV₀: `kestrel` 0 bps; `magpie` 0.0439 bps (one action, its initial placement `0x55b77d61…`, and one settlement) | Largest drawdown at a check: `heron` 4.3167%, `plover` 5.4666%, `wren` 0.0% |
 | Checks fired | 1503 keeper pokes, 1505 reference refreshes, 30 registry syncs | 17 scheduled checks run by the Hedera Schedule Service, 0 failed; no other checkpoint in the window |

@@ -24,7 +24,7 @@ Usage: claim_map.py [selftest | --selftest]   (any other argument: usage, exit 2
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REACHED = {'G1', 'GH1', 'G2', 'GF'}  # gates whose rows must be complete now; later rows stay "pending gate"
+REACHED = {'G1', 'GH1', 'G2', 'GF', 'M4'}  # gates whose rows must be complete now; later rows stay "pending gate" (M4: C20, s14)
 GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH', 'M4'}  # spec §8 (M4: C20, owner ruling s12 on g4 D5)
 HEDERA_GATES = {'GH1', 'GF', 'GH'}
 SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/WarrantResolver.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
