@@ -1,0 +1,318 @@
+{
+ "_doc": "Written by script/ops/test_record.py from one forge test log and audits/mutants.json; never typed. Kinds as forge reports them: invariant (runs, calls), fuzz (runs, μ), unit (gas); unit tests split by directory (attack, fork, other).",
+ "runId": "20261206T085021-77828",
+ "commit": "fe9a5b73115a378bcf7bc5a6a593d9036ffb5841",
+ "log": {
+  "path": "output/s13/full-suite.log",
+  "sha256": "a148fab10c7bb5735a8353b95840270b53a12330de8242145eaaef87631c7f51"
+ },
+ "totals": {
+  "suites": 28,
+  "passed": 413,
+  "failed": 0,
+  "skipped": 0
+ },
+ "byKind": {
+  "unit": 388,
+  "fuzz": 10,
+  "invariant": 15
+ },
+ "unitByDirectory": {
+  "attack": 302,
+  "fork": 76,
+  "other": 10
+ },
+ "forkSuites": 9,
+ "forkTests": 78,
+ "invariantRunsCalls": [
+  {
+   "runs": 64,
+   "calls": 4096
+  }
+ ],
+ "fuzzRuns": [
+  48,
+  256
+ ],
+ "suites": [
+  {
+   "path": "test/attack/Accumulator.t.sol",
+   "contract": "AccumulatorTest",
+   "passed": 8,
+   "byKind": {
+    "unit": 8
+   }
+  },
+  {
+   "path": "test/attack/Bind.t.sol",
+   "contract": "BindTest",
+   "passed": 30,
+   "byKind": {
+    "unit": 30
+   }
+  },
+  {
+   "path": "test/attack/FloorEpoch.t.sol",
+   "contract": "FloorEpochTest",
+   "passed": 1,
+   "byKind": {
+    "unit": 1
+   }
+  },
+  {
+   "path": "test/fork/ForkSmoke.t.sol",
+   "contract": "ForkSmokeTest",
+   "passed": 2,
+   "byKind": {
+    "unit": 2
+   }
+  },
+  {
+   "path": "test/fork/ForkSmoke.t.sol",
+   "contract": "VaultKitSmokeTest",
+   "passed": 1,
+   "byKind": {
+    "unit": 1
+   }
+  },
+  {
+   "path": "test/hedera/GFCapOverride.t.sol",
+   "contract": "GFCapOverrideTest",
+   "passed": 2,
+   "byKind": {
+    "unit": 2
+   }
+  },
+  {
+   "path": "test/fork/Gas8004.t.sol",
+   "contract": "Gas8004Test",
+   "passed": 1,
+   "byKind": {
+    "unit": 1
+   }
+  },
+  {
+   "path": "test/fork/ens/Lock.t.sol",
+   "contract": "LockTest",
+   "passed": 24,
+   "byKind": {
+    "unit": 24
+   }
+  },
+  {
+   "path": "test/fork/Mechanics.t.sol",
+   "contract": "MechanicsTest",
+   "passed": 2,
+   "byKind": {
+    "unit": 2
+   }
+  },
+  {
+   "path": "test/hedera/invariant/HederaTrade.inv.t.sol",
+   "contract": "HederaTradeInvariantTest",
+   "passed": 1,
+   "byKind": {
+    "invariant": 1
+   }
+  },
+  {
+   "path": "test/attack/Quarantine.t.sol",
+   "contract": "QuarantineTest",
+   "passed": 19,
+   "byKind": {
+    "unit": 19
+   }
+  },
+  {
+   "path": "test/hedera/attack/HederaBindVenue.t.sol",
+   "contract": "HederaBindVenueTest",
+   "passed": 72,
+   "byKind": {
+    "unit": 69,
+    "fuzz": 3
+   }
+  },
+  {
+   "path": "test/hedera/attack/HederaCheckpoint.t.sol",
+   "contract": "HederaCheckpointTest",
+   "passed": 61,
+   "byKind": {
+    "unit": 61
+   }
+  },
+  {
+   "path": "test/hedera/invariant/Hedera.inv.t.sol",
+   "contract": "HederaInvariantTest",
+   "passed": 7,
+   "byKind": {
+    "invariant": 7
+   }
+  },
+  {
+   "path": "test/hedera/attack/HederaLatch.t.sol",
+   "contract": "HederaLatchTest",
+   "passed": 69,
+   "byKind": {
+    "unit": 68,
+    "fuzz": 1
+   }
+  },
+  {
+   "path": "test/hedera/attack/HederaMutantKills.t.sol",
+   "contract": "HederaMutantKillsTest",
+   "passed": 33,
+   "byKind": {
+    "unit": 33
+   }
+  },
+  {
+   "path": "test/hedera/invariant/HederaClock.inv.t.sol",
+   "contract": "HederaClockInvariantTest",
+   "passed": 1,
+   "byKind": {
+    "invariant": 1
+   }
+  },
+  {
+   "path": "test/hedera/attack/HederaClock.t.sol",
+   "contract": "HederaClockTest",
+   "passed": 9,
+   "byKind": {
+    "unit": 9
+   }
+  },
+  {
+   "path": "test/fork/ens/ResolverCtor.t.sol",
+   "contract": "ResolverCtorTest",
+   "passed": 2,
+   "byKind": {
+    "unit": 2
+   }
+  },
+  {
+   "path": "test/invariant/Registry.inv.t.sol",
+   "contract": "RegistryInvariantTest",
+   "passed": 5,
+   "byKind": {
+    "invariant": 5
+   }
+  },
+  {
+   "path": "test/attack/RegistryGas.t.sol",
+   "contract": "RegistryGasTest",
+   "passed": 4,
+   "byKind": {
+    "unit": 4
+   }
+  },
+  {
+   "path": "test/fork/ens/Resolver.t.sol",
+   "contract": "ResolverTest",
+   "passed": 20,
+   "byKind": {
+    "unit": 19,
+    "fuzz": 1
+   }
+  },
+  {
+   "path": "test/hedera/Smoke.t.sol",
+   "contract": "HederaSmokeTest",
+   "passed": 1,
+   "byKind": {
+    "unit": 1
+   }
+  },
+  {
+   "path": "test/fuzz/StatusFuzz.t.sol",
+   "contract": "StatusFuzzTest",
+   "passed": 2,
+   "byKind": {
+    "unit": 1,
+    "fuzz": 1
+   }
+  },
+  {
+   "path": "test/fork/ens/WarrantCheck.t.sol",
+   "contract": "WarrantCheckTest",
+   "passed": 22,
+   "byKind": {
+    "unit": 22
+   }
+  },
+  {
+   "path": "test/unit/WarrantCore.t.sol",
+   "contract": "WarrantCoreTest",
+   "passed": 9,
+   "byKind": {
+    "unit": 5,
+    "fuzz": 4
+   }
+  },
+  {
+   "path": "test/Scaffold.t.sol",
+   "contract": "ScaffoldTest",
+   "passed": 1,
+   "byKind": {
+    "unit": 1
+   }
+  },
+  {
+   "path": "test/fork/ens/ResolverLock.inv.t.sol",
+   "contract": "ResolverLockInvariant",
+   "passed": 4,
+   "byKind": {
+    "unit": 3,
+    "invariant": 1
+   }
+  }
+ ],
+ "mutants": {
+  "total": 418,
+  "wired": 387,
+  "killed": 387,
+  "equivalent": 31,
+  "byArea": {
+   "bind": 62,
+   "clock": 13,
+   "core": 16,
+   "deploy": 20,
+   "exit": 1,
+   "flow": 10,
+   "fund": 1,
+   "gf-alloc": 8,
+   "gf-checkpoint": 7,
+   "gf-drawdown": 8,
+   "gf-exit": 11,
+   "gf-gas": 3,
+   "gf-late": 4,
+   "gf-nav": 1,
+   "gf-peak": 3,
+   "gf-pending": 3,
+   "gf-recall": 3,
+   "gf-record": 5,
+   "gf-step": 3,
+   "gf-weights": 5,
+   "heartbeat": 1,
+   "latch": 9,
+   "late": 10,
+   "open": 3,
+   "price": 7,
+   "quarantine": 23,
+   "resolver-addr": 7,
+   "resolver-ctor": 7,
+   "resolver-dispatch": 4,
+   "resolver-gate": 3,
+   "resolver-keys": 20,
+   "resolver-name": 3,
+   "resolver-table": 3,
+   "resolver-unbound": 1,
+   "shares": 4,
+   "status": 41,
+   "sync": 6,
+   "trade": 15,
+   "venue": 29,
+   "void": 9,
+   "warrant-check": 26
+  }
+ }
+}

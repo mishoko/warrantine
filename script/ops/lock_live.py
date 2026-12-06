@@ -24,6 +24,11 @@ audits/runs.json by script (agents/wt.py), never typed by hand.
                          ETH_REGISTRY.isEmancipated()), check 0's own
                          links, each name's resolver/subregistry unchanged, each name's `warrant` text via the Universal
                          Resolver equal to status(); writes audits/x2/lock.json (every value read by script).
+  lock_live.py overrule  read-only, sends nothing: eth_calls from the deployer of setResolver and setSubregistry on each
+                         agent name in the UserRegistry and on warrantine.eth in ETH_REGISTRY, at the current block
+                         (each must revert with EACUnauthorizedAccountRoles; its selector is recorded) and at block
+                         PRE_LOCK_BLOCK before the lock (the control: each must go through); writes
+                         audits/x2/overrule.json. Exit 1 when any call disagrees with its expectation.
   lock_live.py selftest  offline: the role arithmetic and the refusal paths, each with a positive control.
 """
 import hashlib, json, math, pathlib, sys, tempfile
@@ -38,6 +43,11 @@ OUT = ROOT / 'audits' / 'x2' / 'lock.json'
 NAMES = ROOT / 'audits' / 'g2' / 'names.json'
 CAP_WEI = 10**16  # 0.01 ETH bound on the two sends together (2 x gas price x gas limits)
 MAX_BEHIND = 10
+OVERRULE_OUT = ROOT / 'audits' / 'x2' / 'overrule.json'
+PRE_LOCK_BLOCK = 12280700  # before the first lock transaction (block 12280711)
+PROBE = '0x000000000000000000000000000000000000dEaD'  # the resolver / subregistry the attempt would point at
+# EnhancedAccessControl's refusal: bytes4(keccak256("EACUnauthorizedAccountRoles(uint256,uint256,address)"))
+EAC_SIG = 'EACUnauthorizedAccountRoles(uint256,uint256,address)'
 
 ETH_REGISTRY = '0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4'
 VFACTORY = '0xDa70306C98E97eCe36F997a21368e53298572991'
@@ -496,6 +506,85 @@ def verify_cmd():
     print(f'verify OK at block {b}: {OUT.relative_to(ROOT)}')
 
 
+# ------------------------------------------------------------------ overrule (read-only)
+
+def classify(reply, eac_sel):
+    """One JSON-RPC eth_call reply -> (reverted, selector, error name). reverted is None when the reply is neither a
+    result nor a revert with data (a transport or node error), so it can never pass as either expectation."""
+    if 'result' in reply and 'error' not in reply:
+        return False, None, None
+    err = reply.get('error') or {}
+    data = err.get('data')
+    if isinstance(data, dict):
+        data = data.get('data')
+    if not isinstance(data, str) or not data.startswith('0x') or len(data) < 10:
+        return None, None, str(err.get('message', 'no revert data'))[:120]
+    sel = data[:10].lower()
+    return True, sel, ('EACUnauthorizedAccountRoles' if sel == eac_sel else 'unknown')
+
+
+def judge(row, expect_revert, eac_sel):
+    if expect_revert:
+        return row['reverted'] is True and row['selector'] == eac_sel
+    return row['reverted'] is False
+
+
+def eth_call(frm, to, data, block):
+    import urllib.request
+    body = json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'eth_call',
+                       'params': [{'from': frm, 'to': to, 'data': data}, hex(block)]}).encode()
+    req = urllib.request.Request(wt.rpc('sepolia'), data=body, headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except Exception as e:  # never echo the URL
+        return {'error': {'message': wt.redact(f'{type(e).__name__}: {e}')}}
+
+
+def overrule_cmd():
+    lock = json.loads(OUT.read_text())
+    me, ureg = lock['deployer'], lock['userRegistry']
+    eac_sel = keccak(EAC_SIG)[:10].lower()
+    targets = [(lab + '.warrantine.eth', 'UserRegistry', ureg, int(keccak(lab), 16)) for lab in LABELS]
+    targets.append((PARENT + '.eth', 'ETH_REGISTRY', ETH_REGISTRY, int(keccak(PARENT), 16)))
+    head = wt.block_number('sepolia')
+    blk = {}
+    for b in (head, PRE_LOCK_BLOCK):
+        bj = json.loads(c('block', '--json', str(b)))
+        blk[b] = {'hash': bj['hash'], 'utc': __import__('datetime').datetime.fromtimestamp(
+            int(bj['timestamp'], 0), __import__('datetime').timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    rows, errs = [], []
+    for name, reg_name, reg, any_id in targets:
+        for fn in ('setResolver', 'setSubregistry'):
+            data = wt.run(['cast', 'calldata', f'{fn}(uint256,address)', str(any_id), PROBE])
+            for b, when, expect_revert in ((head, 'now', True), (PRE_LOCK_BLOCK, 'before the lock', False)):
+                rev, sel, err = classify(eth_call(me, reg, data, b), eac_sel)
+                row = {'name': name, 'registry': reg_name, 'address': reg, 'function': f'{fn}(uint256,address)',
+                       'anyId': str(any_id), 'block': b, 'when': when, 'expect': 'revert' if expect_revert else 'success',
+                       'reverted': rev, 'selector': sel, 'error': err}
+                row['ok'] = judge(row, expect_revert, eac_sel)
+                if not row['ok']:
+                    errs.append(f'{name} {fn} at {b} ({when}): reverted={rev} selector={sel} {err or ""}'.strip())
+                rows.append(row)
+    out = {'_doc': 'Can our deployer still repoint the names? eth_call only (nothing sent), written by '
+                   'script/ops/lock_live.py overrule. After the lock each call must revert with '
+                   'EACUnauthorizedAccountRoles; the same calls at a block before the lock are the control and must '
+                   'go through.',
+           'chain': 11155111, 'deployer': me, 'probe': PROBE, 'eacSelector': eac_sel, 'eacError': EAC_SIG,
+           'currentBlock': head, 'currentBlockHash': blk[head]['hash'], 'currentUtc': blk[head]['utc'],
+           'preLockBlock': PRE_LOCK_BLOCK, 'preLockBlockHash': blk[PRE_LOCK_BLOCK]['hash'],
+           'preLockUtc': blk[PRE_LOCK_BLOCK]['utc'], 'lockTxs': [t['tx'] for t in lock['txs']],
+           'calls': rows, 'ok': not errs, 'errors': errs}
+    OVERRULE_OUT.write_text(json.dumps(out, indent=1) + '\n')
+    n_now = sum(1 for r in rows if r['when'] == 'now' and r['ok'])
+    n_pre = sum(1 for r in rows if r['when'] != 'now' and r['ok'])
+    print(f'overrule at block {head}: {n_now}/{len(targets) * 2} reverted with {eac_sel}; at block {PRE_LOCK_BLOCK}: '
+          f'{n_pre}/{len(targets) * 2} went through -> {OVERRULE_OUT.relative_to(ROOT)}')
+    if errs:
+        print('overrule FAILED:\n  ' + '\n  '.join(errs))
+        sys.exit(1)
+
+
 # ------------------------------------------------------------------ selftest
 
 def selftest():
@@ -645,6 +734,20 @@ def selftest():
                 fails.append('runs.json round trip')
         finally:
             wt.RUNS = real
+    # overrule: a revert with the EAC selector passes "revert"; a success passes "success"; anything else fails both
+    eac = '0x' + 'ab' * 4
+    for reply, want_rev, want_ok in (
+            ({'error': {'code': 3, 'message': 'execution reverted', 'data': eac + '00' * 96}}, True, True),
+            ({'error': {'code': 3, 'message': 'execution reverted', 'data': {'data': eac + '00' * 96}}}, True, True),
+            ({'result': '0x'}, False, True),
+            ({'error': {'code': 3, 'message': 'execution reverted', 'data': '0x12345678'}}, True, False),
+            ({'error': {'code': -32000, 'message': 'missing trie node'}}, True, False),
+            ({'error': {'code': -32000, 'message': 'missing trie node'}}, False, False),
+            ({'result': '0x'}, True, False)):
+        rev, sel, err = classify(reply, eac)
+        row = {'reverted': rev, 'selector': sel}
+        if judge(row, want_rev, eac) != want_ok:
+            fails.append(f'overrule judge: {reply} expect_revert={want_rev} gave {not want_ok}')
     if fails:
         print('lock_live selftest FAILED:\n  ' + '\n  '.join(fails))
         sys.exit(1)
@@ -657,4 +760,4 @@ if __name__ == '__main__':
         selftest()
         sys.exit(0)
     wt.load_env()
-    {'plan': plan_cmd, 'send': send_cmd, 'verify': verify_cmd}.get(cmd, lambda: sys.exit(__doc__))()
+    {'plan': plan_cmd, 'send': send_cmd, 'verify': verify_cmd, 'overrule': overrule_cmd}.get(cmd, lambda: sys.exit(__doc__))()
