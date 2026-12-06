@@ -40,7 +40,7 @@ contract StatusFuzzTest is RegistryBase {
         uint8 walletMode;
         bool qLatch;
         bool vLatch;
-        uint8 depth; // the rung the run aims at: every earlier rung is forced not to apply (g1-evidence e-m4)
+        uint8 depth; // The rung the run aims at: every earlier rung is forced not to apply
     }
 
     function _mockObs(uint32 breaches, bool fresh) internal {

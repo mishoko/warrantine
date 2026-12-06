@@ -1,0 +1,31 @@
+{
+ "chainId": 296,
+ "rpc": "https://testnet.hashio.io/api",
+ "warrant": "0x5040b931727F96225DbC737CcC73eb30f3E912Fb",
+ "call": "quarantine(320)",
+ "calldata": "0xe583dc220000000000000000000000000000000000000000000000000000000000000140",
+ "expect": {
+  "NotBreached()": "0x4f19fb95",
+  "Ended()": "0x477383f3"
+ },
+ "END_TIME": 1796551200,
+ "reads": [
+  {
+   "label": "during the run",
+   "block": 43968754,
+   "timestamp": 1796486934,
+   "afterEnd": false,
+   "revertData": "0x4f19fb95",
+   "notBreached": true
+  },
+  {
+   "label": "after END_TIME",
+   "block": 44007038,
+   "timestamp": 1796565687,
+   "afterEnd": true,
+   "revertData": "0x4f19fb95",
+   "notBreached": true
+  }
+ ],
+ "note": "eth_call simulations; nothing was sent. After END_TIME the contract still answers NotBreached (src/hedera/HederaWarrant.sol: block.timestamp >= END_TIME || !isLate), not Ended."
+}

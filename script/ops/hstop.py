@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Planned stop of the Hedera processes (F-043), with the same quiet-point halt and `stopped` record as
+"""Planned stop of the Hedera processes, with the same quiet-point halt and `stopped` record as
 `registry_live.py stop` for the Sepolia ones: SIGTERM only when the process has no child (no ask, no send) and its
 signer has no pending entry in audits/runs.json; then a `stopped` entry (planned) in output/agents/<agent>.jsonl.
 Nothing is restarted.
@@ -21,7 +21,7 @@ HEDERA = {'hwatchdog': (['agents/hwatchdog.py', 'run'], None),
 for _a, (_cmd, _key) in HEDERA.items():  # registry_live's stop() reads these maps; its pids file holds no Hedera agent
     rl.AGENTS[_a] = _cmd
     rl.SIGNERS[_a] = _key
-# stop() and halt() read registry_live's module maps at call time; refuse if a later edit binds them elsewhere (hstop r1 m2)
+# stop() and halt() read registry_live's module maps at call time; refuse if a later edit binds them elsewhere
 assert all(rl.AGENTS[a] == c and rl.SIGNERS[a] == k for a, (c, k) in HEDERA.items()), 'registry_live maps not patched'
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A real ENS lookup of an agent's licence on Ethereum Sepolia (g4 D1(d)): `<label>.warrantine.eth`'s `warrant.*` text
+"""A real ENS lookup of an agent's licence on Ethereum Sepolia: `<label>.warrantine.eth`'s `warrant.*` text
 records read through the ENS Universal Resolver at one recorded block, the way any ENS client reads them.
 Read-only: it sends nothing. Every value is read from the chain or from audits/g2/names.json, never typed.
 

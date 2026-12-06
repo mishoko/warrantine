@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {ForkBase, IVaultT, IBundlerT} from "./ForkBase.sol";
 import {Obs} from "touchstone/types/Obs.sol";
 
-/// @notice The fixture's reads agree with the deployed code: the slots G1 relies on decode to the values the
+/// @notice The fixture's reads agree with the deployed code: the slots the tests rely on decode to the values the
 ///         contracts themselves report, and the keeper loop rolls epochs.
 contract ForkSmokeTest is ForkBase {
     function test_slots_match_the_deployed_vaults() public view {

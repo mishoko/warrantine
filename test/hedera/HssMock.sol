@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-/// @notice TEST ONLY: a model of the Hedera Schedule Service at 0x16b (the fork's 0x16b is a reverting stub; G0). Its
+/// @notice TEST ONLY: a model of the Hedera Schedule Service at 0x16b (the fork's 0x16b is a reverting stub). Its
 ///         real behaviour (fees, timing, the scheduled call's sender) is proven only by labelled live 296 runs
 ///         (audits/g0/hedera.json `hss`). Etched at 0x16b, so its storage starts empty: every flag defaults to the
 ///         honest behaviour. It records each schedule, and the fund's `lastCheck` at the moment of scheduling, so a cell

@@ -14,7 +14,7 @@ import {TUSD} from "../../src/hedera/TUSD.sol";
 import {Terms} from "../../src/hedera/IHedera.sol";
 import {HssMock} from "../../test/hedera/HssMock.sol";
 
-/// @notice PLAN ONLY (never broadcast): the 296 deploy of GF (spec §4.3 item 2, item 12, decision 26), simulated on a
+/// @notice PLAN ONLY (never broadcast): the 296 deploy of GF (spec §4.3 item 2, item 12), simulated on a
 ///         fork (`GF_FORK_URL`, normally the anvil fork `script/ops/gf_live.py plan` runs) from the real key addresses.
 ///         - `GF_MODE=caps`: the fixture's `_measureCaps` on this fork (cold reads, first touch vs registered, proxy
 ///           surcharge); prints the fork caps (G_REC = 4 x the fork's first validationResponse, before any ratio).
@@ -29,7 +29,7 @@ contract DeployGF is HederaBase {
     bytes32 internal constant STEP_FAILED = keccak256("StepFailed(uint256,bytes)");
     bytes32 internal constant CHECKPOINT_FAILED = keccak256("CheckpointFailed(uint256)");
     bytes32 internal constant SCHEDULED = keccak256("Scheduled(uint256,uint256,address)");
-    uint256 internal constant HSS_RESCHEDULE = 1_507_879; // G0 live kick gas (audits/g0/hedera.json hss)
+    uint256 internal constant HSS_RESCHEDULE = 1_507_879; // live kick gas (audits/g0/hedera.json hss)
 
     address internal ops;
     uint256 internal n0; // OPS's nonce before stage 2: tUSD n0, venue n0+1, fund n0+2, checkpoint n0+3, FundClock n0+4
@@ -298,7 +298,7 @@ contract DeployGF is HederaBase {
         bytes memory st = abi.encodeCall(OracleSwap.stock, (tu));
         console2.log(string.concat("PLAN_CALL_APPROVE ", vm.toString(ap)));
         console2.log(string.concat("PLAN_CALL_STOCK ", vm.toString(st)));
-        // the pairing re-read before any inventory (h-m1)
+        // The pairing re-read before any inventory
         require(v.FUND() == address(f) && f.VENUE() == address(v) && address(w.FUND()) == address(f), "pairing");
         _as(ops, address(t), ap, 0, "approve");
         _as(ops, address(v), st, h, "stock");

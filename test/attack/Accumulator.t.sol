@@ -142,7 +142,7 @@ contract AccumulatorTest is RegistryBase {
     }
 
     function test_floor_is_at_or_below_every_live_seed_epoch() public view {
-        // g-m2: EPOCH_FLOOR <= each live vault's first record (no seed burn is dropped)
+        // EPOCH_FLOOR <= each live vault's first record (no seed burn is dropped)
         uint32 floor_ = reg.EPOCH_FLOOR();
         assertEq(floor_, uint32(REF_POOL_INIT_BLOCK / EPOCH));
         address[2] memory vs = [K_VAULT, M_VAULT];
@@ -158,7 +158,7 @@ contract AccumulatorTest is RegistryBase {
         }
     }
 
-    /// @notice c-M3 (decision 4, 9): the bound counts the OLDEST min(lag, K) unsynced closed epochs and the open record;
+    /// @notice The bound counts the OLDEST min(lag, K) unsynced closed epochs and the open record;
     ///         a burn in a later closed epoch is not counted until someone syncs, so the status is STALE, not
     ///         QUARANTINED, and quarantine reverts. PC: after sync the same burn quarantines.
     function test_bound_counts_only_the_oldest_K_unsynced_epochs() public {
@@ -197,7 +197,7 @@ contract AccumulatorTest is RegistryBase {
         assertEq(r, WarrantCore.R_BOND_BURN);
     }
 
-    /// @notice c-M3: the view's cost is bounded by K whatever the lag (the resolver serves it through eth_call).
+    /// @notice The view's cost is bounded by K whatever the lag (the resolver serves it through eth_call).
     function test_status_gas_is_bounded_at_a_large_lag() public {
         Agent memory a = _live(false);
         _bind(a);
@@ -207,7 +207,7 @@ contract AccumulatorTest is RegistryBase {
         _keep(1);
         (, uint256 lag) = reg.bondBurnedLowerBound(a.id);
         assertGe(lag, 1900, "a real lag of ~2000 epochs");
-        // cold, as the resolver's eth_call sees it (r2 c-m2)
+        // Cold, as the resolver's eth_call sees it
         vm.cool(M_VAULT);
         vm.cool(M_HOOK);
         vm.cool(address(IDENTITY));

@@ -9,7 +9,7 @@
   python3 script/ops/status.py check      exit 1 if the README rows differ from the derivation (run before each
                                           public commit that touches status)
 
-Also derived (g4 D1): the resolver and Hedera agents rows; each quarantine with its cause from the agent's log;
+Also derived: the resolver and Hedera agents rows; each quarantine with its cause from the agent's log;
 and the marked spans `<!-- status:KEY -->...<!-- /status:KEY -->` in README.md (lookup: Example 1 from
 audits/g2/lookup-kestrel.json; runend: the run's end and what each status means after it, switching at END_TIME;
 e1: E1's window) and DISCLOSURE.md (e1; clock: the clock's HBAR and the Hedera deploy commit). From END_TIME a
@@ -224,7 +224,7 @@ def after_end(n, now, end):
 
 
 def life(n, st, now, end, until=' and asked until the end time'):
-    """(phrase, kind): a running row always carries a time. From END_TIME on (d1-r1 M1) the phrase comes from the
+    """(phrase, kind): a running row always carries a time. From END_TIME on the phrase comes from the
     last real lifecycle entry before END_TIME: a stop says when it stopped; a start says it ran until the end time
     only if its liveness reached END_TIME (fresh within LIVE_S of it, and written after that start). What followed
     END_TIME (a stop, or a process that kept running) is after_end()'s, and is never counted (r1 B1/B2)."""
@@ -278,7 +278,7 @@ def cause(n, entries, qblock, pct):
 
 
 def error_class(why):
-    """d1-r1 m1: an error entry's class, from its own text."""
+    """An error entry's class, from its own text."""
     w = why or ''
     if w.startswith(('cast block-number failed', 'cast call failed', 'cast block failed')):
         return 'failed RPC reads'
@@ -318,7 +318,7 @@ def curator_cell(c, rs, now=None, qrec=None, end=None, pct=None):
     counts = (f'{since} {"ask" if since == 1 else "asks"} {"from that start to the end time" if fin else "since that start"} '
               f'({asks} in [its log](audits/logs/{n}.jsonl){" up to then" if fin else ""}), {ok_tx} {tx_word}')
     qa = next((a for a in (qrec or {}).get('agents', []) if a['agent'] == n), None)
-    if qa:  # the licence outcome, from the re-judged quarantine record (g4 D1(e), (j))
+    if qa:  # the licence outcome, from the re-judged quarantine record
         import names_live
         counts += (f'; QUARANTINED in block {qa["block"]:,} (tx `{qa["tx"][:10]}…`) for '
                    f'`{names_live.REASON[qa["warrant"]["qReason"]]}`; '
@@ -342,7 +342,7 @@ def registry_row(dep=None, rs=None, qrec=None):
     names = ', '.join(f'`{n}` (ERC-8004 agent {i})' for n, i in bound)
     q = ''
     qs = [a for a in (qrec or {}).get('agents', []) if a.get('status', {}).get('response') == 0]
-    if qs:  # g4 D1(j): only from the re-judged record of the receipts and getValidationStatus
+    if qs:  # only from the re-judged record of the receipts and getValidationStatus
         who = ', '.join(f"`{a['agent']}` in block {a['block']:,} (tx `{a['tx'][:10]}…`)" for a in qs)
         rb = qrec.get('readingBlock')
         if rb is None or any(a['status'].get('block') != rb for a in qs):
@@ -462,7 +462,7 @@ def hfund_row(dep=None, gh=None, names=None, alloc_log=None):
         why = next((e.get('statedReason') for e in alloc_log if e.get('kind') == 'ask'
                     and str(e.get('tx', '')).lower() == b['weightsFrom']['tx'].lower()), None)
         why = why.replace('|', '\\|') if why else why
-        if why and max(w) - min(w) <= 1:  # g4 D1(h): an equal split (to 1 bp), in the allocator's own words
+        if why and max(w) - min(w) <= 1:  # an equal split (to 1 bp), in the allocator's own words
             out += f'. The weights are an equal split (to 1 bp); the allocator\'s stated reason: "{why}"'
         elif why:
             out += f'. The allocator\'s stated reason for these weights: "{why}"'
@@ -484,7 +484,7 @@ def alloc_row(pre=None):
 
 
 def e1_phrase(e1=None):
-    """g4 D1(c): E1's window, from eval/results/E1.json."""
+    """E1's window, from eval/results/E1.json."""
     f = ROOT / 'eval' / 'results' / 'E1.json'
     e1 = e1 if e1 is not None else (json.loads(f.read_text()) if f.exists() else None)
     if not e1:
@@ -496,7 +496,7 @@ def e1_phrase(e1=None):
 
 
 def clock_phrase(dep=None):
-    """g4 D1(g): the clock's HBAR and the deploy commit, from audits/gf/deploy.json."""
+    """The clock's HBAR and the deploy commit, from audits/gf/deploy.json."""
     f = ROOT / 'audits' / 'gf' / 'deploy.json'
     dep = dep if dep is not None else (json.loads(f.read_text()) if f.exists() else None)
     if not dep or not dep.get('clockBudget'):
@@ -512,7 +512,7 @@ def clock_phrase(dep=None):
 
 
 def runend_line(now=None, end=None):
-    """g4 D1(i): the run's end and what each status means afterwards; switches at END_TIME."""
+    """The run's end and what each status means afterwards; switches at END_TIME."""
     end = end or run_end()
     tail = ("on Hedera, an agent that is neither quarantined nor void reads LAPSED (reason: the run ended), and no new "
             "breach can be latched; a QUARANTINED or VOID licence stays as it is. On Ethereum, a QUARANTINED licence "
@@ -527,8 +527,8 @@ def runend_line(now=None, end=None):
 
 
 def lookup_block(lk=None, qrec=None, gh=None, now=None, end=None):
-    """g4 D1(d): Example 1, the real kestrel.warrantine.eth lookup, and the live case for "try to quarantine". It
-    switches at END_TIME, and says so when no agent is ACTIVE (d1-r1 M2); it never drops the paragraph."""
+    """Example 1, the real kestrel.warrantine.eth lookup, and the live case for "try to quarantine". It
+    switches at END_TIME, and says so when no agent is ACTIVE; it never drops the paragraph."""
     if lk is None:
         import lookup_evidence
         lk = lookup_evidence.load('kestrel')
@@ -547,7 +547,7 @@ def lookup_block(lk=None, qrec=None, gh=None, now=None, end=None):
     r = lk['records']
     nb, mx = r['warrant.breaches'].split('/')[:2]
     units = [f"`warrant.breaches` is the breaches counted against the limit ({nb} of {mx})"]
-    if '/' in r.get('warrant.bond', ''):  # d1-r1 m8: the units, and each value against its limit, derived
+    if '/' in r.get('warrant.bond', ''):  # the units, and each value against its limit, derived
         b, mb = (int(x) for x in r['warrant.bond'].split(';')[0].split('/')[:2])
         units.append(f"`warrant.bond` is the bond against its minimum, in vault-share wei "
                      f"({'at or above' if b >= mb else 'below'} the minimum)")
@@ -710,7 +710,7 @@ def selftest_hfund_row():
 
 
 def selftest_d1():
-    """g4 D1: each derived phrase, with a positive control beside each refusal or switch."""
+    """Each derived phrase, with a positive control beside each refusal or switch."""
     import subprocess
     # the vault error names are Touchstone's own selectors
     for sel, nm in VAULT_ERRORS.items():
@@ -805,7 +805,7 @@ def selftest_d1():
     assert 'Before the run ends at ' + end in b, b
     b = lookup_block(lk, {'agents': [qa('kestrel')]}, ghx, before, end)
     assert 'No Ethereum agent' not in b and 'with no proven breach reverts' in b, 'control: one still unquarantined'
-    b = lookup_block(lk, both, ghx, after, end)  # d1-r1 M2: from END_TIME, says so; no live ACTIVE case
+    b = lookup_block(lk, both, ghx, after, end)  # from END_TIME, says so; no live ACTIVE case
     assert 'The run ended at ' + end + '. No agent is ACTIVE: every Ethereum agent' in b and 'heron' not in b, b
     b = lookup_block(lk, {'agents': [qa('kestrel')]}, ghx, after, end)
     assert 'No agent is ACTIVE' not in b and 'The run ended at' in b, 'control: an unquarantined Ethereum agent'
@@ -818,7 +818,7 @@ def selftest_d1():
     lk2['records']['warrant.bond'], lk2['records']['warrant.bondBurned'] = '10/10', '3/2;lag=0'
     b = lookup_block(lk2, both, ghx, before, end)
     assert '(at or above the minimum)' in b and '(past the maximum)' in b, b
-    # d1-r1 M1: from END_TIME, a stop before it is honoured, and a start counts only if its liveness reached it
+    # from END_TIME, a stop before it is honoured, and a start counts only if its liveness reached it
     global LOGS, ALIVE_TS
     lg, at = LOGS, ALIVE_TS
     import tempfile

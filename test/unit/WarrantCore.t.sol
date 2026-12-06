@@ -96,7 +96,7 @@ contract WarrantCoreTest is Test {
         (ok,) = h.readAddress(address(c), 50_000);
         assertFalse(ok);
         assertLt(g - gasleft(), 50_000 + 20_000, "at most the cap and the call's own cost");
-        c.set("", 3); // a return bomb from memory (c-m1): refused and never copied
+        c.set("", 3); // A return bomb from memory: refused and never copied
         g = gasleft();
         (ok,) = h.readAddress(address(c), 3_000_000);
         uint256 bombA = g - gasleft();

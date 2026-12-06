@@ -7,7 +7,7 @@ import {WarrantCore} from "../../src/WarrantCore.sol";
 import {Tier} from "touchstone/types/Tier.sol";
 import {Obs} from "touchstone/types/Obs.sol";
 
-/// @notice Symbolic checks for Halmos (spec §9.2, owner ruling s1). Run with
+/// @notice Symbolic checks for Halmos (spec §9.2). Run with
 ///         `forge build --ast --out out-halmos --cache-path cache-halmos test/halmos/WarrantSymbolic.t.sol` and
 ///         `halmos --contract WarrantSymbolicTest --loop 4 --forge-build-out out-halmos`. Forge compiles this file but runs none of it.
 ///         Halmos treats keccak256 as injective, so each hash check proves that the encoding keeps every field

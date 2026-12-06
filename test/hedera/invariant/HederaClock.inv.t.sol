@@ -22,7 +22,7 @@ contract ClockHandler is CommonBase, StdUtils {
     uint256 public refusedTicks;
     uint256 public tickReverts; // a scheduled call that reverted (it must never)
 
-    // gff1-2 ghosts: HSS latency tiers, stale fires, and the states each assertion was checked on (positive controls)
+    // Ghosts: HSS latency tiers, stale fires, and the states each assertion was checked on (positive controls)
     bool public firedBeyondGrace; // some schedule fired later than GRACE after its expiry
     bool public firedBeyondBound; // some schedule fired later than INTERVAL + 2·GRACE after its expiry
     uint256 public graceLateFires; // fires later than GRACE
@@ -75,7 +75,7 @@ contract ClockHandler is CommonBase, StdUtils {
         (uint256 pending, uint256 stale,,,) = scan();
         if (withinGrace() && pending == 1) ++strongStates;
         if (pending >= 2) ++multiPendingStates;
-        if (stale == 1 && withinBound()) ++staleStates; // gff2-2: only states where the "at most one" assertion is active
+        if (stale == 1 && withinBound()) ++staleStates; // Only states where the "at most one" assertion is active
         if (stale >= 2) ++twoStaleStates;
     }
 
@@ -156,7 +156,7 @@ contract ClockHandler is CommonBase, StdUtils {
     }
 }
 
-/// @notice I-CLOCK (spec §9.2, gf-fix r1 gff1-2): exactly one chain: at most one pending schedule extends it (calls
+/// @notice I-CLOCK (spec §9.2): exactly one chain: at most one pending schedule extends it (calls
 ///         tick(currentSeq)) and none calls a seq above currentSeq; at most one pending schedule in all while HSS fires
 ///         within `GRACE` of its expiry. `GRACE` cannot observe a pending schedule (§4.3): beyond `GRACE`, an outside
 ///         restart can leave one STALE pending schedule, which runs one checkpoint and never reschedules (the seq gate),
@@ -229,11 +229,11 @@ contract HederaClockInvariantTest is HederaBase {
         assertGt(late, 0, "coverage: no late call");
         assertGt(restarts, 0, "coverage: no outside restart");
         assertGt(refused, 0, "coverage: no refused outside tick");
-        // positive controls (gff1-2): each assertion was checked on a state where it could fail
+        // Positive controls: each assertion was checked on a state where it could fail
         assertGt(strong, 0, "PC: no state within GRACE with a pending schedule (the strong assertion never bit)");
         assertGt(graceLate, 0, "PC: no fire later than GRACE");
         // The rare states (two pending schedules, a stale pending schedule and its fire) need not occur by
-        // run 16 (s11: the 256x128 campaign failed here at run 16 with every I_CLOCK assertion holding), so they are
+        // Run 16 (the 256x128 campaign failed here at run 16 with every I_CLOCK assertion holding), so they are
         // asserted on the campaign's last run: once the summed run count reaches the configured one. A campaign that
         // never reaches a state still fails, at its end. (forge calls afterInvariant once more, on the replay whose logs
         // it prints, so the "PC-final" line below shows in the log; a failure's shrink replays also call it.)
@@ -248,7 +248,7 @@ contract HederaClockInvariantTest is HederaBase {
     /// 64 by default). This suite has one invariant function, so one campaign = this many afterInvariant calls.
     function _campaignRuns() internal view returns (uint256) {
         bytes32 p = keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("default"))));
-        // the `mutation` profile runs 16 (r1-m4)
+        // The `mutation` profile runs 16
         uint256 dflt = p == keccak256("invariant") ? 256 : p == keccak256("mutation") ? 16 : 64;
         return vm.envOr("FOUNDRY_INVARIANT_RUNS", dflt);
     }

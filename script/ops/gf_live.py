@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """GF live on Hedera testnet (296): the single deploy of tUSD, OracleSwap, WarrantFund (+ HederaWarrant) and FundClock,
 the three binds, the clock's HBAR and first tick, and the venue's inventory (spec §4.3 items 2, 12, 15; §3.6; §14 rows
-37, 39, 40; design internal/drafts/gf-deploy-design.md with its r1-r4 resolutions). Every transaction is recorded in
+37, 39, 40). Every transaction is recorded in
 audits/runs.json by script (agents/wt.py), never typed by hand.
 
-  gf_live.py register [--go]        stage 1 (owner's go-ahead: without --go it only shows the cost): each curator key
-                                    registers its agent (IDENTITY.register; the key owns its NFT and is its wallet,
-                                    ruling s2), then OPS sends the receipt-calibration and read-class txs (gfd3-1): one
-                                    empty and one 100-B tx to a no-entity address (gfd4-1: mirror 404 on /accounts and
+  gf_live.py register [--go]        stage 1 (without --go it only shows the cost): each curator key
+                                    registers its agent (IDENTITY.register; the key owns its NFT and is its wallet),
+                                    then OPS sends the receipt-calibration and read-class txs: one
+                                    empty and one 100-B tx to a no-entity address (mirror 404 on /accounts and
                                     /contracts), and top-level calls of latestRoundData (feed proxy), ownerOf,
                                     getAgentWallet (a new agent) and getValidationStatus (an existing filed request).
   gf_live.py plan [--fork-register] the whole sequence on an anvil fork of 296 pinned at one block, no live send:
                                     the ratio r_max from receipts (live vs fork replay at the parent block), the caps
-                                    (script/deploy/DeployGF.s.sol caps mode, x the Sepolia s2 ratio for G_REC, each read
+                                    (script/deploy/DeployGF.s.sol caps mode, x the Sepolia ratio for G_REC, each read
                                     cap >= 4x its live Hashio execution), the GF cells re-run with the real caps (env
                                     overrides of the fixture, with a perturbed positive-control run first), the §4.3
                                     clock formula with every fork term x r_max, DeployGF deploy mode (every immutable
@@ -24,13 +24,13 @@ audits/runs.json by script (agents/wt.py), never typed by hand.
                                     settled, a send error stops: registry_live.py resolve), then `verify`.
   gf_live.py fund-ops --amount H --approved-hbar N   one recorded transfer HED_FALLBACK -> HED_OPS (<= 800 HBAR, §14
                                     row 40), only after the owner approved the cost table.
-  gf_live.py verify                 at ONE pinned block: F-021(a) runtime == build with immutables masked, every
+  gf_live.py verify                 at ONE pinned block: runtime == build with immutables masked, every
                                     immutable and the pairing, G_MIN, GAS_LIMIT, the binds (terms by position), the clock
                                     (balance >= budget - recorded clock fees), the inventory, the ratio record's method and
                                     baselines. Sends nothing, but NOT read-only: it runs `forge build` (refuses on a failed
                                     build) and writes. HEAD may differ from the plan's commit only outside src lib
-                                    foundry.toml script/deploy (gfx1-2). Every check passes: writes the full record
-                                    (assertions, formula, sepoliaRatio, clockBudget, inventory, cells, sizes, inputs; gfx1-1)
+                                    foundry.toml script/deploy. Every check passes: writes the full record
+                                    (assertions, formula, sepoliaRatio, clockBudget, inventory, cells, sizes, inputs)
                                     to audits/gf/deploy.json; otherwise writes output/gf-live/verify-failed.json and refuses.
   gf_live.py verify-clock           after the first nextCheck: the mirror's scheduled CONTRACTCALL paid by the clock
                                     (transaction_id payer = the clock, SUCCESS), the next Scheduled, each fee <= the
@@ -57,18 +57,18 @@ MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1'
 IDENTITY = '0x8004A818BFB912233c491871b3d84c89A494BD9e'
 VALIDATION = '0x8004Cb1BF31DAf7788923b405b754f57acEB4272'
 FEED = '0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a'
-CALIB = '0x7a11000000000000000000000000000000000001'  # gfd4-1: no entity on the testnet mirror (checked each run)
+CALIB = '0x7a11000000000000000000000000000000000001'  # no entity on the testnet mirror (checked each run)
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 VALIDATION_REQUEST_TOPIC = '0x530436c3634a98e1e626b0898be2f1e9980cc1bd2a78c07a0aba52d0a48a5059'
 HSS_RESCHEDULE = 1_507_879  # G0 live kick gas (audits/g0/hedera.json hss), never scaled
-C_STEP, GRACE = 700_000, 600  # owner, s8 (§3.6)
+C_STEP, GRACE = 700_000, 600  # §3.6
 G_POST, C_FRAME = 40_000, 20_000  # the fixture's constants
-WORST_STEP = 325_319  # test_GF_C_STEP_covers_twice_the_measured_worst_step (s8)
+WORST_STEP = 325_319  # test_GF_C_STEP_covers_twice_the_measured_worst_step
 SUPPLY, T_STOCK = 1_000_000 * 10 ** 6, 1_000 * 10 ** 6  # tUSD supply (the fixture's); inventory tUSD (§14 row 40)
 TX_MAX, CREATE_MAX, RUNTIME_MAX = 15_000_000, 30_000, 22_000
 MARGIN = 1.5
 HSS_PATH_FLOOR, GAS_FLOOR = 2_000_000, 400_000
-CONFIRM_TOLERANCE = 1.25  # gfd2-3
+CONFIRM_TOLERANCE = 1.25  # stage 6: live/predicted execution at most this
 FALLBACK_MAX_HBAR = 800
 SEPOLIA_CAPS = ROOT / 'audits' / 'g1' / 'gas-caps.json'
 G0_REQUEST = '0x686d5cdd3f8117fac296789a41924f119c6a015ba7169431e63891d350231234'  # gas_caps.py
@@ -87,7 +87,7 @@ def calldata_cost(data):
 
 
 def execution(gas, empty, data):
-    """gfd2-2/gfd3-1: a receipt's (or an estimate's) gas less that chain's empty-tx figure of the SAME kind less the
+    """A receipt's (or an estimate's) gas less that chain's empty-tx figure of the SAME kind less the
     calldata difference from the empty tx."""
     return gas - empty - calldata_cost(data)
 
@@ -122,7 +122,7 @@ def gas_limit(honest, g_feed, gmin):
 
 
 def inventory_hbar(cap, answer):
-    """gfd1-6 / §14 row 40: H = ceil(3 CAP / (0.5 P)) whole HBAR; CAP 6-dp USD, answer 8-dp USD per HBAR."""
+    """§14 row 40: H = ceil(3 CAP / (0.5 P)) whole HBAR; CAP 6-dp USD, answer 8-dp USD per HBAR."""
     return -(-(3 * cap * 2 * 10 ** 8) // (answer * 10 ** 6))
 
 
@@ -131,7 +131,7 @@ def ticks_to_end(end, now, interval):
 
 
 def clock_budget(limit, honest_scaled, price_tb, end, now, interval):
-    """gfd1-2, in tinybars: GAS_LIMIT x price x 1.2 (HSS prepays the limit, refunds the rest) + (ticks to END + 3) x
+    """In tinybars: GAS_LIMIT x price x 1.2 (HSS prepays the limit, refunds the rest) + (ticks to END + 3) x
     (HSS_RESCHEDULE + the honest checkpoint x r_max) x price x 1.5."""
     ticks = ticks_to_end(end, now, interval)
     prepay = math.ceil(limit * price_tb * 1.2)
@@ -141,7 +141,7 @@ def clock_budget(limit, honest_scaled, price_tb, end, now, interval):
 
 
 def send_limit(kind, fork_est, glimit, live=True):
-    """gfd1-3/gfd2-1: creates on the HSS path 1.5 x fork gas (>= 2M); the checkpoint GAS_LIMIT - HSS_RESCHEDULE; tick
+    """Creates on the HSS path 1.5 x fork gas (>= 2M); the checkpoint GAS_LIMIT - HSS_RESCHEDULE; tick
     GAS_LIMIT live (on the fork, where 0x16b is a stub, GAS_LIMIT - HSS_RESCHEDULE); every other call 1.5 x the fork's
     eth_estimateGas (>= the chain floor)."""
     if kind == 'checkpoint':
@@ -166,17 +166,17 @@ def tb_hbar(tb):
 
 
 def adopt_outsider_tick(current_seq, next_check, now, scheduled_logs):
-    """gfd1-4: a first tick already done by someone else is adopted only when it really started the loop."""
+    """A first tick already done by someone else is adopted only when it really started the loop."""
     return current_seq >= 1 and next_check > now and scheduled_logs > 0
 
 
 def confirm_ok(live_exec, predicted):
-    """gfd2-3: stage 6's live execution against the plan's prediction (fork x r_max)."""
+    """Stage 6's live execution against the plan's prediction (fork x r_max)."""
     return live_exec / predicted <= CONFIRM_TOLERANCE
 
 
 def mask(code_hex, refs):
-    """F-021(a): the runtime with every immutable range zeroed (refs: the build's immutableReferences)."""
+    """The runtime with every immutable range zeroed (refs: the build's immutableReferences)."""
     b = bytearray.fromhex(code_hex[2:] if code_hex.startswith('0x') else code_hex)
     for ranges in refs.values():
         for r in ranges:
@@ -189,19 +189,19 @@ TERMS_FIELDS = (('owner', 0), ('heartbeat', 2), ('wallet', 3), ('maxDrawdownBps'
 
 
 def terms_problems(t, want):
-    """gfx1-3: the stored Terms compared field by field, by position (never a substring of the printed tuple)."""
+    """The stored Terms compared field by field, by position (never a substring of the printed tuple)."""
     if len(t) != 11:
         return [f'terms has {len(t)} fields, not 11']
     return [f'terms.{k} = {t[i]} != {want[k]}' for k, i in TERMS_FIELDS if not same(t[i], want[k])]
 
 
 def clock_balance_ok(balance_tb, budget_tb, fees_tb):
-    """gfx1-3: the clock holds its budget less the clock fees recorded so far (verify-clock)."""
+    """The clock holds its budget less the clock fees recorded so far (verify-clock)."""
     return balance_tb >= budget_tb - sum(fees_tb)
 
 
 def code_unchanged(base, head, cwd=ROOT):
-    """gfx1-2: HEAD may differ from the plan's commit only outside the code the deploy built."""
+    """HEAD may differ from the plan's commit only outside the code the deploy built."""
     r = subprocess.run(['git', 'diff', '--quiet', base, head, '--', 'src', 'lib', 'foundry.toml', 'script/deploy'],
                        cwd=cwd, capture_output=True, text=True)
     if r.returncode not in (0, 1):
@@ -210,9 +210,9 @@ def code_unchanged(base, head, cwd=ROOT):
 
 
 def fund_at_predicted(sends, predicted, live=None, require_live=False):
-    """gfx1-6: the fork replay's created address (and the live receipt's, when given) equals the predicted one. A plan
+    """The fork replay's created address (and the live receipt's, when given) equals the predicted one. A plan
     made before forkContractAddress was stored falls back to the replay's own comparison (forkProblems). At verify
-    (require_live) a missing live receipt address is a failure, never a vacuous pass (gfx2-2, F-032(a))."""
+    (require_live) a missing live receipt address is a failure, never a vacuous pass."""
     s = next(x for x in sends if x['purpose'] == 'GF fund create')
     fork = s.get('forkContractAddress')
     fork_ok = same(fork, predicted) if fork is not None else \
@@ -230,7 +230,7 @@ RECORD_KEYS = {'assertions': (), 'formula': ('honest_fork', 'honest_x_r_max', 'H
 
 
 def deploy_record(p, live):
-    """gfx1-1: the committed record = the plan's evidence (assertions, formula terms, the Sepolia ratio with its method
+    """The committed record = the plan's evidence (assertions, formula terms, the Sepolia ratio with its method
     and baselines, the clock-budget derivation, the inventory with its feed answer, the cell results, the sizes, the
     inputs) + the live reads (live: block, addresses, txs, clock, inventory counters, fund creation size, ...)."""
     sim = p['simulation']
@@ -247,7 +247,7 @@ def deploy_record(p, live):
 
 
 def record_problems(rec):
-    """gfx1-1's standing check: every evidence key and sub-key present, every assertion present and passing."""
+    """The record's standing check: every evidence key and sub-key present, every assertion present and passing."""
     bad = []
     for k, subs in RECORD_KEYS.items():
         if not rec.get(k):
@@ -263,7 +263,7 @@ def record_problems(rec):
 
 
 def clock_runs(txs, cid):
-    """gfx1-5 / gfd1-5 / gfx2-1: scheduled CONTRACTCALLs PAID by the clock. A scheduled execution's transaction_id
+    """Scheduled CONTRACTCALLs PAID by the clock. A scheduled execution's transaction_id
     carries the schedule creator's (relay operator's) prefix, never the clock's (audits/g0/hedera.json HSS-TXID), so the
     payer is read from `transfers`: an entry debiting the clock exactly the charged fee."""
     def paid_by_clock(t):
@@ -274,7 +274,7 @@ def clock_runs(txs, cid):
 
 
 def per_tick_tinybar(per_tick_gas, price_tb):
-    """The budget's per-tick assumption (gfd1-2): (HSS_RESCHEDULE + honest x r_max) x price x 1.5."""
+    """The budget's per-tick assumption: (HSS_RESCHEDULE + honest x r_max) x price x 1.5."""
     return math.ceil(per_tick_gas * price_tb * 1.5)
 
 
@@ -370,7 +370,7 @@ def failed_entries(purpose):
 
 
 def refuse_failed_creates(sends):
-    """gfx1-4 (design: no automatic #2): after a FAILED create of any contract, nothing is sent; the operator re-plans."""
+    """No automatic second attempt: after a FAILED create of any contract, nothing is sent; the operator re-plans."""
     bad = [s['purpose'] for s in sends if s['kind'] == 'create' and failed_entries(s['purpose'])]
     if bad:
         wt.refuse(f'a create FAILED ({", ".join(bad)}): no automatic redo; the operator re-plans (the orphaned '
@@ -428,7 +428,7 @@ def curl_json(url):
 
 
 def no_entity(addr):
-    """gfd4-1: the testnet mirror knows no account and no contract at `addr`."""
+    """The testnet mirror knows no account and no contract at `addr`."""
     a, _ = curl_json(f'{MIRROR}/accounts/{addr}')
     c, _ = curl_json(f'{MIRROR}/contracts/{addr}')
     return {'accounts': a, 'contracts': c, 'no_entity': a == 404 and c == 404}
@@ -448,7 +448,7 @@ def calib_target_check(sender):
 
 def filed_request():
     """An existing filed Validation request on 296 (topic 3 of the newest ValidationRequest log), for the
-    getValidationStatus read-class tx (gfd3-1 'where one exists')."""
+    getValidationStatus read-class tx (where one exists)."""
     _, d = curl_json(f'{MIRROR}/contracts/{VALIDATION}/results/logs?limit=25&order=desc')
     for lg in (d or {}).get('logs', []):
         t = lg.get('topics') or []
@@ -605,10 +605,10 @@ class Anvil:
         return json.loads(out)
 
 
-# ------------------------------------------------------------------ stage 1: register (owner's go-ahead)
+# ------------------------------------------------------------------ stage 1: register (with --go)
 
 def calib_txs(ops, id0, rh):
-    """gfd3-1: the receipt-calibration and read-class txs OPS sends (and the fork replays), in order."""
+    """The receipt-calibration and read-class txs OPS sends (and the fork replays), in order."""
     return [('calib empty', CALIB, '0x'), ('calib 100B', CALIB, '0x' + '11' * 100),
             ('read latestRoundData', FEED, wt.run(['cast', 'calldata', 'latestRoundData()'])),
             ('read ownerOf', IDENTITY, wt.run(['cast', 'calldata', 'ownerOf(uint256)', str(id0)])),
@@ -697,9 +697,9 @@ def forge_script(env_extra, log_name):
 
 
 def sepolia_ratio():
-    """G_REC's Sepolia factor (design item 12): s2's live validationResponse execution (audits/g1/gas-caps.json, an
+    """G_REC's Sepolia factor: the live validationResponse execution (audits/g1/gas-caps.json, an
     estimate-baseline measurement) against the SAME call estimated on an anvil fork of Sepolia at the file's block, by
-    the same estimate recipe (gfd3-2: estimate against estimate). The fork figure is not in the committed file, so it
+    the same estimate recipe (estimate against estimate). The fork figure is not in the committed file, so it
     is measured here and recorded."""
     caps = json.loads(SEPOLIA_CAPS.read_text())
     live = caps['measured']['validationResponse']['execution']
@@ -874,7 +874,7 @@ def agent_on_296():
 
 
 def measure_ratios(a, addr, curs, reg, fork_register, out):
-    """gfd3-1/gfd3-2: r per tx = live execution / fork execution, each = receipt gasUsed - that chain's empty-tx
+    """r per tx = live execution / fork execution, each = receipt gasUsed - that chain's empty-tx
     receipt - the calldata difference. The two codeless txs must match exactly. Returns (ratios, agent ids)."""
     ratios, ids = {}, {}
     if fork_register:
@@ -1148,7 +1148,7 @@ def send(approved):
         save('deploy', rec)
         return rc
     sim = p['simulation']
-    # stages 2-4: tUSD, venue, fund (one pair, gfd1-3)
+    # stages 2-4: tUSD, venue, fund (one pair)
     for purpose, key in (('GF tUSD create', 'addr_TUSD'), ('GF venue create', 'addr_VENUE')):
         rc = go(purpose)
         if not same(rc['contractAddress'], sim[key]):
@@ -1174,7 +1174,7 @@ def send(approved):
                 wt.refuse(f"the fresh simulation of {c['name']}'s bind reverts: {e}")
         go(b['purpose'])
         go(f"GF {c['name']} openBook")
-    # stage 6: the honest checkpoint, a recorded confirmation (gfd1-1, gfd2-3)
+    # stage 6: the honest checkpoint, a recorded confirmation
     rc = go('GF checkpoint (gff1-3 confirmation)')
     if logs_with(rc, topic('StepFailed(uint256,bytes)')):
         wt.refuse('the live checkpoint emitted StepFailed: stop; the owner rules')
@@ -1194,7 +1194,7 @@ def send(approved):
     clock = sim['addr_CLOCK']
     if not same(rc['contractAddress'], clock):
         wt.refuse(f"FundClock landed at {rc['contractAddress']}, not {clock}")
-    # stage 8: its HBAR right after the deploy, then the first tick (an outsider's is adopted, gfd1-4)
+    # stage 8: its HBAR right after the deploy, then the first tick (an outsider's is adopted)
     go('GF clock budget')
     seq = wt.to_int(wt.call(CHAIN, clock, 'currentSeq()(uint256)')[0])
     nxt = wt.to_int(wt.call(CHAIN, clock, 'nextCheck()(uint256)')[0])
@@ -1438,18 +1438,18 @@ def selftest():
     assert d['ticks_to_end'] == 14
     assert b == math.ceil(10_000_000 * 200 * 1.2) + math.ceil(17 * (HSS_RESCHEDULE + 1_000_000) * 200 * 1.5)
     assert ticks_to_end(100, 200, 5400) == 0
-    # limits (gfd1-3, gfd2-1)
+    # limits
     assert send_limit('create', 1_000_000, 12_000_000) == 2_000_000
     assert send_limit('create', 4_000_000, 12_000_000) == 6_000_000
     assert send_limit('checkpoint', None, 12_000_000) == 12_000_000 - HSS_RESCHEDULE
     assert send_limit('tick', None, 12_000_000) == 12_000_000
     assert send_limit('tick', None, 12_000_000, live=False) == 12_000_000 - HSS_RESCHEDULE
     assert send_limit('call', 100_000, 12_000_000) == 400_000 and send_limit('call', 300_000, 0) == 450_000
-    # adoption rules (gfd1-4) and the stage-6 tolerance (gfd2-3)
+    # adoption rules and the stage-6 tolerance
     assert adopt_outsider_tick(1, 2000, 1000, 1) and not adopt_outsider_tick(0, 2000, 1000, 1)
     assert not adopt_outsider_tick(1, 900, 1000, 1) and not adopt_outsider_tick(1, 2000, 1000, 0)
     assert confirm_ok(125, 100) and not confirm_ok(126, 100)
-    # F-021(a) masking
+    # immutable masking
     refs = {'1': [{'start': 1, 'length': 2}]}
     assert mask('0xaabbccdd', refs) == 'aa0000dd' and mask('0xaa1122dd', refs) == mask('0xaabbccdd', refs)
     # log parsing
@@ -1488,7 +1488,7 @@ def selftest():
         except wt.Refused:
             pass
         assert 'w' not in sends
-        # gfx1-4: a FAILED create of any contract (not only the fund) refuses before any send
+        # a FAILED create of any contract (not only the fund) refuses before any send
         creates = [{'purpose': p, 'kind': 'create'} for p in ('GF tUSD create', 'GF venue create', 'GF fund create')]
         refuse_failed_creates(creates)  # positive control: no FAILED entry, no refusal
         wt.record(CHAIN, 'GF venue create', '0xdd', status='FAILED')
@@ -1497,13 +1497,13 @@ def selftest():
             raise AssertionError('a FAILED venue create must refuse before any send')
         except wt.Refused:
             pass
-        # gfx1-6: the adoptedOutsider flag is read from the runs.json row (prior() returns a receipt)
+        # the adoptedOutsider flag is read from the runs.json row (prior() returns a receipt)
         wt.record(CHAIN, 'GF clock first tick', '0xee', status='ok', adoptedOutsider=True)
         assert recorded('GF clock first tick').get('adoptedOutsider') is True
         assert recorded('GF no such purpose') is None
     finally:
         wt.RUNS, wt.receipt = real
-    # gfx1-3: terms by position; 1800 in place of 800 (maxDrawdownBps) fails, where the old substring test passed
+    # terms by position; 1800 in place of 800 (maxDrawdownBps) fails, where the old substring test passed
     me, rh, ph = '0x' + 'ab' * 20, '0x' + '11' * 32, '0x' + '22' * 32
     want = {'owner': me, 'wallet': me, 'heartbeat': 21600, 'maxDrawdownBps': 800, 'minTradeInterval': 1800,
             'maxNotionalUsd': 5_000_000, 'version': 1, 'requestHash': rh, 'policyHash': ph}
@@ -1513,8 +1513,8 @@ def selftest():
     assert '800' in str(wrong) and terms_problems(wrong, want) == ['terms.maxDrawdownBps = 1800 != 800']
     assert terms_problems(good[:10], want)
     assert clock_balance_ok(100, 100, []) and not clock_balance_ok(99, 100, []) and clock_balance_ok(90, 100, [10])
-    # gfx1-5: only runs paid by the clock count; a fee above the per-tick assumption refuses
-    # G0-shaped rows (gfx2-1): the txid carries the relay operator's prefix; the clock pays in `transfers`
+    # only runs paid by the clock count; a fee above the per-tick assumption refuses
+    # G0-shaped rows: the txid carries the relay operator's prefix; the clock pays in `transfers`
     def row(sched, payer, fee=5):
         return {'scheduled': sched, 'name': 'CONTRACTCALL', 'transaction_id': '0.0.7314364-1-2', 'charged_tx_fee': fee,
                 'transfers': [{'account': payer, 'amount': -fee}, {'account': '0.0.802', 'amount': fee}]}
@@ -1524,7 +1524,7 @@ def selftest():
     pt = per_tick_tinybar(1_887_736, 202)
     assert pt == math.ceil(1_887_736 * 202 * 1.5) and clock_fee_problems([pt], pt) == []
     assert clock_fee_problems([pt + 1], pt)
-    # gfx1-6: the fund row is computed from the replay's (and the live) created address
+    # the fund row is computed from the replay's (and the live) created address
     fa = '0x' + 'cd' * 20
     sd = [{'purpose': 'GF fund create', 'forkContractAddress': fa, 'forkOk': True, 'forkProblems': []}]
     assert fund_at_predicted(sd, fa)[0] and fund_at_predicted(sd, fa, fa.upper().replace('0X', '0x'))[0]
@@ -1533,7 +1533,7 @@ def selftest():
     assert fund_at_predicted(legacy, fa)[0]
     assert not fund_at_predicted(sd, fa, None, require_live=True)[0] and fund_at_predicted(sd, fa, fa, require_live=True)[0]
     assert not fund_at_predicted([{**legacy[0], 'forkProblems': ['created 0x1 != predicted 0x2']}], fa)[0]
-    # gfx1-1: the record built from a stub plan carries every evidence key; a missing key or a failing assertion refuses
+    # the record built from a stub plan carries every evidence key; a missing key or a failing assertion refuses
     stub = {'commit': 'c' * 40, 'forkBlock': 1, 'r_max': 1.0, 'r_max_raw': 1.0, 'ratios': {}, 'calibration': {},
             'calibTarget': {}, 'caps': {'final': {}},
             'assertions': {'C_STEP >= 2 x worst step x r_max': {'value': 700_000, 'bound': 650_638, 'pass': True}},
@@ -1556,7 +1556,7 @@ def selftest():
     assert record_problems({**r, 'sepoliaRatio': {**r['sepoliaRatio'], 'fork_method': None}})
     fail = {**r, 'assertions': {'x': {'pass': False}}}
     assert record_problems(fail) == ['assertion fails: x']
-    # gfx1-2: a commit touching only audits/ keeps the plan valid; one touching src/ does not (a scratch repo)
+    # a commit touching only audits/ keeps the plan valid; one touching src/ does not (a scratch repo)
     g = pathlib.Path(tempfile.mkdtemp(prefix='gf-git-'))
 
     def git(*a):

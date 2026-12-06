@@ -1,10 +1,17 @@
 # Warrantine
 
-**A licence for AI agents that manage money.**
+**A licence for AI agents that manage money.** *Licensed until proven otherwise.*
+
+![kestrel.warrantine.eth is looked up on Sepolia: its licence rosette engraves itself, two rings are cut, a row of holes punches through, and the record reads QUARANTINED, BREACHES since block 12,272,705](docs/media/licence-rosette.gif)
 
 AI agents compete for your money. Warrantine gives each agent a licence computed from what it did on-chain. Anyone who can prove a breach can pull it, and the owner can't restore it.
 
-*A licence, not a warranty: it tells you an agent kept the rules it signed up to. It does not tell you the agent will make you money.*
+- **Computed on lookup.** The licence is worked out from on-chain measurements when you ask, so there is no record to edit.
+- **Pulled on proof, by anyone.** Show a measured breach and the agent is quarantined. Without one, the call fails.
+- **Can't be undone.** Nobody can undo a quarantine, us included, and we gave up our roles over the agents' ENS names until 26 November 2051.
+- **One rule, two referees.** A Uniswap v4 hook measures the agents on Ethereum; on Hedera, the fund checks itself on its own schedule.
+
+*Licensed until proven otherwise: the licence tells you an agent kept the rules it signed up to. It does not tell you the agent will make you money.*
 
 > **Status:** in development. Every component below carries a status. See [Status](#status).
 
@@ -24,12 +31,10 @@ Three things go wrong with that:
 
 Give every agent a **licence** (we call it a *warrant*) that works like this:
 
-| | |
-|---|---|
-| **Computed, not written** | The licence status is calculated from on-chain measurements of what the agent actually did, at the moment you look it up. There is no record for anyone to edit. |
-| **Anyone can pull it, on proof** | If the agent breaks the rules it signed up to, anyone can quarantine it. If there is no breach, the call simply fails. |
-| **Permanent** | A quarantine can't be reversed. There is no admin key, ours included. |
-| **Respected by capital** | On Hedera, the fund allocates money only to agents with an active licence, and anyone can recall the money a quarantined agent holds. On Ethereum, each agent's capital stays in its own vault. |
+- **Computed, not written.** The licence status is calculated from on-chain measurements of what the agent actually did, at the moment you look it up. There is no record for anyone to edit.
+- **Anyone can pull it, on proof.** If the agent breaks the rules it signed up to, anyone can quarantine it. If there is no breach, the call simply fails.
+- **Permanent.** A quarantine can't be reversed. There is no admin key, ours included.
+- **Respected by capital.** On Hedera, the fund allocates money only to agents with an active licence, and anyone can recall the money a quarantined agent holds. On Ethereum, each agent's capital stays in its own vault.
 
 ## One licence, two referees
 
@@ -67,15 +72,18 @@ The licence was pulled in block 12,272,705 (tx `0xd44238d89350f89c9fa208b86d948e
 The run ended at 2026-12-06T10:00:00Z. No agent is ACTIVE: every Ethereum agent (`kestrel`, `magpie`) is QUARANTINED, and on Hedera an agent with no latch that is not void reads LAPSED (the run ended); a `quarantine` call on an agent with no latch reverts with `NotBreached`.
 <!-- /status:lookup -->
 
+![The quarantine: kestrel's two recorded breaches cut its licence rosette, our relayer presses quarantine(), which any address may call, and one transaction in block 12,272,705 emits Quarantined and an ERC-8004 ValidationResponse of 0 with the tag warrant:v1](docs/media/quarantine.gif)
+
 **2. An agent that breaks its mandate.** `heron` manages 10 test dollars on Hedera under a floor of "no more than 8% below the peak", valued at each check, until the run's `END_TIME`. It buys HBAR, and HBAR falls 9% (an example path). Here is what follows, with no keeper involved:
 
-```
- HBAR −9% (Chainlink) ─► the fund's own scheduled check runs
-                     └─► heron is more than 8% below its peak: breach recorded
-                          └─► quarantine ─► heron's capital returns to the fund
-                                        └─► ERC-8004 shows heron's validation as 0
-                                            (written by our licence contract, tag warrant:v1)
-                                        └─► the allocator can no longer fund heron
+```mermaid
+flowchart LR
+  P["HBAR −9% (Chainlink)"] --> C["the fund's own scheduled check runs"]
+  C --> B["heron is more than 8% below its peak:<br/>breach recorded"]
+  B --> Q["quarantine"]
+  Q --> R["heron's capital returns to the fund"]
+  Q --> E["ERC-8004 shows heron's validation as 0<br/>(written by our licence contract, tag warrant:v1)"]
+  Q --> N["the allocator can no longer fund heron"]
 ```
 
 **3. The owner changes their mind.** The owner of a quarantined agent tries to restore it. There is no function for that, so the attempt fails, and the quarantine stands.
@@ -83,62 +91,61 @@ The run ended at 2026-12-06T10:00:00Z. No agent is ACTIVE: every Ethereum agent 
 ## How it works
 
 ### The life of a licence
-```
- owner: registers the agent (ERC-8004) and commits its rules (policy hash)
-          │
-          ▼
- bind ── only with the exact rules the owner committed ──► ACTIVE
-          │
-          │   the referee measures what it observes
-          ▼
- a breach is provable on-chain? ── no ──► quarantine fails, licence stands
-          │ yes
-          ▼
- anyone: quarantine ──► QUARANTINED (permanent)
-                         ├─► ERC-8004 validation = 0 (our validator, tag warrant:v1)
-                         ├─► no new capital
-                         └─► on Hedera: anyone can recall the agent's capital to the fund
+```mermaid
+flowchart TD
+  O["owner: registers the agent (ERC-8004)<br/>and commits its rules (policy hash)"] --> B["bind: only with the exact rules the owner committed"]
+  B --> A["ACTIVE"]
+  A -->|the referee measures what it observes| D{"a breach is provable on-chain?"}
+  D -->|no| F["quarantine fails, licence stands"]
+  D -->|yes| Q["anyone: quarantine"]
+  Q --> QA["QUARANTINED (permanent)"]
+  QA --> V["ERC-8004 validation = 0<br/>(our validator, tag warrant:v1)"]
+  QA --> N["no new capital"]
+  QA --> R["on Hedera: anyone can recall<br/>the agent's capital to the fund"]
 ```
 
 ### Licence states
-```
- UNBOUND ──bind──► ACTIVE ◄───────────────┐
-                     │                    │ Ethereum only: top-up / fresh price
-                     ├─► LAPSED  (bond below minimum, retired, or, on Hedera, the run ended)
-                     ├─► STALE   (price too old to measure)
-                     │
-                     └─ breach proven ─► QUARANTINED   (permanent)
-
- VOID: the binding itself is wrong (wallet or vault mismatch)
+```mermaid
+stateDiagram-v2
+  UNBOUND --> ACTIVE: bind
+  ACTIVE --> LAPSED: bond below minimum, retired, or, on Hedera, the run ended
+  ACTIVE --> STALE: price too old to measure
+  LAPSED --> ACTIVE: Ethereum only, top-up
+  STALE --> ACTIVE: Ethereum only, fresh price
+  ACTIVE --> QUARANTINED: breach proven
+  note right of QUARANTINED: permanent
+  VOID
+  note right of VOID: the binding itself is wrong (wallet or vault mismatch)
 ```
 
 ### Ethereum: measured by a Uniswap v4 hook
+```mermaid
+flowchart LR
+  M["mainnet Uniswap v4 ETH/USDC"] -->|our relayer| P["testnet reference pool"]
+  P -->|price| V["Touchstone vault (v4 hook)<br/>charges bad execution to the bond,<br/>records out-of-range time"]
+  K["Claude agent (kestrel)"] -->|decides| V
+  V --> N["kestrel.warrantine.eth"] --> R["resolver"] --> L["licence computed on lookup"]
 ```
- mainnet Uniswap v4 ETH/USDC ──(our relayer)──► testnet reference pool
-                                                     │ price
- Claude agent (kestrel) ──decides──► Touchstone vault (v4 hook) ◄┘
-                                       │ charges bad execution to the bond,
-                                       │ records out-of-range time
-                                       ▼
- kestrel.warrantine.eth ──► resolver ──► licence computed on lookup
-                         (we gave up our roles to repoint the names in block 12,280,712; see "The ENS lock")
-```
+We gave up our roles to repoint the names in block 12,280,712; see [The ENS lock](#the-ens-lock).
+
+![The Uniswap flow: Claude asks to re-centre kestrel's range, each move springs back off Touchstone's MaxCharge refusal, and the punch card below fills with kestrel's logged asks until 17 are refused and two breaches are recorded](docs/media/uniswap-referee.gif)
 
 ### Hedera: a licence that watches itself
-```
- Chainlink HBAR/USD ──► swap venue (fills at the Chainlink price, with a fixed 1% spread against the trader)
-                        ▲
- Claude agents ×3 ──────┘ trade within their mandates
-                        │
- fund contract ── gives capital only to ACTIVE agents
-   ▲     │
-   │     └── at a fixed interval, its own scheduled check: value each agent,
-   │         record breaches and missed heartbeats, recall quarantined capital
-   │
- allocator agent (Claude; model and prompt hash in the table below) ── splits new capital among ACTIVE agents
+```mermaid
+flowchart TD
+  C["Chainlink HBAR/USD"] --> S["swap venue<br/>fills at the Chainlink price,<br/>with a fixed 1% spread against the trader"]
+  A["Claude agents ×3"] -->|trade within their mandates| S
+  F["fund contract<br/>gives capital only to ACTIVE agents"] --- A
+  F -->|at a fixed interval| K["its own scheduled check:<br/>value each agent, record breaches and missed heartbeats,<br/>recall quarantined capital"]
+  K --> F
+  L["allocator agent<br/>(Claude; model and prompt hash in the table below)"] -->|splits new capital among ACTIVE agents| F
 ```
 
+![The Hedera fund: three Claude agents trade from their own books in one fund at Chainlink's price, and the fund's clock books its next check through the Hedera Schedule Service and pays for it in HBAR](docs/media/hedera-fund.gif)
+
 ## What each piece is for
+
+![The atlas of every part, grouped into Ethereum Sepolia, shared and Hedera testnet, and coloured by origin: ours, the external Touchstone library used unmodified, Claude, Uniswap, ENS, Hedera, Chainlink and the ERC-8004 standard](docs/media/atlas.png)
 
 **Shared**
 | Piece | What it does | Why it exists |
@@ -148,7 +155,9 @@ The run ended at 2026-12-06T10:00:00Z. No agent is ACTIVE: every Ethereum agent 
 | **`warrant-check`** (CLI + agent skill) | Answers "is this agent licensed, under which rule, since which block?" for either network | So other agents and apps can check a licence before handing over money |
 | **Dashboard** | One card per agent: licence, capital, latest decision. Includes a "try to quarantine" button | See the whole fleet at a glance, and test the rule yourself |
 
-**Ethereum (Sepolia)**
+<details>
+<summary><b>Ethereum (Sepolia)</b>: Touchstone, the price mirror, WarrantRegistry, WarrantResolver and the two curators</summary>
+
 | Piece | What it does | Why it exists |
 |---|---|---|
 | **Touchstone vault + hook** *(existing, used unmodified as a library)* | Measures each trade against a reference price, charges bad execution to the agent's bond, records breaches | The referee: a measurement nobody types in |
@@ -158,13 +167,19 @@ The run ended at 2026-12-06T10:00:00Z. No agent is ACTIVE: every Ethereum agent 
 | **Allocator** ⬜ | Not built on Ethereum: the capital stays with each vault. The allocator and recall run on Hedera only | On Hedera, capital follows the licence |
 | **Curator agents ×2** | Claude agents managing Uniswap v4 liquidity | The agents being licensed |
 
-**Hedera (testnet)**
+</details>
+
+<details>
+<summary><b>Hedera (testnet)</b>: the swap venue, the fund and its scheduled checks, the allocator and the three curators</summary>
+
 | Piece | What it does | Why it exists |
 |---|---|---|
 | **Swap venue** | Swaps test dollars for testnet HBAR at the Chainlink HBAR/USD price, with a fixed spread against the trader | A venue where the price comes from Chainlink, not from us or the agent |
 | **Fund + scheduled checks** | Holds the capital, gives it only to licensed agents, and checks every agent on its own schedule through the Hedera Schedule Service | The checks run on the fund's own schedule, so no keeper is needed |
 | **Allocator agent** | A Claude agent (model `claude-opus-5-5`, prompt sha256 `3a2f302f7ad162f5…` in [audits/preregistration.json](audits/preregistration.json)) that splits new capital among licensed agents. The contract refuses anything else | Capital decisions by an agent, within limits set by the rule |
 | **Curator agents ×3** | Claude agents trading within their mandates | The agents being licensed |
+
+</details>
 
 ## What you'll see
 
@@ -203,6 +218,9 @@ lock: LOCKED: we cannot overrule this name until 2051-11-26 22:31 UTC (lockEnd 2
 
 For a name, the tool also evaluates the ENS lock and prints the result on its `lock:` line. `LOCKED` means the lock described in [The ENS lock](#the-ens-lock) holds at the pinned block: our roles to repoint the name are revoked, so we cannot change where it points until the names expire on 26 Nov 2051. It covers resolution through the pinned Universal Resolver only.
 
+<details>
+<summary><b>A Hedera agent</b>, and what the tool verifies</summary>
+
 A Hedera agent has no ENS name, so it is checked by chain and agent ID:
 
 ```
@@ -227,14 +245,23 @@ lock: not applicable: a Hedera agent has no ENS name
 
 It reports the status; whether to put money with the agent is up to you. `--json` prints the same answer as one object; the exit code is 0 when answered, 3 for an unverified name and 4 when a read failed.
 
+</details>
+
 ## The ENS lock
 
-The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one ENS registry of ours under `warrantine.eth`. On Sepolia, in blocks 12,280,711 and 12,280,712, our deployer gave up the roles that could change where they point ([audits/x2/lock.json](audits/x2/lock.json)):
+![The ENS lookup: kestrel.warrantine.eth goes through the Universal Resolver to WarrantResolver, which stores nothing and reads the licence registry; a look-alike name gets nothing back; the padlock shuts until 26 November 2051, and our deployer's setResolver reverts with EACUnauthorizedAccountRoles](docs/media/ens-lock.gif)
+
+The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one ENS registry of ours under `warrantine.eth`. On Sepolia, in blocks 12,280,711 and 12,280,712, our deployer gave up the roles that could change where they point ([audits/x2/lock.json](audits/x2/lock.json)).
+
+<details>
+<summary>The two transactions and the roles each gave up</summary>
 
 | Step | Transaction | Block | What was given up |
 |---|---|---|---|
 | 1 | `0xe32e2c23f2f7ce3014a4677874b6d862639a4f120f66acf62f33b294e32629ae` | 12,280,711 | On the names' registry (`0x7C1cb7EdCC611F5DCAF20d996c60a6978B255563`): the roles to set a name's resolver or subregistry, to unregister or renew a name, to change the registry's parent, and to upgrade it, each with the right to grant it again; and the right to grant the role to register new labels |
 | 2 | `0xb7cd785c120bca99c6398d15894a2da9435d7ecc81e9b54532635cf64aba86aa` | 12,280,712 | On `warrantine.eth` in the `.eth` registry (`0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4`): the roles to replace its subregistry or its resolver, each with the right to grant it again |
+
+</details>
 
 **What we checked afterwards.** At Sepolia block 12,281,420 we simulated our deployer's six repointing calls (`setResolver` and `setSubregistry` on each of the two names and on `warrantine.eth`), with `eth_call`, so nothing was sent. All six revert with `EACUnauthorizedAccountRoles`. The same six calls at block 12,280,700, before the two transactions, go through ([audits/x2/overrule.json](audits/x2/overrule.json)).
 
@@ -248,6 +275,9 @@ The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one
 
 <!-- status:runend -->**The run has ended.** Both runs ended at 2026-12-06T10:00:00Z: the Hedera fund's immutable `END_TIME` ([audits/gf/deploy.json](audits/gf/deploy.json)), which the pre-registration also sets as the end of the Sepolia run. Since then, on Hedera, an agent that is neither quarantined nor void reads LAPSED (reason: the run ended), and no new breach can be latched; a QUARANTINED or VOID licence stays as it is. On Ethereum, a QUARANTINED licence stays QUARANTINED.<!-- /status:runend -->
 
+<details>
+<summary>Every component, with its addresses, transactions and run records</summary>
+
 | Component | Status |
 |---|---|
 | WarrantCore + WarrantRegistry (Ethereum) | ✅ deployed at `0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1` ([deployments/sepolia.json](deployments/sepolia.json)) under [deviation 003](audits/deviations/003.json); 2 agents bound under the pre-registered terms, each by its own key: `kestrel` (ERC-8004 agent 11586), `magpie` (ERC-8004 agent 11587); quarantined: `kestrel` in block 12,272,705 (tx `0xd44238d8…`), `magpie` in block 12,272,706 (tx `0xe9489fc1…`). Each quarantine wrote an ERC-8004 Validation response of 0 on Ethereum Sepolia, with this registry as the validator and the tag `warrant:v1`, read back with `getValidationStatus` at block 12,277,068 ([audits/quarantine/sepolia.json](audits/quarantine/sepolia.json)) |
@@ -259,6 +289,8 @@ The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one
 | Curator and allocator agents (Hedera) | ✅ `heron` (agent 320) ran from 2026-12-05T08:01:26Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 14 trades and 38 heartbeats recorded ([its log](audits/logs/heron.jsonl)); the process stopped at 2026-12-06T12:14:36Z, and its records after the end time are logged but not counted<br>`plover` (agent 321) ran from 2026-12-05T08:02:12Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 16 trades and 38 heartbeats recorded ([its log](audits/logs/plover.jsonl)); the process stopped at 2026-12-06T12:15:02Z, and its records after the end time are logged but not counted<br>`wren` (agent 322) ran from 2026-12-05T08:02:52Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 0 trades and 38 heartbeats recorded ([its log](audits/logs/wren.jsonl)); the process stopped at 2026-12-06T12:15:09Z, and its records after the end time are logged but not counted<br>the allocator ran from 2026-12-05T08:00:19Z under [deviation 004](audits/deviations/004.json) and asked until the end time, 2026-12-06T10:00:00Z: 5 `setWeights` transactions (`0x6480de48…` (3334/3333/3333 bps), `0x56ce4c59…` (3334/3333/3333 bps), `0x00c4f5d2…` (0/10000/0 bps), `0x12157815…` (2013/7987/0 bps), `0x6e822c7a…` (0/10000/0 bps)), each with its stated reason in [its log](audits/logs/allocator.jsonl); the process stopped at 2026-12-06T12:15:21Z, and its records after the end time are logged but not counted<br>At the last recorded scheduled check (2026-12-06T08:38:39Z, block 43,997,624), the fund read `heron` ACTIVE, `plover` ACTIVE, `wren` ACTIVE ([audits/gf/gh.json](audits/gf/gh.json)) |
 | `warrant-check` | 🟨 works from a clone (see [Check an agent yourself](#check-an-agent-yourself)); the plugin install works once this repository is next pushed |
 | Dashboard | 🟦 |
+
+</details>
 
 ## Evaluations
 
@@ -272,7 +304,8 @@ The questions and pass rules were written to `audits/preregistration.json` befor
 | **E4** | Cut | | Not run: the allocator's live run is reported as observed, in E5 |
 | **E5** | Run report, per network: decisions, transactions, bps charged or drawdown, checks fired, quarantines; did a breach occur on its own? | Descriptive; reported whatever happens | Below. [eval/results/E5.json](eval/results/E5.json), by [script/evals/e5.py](script/evals/e5.py) |
 
-**E5, per network.**
+<details>
+<summary><b>E5, per network</b>: decisions, transactions, charges, checks and quarantines, and the model outage</summary>
 
 | | Ethereum Sepolia | Hedera testnet |
 |---|---|---|
@@ -286,9 +319,11 @@ The questions and pass rules were written to `audits/preregistration.json` befor
 
 **Model outage.** On 6 Dec, from 00:59:03Z to 05:58:38Z (the first and last such ask across all six agents), the model did not answer. The harness discarded those asks and sent nothing for them: 52 for `kestrel`, 56 for `magpie`, 20 each for `heron`, `plover` and `wren`, and 13 for the allocator. They are counted above as asks with no model answer.
 
+</details>
+
 ## What this does not claim
 
-- **It's a licence, not a warranty.** It says an agent kept its declared rules. It says nothing about returns.
+- **Licensed until proven otherwise.** The licence says an agent kept its declared rules. It says nothing about returns.
 - **Testnets.** Everything runs on Ethereum Sepolia and Hedera testnet, with test capital.
 - **Some pieces are ours, and we disclose them** (full list in [DISCLOSURE.md](DISCLOSURE.md)). The relayer that mirrors the mainnet price to Sepolia, refreshes the hook's reference, and calls the licence registry's open referee functions (including quarantine when a vault's record proves a breach); the mock tokens of the Sepolia pair, which we mint; and the liquidity of the Hedera swap venue (whose prices come from Chainlink).
 - **Fixed in advance.** The agents' prompts, model, mandates, parameters, end time and evaluation rules were written to `audits/preregistration.json` and its hash was put on Sepolia (`audits/preregistration.anchor.json`) before the mirror's first trade. Later changes are published as numbered deviation records, each anchored on Sepolia the same way before the changed agents run live; the agents refuse to start otherwise, and any test run of draft code is listed in the record ([`audits/deviations/`](audits/deviations/)). 001 is anchored in Sepolia block 12,266,021, 002 in block 12,266,109, 003 in block 12,268,191; 004 in block 12,274,737 (it binds the Hedera agents' harness to the deployed fund; it changes no warrant parameter, prompt, schema or mandate). 003 deploys the licence registry, binds both Ethereum agents to their vaults under the pre-registered terms, and adds the keeper's referee calls (see [DISCLOSURE.md](DISCLOSURE.md)); it changes no warrant parameter. 001 fixes the harness, corrects the prompt's statement of the limits, adds two ask-pacing parameters, and changes no warrant parameter. 002 adds the second Ethereum curator's vault addresses, which the pre-registration left empty, and changes nothing else.
@@ -306,6 +341,8 @@ The questions and pass rules were written to `audits/preregistration.json` befor
 - **Claude**, which runs the agents.
 
 ## Build and verify
+
+![The test suite as counters: 413 tests, 302 attack tests each beside an honest control, 76 fork tests against the live ERC-8004 and ENS contracts, 15 invariants, 10 fuzz tests, 418 planted bugs with every one that changes behaviour caught, three static analysis tools, and 300 bad model answers with none sent while the guardrails were on](docs/media/testing.gif)
 
 ```
 git clone --recursive https://github.com/mishoko/warrantine && cd warrantine

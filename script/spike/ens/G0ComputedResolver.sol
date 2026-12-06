@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-/// @title G0ComputedResolver (G0 spike b; throwaway, not WarrantResolver)
+/// @title G0ComputedResolver (early spike; throwaway, not WarrantResolver)
 /// @notice Proves that a custom ENSv2 resolver can serve a text record that nobody writes:
 ///         `text(node, "warrant")` is computed at call time from block state. No owner, no setter, no storage.
 contract G0ComputedResolver {

@@ -4,7 +4,7 @@ exceptions in script/lint/no_admin_exceptions.json (each an immutable address se
 
   python3 script/lint/no_admin.py            lint src/ (exit 1 on any finding)
   python3 script/lint/no_admin.py selftest   each rule catches its pattern; the clean sample passes (also --selftest;
-                                             spec §9.4 C12 names it as A12's cell, g4 D4)
+                                             spec §9.4 C12 names it as A12's cell)
 
 Rules, on the source with comments and strings removed:
   R1 no delegatecall, callcode or selfdestruct (no proxy, no kill switch);

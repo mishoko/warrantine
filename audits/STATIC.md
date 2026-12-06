@@ -223,4 +223,4 @@ Outside `src/hedera`, Aderyn's rows are those of the f2dbb21 triage at shifted l
 - Runtime: 1,529 bytes on both sides. The CBOR metadata is 51 bytes on both sides (length from the last 2 bytes), and its IPFS hash differs. FundClock's only later change (`ed8f953`) is in comments.
 - With the metadata stripped: 1,476 bytes on both sides. The build's `immutableReferences` hold 8 references of 32 bytes (256 bytes), all of which were masked. After masking, 0 bytes differ.
 - The immutables were read from the chain, both in the masked slots and through the getters. They agree: `FUND` = `0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2`, `INTERVAL` = 5400, `GAS_LIMIT` = 11,886,017, `GRACE` = 600.
-- The comparison script's output is in `output/s12/static/fundclock-bytecode-compare.txt`.
+- The comparison was made by a script; its output is a local run log and is not committed.

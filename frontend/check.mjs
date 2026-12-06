@@ -7,14 +7,14 @@
 //     (positive control: the real reads give true at the same block);
 //  4. the vendored viem's sha384 is the integrity in index.html, and app.js imports that file;
 //  5. index.html types no state (the lock and Hedera lines are rendered from reads);
-//  6. Hedera (hedera.js; g4 D8): at latest - 2 and at the block recorded in audits/gf/gh.json, the fund's WARRANT(),
+//  6. Hedera (hedera.js): at latest - 2 and at the block recorded in audits/gf/gh.json, the fund's WARRANT(),
 //     END_TIME() and agentIds() equal the records, every contract's code hash equals its hash at the deploy record's
 //     block and its length the recorded size, the recorded Checked values and runs.json receipts equal the chain's, and
 //     "try to quarantine" on each agent is refused (NotBreached) at the recorded block; stub cases (a foreign warrant,
 //     another END_TIME, other agent ids, another runtime size, other code, another recorded navPerShare, another
 //     runs.json block) each give a failure (positive control: the real reads give none); a block past END_TIME gives
 //     the ended line, with no "running" wording;
-//     review r1: the checks are classified by sender (the schedule payer vs the ops key's start tick, which stays out
+//     The checks are classified by sender (the schedule payer vs the ops key's start tick, which stays out
 //     of the count; a stale tick still counts), an unexplained revert and a failed book()/mark() each give a failure,
 //     the live render shows the recorded quarantines, the countdown stops at 0 with "re-read", and clock checks
 //     between the pin and END_TIME missing from gh.json are a WARN line until END_TIME, a FAIL after it;

@@ -7,7 +7,7 @@ import {PreSwap} from "touchstone/types/PreSwap.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {console2} from "forge-std/console2.sol";
 
-/// @notice The fork kit can produce the two kinds of measured conduct G1's cells need, through the real contracts
+/// @notice The fork kit can produce the two kinds of measured conduct the registry tests need, through the real contracts
 ///         only: a bond burn (a curator action's charge) and a breach (observed out-of-range time, refreshed by the
 ///         keeper path).
 contract MechanicsTest is ForkBase {

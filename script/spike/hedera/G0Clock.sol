@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-/// G0 spike (Hedera 296), not production code.
+/// Early spike (Hedera 296), not production code.
 /// Proves: cancun/via_ir deploy; HSS 0x16b self-rescheduling (HIP-1215 scheduleCall);
 /// native HBAR units (tinybars in the EVM) and receive() semantics.
 /// Bounded: stops scheduling after MAX_TICKS; leftover HBAR can only go back to HOME after that.

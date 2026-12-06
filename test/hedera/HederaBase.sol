@@ -47,8 +47,8 @@ abstract contract HederaBase is Test {
     uint256 internal G_VAL;
     uint256 internal G_FEED;
     uint256 internal G_REC;
-    uint256 internal G_POST; // DEFAULT_G_POST unless GF_G_POST is set (gfd2-4)
-    uint256 internal C_FRAME; // DEFAULT_C_FRAME unless GF_C_FRAME is set (gfd2-4)
+    uint256 internal G_POST; // DEFAULT_G_POST unless GF_G_POST is set
+    uint256 internal C_FRAME; // DEFAULT_C_FRAME unless GF_C_FRAME is set
     uint256 internal END;
 
     TUSD internal tusd;
@@ -267,7 +267,7 @@ abstract contract HederaBase is Test {
         (G_ID, G_VAL, G_REC) = (4 * _max3(idFirst, gO, gW), 4 * (val > valFirst ? val : valFirst), rec);
     }
 
-    /// @dev gfd2-4: the 296 deploy plan re-runs the GF cells with the real caps. Each variable, when set, replaces the
+    /// @dev The 296 deploy plan re-runs the GF cells with the real caps. Each variable, when set, replaces the
     ///      measured cap (or G_POST's and C_FRAME's default); when unset, nothing changes.
     function _applyCapOverrides() internal {
         G_ID = vm.envOr("GF_G_ID", G_ID);

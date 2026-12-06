@@ -9,7 +9,7 @@ import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {ITouchstoneHook} from "touchstone/interfaces/ITouchstoneHook.sol";
 import {IVaultT} from "../fork/ForkBase.sol";
 
-/// @notice g-m2's standing check: a vault seeded IN the floor epoch (the reference pool's initialisation epoch, the
+/// @notice The standing check: a vault seeded IN the floor epoch (the reference pool's initialisation epoch, the
 ///         earliest any vault on it can be seeded) with a burn in that epoch has the burn counted. Forks Sepolia
 ///         inside that epoch, 13 blocks after the pool's initialisation; time is moved past the hook constructor's
 ///         TWAP window (GRID_SEC + REF_WINDOW = 840 s) while the block stays in the epoch.

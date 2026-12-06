@@ -26,7 +26,7 @@ import registry_live as rl  # noqa: E402  (clean_tree, forge_script, logged, pri
 STATE = ROOT / 'output' / 'names-live'
 OUT = ROOT / 'audits' / 'g2' / 'names.json'
 DRY = ROOT / 'broadcast' / 'DeployNames.s.sol' / '11155111' / 'dry-run' / 'run-latest.json'
-CAP_WEI = 5 * 10**16  # 0.05 ETH, the owner's cap for this deploy (s7)
+CAP_WEI = 5 * 10**16  # 0.05 ETH, the owner's cap for this deploy
 
 ETH_REGISTRY = '0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4'
 VFACTORY = '0xDa70306C98E97eCe36F997a21368e53298572991'

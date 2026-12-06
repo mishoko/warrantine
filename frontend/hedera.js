@@ -1,4 +1,4 @@
-// Warrantine live page, Hedera panel (spec §6; g4 D8). Reads Hedera testnet (296) through Hashio; no keys, no writes.
+// Warrantine live page, Hedera panel (spec §6). Reads Hedera testnet (296) through Hashio; no keys, no writes.
 // Two modes, both at ONE block:
 //  live:        latest - pinLag;
 //  during-run:  a block RECORDED in audits/gf/gh.json (a clock check), so the run's state stays visible after END_TIME;
@@ -193,7 +193,7 @@ export async function classifyChecks(client, gf, gh, checked, clockLogs, fail = 
  * Clock checks (sent by the schedule payer) after the pinned record and before END_TIME that audits/gf/gh.json does not
  * record: while END_TIME has not passed this is a note (the record is written after the run); after it, a failure.
  */
-export async function unrecordedChecks(client, f, gh, pin) { // check.mjs's standing check (review r1 m-3)
+export async function unrecordedChecks(client, f, gh, pin) { // check.mjs's standing check
   const recorded = new Set((gh.scheduledRuns ?? []).map((r) => String(r.hash).toLowerCase()));
   const missing = [];
   for (const t of f.events.scheduled) {

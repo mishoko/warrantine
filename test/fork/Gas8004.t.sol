@@ -41,7 +41,7 @@ contract Gas8004Test is ForkBase {
     function _coolAll() internal {
         vm.cool(address(IDENTITY));
         vm.cool(address(VALIDATION));
-        vm.cool(0x7274e874CA62410a93Bd8bf61c69d8045E399c02); // identity implementation (G0 d)
-        vm.cool(0xDB31f5d9167f8ebc8B30FbBF814c4d297c2D7F99); // validation implementation (G0 d)
+        vm.cool(0x7274e874CA62410a93Bd8bf61c69d8045E399c02); // Identity implementation
+        vm.cool(0xDB31f5d9167f8ebc8B30FbBF814c4d297c2D7F99); // Validation implementation
     }
 }

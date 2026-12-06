@@ -8,10 +8,10 @@ For every row whose gate is reached (audits/claim-map.json):
 Across the map:
   - every mutant in audits/mutants.json belongs to at least one row;
   - a row's `named` attack cells ({cell: [test IDs]}) each name a test that exists and that one of the row's cell
-    patterns matches; a row's `selftests` ({cell: "script args"}) each run and exit 0 (spec §9.4 C4/C12, g4 D4);
-  - a row with status "out of scope" cites its `ruling` and names no evidence (g4 D4: A13, spec §14 row 43); the
-    ruling names a spec §14 row ("spec §14 row <n>") and that row exists (internal/tools/spec-section.py 14:<n>;
-    in a tree without internal/ the row's existence is not checked and the lint says so; tools r1-m6);
+    patterns matches; a row's `selftests` ({cell: "script args"}) each run and exit 0 (spec §9.4 C4/C12);
+  - a row with status "out of scope" cites its `ruling` and names no evidence (A13, spec §14 row 43); the
+    ruling names a spec §14 row ("spec §14 row <n>") and that row exists (docs/process/WARRANTINE-SPEC.md §14;
+    in a tree without the spec tool the row's existence is not checked and the lint says so);
   - every row names a known gate; every Hedera mutant (its file or an EQUIVALENT anchor under src/hedera/) belongs to
     a row of a Hedera gate, and every Hedera cell (a test in test/hedera/) is named by a row of a Hedera gate (spec
     §4.3 item 14: h3-m2, h2-m3);
@@ -24,8 +24,8 @@ Usage: claim_map.py [selftest | --selftest]   (any other argument: usage, exit 2
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REACHED = {'G1', 'GH1', 'G2', 'GF', 'M4'}  # gates whose rows must be complete now; later rows stay "pending gate" (M4: C20, s14)
-GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH', 'M4'}  # spec §8 (M4: C20, owner ruling s12 on g4 D5)
+REACHED = {'G1', 'GH1', 'G2', 'GF', 'M4'}  # gates whose rows must be complete now; later rows stay "pending gate" (M4: C20)
+GATES = {'G1', 'G2', 'G3', 'G4', 'GH1', 'GF', 'GH', 'M4'}  # spec §8 (M4: C20)
 HEDERA_GATES = {'GH1', 'GF', 'GH'}
 SRC = ['src/WarrantRegistry.sol', 'src/WarrantCore.sol', 'src/WarrantResolver.sol', 'src/hedera/HederaWarrant.sol', 'src/hedera/WarrantFund.sol',
        'src/hedera/OracleSwap.sol', 'src/hedera/PriceRead.sol', 'src/hedera/IHedera.sol', 'src/hedera/TUSD.sol',
@@ -309,7 +309,7 @@ def _run_selftest(cmd):
         return 'timed out'
     if p.returncode != 0:
         return f'failed (exit {p.returncode}): {(p.stdout + p.stderr).strip()[-120:]}'
-    # an exit 0 alone proves nothing (a typo can run the plain lint): the selftest must report itself (tools r1-M1)
+    # an exit 0 alone proves nothing (a typo can run the plain lint): the selftest must report itself
     return True if re.search(r'selftest (ok|OK)', p.stdout + p.stderr) else 'ran, but printed no "selftest OK" line'
 
 
@@ -319,7 +319,7 @@ RULING_ROW = re.compile(r'\bspec §14 row (\d+)\b')
 
 def _spec_row_exists(n):
     """True / False if spec §14 row n exists, None if the spec tool is absent (a public clone has no internal/).
-    spec-section.py prints only the table header for a missing row and still exits 0, so the row line is the test."""
+    The spec tool prints only the table header for a missing row and still exits 0, so the row line is the test."""
     if not os.path.isfile(SPEC_SECTION):
         return None
     p = subprocess.run([sys.executable, SPEC_SECTION, f'14:{n}'], cwd=ROOT, capture_output=True, text=True, timeout=60)
@@ -327,7 +327,7 @@ def _spec_row_exists(n):
 
 
 def ruling_problem(ruling, row_exists=None):
-    """Why an out-of-scope row's ruling is not a citable spec §14 row, or None (tools r1-m6)."""
+    """Why an out-of-scope row's ruling is not a citable spec §14 row, or None."""
     if not ruling:
         return 'an out-of-scope row must cite its ruling'
     m = RULING_ROW.search(ruling)
@@ -354,7 +354,7 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
     inrow = set()
     for r in cmap['rows']:
         rid = r.get('id', '?')
-        if r.get('status') == 'out of scope':  # g4 D4: a cut row cites the ruling and claims no evidence
+        if r.get('status') == 'out of scope':  # a cut row cites the ruling and claims no evidence
             why = ruling_problem(r.get('ruling'), row_exists)
             if why:
                 errs.append(f'{rid}: {why}')
@@ -381,7 +381,7 @@ def lint(cmap, muts, names, sources, symbolic=None, copies=(), files=None, hcell
             if not hit:
                 errs.append(f'{rid}: cell pattern matches no test: {pat}')
             row_tests |= hit
-        for cell, ids in (r.get('named') or {}).items():  # g4 D4: an attack cell named by exact test ID
+        for cell, ids in (r.get('named') or {}).items():  # an attack cell named by exact test ID
             if not ids:
                 errs.append(f'{rid}: {cell} names no test')
             for t in ids:
@@ -553,7 +553,7 @@ def selftest():
     # and lint() runs it
     e = lint(g1, [hm], names | {'test_H_x'}, {}, hcells={'test_H_x'})
     assert any('Hedera cell test_H_x is not assigned' in x for x in e), e
-    # (g4 D4) a named test ID must exist and sit under a row cell pattern; a named selftest must pass. Each refusal
+    # a named test ID must exist and sit under a row cell pattern; a named selftest must pass. Each refusal
     # has a positive control: the same row with a real test ID and a passing selftest is clean.
     base = {'id': 'R', 'gate': 'G1', 'cells': ['test_A_'], 'invariants': ['I'], 'mutants': []}
     ok = lambda c: True if c == 'good selftest' else 'failed (exit 1): x'
@@ -570,8 +570,8 @@ def selftest():
     assert lint({'rows': [oos]}, [], names, {}) == [], lint({'rows': [oos]}, [], names, {})
     e = lint({'rows': [dict(oos, ruling='', cells=['test_A_'])]}, [], names, {})
     assert any('must cite its ruling' in x for x in e) and any('out-of-scope row names cells' in x for x in e), e
-    # tools r1-m6: the ruling names an existing spec §14 row; a ruling with no row, or a row that does not exist, is
-    # refused; the real row 43 passes through spec-section.py (control)
+    # the ruling names an existing spec §14 row; a ruling with no row, or a row that does not exist, is
+    # refused; the real row 43 passes through the spec tool (control)
     rows = lambda n: n == 43
     assert lint({'rows': [oos]}, [], names, {}, row_exists=rows) == [], 'PC: ruling names row 43'
     e = lint({'rows': [dict(oos, ruling='owner said so in s10')]}, [], names, {}, row_exists=rows)
@@ -581,11 +581,11 @@ def selftest():
     if os.path.isfile(SPEC_SECTION):
         assert _spec_row_exists(43) is True and _spec_row_exists(9999) is False, 'spec-section row lookup'
     assert 'names no script' in _run_selftest('script/lint/nope.py selftest')
-    # tools r1-M1: an exit 0 without a selftest line is refused; the real selftest passes (control)
+    # an exit 0 without a selftest line is refused; the real selftest passes (control)
     assert _run_selftest('script/lint/no_admin.py') is not True, 'a plain lint run counted as a selftest'
     assert _run_selftest('script/lint/no_admin.py selftset') is not True, 'a typo counted as a selftest'
     assert _run_selftest('script/lint/no_admin.py selftest') is True, 'PC: the real selftest'
-    # tools r1-m1: both selftest spellings select the selftest, no argument the lint, anything else is refused
+    # both selftest spellings select the selftest, no argument the lint, anything else is refused
     assert _mode(['selftest']) == _mode(['--selftest']) == 'selftest', 'm1 PC: both spellings'
     assert _mode([]) == 'lint', 'm1 PC: no argument lints'
     for bad in (['bogus'], ['selftset'], ['--selftest', 'x'], ['-v']):

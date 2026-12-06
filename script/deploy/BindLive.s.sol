@@ -17,7 +17,7 @@ import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 ///         the vault's own tier), the request hash, and the calldata of `validationRequest` and `bind`. It then runs
 ///         both, in this simulation only, as the agent's owner, and checks the result (bound to this vault, these
 ///         terms, not UNBOUND). script/ops/registry_live.py sends the printed calldata from the curator's keystore.
-///         Env: REGISTRY, AGENT_ID, OWNER (the curator key = the NFT owner, ruling s2), VAULT, HOOK, REF_TICK, SALT.
+///         Env: REGISTRY, AGENT_ID, OWNER (the curator key = the NFT owner), VAULT, HOOK, REF_TICK, SALT.
 contract BindLive is Script {
     IIdentityRegistry internal constant IDENTITY = IIdentityRegistry(0x8004A818BFB912233c491871b3d84c89A494BD9e);
     IValidationRegistry internal constant VALIDATION = IValidationRegistry(0x8004Cb1BF31DAf7788923b405b754f57acEB4272);
@@ -50,7 +50,7 @@ contract BindLive is Script {
             tier: t
         });
         // the pre-registered terms as literals (audits/preregistration.json warrant_parameters.sepolia: 2 breaches, 5%
-        // and 50% of the seed bond), never only the deployed registry's own getters (g1-evidence r2 e-M2)
+        // and 50% of the seed bond), never only the deployed registry's own getters
         uint256 seed = 1e24 - 1e15;
         require(reg.SEED_BOND() == seed && p.maxBondBurn == seed * 5 / 100 && p.minBond == seed / 2, "pre-registered terms");
         require(reg.POLICY_TYPEHASH() == keccak256("warrantine-v1/sepolia-policy"), "policy typehash");

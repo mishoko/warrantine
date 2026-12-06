@@ -24,7 +24,7 @@ contract RootKeeper {
 }
 
 /// @notice The `warrant-check` skill's predicate (skills/warrant-check/WarrantCheck.sol) against the `Lock.t.sol`
-///         fixtures on a Sepolia fork (spec §2 THE LOCK, §9.1 A7, F-025, claim-map row C20). Each cell builds a
+///         fixtures on a Sepolia fork (spec §2 THE LOCK, §9.1 A7, claim-map row C20). Each cell builds a
 ///         fixture state exactly as `Lock.t.sol` does (a real grant, a real prank of the owner or admin; never a
 ///         `vm.store`), then runs the skill's own creation code the way its script does (a deployless call: create,
 ///         read the returned bytes) and asserts its outcome equals the reference `LockCheck.sol`'s and the expected
@@ -98,7 +98,7 @@ contract WarrantCheckTest is ResolverBase {
         c.resolver = address(res);
     }
 
-    /// @notice The lock as Lock.t.sol `_lock` (g4 D7: RENEW and its admin go too; only REGISTRAR is kept).
+    /// @notice The lock as Lock.t.sol `_lock` (RENEW and its admin go too; only REGISTRAR is kept).
     function _lock(address o, IReg u, uint256 pid) internal {
         vm.startPrank(o);
         u.revokeRootRoles(

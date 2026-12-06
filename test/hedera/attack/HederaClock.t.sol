@@ -30,15 +30,15 @@ contract ClockStubFund {
 }
 
 /// @notice FundClock cells (spec §4.3 FundClock; §9.1 H7, H11 clock half; §9.4 row "The clock cannot be hijacked or
-///         killed by checkpoint": the m1 seq cell, the reverting-checkpoint cell, self-only reschedule, the order),
+///         killed by checkpoint": the seq cell, the reverting-checkpoint cell, self-only reschedule, the order),
 ///         on the 296 fork with the real fund. HSS 0x16b is a reverting stub on the fork, so it is etched with
 ///         `HssMock` (a model; HSS's real behaviour is proven only by labelled live runs). A scheduled call is fired as
-///         HSS does it (G0): `msg.sender == tx.origin == the clock`, with the scheduled gas limit, 1-2 s BEFORE expiry.
+///         HSS does it: `msg.sender == tx.origin == the clock`, with the scheduled gas limit, 1-2 s BEFORE expiry.
 contract HederaClockTest is HederaBase {
     address internal constant HSS = address(0x16b);
     uint256 internal constant GAS = 6_000_000;
     uint256 internal constant GRACE = 10 minutes;
-    uint256 internal constant TINYBAR_PER_GAS = 169; // G0: 296 gas price (audits/g0/hedera.json deploy.evidence)
+    uint256 internal constant TINYBAR_PER_GAS = 169; // 296 gas price (audits/g0/hedera.json deploy.evidence)
     address internal OUTSIDER = makeAddr("clock-outsider");
 
     HssMock internal hss;
@@ -61,8 +61,8 @@ contract HederaClockTest is HederaBase {
     }
 
     /// @notice Fires schedule k as HSS does: at expiry - `early` s, from the clock itself, with its gas limit. The fee
-    ///         model: the clock pays gasLimit x 169 tinybar up front (G0 balance_inside_scheduled_call) and a 0 balance
-    ///         means HSS never runs it (G0 low_balance: INSUFFICIENT_PAYER_BALANCE, silent).
+    ///         model: the clock pays gasLimit x 169 tinybar up front (measured live: balance_inside_scheduled_call) and a 0 balance
+    ///         means HSS never runs it (measured live: INSUFFICIENT_PAYER_BALANCE, silent).
     function _fire(uint256 k, uint256 early) internal returns (bool ran, bool ok) {
         HssMock.Sched memory s = hss.get(k);
         assertFalse(s.done, "fixture: schedule not yet run");
@@ -99,7 +99,7 @@ contract HederaClockTest is HederaBase {
         }
     }
 
-    /// The scheduled call reads block.timestamp 1-2 s BEFORE its expiry (G0): it still reschedules.
+    /// The scheduled call reads block.timestamp 1-2 s BEFORE its expiry: it still reschedules.
     function test_CLK_scheduled_call_two_seconds_early_reschedules() public {
         _start(clock);
         (bool ran, bool ok) = _fire(0, 2);

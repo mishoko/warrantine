@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quarantine evidence on Ethereum Sepolia (11155111): the two referee `quarantine` transactions (audits/runs.json,
-purpose 'referee quarantine', status ok) and the ERC-8004 Validation response of 0 each one wrote (F-036).
+purpose 'referee quarantine', status ok) and the ERC-8004 Validation response of 0 each one wrote.
 Read-only: it sends nothing. Every value in the record is read from audits/runs.json, agents/fleet.json or the chain,
 never typed.
 
@@ -348,7 +348,7 @@ def selftest():
     assert any('qe-2' in x for x in tx_problems('x', 8, VAULT, REG, ev, 100, RH, RESP)), 'events for another agent'
     assert any('qe-3' in x for x in probs(resp=100)), 'a non-zero response refused'
     assert any('qe-4' in x for x in probs(tag='warrant:v2')), 'a foreign tag refused'
-    # tools r1-m2: the responseURI half of qe-4 and the duplicate-event half of qe-2, each with its control
+    # the responseURI half of qe-4 and the duplicate-event half of qe-2, each with its control
     assert any('qe-4' in x and 'responseURI' in x for x in probs(uri='warrantine:quarantine:v2')), 'a foreign URI'
     assert probs(uri=RESPONSE_URI) == [], 'PC: the WarrantCore responseURI'
     assert any('qe-2' in x and '2 ValidationResponse' in x for x in probs(dup=True)), 'two ValidationResponse refused'
@@ -378,7 +378,7 @@ def selftest():
     bad['agents'][0]['warrant']['qBlock'] = 99
     assert any('qBlock' in x for x in record_problems(bad, fl)), 'qe-7 qBlock'
     assert any('no agent in the record' in x for x in record_problems({**rec, 'agents': []}, fl))
-    # tools r1-m3 (qe-10): the fleet's agents, one reading block, the warrant's qReason; each with its control
+    # qe-10: the fleet's agents, one reading block, the warrant's qReason; each with its control
     two = fl + [{'name': 'y', 'agentId': 8, 'vault': VAULT}]
     assert any('qe-10' in x and 'fleet curators' in x for x in record_problems(rec, two)), 'qe-10 an agent dropped'
     assert any('qe-10' in x for x in record_problems(rec, [dict(fl[0], agentId=9)])), 'qe-10 a foreign agentId'

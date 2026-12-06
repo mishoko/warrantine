@@ -9,7 +9,7 @@ Read-only: it sends nothing. Every value in the record is read from the mirror n
 What it derives, per scheduled run PAID by the clock with result SUCCESS (gf_live.clock_runs):
 - the EVM result is looked up by the run's consensus timestamp (`/contracts/{clock}/results/{ts}`). Every scheduled run
   of the chain carries the schedule creator's transaction_id, and `/contracts/results/{transaction_id}` resolves to
-  the creator's own transaction (the deploy's first tick), never to a later run (TRAPS, s11);
+  the creator's own transaction (the deploy's first tick), never to a later run;
 - its `Checked` and `Allocated` events from the fund;
 - a run counts as a check only if the fund emitted >= 1 `Checked` in it (`FundClock.tick` catches a failed
   checkpoint, so a clock-paid SUCCESS alone does not prove a check ran: `checkpointRan`);
@@ -240,7 +240,7 @@ def gf_live_mark(fund, agent_id, block):
 
 
 def selftest():
-    # the live split (s11): base 30 tUSD, 3334/3333/3333, CAP 10 tUSD, nothing allocated before
+    # the live split: base 30 tUSD, 3334/3333/3333, CAP 10 tUSD, nothing allocated before
     assert [expected_usd(30_000_000, b, 10_000_000, 0) for b in (3334, 3333, 3333)] == [10_000_000, 9_999_000, 9_999_000]
     assert expected_usd(30_000_000, 3334, 10_000_000, 9_000_000) == 1_000_000, 'the cumulative cap binds'
     assert expected_usd(30_000_000, 3334, 10_000_000, 11_000_000) == 0, 'never negative'

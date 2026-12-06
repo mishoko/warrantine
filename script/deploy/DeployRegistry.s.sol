@@ -10,7 +10,7 @@ import {Tiers} from "../../lib/touchstone/script/Tiers.sol";
 ///         unless: the chain is Sepolia; the masked code of BOTH live bundlers hashes to the constant it deploys with;
 ///         the floor epoch (from the reference pool's Initialize block, pinned below and re-checked against an optional
 ///         env REF_INIT_BLOCK) is at or below each live vault's first record, with nothing recorded under it.
-///         Live gas is priced above forge's local simulation (a ~19M deploy, s2): run script/ops/gas_caps.py first
+///         Live gas is priced above forge's local simulation (a ~19M deploy): run script/ops/gas_caps.py first
 ///         and broadcast with an explicit gas limit of at least 22M (spec §4.2 decision 5; TRAPS).
 interface ITsFactoryReads {
     function POOL_MANAGER() external view returns (address);
@@ -30,7 +30,7 @@ contract DeployRegistry is Script {
     address internal constant M_BUNDLER = 0x8946919A41f3298441565292575d599Cc9Af5a4F;
     address internal constant K_VAULT = 0x731aD0fCA264f784C812d91580bE4c747f54F1b9;
     address internal constant M_VAULT = 0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1;
-    // the reference pool's Initialize log: block 12,265,249, tx 0x5fd6129e…bdba95f (checked by cast logs, s2)
+    // The reference pool's Initialize log: block 12,265,249, tx 0x5fd6129e…bdba95f (checked by cast logs)
     uint256 internal constant REF_INIT_BLOCK = 12_265_249;
     bytes32 internal constant BUNDLER_CODE_HASH = 0xb3c5eb11aabd864c3e89226891eec4b0c3d7b816b32de89fd788c1e2d35d7d87;
     uint24 internal constant FEE = 500;
@@ -53,7 +53,7 @@ contract DeployRegistry is Script {
         return uint256(IExtsload(v).extsload(bytes32(slot)));
     }
 
-    /// nothing recorded below the floor, and the vault's epoch at or above it (c-M2; the fork test's check, live)
+    /// Nothing recorded below the floor, and the vault's epoch at or above it (the fork test's check, live)
     function floorBelowRecords(address v, uint32 floor_) internal view {
         require(uint32(ld(v, 8) >> 40) >= floor_, "vault epoch below the floor");
         for (uint32 e = floor_ - 200; e < floor_; ++e) {
@@ -78,7 +78,7 @@ contract DeployRegistry is Script {
         require(reg.EPOCH_FLOOR() == floor_ && reg.G_REC() == 1_600_000, "deployed constants");
         console2.log("WarrantRegistry", address(reg));
         console2.log("EPOCH_FLOOR", floor_);
-        // (g1-evidence r2 e-M2) the runtime code hash of this simulation: its immutables come from these constants and
+        // the runtime code hash of this simulation: its immutables come from these constants and
         // the factory's reads, so the live deploy of the same initcode must have exactly this code hash. The expected
         // immutables below are computed here, not read from the registry, for script/ops/registry_live.py to compare.
         console2.log("SIM_CODEHASH");

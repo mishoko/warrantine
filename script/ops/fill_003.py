@@ -52,7 +52,7 @@ def ts(u):
 
 
 def keeper_window(since):
-    """The keeper's side of the stopped window, from the event GapSet is defined by (r4 d-M1): each hook's landed
+    """The keeper's side of the stopped window, from the event GapSet is defined by: each hook's landed
     `keeper refreshRef` transactions in audits/runs.json, in blocks. The span starts at the hook's last refresh at or
     before `since` (the first curator stop) and ends at the current block; the widest block gap must stay at or under
     2 GRID windows (40 blocks), and the mirror process must not have stopped, started or refused meanwhile."""
@@ -80,7 +80,7 @@ def keeper_window(since):
 
 
 def mirror_loop_gap():
-    """The mirror's widest gap between consecutive log entries since its last live start (r3 d-M1)."""
+    """The mirror's widest gap between consecutive log entries since its last live start."""
     log = mirror_log()
     start = max(e['utc'] for e in log if e.get('kind') == 'start' and e.get('dry') is False)
     t = [ts(e['utc']) for e in log if e['utc'] >= start]
@@ -123,7 +123,7 @@ def main(check=False):
         if int(b['maxBondBurn']) != SEED * 5 // 100 or int(b['minBond']) != SEED // 2:
             wt.refuse(f'{n}: the plan terms differ from the record literals')
     t = d['warrant_terms']
-    nums = lambda txt: [int(x) for x in re.findall(r'\d{6,}', txt)]  # parsed values, never substrings (r2 d-m1)
+    nums = lambda txt: [int(x) for x in re.findall(r'\d{6,}', txt)]  # parsed values, never substrings
     if nums(t['maxBondBurn']) != [SEED * 5 // 100] or nums(t['minBond']) != [SEED // 2] or t['maxBreaches'] != 2:
         wt.refuse('the record states other terms than the ones bound')
     t['checked'] = ('script/ops/fill_003.py: these numbers equal the terms each bind stored, which registry_live.py bind '
@@ -149,7 +149,7 @@ def main(check=False):
         f"unchanged. It alerts on keeper errors, not on referee errors, which are in the mirror's log. Its liveness limit "
         f"for the mirror is 180 s; the mirror's widest gap between log entries since its live start ({start}) is "
         f"{gap} s (measured by script/ops/fill_003.py), and the referee pass adds to that loop.")
-    d['utc_drafted'] = first_commit_utc('audits/deviations/003.json')  # the draft's first commit (r2 d-B1)
+    d['utc_drafted'] = first_commit_utc('audits/deviations/003.json')  # the draft's first commit
     d['drafted_in'] = git_out('log', '--diff-filter=A', '--format=%h', '--', 'audits/deviations/003.json').split()[-1]
     d['last_draft_commit_before_fill'] = next(  # the newest commit of the record that is not yet filled
         c for c in git_out('log', '--format=%h', '--', 'audits/deviations/003.json').split()
@@ -184,11 +184,11 @@ def main(check=False):
                        'validationRequest_tx': b['requestTx'], 'bind_tx': b['bindTx'], 'bind_block': b['bindBlock']}
                    for n, b in binds.items()}}
     dp = ROOT / 'deployments' / 'sepolia.json'
-    if check:  # re-assert everything right before the anchor: the filled record must not change (r3 d-m5)
+    if check:  # re-assert everything right before the anchor: the filled record must not change
         old = json.loads(REC.read_text())
         for k in ('utc_filled', 'files_sha256_before', 'files_sha256_after', 'mirror_code_sha256_after'):
             d[k] = old.get(k)
-        # the bound files' hashes, and the fleet and deployments entries, against the files now (r4 d-m1)
+        # the bound files' hashes, and the fleet and deployments entries, against the files now
         for f, h in old['files_sha256_after'].items():
             if wt.sha256(ROOT / f) != h:
                 wt.refuse(f'{f} changed after the fill')

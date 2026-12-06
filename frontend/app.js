@@ -1,4 +1,4 @@
-// Warrantine live page (G2 skeleton). Reads two chains through public RPCs; no keys, no writes.
+// Warrantine live page. Reads two chains through public RPCs; no keys, no writes.
 // The read and format functions below never touch the DOM, so check.mjs can run them under Node.
 // viem comes from vendor/viem.js, built by `npm run vendor` from the locked node_modules; the browser (with the
 // sha384 in index.html's import-map integrity) and check.mjs load these same bytes.

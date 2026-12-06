@@ -5,7 +5,7 @@ transaction recorded in audits/runs.json by script (agents/wt.py), never typed b
   registry_live.py deploy plan      forge simulation of script/deploy/DeployRegistry.s.sol (its checks run); no send.
                                     Refuses on a dirty tree or a mutation leftover. After a deploy it only compares.
   registry_live.py deploy send      the plan, script/ops/gas_caps.py, a live estimate, then the creation transaction
-                                    from the DEPLOYER keystore (limit max(22M, 1.25 x estimate), at most 30M; F-014),
+                                    from the DEPLOYER keystore (limit max(22M, 1.25 x estimate), at most 30M),
                                     then `deploy verify`
   registry_live.py deploy verify    the live code hash equals the simulation's, every immutable and constant equals
                                     its expected value (literals, or values the plan computed without the registry)
@@ -19,7 +19,7 @@ transaction recorded in audits/runs.json by script (agents/wt.py), never typed b
   registry_live.py resolve <unknown:addr:nonceN> [<hash>]   settles a recorded send error: with no hash, the nonce
                                     must be unused (nothing landed); with a hash, it must be that signer's
                                     transaction at that nonce, and it is recorded under the same purpose
-  registry_live.py bind <name> register      IDENTITY.register from the curator key (the NFT owner, ruling s2)
+  registry_live.py bind <name> register      IDENTITY.register from the curator key (the NFT owner)
   registry_live.py bind <name> plan [--new-salt] [--accept STATUS]
                                     a random salt (kept; --new-salt only before any request is recorded), then
                                     script/deploy/BindLive.s.sol simulates file + bind as the owner and prints the
@@ -47,7 +47,7 @@ VALIDATION = '0x8004Cb1BF31DAf7788923b405b754f57acEB4272'
 FACTORY = '0x2A8F5c8B455aacDCB4Aeddf41986f4A60B24a05d'
 REF_POOL = '0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12'
 BUNDLER_CODE_HASH = '0xb3c5eb11aabd864c3e89226891eec4b0c3d7b816b32de89fd788c1e2d35d7d87'
-DEPLOY_GAS_MIN, DEPLOY_GAS_MAX = 22_000_000, 30_000_000  # F-014: a ~19M live deploy
+DEPLOY_GAS_MIN, DEPLOY_GAS_MAX = 22_000_000, 30_000_000  # a ~19M live deploy
 REF_TICKS = {'kestrel': 202_544, 'magpie': 202_423}  # each vault's tier REF_SQRT_PRICE tick (recovered from TIER_HASH)
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 SEED = 10 ** 24 - 10 ** 15  # Touchstone S_SEED - DEAD, in shares

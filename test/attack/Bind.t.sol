@@ -73,7 +73,7 @@ contract BindTest is RegistryBase {
         assertEq(since, w.bindBlock, "ACTIVE's since is the bind block (r6 c-m1)");
     }
 
-    /// @notice r6 c-M1: a filed request is redeemed only by the agent's owner (r6/r7 c-M1). An operator files a request,
+    /// @notice A filed request is redeemed only by the agent's owner. An operator files a request,
     ///         the owner revokes it and files its own; neither the revoked operator nor an outsider can bind the stale
     ///         request (both know its salt). PC: the owner binds its current request.
     function test_A4_a_revoked_operator_or_an_outsider_cannot_bind_a_stale_request() public {
@@ -100,7 +100,7 @@ contract BindTest is RegistryBase {
         assertEq(reg.warrant(a.id).maxBondBurn, a.p.maxBondBurn, "the owner's terms, not the stale ones");
     }
 
-    /// @notice r7 c-M1/c-M2: with the owner O and the agent wallet W DIFFERENT (as in production: the wallet is the
+    /// @notice With the owner O and the agent wallet W DIFFERENT (as in production: the wallet is the
     ///         curator key), only O binds. W (the curator the warrant measures) and an outsider get NotOwner, on the
     ///         owner's current request and on a stale one W filed as an operator before O revoked it. PC: O binds its
     ///         current request.
@@ -152,7 +152,7 @@ contract BindTest is RegistryBase {
         assertEq(reg.warrant(id).wallet, w);
     }
 
-    /// @notice r6 c-M2: a hand-built bundler runtime whose OWNER() getter names the agent's wallet while its onlyOwner
+    /// @notice A hand-built bundler runtime whose OWNER() getter names the agent's wallet while its onlyOwner
     ///         checks name another key: it deploys a real vault through the real factory, yet the masked hash refuses
     ///         it (the 15 OWNER words must all be equal). PC: an unmodified bundler binds.
     function test_A1_a_bundler_with_mixed_owner_words_reverts() public {
@@ -301,7 +301,7 @@ contract BindTest is RegistryBase {
     function test_B1_answered_request_reverts() public {
         // a request already answered the way this registry answers (tag warrant:v1, a non-zero hash) cannot bind; the
         // registry is impersonated here because it never answers before a bind. (An EMPTY answer reads like none,
-        // G0 d; only the named validator can answer, and this one never answers empty.)
+        // Only the named validator can answer, and this one never answers empty.)
         Agent memory a = _live(true);
         Agent memory m = _live(false);
         vm.prank(address(reg));
@@ -440,7 +440,7 @@ contract BindTest is RegistryBase {
     }
 
     function test_A2_own_tick_spacing_reverts() public {
-        // r4 c-M1: a REAL factory vault with our tier, our fee and a pinned bundler, on a pool with spacing 20 (the
+        // A REAL factory vault with our tier, our fee and a pinned bundler, on a pool with spacing 20 (the
         // factory accepts it: 2000 % 40 == 0): its configuration hash matches its own key, so only the spacing check
         // refuses it
         address owner = address(0x5ACE);
@@ -459,7 +459,7 @@ contract BindTest is RegistryBase {
         _bind(pc);
     }
 
-    /// @notice r4 c-M1: agent id 0 exists on Sepolia (ownerOf(0) != 0), and `agentOf[vault] == 0` is the unbound
+    /// @notice Agent id 0 exists on Sepolia (ownerOf(0) != 0), and `agentOf[vault] == 0` is the unbound
     ///         sentinel, so id 0 must never bind: otherwise its vault could be bound again by another id. Full valid
     ///         setup: a pinned-bundler vault owned by a key we sign with, agent 0's wallet set to it by EIP-712, a filed
     ///         request. PC: the same vault and wallet under a fresh id binds.
@@ -473,7 +473,7 @@ contract BindTest is RegistryBase {
         bytes32 digest = keccak256(
             abi.encodePacked(
                 "\x19\x01",
-                bytes32(0x4df9eabda5b6ac3ea8e1409dbeedcd742a92769edeb22bb6f8d66475d06f3a07), // G0: the registry's domain
+                bytes32(0x4df9eabda5b6ac3ea8e1409dbeedcd742a92769edeb22bb6f8d66475d06f3a07), // The registry's domain
                 keccak256(abi.encode(bytes32(0x678b53cd718d595370ab070ebf48edfdcd834beac116bf23e625fc7f4d5b7d32), uint256(0), w, o0, dl))
             )
         );
@@ -542,7 +542,7 @@ contract BindTest is RegistryBase {
         vm.prank(squatter);
         VALIDATION.validationRequest(address(reg), sid, "squat", rh);
         vm.prank(K_OWNER);
-        // the registry refuses a second request with the same hash: Error("exists") (G4 D3: the exact revert, pinned)
+        // The registry refuses a second request with the same hash: Error("exists") (the exact revert, pinned)
         vm.expectRevert(bytes("exists"));
         VALIDATION.validationRequest(address(reg), a.id, "warrantine:bind", rh);
         vm.expectRevert(WarrantRegistry.BadRequest.selector); // the squatted hash names another agentId

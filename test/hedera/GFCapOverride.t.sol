@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {HederaBase} from "./HederaBase.sol";
 
-/// @notice gfd2-4: the fixture's env overrides of the caps (GF_G_ID, GF_G_VAL, GF_G_FEED, GF_G_REC, GF_G_POST,
+/// @notice The fixture's env overrides of the caps (GF_G_ID, GF_G_VAL, GF_G_FEED, GF_G_REC, GF_G_POST,
 ///         GF_C_FRAME) reach the deployed fund and warrant. `script/ops/gf_live.py plan` runs these cells twice: once
 ///         with values that differ from the measured ones and from the defaults (the positive control: the override
 ///         takes effect), and once with the real caps (the cells it re-runs then use them). With

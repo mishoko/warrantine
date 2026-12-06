@@ -9,7 +9,7 @@ import {CuratorBundler} from "touchstone/periphery/CuratorBundler.sol";
 import {Vm} from "forge-std/Vm.sol";
 
 /// @notice T-Q (one terminal 0, idempotent, RecordPending retry, every gas limit), A15 (false quarantine), V-S (VOID
-///         and quarantine, r5-m4), A4 (operator revoke), A11 (retiring), on the live vaults through the real
+///         and quarantine), A4 (operator revoke), A11 (retiring), on the live vaults through the real
 ///         keeper path and the real ERC-8004 Validation registry. Each cell asserts the attack fails AND has a
 ///         positive control.
 interface IApprovals {
@@ -211,7 +211,7 @@ contract QuarantineTest is RegistryBase {
         vm.expectRevert(WarrantRegistry.NotBreached.selector);
         reg.quarantine(a.id);
         vm.roll(vm.getBlockNumber() + 1);
-        // G4 D3 (AV-13): the logs are counted on the VOID latch, a call that does not revert (a reverted frame keeps no
+        // The logs are counted on the VOID latch, a call that does not revert (a reverted frame keeps no
         // log, so counting the refused quarantine's could never fail); the PC that a 0 shows up as one log is test_VS_*
         vm.recordLogs();
         reg.latchVoid(a.id);
@@ -224,7 +224,7 @@ contract QuarantineTest is RegistryBase {
         assertFalse(reg.responded(a.rh));
     }
 
-    // ------------------------------------------------------------------ V-S: VOID and quarantine (r5-m4)
+    // ------------------------------------------------------------------ V-S: VOID and quarantine
 
     function test_VS_void_by_wallet_reset_then_two_breaches_writes_one_zero() public {
         Agent memory a = _bound(false);
@@ -270,7 +270,7 @@ contract QuarantineTest is RegistryBase {
     function test_A4_revoking_operators_does_not_stop_the_zero() public {
         Agent memory a = _bound(false);
         IApprovals id721 = IApprovals(address(IDENTITY));
-        // grant first, so the revocations change something (c-m3)
+        // Grant first, so the revocations change something
         vm.startPrank(a.owner);
         id721.setApprovalForAll(address(reg), true);
         id721.setApprovalForAll(address(0x0BE7), true);
@@ -373,10 +373,10 @@ contract QuarantineTest is RegistryBase {
         _assertZeroRecorded(a);
     }
 
-    /// @notice r5 c-M1: the OWNER half of the Identity catch, after bind. (i) ownerOf fails alone and (ii) both reads
+    /// @notice The OWNER half of the Identity catch, after bind. (i) ownerOf fails alone and (ii) both reads
     ///         fail: STALE/IDENTITY_UNKNOWN, latchVoid latches nothing, and a later quarantine still writes the 0.
     ///         (iii) ownerOf fails while the wallet was cleared: VOID/VOID_WALLET (a successful differing read is VOID
-    ///         even if the other read failed; decision 9). PC: mocks cleared, ACTIVE.
+    ///         even if the other read failed). PC: mocks cleared, ACTIVE.
     function test_identity_outage_owner_half_never_latches_void() public {
         Agent memory a = _bound(false);
         bytes memory ownerSel = abi.encodeWithSelector(IIdentityRegistry.ownerOf.selector);
@@ -412,8 +412,8 @@ contract QuarantineTest is RegistryBase {
         _assertZeroRecorded(a);
     }
 
-    /// @notice r5 c-m1: the VOID latch is permanent: a later, different change (an NFT transfer after a wallet reset)
-    ///         never moves its block or its reason, so since stays the latch block (decision 7).
+    /// @notice The VOID latch is permanent: a later, different change (an NFT transfer after a wallet reset)
+    ///         never moves its block or its reason, so since stays the latch block.
     function test_void_latch_never_moves() public {
         Agent memory a = _bound(false);
         vm.prank(a.owner);

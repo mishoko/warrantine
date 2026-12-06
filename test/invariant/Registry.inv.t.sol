@@ -35,7 +35,7 @@ contract Handler {
     uint64[2] public firstVoidBlock;
     bool[2] public walletCleared;
     uint256 public calls;
-    // coverage ghost (G4 D2): either hook's breach count rose above its value at setUp, at any step of the run
+    // Coverage ghost: either hook's breach count rose above its value at setUp, at any step of the run
     uint32[2] internal breach0;
     bool public breached;
 
@@ -178,7 +178,7 @@ contract RegistryInvariantTest is RegistryBase {
     function invariant_I_MONO() public view {
         for (uint256 i; i < 2; ++i) {
             WarrantRegistry.Warrant memory w = reg.warrant(_agent(i).id);
-            // the VOID latch never clears or moves, whatever the quarantine latch (r5 c-m1)
+            // The VOID latch never clears or moves, whatever the quarantine latch
             if (h.firstVoidBlock(i) != 0) assertEq(w.voidBlock, h.firstVoidBlock(i), "the VOID latch never changes");
             if (h.firstQBlock(i) == 0) continue;
             assertEq(w.qBlock, h.firstQBlock(i), "the latch block never changes");
@@ -222,7 +222,7 @@ contract RegistryInvariantTest is RegistryBase {
         }
     }
 
-    /// The predicate rule, from the vault's own records (not the registry's bound; c-m2): once a predicate holds, the
+    /// The predicate rule, from the vault's own records (not the registry's bound): once a predicate holds, the
     /// status is never ACTIVE or LAPSED; and it is QUARANTINED whenever the breaches hold, or the true burned sum
     /// crosses the limit with lag <= K (then the bound's window covers every unsynced record).
     function invariant_predicate_never_warranted() public view {
@@ -247,7 +247,7 @@ contract RegistryInvariantTest is RegistryBase {
         }
     }
 
-    /// Coverage (G4 D2): what each run reached, logged; and a campaign-wide check that the handler latched a quarantine
+    /// Coverage: what each run reached, logged; and a campaign-wide check that the handler latched a quarantine
     /// (with its record, I-WRITE's `responded` branch), latched a VOID and drove a breach, so a vacuous campaign cannot
     /// pass. A single run need not reach all three, so as in Hedera.inv.t.sol the runs of >= 48 calls are counted in the
     /// process environment (summed across this suite's invariant functions), and the check fires from the 16th such run.
@@ -270,7 +270,7 @@ contract RegistryInvariantTest is RegistryBase {
         assertGt(recs, 0, "coverage: no quarantine record (I-WRITE's responded branch never bit)");
         assertGt(voids, 0, "coverage: no VOID latch");
         // a breach is reached in about 28% of runs (64x64): asserted from 64 counted runs, so a vacuous campaign still
-        // fails while an honest one cannot fail by early sampling (r1-m1)
+        // Fails while an honest one cannot fail by early sampling
         if (runs >= 64) assertGt(breaches, 0, "coverage: no breach");
     }
 

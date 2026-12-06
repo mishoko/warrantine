@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 // Adapted from Touchstone Reagent `script/deploy/TsDeploy.s.sol` @ 606efac (lib/touchstone-reagent; MIT, (c) 2026
-// Mishoko), itself ported from Touchstone `script/demo/DeployDemo.s.sol` @ b893fc6. G0 spike (f), Warrantine.
+// Mishoko), itself ported from Touchstone `script/demo/DeployDemo.s.sol` @ b893fc6. An early Warrantine spike.
 // Changes from the source, and only these:
 //   1. The bundler's OWNER is env CURATOR (our curator key), not the signer: the deployer (the mock tokens' minter)
 //      deploys `new CuratorBundler(CURATOR, FACTORY)` and pays the seed into it; `deployAndPlace` is `onlyOwner`, so

@@ -717,7 +717,7 @@ contract HederaBindVenueTest is HederaBase {
         assertGt((out + 1) * den, num, "a single floor");
     }
 
-    /// @dev h-m3: a SELL's notional is rounded UP. At $0.05, 5e9 tinybars are exactly $2.5; one tinybar more is
+    /// @dev A SELL's notional is rounded UP. At $0.05, 5e9 tinybars are exactly $2.5; one tinybar more is
     ///      $2.5000005, which a floor would admit under a $2.5 cap.
     function test_H9_sell_notional_rounds_up() public {
         HederaWarrant.Policy memory p = _policy();

@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {G0ComputedResolver} from "./G0ComputedResolver.sol";
 
-/// G0 spike (c): the X2 lock path on an ANVIL/forge FORK of Ethereum Sepolia only (no live writes).
+/// Spike: the X2 lock path on an ANVIL/forge FORK of Ethereum Sepolia only (no live writes).
 /// Real ENSv2 contracts (contracts-v2 07e55a05, Sepolia deployment). Throwaway parent g0-test-lock-*.eth.
 /// Positive controls first (each overrule SUCCEEDS before the lock), then the lock, then each overrule REVERTS.
 /// Run: FOUNDRY_SRC=script/spike/ens FOUNDRY_TEST=script/spike/ens FOUNDRY_SCRIPT=script/spike/ens \

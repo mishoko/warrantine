@@ -17,10 +17,10 @@ import {PreSwap} from "touchstone/types/PreSwap.sol";
 /// @notice A WarrantRegistry deployed on the Sepolia fork against the real factory and the real ERC-8004 registries,
 ///         plus the owner-side steps of a bind (register, file the request) done the way an owner does them.
 abstract contract RegistryBase is VaultKit {
-    // keccak256 of the pinned CuratorBundler runtime with its 15 OWNER words zeroed (kestrel's bundler, s2; equal for
+    // keccak256 of the pinned CuratorBundler runtime with its 15 OWNER words zeroed (kestrel's bundler; equal for
     // magpie's, whose OWNER differs: asserted in Bind.t.sol)
     bytes32 internal constant BUNDLER_CODE_HASH = 0xb3c5eb11aabd864c3e89226891eec4b0c3d7b816b32de89fd788c1e2d35d7d87;
-    // the live vaults' tiers differ only in REF_SQRT_PRICE, at these ticks (recovered from TIER_HASH, s2)
+    // The live vaults' tiers differ only in REF_SQRT_PRICE, at these ticks (recovered from TIER_HASH)
     int24 internal constant K_REF_TICK = 202_544;
     int24 internal constant M_REF_TICK = 202_423;
     bytes32 internal constant SV = bytes32(uint256(1));
@@ -116,7 +116,7 @@ abstract contract RegistryBase is VaultKit {
     }
 
     function _bind(Agent memory a) internal {
-        vm.prank(a.owner); // only the agent's owner binds (r6/r7 c-M1)
+        vm.prank(a.owner); // Only the agent's owner binds
         reg.bind(a.id, a.vault, SV, a.p, a.key, a.salt);
     }
 

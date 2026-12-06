@@ -2,14 +2,14 @@
 pragma solidity 0.8.26;
 
 // Adapted from Touchstone Reagent `script/deploy/RefPool.s.sol` @ 606efac (lib/touchstone-reagent; MIT, (c) 2026
-// Mishoko), itself ported from Touchstone `script/demo/DemoRef.s.sol` @ b893fc6. G0 spike (f), Warrantine.
+// Mishoko), itself ported from Touchstone `script/demo/DemoRef.s.sol` @ b893fc6. An early Warrantine spike.
 // Changes from the source, and only these:
 //   1. The mock tokens are NOT deployed: the existing Sepolia mUSDC/mWETH (env MUSDC, MWETH; minter = our deployer)
 //      are reused, so the new pool prices the same pair a Touchstone vault on these tokens trades.
 //   2. The v3 fee is env REF_FEE (default 100): the 500 pool on this pair is Reagent's shared reference 0x7e7d…8610,
 //      which Warrantine never touches, so a fresh pool needs another fee tier. Full range follows its spacing.
 //   3. The start price is env START_SQRT (sqrtPriceX96 in mUSDC/mWETH orientation), seeded from the mainnet v4
-//      ETH/USDC reading (G0 e), instead of the fixed 3,000 USDC tick.
+//      ETH/USDC reading, instead of the fixed 3,000 USDC tick.
 //   4. The key is read from env BROADCAST_PK (as Reagent's TsDeploy), not passed on argv.
 //   5. No minting to the deployer (it already holds the mock tokens) and no new tokens.
 // Run (dry run first, then add --broadcast --skip-simulation --slow under the deployer lock).
@@ -23,7 +23,7 @@ interface IV3FactorySpacing {
 }
 
 contract WtRefPool is Script {
-    // Reagent script/deploy/Chains.sol (Sepolia v3 factory, checked live there in its s2)
+    // Reagent script/deploy/Chains.sol (Sepolia v3 factory, checked live there)
     address internal constant SEPOLIA_V3_FACTORY = 0x0227628f3F023bb0B980b67D528571c95c6DaC1c;
     int24 internal constant MAX_TICK = 887_272;
     uint128 internal constant DEPTH_L = 5.5e16; // as the source
@@ -43,7 +43,7 @@ contract WtRefPool is Script {
         require(IV3Factory(SEPOLIA_V3_FACTORY).getPool(address(usdc), address(weth), fee) == address(0), "pool exists");
         int24 fullHi = MAX_TICK / spacing * spacing;
 
-        uint256 pk = vm.envUint("BROADCAST_PK"); // the key stays in the environment, never on argv (as Reagent s6)
+        uint256 pk = vm.envUint("BROADCAST_PK"); // the key stays in the environment, never on argv (as in Reagent)
         address me = vm.addr(pk);
         vm.startBroadcast(pk);
         require(usdc.minter() == me && weth.minter() == me, "minter");

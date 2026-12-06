@@ -146,7 +146,7 @@ contract HederaCheckpointTest is HederaBase {
     bytes32 internal constant ALLOCATED = keccak256("Allocated(uint256,uint256,uint256,uint256)");
     bytes32 internal constant RECORDED = keccak256("Recorded(uint256,bytes32,bytes32)");
     bytes32 internal constant RECORD_PENDING = keccak256("RecordPending(uint256,bytes32)");
-    uint256 internal constant HSS_RESCHEDULE = 1_507_879; // G0 live kick gas (audits/g0/hedera.json hss.fee_per_tick)
+    uint256 internal constant HSS_RESCHEDULE = 1_507_879; // live kick gas (audits/g0/hedera.json hss.fee_per_tick)
     uint8 internal constant R_DD = 12;
     uint8 internal constant R_MHB = 13;
     address internal STRANGER = makeAddr("gf-stranger");
@@ -581,7 +581,7 @@ contract HederaCheckpointTest is HederaBase {
         test_PC_H1_a_real_loss_latches();
     }
 
-    // ================================================================== X-m2 (G4 D9)
+    // ================================================================== X-m2
 
     /// One fresh round at `a` (a new round id), an outsider's checkpoint, then a replay of the same round and a second
     /// checkpoint; book 0 heartbeats in between, so only the price can latch.
@@ -1247,8 +1247,8 @@ contract HederaCheckpointTest is HederaBase {
 
     /// The scheduled gas limit (§4.3) = (FundClock.tick's reschedule cost + 64/63 x (step 0 + step 1 + steps 6–7 +
     /// G_FEED·64/63 + 3·G_MIN)) x 1.3 < 15M. The measured term is "steps 0, 1, 6 and 7 as one whole honest 3-book
-    /// checkpoint" (gff1-1): the larger of two honest 3-book checkpoints, the T-Q2 fixture (an exit, a latch, a record,
-    /// a recall) and the gff1-1 fixture (an exit, a latch, a record, a recall, two capped mints and a raised peak); a
+    /// Checkpoint": the larger of two honest 3-book checkpoints, the T-Q2 fixture (an exit, a latch, a record,
+    /// a recall) and the shared-frame fixture (an exit, a latch, a record, a recall, two capped mints and a raised peak); a
     /// whole checkpoint also contains steps 2-5, so it over-counts and never under-counts the named term. And a 3-book
     /// checkpoint with EVERY third-party callee burning its full cap completes inside that limit with no step skipped.
     function test_GF_scheduled_gas_limit_is_below_15M() public {
@@ -1287,7 +1287,7 @@ contract HederaCheckpointTest is HederaBase {
         assertEq(fund.pendingExitWad(), 0);
     }
 
-    // ================================================================== gff1-1: steps 6 and 7 share the exit's frame
+    // ================================================================== steps 6 and 7 share the exit's frame
 
     bytes32 internal constant EXIT_SETTLED = keccak256("ExitSettled(uint256,uint256[3],uint256,uint256)");
     bytes32 internal constant CHECKED = keccak256("Checked(uint256,bool,uint256,uint256,uint8)");
@@ -1310,7 +1310,7 @@ contract HederaCheckpointTest is HederaBase {
         _serve(_pct(1000));
     }
 
-    /// gff1-1 (spec §2 step 6 note): steps 6 and 7 run once, after every step(i), in the checkpoint's own frame, the
+    /// Steps 6 and 7 run once, after every step(i), in the checkpoint's own frame, the
     /// frame that also settles the exit; at maximal weights (sum 10,000) with a recall in the same run they do not
     /// revert: the checkpoint completes, no step fails, and the exit settles (bucket credited, shares burned).
     function test_GF_steps_6_and_7_at_maximal_weights_with_a_recall_never_block_the_exit() public {
@@ -1350,7 +1350,7 @@ contract HederaCheckpointTest is HederaBase {
         assertEq(_book(0).shares, 0, "and recalled");
     }
 
-    /// PC gff1-1: the same run really allocated (steps 6) and raised a peak (step 7): shares minted into both ACTIVE
+    /// PC: the same run really allocated (steps 6) and raised a peak (step 7): shares minted into both ACTIVE
     /// books, each clipped at the cap, none into the recalled book, and book 1's peak raised to its fresh navPerShare.
     function test_PC_GF_steps_6_and_7_allocate_and_raise_the_peak_in_the_same_run() public {
         _gff1Fixture();

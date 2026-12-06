@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """X2, live: the irreversible ENSv2 lock of warrantine.eth's agent UserRegistry on Sepolia (spec §2 THE LOCK steps
-1-2, exactly `_lock` in test/fork/ens/Lock.t.sol, g4 D7 / owner ruling s12), every transaction recorded in
+1-2, exactly `_lock` in test/fork/ens/Lock.t.sol), every transaction recorded in
 audits/runs.json by script (agents/wt.py), never typed by hand.
 
   lock_live.py plan      at ONE pinned block: the deployer's root roles on the UserRegistry (roles(0, deployer)), its
@@ -8,7 +8,7 @@ audits/runs.json by script (agents/wt.py), never typed by hand.
                          subregistry; the two calls (constants, as `_lock`): revokeRootRoles on the UserRegistry (every
                          role and admin but REGISTRAR, RENEW and its admin included) and revokeRoles on the parent token
                          (SET_SUBREGISTRY, SET_RESOLVER and their admins); each simulated by eth_call and estimated at
-                         the pinned block; prints calldata, gas and the expected post-state; writes output/s13/x2-plan.json.
+                         the pinned block; prints calldata, gas and the expected post-state; writes the plan file.
                          Refuses when the deployer lacks a revoked role, holds a root role `_lock` does not expect, the
                          root role counts after the lock are not exactly one REGISTRAR holder (the deployer), or the
                          predicted post-state is not LOCKED (another account holding an unemancipated role). A step

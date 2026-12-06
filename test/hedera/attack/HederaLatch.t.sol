@@ -1108,7 +1108,7 @@ contract HederaLatchTest is HederaBase {
         assertFalse(fund.isLate(ids[0]), "voidAt == END: not LATE");
     }
 
-    // ================================================================== every call order (h-B1, h2-M1, h2-M2)
+    // ================================================================== every call order
 
     uint8 internal constant OP_TRADE = 0;
     uint8 internal constant OP_HB = 1;

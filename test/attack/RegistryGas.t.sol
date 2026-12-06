@@ -15,7 +15,7 @@ contract Burner {
     }
 }
 
-/// @notice A Validation registry that re-enters `quarantine` from inside the terminal write, once (g1-evidence e-m6).
+/// @notice A Validation registry that re-enters `quarantine` from inside the terminal write, once.
 contract ReEnterer {
     uint256 public calls;
     address public reg;
@@ -43,7 +43,7 @@ contract ReEnterer {
 contract RegistryGasTest is RegistryBase {
     address internal constant IDENTITY_IMPL = 0x7274e874CA62410a93Bd8bf61c69d8045E399c02;
     address internal constant VALIDATION_IMPL = 0xDB31f5d9167f8ebc8B30FbBF814c4d297c2D7F99;
-    // live Sepolia execution costs (eth_estimateGas - the empty-call intrinsic - standard calldata; script/ops/gas_caps.py), s2
+    // live Sepolia execution costs (eth_estimateGas - the empty-call intrinsic - standard calldata; script/ops/gas_caps.py)
     uint256 internal constant LIVE_REC = 368_016;
     uint256 internal constant LIVE_VAL = 21_963;
     uint256 internal constant LIVE_ID = 8_506;
@@ -75,12 +75,12 @@ contract RegistryGasTest is RegistryBase {
         vm.prank(address(reg));
         VALIDATION.validationResponse(a.rh, 0, "warrantine:quarantine:v1", keccak256("r"), "warrant:v1");
         uint256 resp = g - gasleft();
-        // the fork (cancun) costs: a floor only; live Sepolia prices a first state write ~4x higher (c-M1)
+        // The fork (cancun) costs: a floor only; live Sepolia prices a first state write ~4x higher
         assertGe(reg.G_ID(), 4 * (wallet > owner_ ? wallet : owner_), "G_ID (fork)");
         assertGe(reg.G_VAL(), 4 * st, "G_VAL (fork)");
         assertGe(reg.G_REC(), 4 * resp, "G_REC (fork)");
-        // the LIVE costs, pinned from script/ops/gas_caps.py (audits/g1/gas-caps.json, s2); that script refuses a
-        // deploy below 4x and is re-run at G4
+        // The LIVE costs, pinned from script/ops/gas_caps.py (audits/g1/gas-caps.json); that script refuses a
+        // Deploy below 4x and was re-run before the lock
         assertGe(reg.G_ID(), 4 * LIVE_ID, "G_ID (live)");
         assertGe(reg.G_VAL(), 4 * LIVE_VAL, "G_VAL (live)");
         assertGe(reg.G_REC(), 4 * LIVE_REC, "G_REC (live)");
@@ -88,7 +88,7 @@ contract RegistryGasTest is RegistryBase {
         assertLe(reg.G_REC() + reg.G_VAL() + 2 * reg.G_ID() + reg.G_POST(), 2_000_000, "bounded");
     }
 
-    /// r2 c-m1: below the threshold the ONLY revert is the guard itself (never a callee- or post-call out of gas);
+    /// Below the threshold the ONLY revert is the guard itself (never a callee- or post-call out of gas);
     /// at and above it, success
     function _guardOrSuccess(uint256 g, uint256 hi, bool ok, bytes memory ret) internal pure {
         if (g < hi) {
@@ -131,7 +131,7 @@ contract RegistryGasTest is RegistryBase {
         }
     }
 
-    /// @notice c-M4: a callee that burns its whole cap, at every gas limit around the guard's threshold (single-gas
+    /// @notice A callee that burns its whole cap, at every gas limit around the guard's threshold (single-gas
     ///         resolution): a call either reverts with nothing latched, or latches with RecordPending and
     ///         responded == false; the callee can never make a quarantine revert once the guard passed. Then the
     ///         honest registry is restored and anyone's retry writes exactly one 0.
@@ -178,7 +178,7 @@ contract RegistryGasTest is RegistryBase {
             else lo = mid;
         }
         assertGe(hi, reg.G_REC() * 64 / 63 + reg.G_POST(), "the guard is the threshold, not the callee");
-        // r3 c-m2: the post-call work W, measured at the threshold. There gasleft at the guard is the threshold
+        // The post-call work W, measured at the threshold. There gasleft at the guard is the threshold
         // (within a gas: hi is minimal); the callee burns exactly G_REC; the frame returns
         // G_POST + G_REC*64/63 - G_REC - W. `used` includes this test's own CALL overhead, so W is an upper bound.
         {
