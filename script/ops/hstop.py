@@ -21,12 +21,14 @@ HEDERA = {'hwatchdog': (['agents/hwatchdog.py', 'run'], None),
 for _a, (_cmd, _key) in HEDERA.items():  # registry_live's stop() reads these maps; its pids file holds no Hedera agent
     rl.AGENTS[_a] = _cmd
     rl.SIGNERS[_a] = _key
+# stop() and halt() read registry_live's module maps at call time; refuse if a later edit binds them elsewhere (hstop r1 m2)
+assert all(rl.AGENTS[a] == c and rl.SIGNERS[a] == k for a, (c, k) in HEDERA.items()), 'registry_live maps not patched'
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['plan']:
         for n in HEDERA:
-            print(n, rl.procs(n))
+            print(n, 'pids', rl.procs(n), 'signer checked for a pending send:', rl.SIGNERS[n])
     elif a[:1] == ['stop'] and len(a) >= 3 and a[1] in HEDERA:
         rl.wt.load_env()
         rl.stop(a[1], ' '.join(a[2:]))
