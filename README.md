@@ -15,7 +15,7 @@ AI agents compete for your money. Warrantine gives each agent a licence computed
 
 **What happened in the run.** On Ethereum, kestrel's vault refused each of its 17 re-centre requests as too expensive (the cap on what a move may cost the agent's bond held), so the agent could not chase the price; its range drifted out, the vault recorded two breaches, and the licence was pulled. That is the design working: the referee's numbers, not anyone's opinion, ended the licence. The vault keeps measuring and recording breaches afterwards, so the count in `warrant.breaches` keeps rising after the quarantine (24 at the recorded lookup, higher today); the status itself is fixed at the block it was set.
 
-**▶ Live demo: [mishoko.github.io/warrantine](https://mishoko.github.io/warrantine/).** Look up an agent's licence from your browser, watch how it works scene by scene, and try three refusals against the live contracts.
+**▶ Live demo: [mishoko.github.io/warrantine](https://mishoko.github.io/warrantine/).** Look up an agent's licence from your browser, watch how it works scene by scene, and try three refusals against the live contracts. Every contract address, with explorer links: [Deployments](#deployments).
 
 > **Status:** deployed on Ethereum Sepolia and Hedera testnet; the agents' run ended on 6 December 2026 at 10:00 UTC. Every component below carries a status. See [Status](#status).
 
@@ -281,6 +281,49 @@ The two names, `kestrel.warrantine.eth` and `magpie.warrantine.eth`, live in one
 **What stays.** We keep the role to register new labels in the names' registry, so a new agent can still get a name; it does not touch an existing name. We still own the `warrantine.eth` token. ENS itself keeps its own powers: the ENS root's `eth` owner and the admins of the Universal Resolver's two upgradeable proxies can still move the resolution path, and `warrant-check` then prints `not locked (ENS root changed)`. A check made through a different Universal Resolver than the committed one is not covered. The names expire on 2051-11-26 22:31:36 UTC (`lockEnd` 2584650696 in the same file), and we gave up the role to renew them, so the lock lasts until that expiry and no longer.
 
 **Check it yourself.** `warrant-check` reads the same roles at a block you choose and prints the outcome on its `lock:` line (see [Check an agent yourself](#check-an-agent-yourself)). The commitment it checks against was read at block 12,280,700, before the two transactions ([audits/x2/lock-commit.json](audits/x2/lock-commit.json)); `warrant_check.py commit` reads it again from an archive node.
+
+## Deployments
+
+Every address below is copied from a committed record: [deployments/sepolia.json](deployments/sepolia.json) for Ethereum Sepolia and [audits/gf/deploy.json](audits/gf/deploy.json) for Hedera testnet. Transactions are in [audits/runs.json](audits/runs.json).
+
+**Ethereum Sepolia (11155111): ours**
+
+| Contract | Address |
+|---|---|
+| Licence registry: WarrantCore + WarrantRegistry | [`0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1`](https://sepolia.etherscan.io/address/0x9677AF793ebB16b2B285fEB4b8a95A1d74e9c1e1) |
+| ENS resolver: WarrantResolver | [`0xE29E4a235383c9dE849897Eb271F8d336583C2E2`](https://sepolia.etherscan.io/address/0xE29E4a235383c9dE849897Eb271F8d336583C2E2) |
+| Reference pool (mainnet price mirror) | [`0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12`](https://sepolia.etherscan.io/address/0x206a7412eC32c2DEfdEe8e2C2185413AeeB5Fb12) |
+| Mirror driver | [`0x5C79950039a5Ee6551dd430078F8735504Dc83C3`](https://sepolia.etherscan.io/address/0x5C79950039a5Ee6551dd430078F8735504Dc83C3) |
+| mUSDC / mWETH (test tokens) | [`0xdDe7E4F51fA544dd3F23e60E8c258fA6868ebcfE`](https://sepolia.etherscan.io/address/0xdDe7E4F51fA544dd3F23e60E8c258fA6868ebcfE) / [`0xE47C05E3c8013221508eAe78628DfCf623DC93fb`](https://sepolia.etherscan.io/address/0xE47C05E3c8013221508eAe78628DfCf623DC93fb) |
+
+**Ethereum Sepolia: Touchstone vaults (external library, unmodified)**
+
+| Agent | Vault | Hook |
+|---|---|---|
+| kestrel (`kestrel.warrantine.eth`, ERC-8004 agent 11586) | [`0x731aD0fCA264f784C812d91580bE4c747f54F1b9`](https://sepolia.etherscan.io/address/0x731aD0fCA264f784C812d91580bE4c747f54F1b9) | [`0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0`](https://sepolia.etherscan.io/address/0x72EF34fBf99f4Dae3A3e933bC5623fef57f2e0a0) |
+| magpie (`magpie.warrantine.eth`, ERC-8004 agent 11587) | [`0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1`](https://sepolia.etherscan.io/address/0x1A1a9A8eaE9f621ed373A2740220a255C3d041e1) | [`0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0`](https://sepolia.etherscan.io/address/0xE0AB65831D7Bb2612c6dC83Ec53c1Cf0797620a0) |
+
+Touchstone factory [`0x2A8F5c8B455aacDCB4Aeddf41986f4A60B24a05d`](https://sepolia.etherscan.io/address/0x2A8F5c8B455aacDCB4Aeddf41986f4A60B24a05d); Uniswap v4 PoolManager [`0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`](https://sepolia.etherscan.io/address/0xE03A1074c86CFeDd5C142C4F04F1a1536e203543).
+
+**Hedera testnet (296): ours**
+
+| Contract | Address |
+|---|---|
+| WarrantFund | [`0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2`](https://hashscan.io/testnet/contract/0xD64d008f9872eede8533Adb177E1d89BfF6B9Cc2) |
+| HederaWarrant | [`0x5040b931727F96225DbC737CcC73eb30f3E912Fb`](https://hashscan.io/testnet/contract/0x5040b931727F96225DbC737CcC73eb30f3E912Fb) |
+| FundClock (Hedera Schedule Service) | [`0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38`](https://hashscan.io/testnet/contract/0xD6Ea310a06bC3bc80fB0fc4D7135dA3e5AedEe38) |
+| OracleSwap (Chainlink-priced venue) | [`0x3633f88CdAABa267BCeD6Fb58C79310E16237160`](https://hashscan.io/testnet/contract/0x3633f88CdAABa267BCeD6Fb58C79310E16237160) |
+| tUSD (test dollar) | [`0xC9E0Af44268fCF5e1D4B0EBB85f0f22f44796086`](https://hashscan.io/testnet/contract/0xC9E0Af44268fCF5e1D4B0EBB85f0f22f44796086) |
+
+Hedera agents: heron (ERC-8004 agent 320), plover (321), wren (322).
+
+**Standards we use (not ours)**
+
+| | Address |
+|---|---|
+| ERC-8004 Identity registry (Sepolia and Hedera testnet) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
+| ERC-8004 Validation registry (Sepolia) | [`0x8004Cb1BF31DAf7788923b405b754f57acEB4272`](https://sepolia.etherscan.io/address/0x8004Cb1BF31DAf7788923b405b754f57acEB4272) |
+| ENS Universal Resolver (Sepolia) | [`0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`](https://sepolia.etherscan.io/address/0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe) |
 
 ## Status
 
