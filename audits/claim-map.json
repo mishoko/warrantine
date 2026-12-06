@@ -926,7 +926,7 @@
   {
    "id": "C20",
    "gate": "M4",
-   "claim": "No admin can rewrite a name or status: the live lock (X2) and the lock predicate in warrant-check",
+   "claim": "We cannot rewrite a name or status: the live lock (X2) binds our roles until the names expire, and the lock predicate in warrant-check reports when ENS's root or the Universal Resolver's admins move the path",
    "cells": [
     "test_WCHECK_",
     "test_PC_WCHECK_"
