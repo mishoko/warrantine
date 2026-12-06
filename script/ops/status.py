@@ -196,10 +196,38 @@ def named_start(n, st, now, end):
     return starts[-1] if starts else None
 
 
-def life(n, st, now, end):
+def upto(recs, now, end):
+    """r1 B1/B2: from END_TIME on, only the records up to END_TIME (inclusive, as E5 counts) are counted."""
+    if not ended(now, end):
+        return recs
+    e_ts = utc_ts(end)
+    return [r for r in recs if 'utc' not in r or utc_ts(r['utc']) <= e_ts]
+
+
+def after_end(n, now, end):
+    """r1 B1/B2: what the agent's own log shows after END_TIME: a stop says when it stopped; later records (or a
+    liveness file written after END_TIME) say the process kept running. '' before END_TIME or when nothing follows."""
+    if not ended(now, end):
+        return ''
+    e_ts = utc_ts(end)
+    later = [e for e in log(n) if 'utc' in e and utc_ts(e['utc']) > e_ts]
+    stops = [e for e in later if e.get('kind') == 'stopped' and not e.get('dry')]
+    if stops:
+        rest = any(e.get('kind') != 'stopped' for e in later)
+        return (f'the process stopped at {stops[-1]["utc"]}'
+                + (', and its records after the end time are logged but not counted' if rest else ''))
+    ts = ALIVE_TS(n)
+    if later or (ts is not None and ts > e_ts):
+        return ('the process kept running afterwards (its log has no `stopped` record after the end time); its later records are logged '
+                'but not counted')
+    return ''
+
+
+def life(n, st, now, end, until=' and asked until the end time'):
     """(phrase, kind): a running row always carries a time. From END_TIME on (d1-r1 M1) the phrase comes from the
-    last real lifecycle entry before END_TIME: a stop says when it stopped; a start says it ran until the run ended
-    only if its liveness reached END_TIME (fresh within LIVE_S of it, and written after that start)."""
+    last real lifecycle entry before END_TIME: a stop says when it stopped; a start says it ran until the end time
+    only if its liveness reached END_TIME (fresh within LIVE_S of it, and written after that start). What followed
+    END_TIME (a stop, or a process that kept running) is after_end()'s, and is never counted (r1 B1/B2)."""
     if ended(now, end):
         e_ts = utc_ts(end)
         lc = [e for e in log(n) if e.get('kind') in ('start', 'stopped') and not e.get('dry')
@@ -214,7 +242,7 @@ def life(n, st, now, end):
             return f'`{n}` ran from {s0["utc"]} under {dl} until it stopped at {last["utc"]}, before the run ended at {end}', 'ended'
         ts = ALIVE_TS(n)
         if ts is not None and ts >= utc_ts(last['utc']) and ts >= e_ts - LIVE_S:
-            return f'`{n}` ran from {last["utc"]} under {dl} until the run ended at {end}', 'ended'
+            return f'`{n}` ran from {last["utc"]} under {dl}{until}, {end}', 'ended'
         seen = dt_utc(ts) if ts is not None and ts >= utc_ts(last['utc']) else last['utc']
         return (f'`{n}` started at {last["utc"]} under {dl}; its last liveness record is from {seen}, before the run '
                 f'ended at {end}'), 'ended'
@@ -274,8 +302,8 @@ def curator_cell(c, rs, now=None, qrec=None, end=None, pct=None):
     if not c.get('vault'):
         return '`%s` 🟦' % n, 'planned'
     st = last_start(n)
-    ok_tx = sum(1 for r in rs if r.get('purpose') == f'{n} setPositions' and r.get('status') == 'ok')
-    entries = log(n)
+    ok_tx = sum(1 for r in upto(rs, now, end) if r.get('purpose') == f'{n} setPositions' and r.get('status') == 'ok')
+    entries = upto(log(n), now, end)
     asks = sum(1 for e in entries if e.get('kind') == 'ask')
     tx_word = 'setPositions transaction' if ok_tx == 1 else 'setPositions transactions'
     if st is None:
@@ -286,8 +314,9 @@ def curator_cell(c, rs, now=None, qrec=None, end=None, pct=None):
         if e.get('kind') == 'start' and not e.get('dry'):
             break
         since += e.get('kind') == 'ask'
-    counts = (f'{since} {"ask" if since == 1 else "asks"} since that start ({asks} in [its log](audits/logs/{n}.jsonl)), '
-              f'{ok_tx} {tx_word}')
+    fin = ended(now, end)
+    counts = (f'{since} {"ask" if since == 1 else "asks"} {"from that start to the end time" if fin else "since that start"} '
+              f'({asks} in [its log](audits/logs/{n}.jsonl){" up to then" if fin else ""}), {ok_tx} {tx_word}')
     qa = next((a for a in (qrec or {}).get('agents', []) if a['agent'] == n), None)
     if qa:  # the licence outcome, from the re-judged quarantine record (g4 D1(e), (j))
         import names_live
@@ -297,7 +326,8 @@ def curator_cell(c, rs, now=None, qrec=None, end=None, pct=None):
     phrase, kind = life(n, st, now, end)
     if kind == 'running' and ok_tx:
         kind = 'tx'
-    return f'{phrase}: {counts}', kind
+    tail = after_end(n, now, end)
+    return f'{phrase}: {counts}' + (f'; {tail}' if tail else ''), kind
 
 
 def registry_row(dep=None, rs=None, qrec=None):
@@ -349,7 +379,7 @@ def hagents_row(rs=None, gh=None, now=None, end=None):
     """The Hedera agents row: each agent's run (with its time), its recorded transactions (audits/runs.json), and the
     statuses the fund's last recorded scheduled check emitted (audits/gf/gh.json, `Checked`)."""
     h = fleet()['hedera']
-    rs = rs if rs is not None else runs()
+    rs = upto(rs if rs is not None else runs(), now, end)
     gf = ROOT / 'audits' / 'gf' / 'gh.json'
     gh = gh if gh is not None else (json.loads(gf.read_text()) if gf.exists() else {})
     ok = lambda purpose: [r for r in rs if r.get('purpose') == purpose and r.get('status') == 'ok']
@@ -360,8 +390,10 @@ def hagents_row(rs=None, gh=None, now=None, end=None):
             parts.append(f"`{n}` (agent {c['agentId']}) not started"); kinds.add('built'); continue
         ph, k = life(n, st, now, end)
         t, hb = len(ok(f'{n} trade')), len(ok(f'{n} heartbeat'))
+        tl = after_end(n, now, end)
         parts.append(f"{ph.replace(f'`{n}`', f'`{n}` (agent {c["agentId"]})', 1)}: {t} trade{'' if t == 1 else 's'} "
-                     f"and {hb} heartbeat{'' if hb == 1 else 's'} recorded ([its log](audits/logs/{n}.jsonl))")
+                     f"and {hb} heartbeat{'' if hb == 1 else 's'} recorded ([its log](audits/logs/{n}.jsonl))"
+                     + (f'; {tl}' if tl else ''))
         kinds.add(k)
     a = h['allocator']['name']
     st = last_start(a)
@@ -370,18 +402,19 @@ def hagents_row(rs=None, gh=None, now=None, end=None):
         sw = ok(f'{a} setWeights')
         txs = ', '.join(f"`{r['tx'][:10]}…` ({'/'.join(str(x) for x in r.get('bps', []))} bps)" for r in sw)
         parts.append(f"{ph.replace(f'`{a}`', 'the allocator', 1)}: {len(sw)} `setWeights` transaction{'' if len(sw) == 1 else 's'}"
-                     + (f' ({txs})' if sw else '') + f", each with its stated reason in [its log](audits/logs/{a}.jsonl)")
+                     + (f' ({txs})' if sw else '') + f", each with its stated reason in [its log](audits/logs/{a}.jsonl)"
+                     + (f'; {after_end(a, now, end)}' if after_end(a, now, end) else ''))
         kinds.add(k)
     runs_ = [r for r in gh.get('scheduledRuns') or [] if r.get('checkpointRan') and r.get('checked')]
     tail = ''
     if runs_:
         r = runs_[-1]
         nm = {c['agentId']: c['name'] for c in h['curators']}
-        tail = ('; at the last recorded scheduled check (' + r['utc'] + f", block {r['block']:,}), the fund read "
+        tail = ('; At the last recorded scheduled check (' + r['utc'] + f", block {r['block']:,}), the fund read "
                 + ', '.join(f"`{nm.get(x['agentId'], x['agentId'])}` {STATUS[x['status']]}" for x in r['checked'])
                 + ' ([audits/gf/gh.json](audits/gf/gh.json))')
     badge = '✅' if kinds & {'running', 'ended'} and any(ok(f"{c['name']} heartbeat") for c in h['curators']) else '🟨'
-    return f"{ROW_HAGENTS} {badge} " + '; '.join(parts) + tail + ' |'
+    return f"{ROW_HAGENTS} {badge} " + '<br>'.join(parts) + (f'<br>{tail[2:]}' if tail else '') + ' |'
 
 
 def hfund_row(dep=None, gh=None, names=None, alloc_log=None):
@@ -601,16 +634,20 @@ def apply_blocks(text, want, name='README.md'):
 def rows(now=None):
     rs = runs()
     end, qrec = run_end(), qrecord()
+    fin = ended(now, end)
     cells = [curator_cell(c, rs, now, qrec, end) for c in fleet()['sepolia']['curators']]
     kinds = {k for _, k in cells}
     badge = '✅' if 'tx' in kinds else '🟨' if kinds & {'running', 'built', 'ended'} else '🟦'
-    cur = f'{ROW_CURATORS} {badge} ' + '; '.join(t for t, _ in cells) + ' |'
-    swaps = sum(1 for r in rs if r.get('purpose') == 'mirror swap' and r.get('status') == 'ok')
-    keeper = sum(1 for r in rs if r.get('purpose', '').startswith('keeper ') and r.get('status') == 'ok')
+    cur = f'{ROW_CURATORS} {badge} ' + '<br>'.join(t for t, _ in cells) + ' |'
+    rw = upto(rs, now, end)
+    swaps = sum(1 for r in rw if r.get('purpose') == 'mirror swap' and r.get('status') == 'ok')
+    keeper = sum(1 for r in rw if r.get('purpose', '').startswith('keeper ') and r.get('status') == 'ok')
     st = last_start('mirror')
-    total = (f'{swaps} mirror swaps and {keeper} keeper calls recorded in total (the keeper refreshes each vault '
-             f'hook\'s reference)')
-    ph, k = life('mirror', st, now, end) if st else ('stopped', 'built')
+    total = (f'{swaps} mirror swaps and {keeper} keeper calls '
+             + ('in total, from its first record ' if fin else 'recorded in total ') + '(the keeper refreshes each vault hook\'s reference)')
+    ph, k = life('mirror', st, now, end, '; counted up to the end time over the whole run') if st else ('stopped', 'built')
+    tl = after_end('mirror', now, end)
+    total += f'; {tl}' if tl else ''
     if k in ('running', 'ended'):
         mir = f'{ROW_MIRROR} {"✅" if swaps else "🟨"} {ph[len("`mirror` "):]}: {total} |'
     else:
@@ -795,7 +832,8 @@ def selftest_d1():
         assert 'until it stopped at 2026-12-05T20:00:00Z, before the run ended' in t, t
         wr([st0, {'utc': '2026-12-06T11:00:00Z', 'kind': 'stopped'}])  # a stop after END_TIME
         t = life('h', st0, after + 7200, end)[0]
-        assert t.endswith('until the run ended at ' + end) and 'stopped' not in t, t  # control
+        assert t.endswith('asked until the end time, ' + end) and 'stopped' not in t, t  # control
+        assert after_end('h', after + 7200, end) == 'the process stopped at 2026-12-06T11:00:00Z', 'r1: the stop is named'
         ALIVE_TS = lambda n: utc_ts('2026-12-05T21:00:00Z')  # noqa: E731  died before END_TIME
         t = life('h', st0, after, end)[0]
         assert 'its last liveness record is from 2026-12-05T21:00:00Z, before the run ended' in t, t
@@ -816,15 +854,41 @@ def selftest_d1():
     # d1-r2 m-c: from END_TIME, the asks are counted from the start the sentence names
     with tempfile.TemporaryDirectory() as d:
         LOGS = pathlib.Path(d)
-        es = [{'utc': '2026-12-05T08:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '003'}, {'kind': 'ask'},
-              {'kind': 'ask'}, {'utc': '2026-12-06T11:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '003'},
-              {'kind': 'ask'}]
+        es = [{'utc': '2026-12-05T08:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '003'},
+              {'utc': '2026-12-05T09:00:00Z', 'kind': 'ask'}, {'utc': '2026-12-05T10:00:00Z', 'kind': 'ask'},
+              {'utc': '2026-12-06T11:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '003'},
+              {'utc': '2026-12-06T11:10:00Z', 'kind': 'ask'}]
         (LOGS / 'k.jsonl').write_text('\n'.join(json.dumps(e) for e in es) + '\n')
         ALIVE_TS = lambda n: None  # noqa: E731
         t = curator_cell({'name': 'k', 'vault': '0x1'}, [], after + 7200, None, end, 0.5)[0]
-        assert 'started at 2026-12-05T08:00:00Z' in t and '2 asks since that start (3 in' in t, t
+        assert 'started at 2026-12-05T08:00:00Z' in t and '2 asks from that start to the end time (2 in' in t, t
         t = curator_cell({'name': 'k', 'vault': '0x1'}, [], before - 100, None, end, 0.5)[0]
         assert '1 ask since that start (3 in' in t, 'control: before END_TIME the latest start'
+    LOGS, ALIVE_TS = lg, at
+    # r1 B1/B2: a record after END_TIME is not counted, and the row says the process kept running or when it stopped
+    assert len(upto([{'utc': end}, {'utc': '2026-12-06T10:00:01Z'}, {}], after + 9, end)) == 2
+    assert len(upto([{'utc': end}, {'utc': '2026-12-06T10:00:01Z'}], before, end)) == 2, 'control: before END_TIME'
+    with tempfile.TemporaryDirectory() as d:
+        LOGS = pathlib.Path(d)
+        es = [{'utc': '2026-12-05T08:00:00Z', 'kind': 'start', 'dry': False, 'boundTo': '003'},
+              {'utc': '2026-12-06T09:00:00Z', 'kind': 'ask'}, {'utc': end, 'kind': 'ask'},
+              {'utc': '2026-12-06T10:30:00Z', 'kind': 'ask'}, {'utc': '2026-12-06T10:31:00Z', 'kind': 'error'}]
+        wr = lambda es: (LOGS / 'k.jsonl').write_text('\n'.join(json.dumps(e) for e in es) + '\n')
+        wr(es)
+        ALIVE_TS = lambda n: after + 7000  # noqa: E731
+        tx = [{'utc': '2026-12-06T10:30:00Z', 'purpose': 'k setPositions', 'status': 'ok'}]
+        t = curator_cell({'name': 'k', 'vault': '0x1'}, tx, after + 7200, None, end, 0.5)[0]
+        assert 'asked until the end time, ' + end in t and '2 asks from that start to the end time (2 in' in t, t
+        assert '0 setPositions transactions' in t and 'the process kept running afterwards (its log has no `stopped` record after the end time); its later records are' in t, t
+        wr(es + [{'utc': '2026-12-06T11:00:00Z', 'kind': 'stopped'}])
+        t = curator_cell({'name': 'k', 'vault': '0x1'}, tx, after + 7200, None, end, 0.5)[0]
+        assert 'the process stopped at 2026-12-06T11:00:00Z, and its records after the end time' in t, t
+        wr(es[:3])
+        ALIVE_TS = lambda n: after - 5  # noqa: E731
+        t = curator_cell({'name': 'k', 'vault': '0x1'}, tx, after + 7200, None, end, 0.5)[0]
+        assert 'kept running' not in t and 'stopped' not in t, 'control: nothing after END_TIME, no tail'
+        t = curator_cell({'name': 'k', 'vault': '0x1'}, tx, before, None, end, 0.5)[0]
+        assert '1 setPositions transaction' in t and 'since that start' in t, 'control: before END_TIME all counted'
     LOGS, ALIVE_TS = lg, at
     # spec §12: the allocator named with its model id and prompt hash, from the pre-registration
     pre = {'runtime': {'model': 'm-x'}, 'files_sha256': {'agents/prompts/allocator.md': 'ab' * 32}}
@@ -838,7 +902,7 @@ def selftest_d1():
     assert '2 error entries (1 failed RPC reads, 1 other errors (see the log))' in t, t
     # (i) the Hedera agents row: from END_TIME no agent is said to be running
     r = hagents_row([], ghx, utc_ts(end), end)
-    assert 'running' not in r and 'run ended at ' + end in r, r
+    assert 'running since' not in r and end in r, r
     r = hagents_row([], ghx, utc_ts(end) - 1, end)
     assert 'until the run ended' not in r and 'QUARANTINED' in r, r
 
