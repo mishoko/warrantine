@@ -134,12 +134,15 @@ contract LockTest is ResolverBase {
         return fc;
     }
 
-    /// @notice The lock (spec §2 steps 1-2), by `o`: every root role on the UserRegistry except REGISTRAR, RENEW and
-    ///         RENEW's admin; SET_SUBREGISTRY, SET_RESOLVER and their admins on the parent token.
+    /// @notice The lock (spec §2 steps 1-2), by `o`: every root role on the UserRegistry except REGISTRAR (RENEW and
+    ///         its admin go too: g4 D7, owner ruling s12); SET_SUBREGISTRY, SET_RESOLVER and their admins on the parent
+    ///         token.
     function _lock(address o, IReg u, uint256 pid) internal {
         vm.startPrank(o);
         u.revokeRootRoles(
-            _withAdmin(ROLE_SET_PARENT | ROLE_UNREGISTER | ROLE_SET_SUBREGISTRY | ROLE_SET_RESOLVER | ROLE_UPGRADE)
+            _withAdmin(
+                ROLE_SET_PARENT | ROLE_UNREGISTER | ROLE_RENEW | ROLE_SET_SUBREGISTRY | ROLE_SET_RESOLVER | ROLE_UPGRADE
+            )
                 | (ROLE_REGISTRAR << 128),
             o
         );
@@ -164,9 +167,11 @@ contract LockTest is ResolverBase {
     // ------------------------------------------------------------------ the genuine path
 
     /// @notice PC: before the lock the predicate reads "not locked" (check 1); after it, LOCKED until
-    ///         min(agent expiry, parent expiry), the registrar and renew roles kept.
+    ///         min(agent expiry, parent expiry); only the registrar role is kept: RENEW and every admin role are gone
+    ///         (g4 D7), so no one of ours can re-grant RENEW or move an agent name's expiry.
     function test_PC_TLOCK_genuine_path_locks() public {
         _eq(_outcome(_fc()), LockCheck.Outcome.NOT_LOCKED, "before the lock");
+        assertTrue(fureg.hasRootRoles(_withAdmin(ROLE_RENEW), fo), "PC: RENEW and its admin are held before the lock");
         _lockF();
         LockCheck.Report memory r = lc.check(_fc(), vm.getBlockNumber());
         _eq(r.outcome, LockCheck.Outcome.LOCKED, "after the lock");
@@ -174,7 +179,8 @@ contract LockTest is ResolverBase {
         uint64 ea = fureg.getExpiry(uint256(keccak256(bytes(FA))));
         uint64 ep = ETH_REGISTRY.getExpiry(fParentId);
         assertEq(r.lockEnd, ea < ep ? ea : ep);
-        assertTrue(fureg.hasRootRoles(ROLE_REGISTRAR | ROLE_RENEW, fo), "registrar and renew kept");
+        assertTrue(fureg.hasRootRoles(ROLE_REGISTRAR, fo), "registrar kept");
+        assertEq(fureg.roles(0, fo), ROLE_REGISTRAR, "only the registrar role is left: no RENEW, no admin role");
     }
 
     /// @notice The same lock on the warrantine.eth path: LOCKED, and the Universal Resolver still serves the
