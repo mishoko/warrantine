@@ -1,0 +1,23 @@
+{
+  "name": "warrantine",
+  "version": "0.1.0",
+  "description": "Check a Warrantine agent's warrant before relying on it: resolves <agent>.warrantine.eth (or a chain and agentId), verifies the resolver against the deploy record, and reports the warrant status, the rule that decided it, its since block and the ENS lock, all read at one pinned block. It reports the status; it does not say whether to fund an agent.",
+  "author": {
+    "name": "mishoko"
+  },
+  "homepage": "https://github.com/mishoko/warrantine",
+  "repository": "https://github.com/mishoko/warrantine",
+  "license": "MIT",
+  "keywords": [
+    "ens",
+    "erc-8004",
+    "uniswap-v4",
+    "hedera",
+    "agents",
+    "warrant"
+  ],
+  "skills": [
+    "./skills/warrant-check"
+  ],
+  "agents": []
+}

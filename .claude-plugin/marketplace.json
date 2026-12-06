@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "warrantine",
+  "description": "Warrantine: read an AI agent's on-chain licence (warrant) before relying on it.",
+  "owner": {
+    "name": "mishoko"
+  },
+  "plugins": [
+    {
+      "name": "warrantine",
+      "description": "The warrant-check skill: is this agent warranted, under which rule, since which block, and does its ENS lock hold?",
+      "source": "./",
+      "author": {
+        "name": "mishoko"
+      },
+      "homepage": "https://github.com/mishoko/warrantine",
+      "license": "MIT",
+      "category": "development"
+    }
+  ]
+}

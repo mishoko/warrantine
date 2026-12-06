@@ -11,11 +11,13 @@ agent.
 
 ## Run
 
+Run the script from this skill's base directory (`<base>` below: the folder holding this file; in a clone of the repository it is `skills/warrant-check`).
+
 ```bash
-python3 skills/warrant-check/warrant_check.py check kestrel.warrantine.eth
-python3 skills/warrant-check/warrant_check.py check magpie --block 12280000      # pin a block
-python3 skills/warrant-check/warrant_check.py check --chain 11155111 --agent 11586 --json
-python3 skills/warrant-check/warrant_check.py check --chain 296 --agent 320       # a Hedera agent (no ENS name)
+python3 <base>/warrant_check.py check kestrel.warrantine.eth
+python3 <base>/warrant_check.py check magpie --block 12280000      # pin a block
+python3 <base>/warrant_check.py check --chain 11155111 --agent 11586 --json
+python3 <base>/warrant_check.py check --chain 296 --agent 320       # a Hedera agent (no ENS name)
 ```
 
 Python 3.9+ and the standard library only. Reads go to `ETH_SEPOLIA_RPC_URL` (or `HEDERA_RPC_URL`); without one, the
