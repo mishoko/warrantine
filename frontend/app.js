@@ -75,13 +75,6 @@ export function hederaEntries(deploy, config = CONFIG) {
   return (deploy?.names ?? []).filter((n) => n.chain === config.hederaChainId).length;
 }
 
-/** The Hedera panel's line, from the deploy record (never typed into the page). */
-export function hederaLine(count) {
-  return count === 0
-    ? 'The deploy record lists no Hedera (296) entry.'
-    : `The deploy record lists ${count} Hedera (296) entr${count === 1 ? 'y' : 'ies'}; this page does not read them yet.`;
-}
-
 /** The lock line, from the isEmancipated() read (never typed into the page). */
 export function lockLine(emancipated) {
   if (emancipated === false) return 'Not locked yet: isEmancipated() reads false, so until the lock we can still repoint these names.';
@@ -236,7 +229,6 @@ async function main() {
       b.replaceChildren(el('strong', {}, 'Warning: '), problems.join('; '), '. The cards below may not describe what is deployed.');
       b.hidden = false;
     }
-    setText('hedera-entries', hederaLine(hederaEntries(deploy)));
     readSepolia(sepolia, deploy).then((s) => {
       setText('sepolia-state', `Sepolia, read at block ${s.block} (latest ${s.latest} minus ${CONFIG.pinLag}, so every RPC node has it). Every value on the cards and in the lock panel comes from that one block.`);
       document.getElementById('cards').replaceChildren(...s.names.map(renderCard));

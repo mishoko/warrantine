@@ -28,6 +28,8 @@
     .warn { color: var(--pause); }
     .pending { color: var(--ink-2); font-style: italic; }
     ul { padding-left: 1.2rem; }
+    button { font: inherit; color: var(--ink); background: var(--stone); border: 1px solid var(--rule); border-radius: 4px; padding: .25rem .6rem; cursor: pointer; }
+    button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
   </style>
 </head>
 <body>
@@ -49,7 +51,13 @@
     <h2 id="hedera-h">Hedera testnet (chain 296)</h2>
     <div class="panel">
       <p id="hedera-state" aria-live="polite">Reading Hedera testnet…</p>
-      <p id="hedera-entries" aria-live="polite">Reading the deploy record…</p>
+      <p class="lede">The fund's agents trade tUSD and HBAR inside one fund contract. Each card reads the warrant contract's <code>status()</code> and the fund's <code>book()</code> at one block; "try to quarantine" is an <code>eth_call</code> of <code>quarantine()</code> at that block, so it sends nothing. The fund's clock schedules its own checks through the Hedera Schedule Service and pays for them from its own HBAR.</p>
+      <p role="group" aria-label="Hedera read mode">
+        <button type="button" data-hmode="live" aria-pressed="false">Live</button>
+        <button type="button" data-hmode="run" aria-pressed="false">During the run (a recorded block)</button>
+      </p>
+      <p id="hedera-mode-state" aria-live="polite"></p>
+      <div id="hedera-panel" aria-live="polite"></div>
     </div>
   </section>
 
@@ -69,5 +77,6 @@
   </section>
 </main>
 <script type="module" src="app.js"></script>
+<script type="module" src="hedera.js"></script>
 </body>
 </html>
