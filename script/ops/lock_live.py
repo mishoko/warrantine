@@ -9,14 +9,19 @@ audits/runs.json by script (agents/wt.py), never typed by hand.
                          role and admin but REGISTRAR, RENEW and its admin included) and revokeRoles on the parent token
                          (SET_SUBREGISTRY, SET_RESOLVER and their admins); each simulated by eth_call and estimated at
                          the pinned block; prints calldata, gas and the expected post-state; writes output/s13/x2-plan.json.
-                         Refuses when the deployer lacks a revoked role, holds a root role `_lock` does not expect, or
-                         the predicted post-state is not LOCKED (another account holding an unemancipated role).
-  lock_live.py send      refuses unless the plan is at most 10 blocks old, this script is unchanged since the plan and
-                         every unsent step's pre-state still reads as planned; sends the steps in order with the
+                         Refuses when the deployer lacks a revoked role, holds a root role `_lock` does not expect, the
+                         root role counts after the lock are not exactly one REGISTRAR holder (the deployer), or the
+                         predicted post-state is not LOCKED (another account holding an unemancipated role). A step
+                         already recorded settled ok is adopted (step 1: roles(0, deployer) must read exactly REGISTRAR)
+                         and only the remaining step is planned; a pending or unsettled record refuses.
+  lock_live.py send      refuses unless the plan is at most 10 blocks old, this script is unchanged since the plan, the
+                         whole pre-state still reads as planned (a step adopted since the plan: its expected post-state)
+                         and each call's calldata, recomputed from the constants, is the plan's; sends the steps in order with the
                          DEPLOYER keystore, once (a step recorded ok is adopted, never re-sent; any other record
                          refuses), records each hash, block and status in audits/runs.json. Then verify.
   lock_live.py verify    at ONE pinned block after the lock: checks 1-3 (isEmancipated, roles(0, deployer) == REGISTRAR,
-                         check 3 per name, check 2 on the parent token and ETH_REGISTRY.isEmancipated()), check 0's own
+                         root role counts == one REGISTRAR holder, check 3 per name, check 2 on the parent token and
+                         ETH_REGISTRY.isEmancipated()), check 0's own
                          links, each name's resolver/subregistry unchanged, each name's `warrant` text via the Universal
                          Resolver equal to status(); writes audits/x2/lock.json (every value read by script).
   lock_live.py selftest  offline: the role arithmetic and the refusal paths, each with a positive control.
@@ -86,6 +91,14 @@ def nib(bitmap):
     return m
 
 
+def nib_sub(counts, revoke):
+    """Per-role assignee counts after one holder of each `revoke` role gives it up (a 0 count stays 0)."""
+    for k in range(64):
+        if revoke >> (4 * k) & 1 and counts >> (4 * k) & 0xF:
+            counts -= 1 << (4 * k)
+    return counts
+
+
 def root_post(pre, revoke):
     """The deployer's root roles after the revoke; refuses a revoke that is not `_lock`'s rule."""
     if revoke & with_admin(ROLE_RENEW) != with_admin(ROLE_RENEW):
@@ -137,22 +150,99 @@ def rows_for(p, runs):
     return [r for r in runs if r.get('purpose') == p]
 
 
-def check_send(plan, head, now_pre, script_sha, runs):
-    """The send gate: the plan's steps still to send, or a refusal."""
-    states = [step_state(rows_for(purpose(i), runs)) for i in range(2)]
+# the pre-state keys each step moves (an adopted step's keys are compared with the plan's expected post-state)
+STEP_KEYS = (('rootRoles', 'rootRoleCount', 'rootUnemancipatedCounts', 'userRegistryEmancipated'),
+             ('parentTokenRoles', 'parentSixCounts'))
+
+
+def step_states(rs):
+    """Both steps' states from runs.json; refuses a pending, send-error or duplicate record (the operator settles it),
+    both steps already ok, or step 2 recorded without step 1."""
+    states = [step_state(rows_for(purpose(i), rs)) for i in range(2)]
     if states == ['adopt', 'adopt']:
         wt.refuse('both lock steps are already recorded ok: run `verify`')
     if states == ['send', 'adopt']:
         wt.refuse('step 2 is recorded but step 1 is not: the operator decides')
+    return states
+
+
+def root_counts_errs(roles, counts):
+    """m1: after the lock the UserRegistry's root role count word shows exactly one REGISTRAR holder (the deployer,
+    whose own bitmap is exactly REGISTRAR) and zero holders of every other root role (RENEW, SET_PARENT, all admins)."""
+    errs = []
+    if roles != KEPT_ROOT:
+        errs.append(f'roles(0, deployer) = {hex(roles)}, not exactly ROLE_REGISTRAR')
+    if counts != KEPT_ROOT:
+        errs.append(f'root role counts {hex(counts)}: not exactly one REGISTRAR holder and no holder of any other root '
+                    'role')
+    return errs
+
+
+def plan_rules(pre, rs):
+    """The plan's pure rules: (steps to send, expected post-state, errors), or a refusal. A step recorded settled ok is
+    adopted (M1): for step 1 the deployer's root roles must already read exactly REGISTRAR; only the rest is planned."""
+    states = step_states(rs)
+    todo = [i for i in range(2) if states[i] == 'send']
+    errs = []
+    rr, rc = int(pre['rootRoles'], 16), int(pre['rootRoleCount'], 16)
+    un = int(pre['rootUnemancipatedCounts'], 16)
+    if 0 in todo:
+        rpost = root_post(rr, REVOKE_ROOT)
+        rc_post = nib_sub(rc, REVOKE_ROOT)
+        un_post = counts_post(un, REVOKE_ROOT, UNEMANCIPATED)
+    else:
+        if rr != KEPT_ROOT:
+            wt.refuse(f'step 1 is recorded ok but roles(0, deployer) reads {hex(rr)}, not exactly ROLE_REGISTRAR: '
+                      'the operator decides')
+        rpost, rc_post, un_post = rr, rc, un
+    errs += root_counts_errs(rpost, rc_post)  # rpost is REGISTRAR on both paths: only the counts can fail here
+    ppost = parent_post(int(pre['parentTokenRoles'], 16), REVOKE_PARENT)
+    six_post = counts_post(int(pre['parentSixCounts'], 16), REVOKE_PARENT, PARENT_SIX)
+    expect = {'rootRoles': hex(rpost), 'parentTokenRoles': hex(ppost), 'rootRoleCount': hex(rc_post),
+              'rootUnemancipatedCounts': hex(un_post), 'userRegistryEmancipated': un_post == 0,
+              'parentSixCounts': hex(six_post),
+              'names': {lab: {'resolver': n['resolver'], 'subregistry': n['subregistry'], 'unemancipatedCounts': '0x0'}
+                        for lab, n in pre['names'].items()}}
+    if un_post:
+        errs.append(f'root UNEMANCIPATED counts after the lock would be {hex(un_post)} (another account holds one)')
+    if six_post:
+        errs.append(f'parent-token check-2 counts after the lock would be {hex(six_post)}')
+    if pre['ethRegistryEmancipated'] is not True:
+        errs.append('ETH_REGISTRY.isEmancipated() is false (check 2 conjunct)')
+    for lab, n in pre['names'].items():
+        if int(n['unemancipatedCounts'], 16):
+            errs.append(f'{lab}: token-level UNEMANCIPATED counts {n["unemancipatedCounts"]} (check 3; the lock '
+                        'revokes root roles only)')
+    return todo, expect, errs
+
+
+def _same(a, b):
+    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def check_send(plan, head, now_pre, script_sha, runs, now_calls):
+    """The send gate: the plan's steps still to send, or a refusal. The whole pre-state must read as planned (m2),
+    except a step adopted since the plan, whose keys must read the plan's expected post-state; every call to send
+    must be the calldata the script's constants give now (m3)."""
+    states = step_states(runs)
     if script_sha != plan['scriptSha256']:
         wt.refuse('script/ops/lock_live.py changed since the plan: re-plan')
     if not fresh(plan['block'], head):
         wt.refuse(f"the plan is from block {plan['block']}, the head is {head} (> {MAX_BEHIND} behind): re-plan")
     todo = [i for i in range(2) if states[i] == 'send']
+    planned = plan['todo']
+    if not set(todo) <= set(planned):
+        wt.refuse(f'step(s) {[i + 1 for i in todo if i not in planned]} must be sent but the plan adopted them: re-plan')
+    since = {k for i in planned if i not in todo for k in STEP_KEYS[i]}
+    for k in sorted(set(plan['pre']) | set(now_pre)):
+        want = plan['expectedPost'].get(k) if k in since else plan['pre'].get(k)
+        if not _same(now_pre.get(k), want):
+            wt.refuse(f"{k} reads {now_pre.get(k)}, the plan {'expects' if k in since else 'read'} {want}: re-plan")
     for i in todo:
-        k = plan['calls'][i]['preKey']
-        if str(now_pre[k]) != str(plan['pre'][k]):
-            wt.refuse(f'step {i + 1}: {k} reads {now_pre[k]}, the plan read {plan["pre"][k]}: re-plan')
+        a, b = plan['calls'][i], now_calls[i]
+        for f in ('to', 'function', 'calldata'):
+            if str(a.get(f)).lower() != str(b.get(f)).lower():
+                wt.refuse(f'step {i + 1}: the plan\'s {f} {a.get(f)} is not what the script computes now ({b.get(f)})')
     return todo
 
 
@@ -229,8 +319,6 @@ def runs():
 
 def plan_cmd():
     rs = runs()
-    if any(r.get('purpose', '').startswith('X2 lock ') for r in rs):
-        wt.refuse('an X2 lock step is already recorded in audits/runs.json: run `send` to continue, or `verify`')
     me = wt.address('DEPLOYER')
     b = wt.block_number('sepolia')
     pre = read_pre(me, b)
@@ -238,29 +326,13 @@ def plan_cmd():
         wt.refuse(f"warrantine.eth's owner is {pre['parentOwner']}, not the deployer")
     if pre['parentSubregistry'].lower() != ureg_addr().lower():
         wt.refuse('warrantine.eth does not point at the G2 UserRegistry')
-    rpost = root_post(int(pre['rootRoles'], 16), REVOKE_ROOT)
-    ppost = parent_post(int(pre['parentTokenRoles'], 16), REVOKE_PARENT)
-    rc_post = int(pre['rootRoleCount'], 16) - REVOKE_ROOT
-    un_post = counts_post(int(pre['rootUnemancipatedCounts'], 16), REVOKE_ROOT, UNEMANCIPATED)
-    six_post = counts_post(int(pre['parentSixCounts'], 16), REVOKE_PARENT, PARENT_SIX)
-    expect = {'rootRoles': hex(rpost), 'parentTokenRoles': hex(ppost), 'rootRoleCount': hex(rc_post),
-              'rootUnemancipatedCounts': hex(un_post), 'userRegistryEmancipated': un_post == 0,
-              'parentSixCounts': hex(six_post),
-              'names': {lab: {'resolver': n['resolver'], 'subregistry': n['subregistry'], 'unemancipatedCounts': '0x0'}
-                        for lab, n in pre['names'].items()}}
-    errs = []
-    if un_post:
-        errs.append(f'root UNEMANCIPATED counts after the lock would be {hex(un_post)} (another account holds one)')
-    if six_post:
-        errs.append(f'parent-token check-2 counts after the lock would be {hex(six_post)}')
-    if pre['ethRegistryEmancipated'] is not True:
-        errs.append('ETH_REGISTRY.isEmancipated() is false (check 2 conjunct)')
-    for lab, n in pre['names'].items():
-        if int(n['unemancipatedCounts'], 16):
-            errs.append(f'{lab}: token-level UNEMANCIPATED counts {n["unemancipatedCounts"]} (check 3; the lock '
-                        'revokes root roles only)')
+    todo, expect, errs = plan_rules(pre, rs)
     cs = calls(me)
-    for x in cs:
+    for i, x in enumerate(cs):
+        if i not in todo:
+            r = [y for y in rows_for(purpose(i), rs) if y.get('status') == 'ok' and not y.get('resolved')][0]
+            x['adopted'] = r['tx']  # recorded ok: never simulated or sent again
+            continue
         try:
             ret = c('call', '--from', me, x['to'], x['calldata'], block=b)
         except RuntimeError as e:
@@ -275,17 +347,22 @@ def plan_cmd():
             'commit': wt.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD']), 'scriptSha256': script_sha(),
             'simulation': 'each call eth_call + estimate at the pinned block; the two calls touch different '
                           'contracts and neither reads the other, so order does not change either simulation',
-            'pre': pre, 'calls': cs, 'expectedPost': expect, 'ok': not errs, 'errors': errs}
+            'pre': pre, 'todo': todo, 'calls': cs, 'expectedPost': expect, 'ok': not errs, 'errors': errs}
     PLAN.parent.mkdir(parents=True, exist_ok=True)
     PLAN.write_text(json.dumps(plan, indent=1) + '\n')
     print(f'plan at block {b} (sender DEPLOYER {me}, nonce {nonce})')
     for x in cs:
+        if 'adopted' in x:
+            print(f"  step {x['step']}: adopted (recorded ok {x['adopted']}); not simulated, not sent")
+            continue
         print(f"  step {x['step']}: {x['to']} {x['function']} bitmap {x['bitmap']}; eth_call -> {x['ethCallReturn']}; "
               f"estimate {x['gasEstimate']:,}, limit {x['gasLimit']:,}")
         print(f"    calldata {x['calldata']}")
-    print(f"  pre : rootRoles {pre['rootRoles']}; parentTokenRoles {pre['parentTokenRoles']}; "
-          f"userRegistry emancipated {pre['userRegistryEmancipated']}")
-    print(f"  post: rootRoles {expect['rootRoles']}; parentTokenRoles {expect['parentTokenRoles']}; root UNEMANCIPATED "
+    print(f"  pre : rootRoles {pre['rootRoles']}; rootRoleCount {pre['rootRoleCount']}; parentTokenRoles "
+          f"{pre['parentTokenRoles']}; parentSixCounts {pre['parentSixCounts']}; userRegistry emancipated "
+          f"{pre['userRegistryEmancipated']}")
+    print(f"  post: rootRoles {expect['rootRoles']}; rootRoleCount {expect['rootRoleCount']}; parentTokenRoles "
+          f"{expect['parentTokenRoles']}; root UNEMANCIPATED "
           f"counts {expect['rootUnemancipatedCounts']} (isEmancipated {expect['userRegistryEmancipated']}); parent "
           f"six counts {expect['parentSixCounts']}; names' resolver/subregistry unchanged")
     print(f'  written {PLAN.relative_to(ROOT)}')
@@ -304,14 +381,15 @@ def send_cmd():
     if me.lower() != plan['sender'].lower():
         wt.refuse('the DEPLOYER keystore is not the plan sender')
     head = wt.block_number('sepolia')
-    todo = check_send(plan, head, read_pre(me, head), script_sha(), runs())
+    now_calls = calls(me)  # m3: recomputed from the script's constants, never taken from the plan file
+    todo = check_send(plan, head, read_pre(me, head), script_sha(), runs(), now_calls)
     price = int(c('gas-price'))
     cost = 2 * price * sum(plan['calls'][i]['gasLimit'] for i in todo)
     print(f'cost bound {cost / 1e18:.8f} ETH (2 x gas price x gas limits); cap {CAP_WEI / 1e18} ETH')
     if cost > CAP_WEI:
         wt.refuse('the cost bound is above the cap: the owner decides')
     for i in range(2):
-        x, p = plan['calls'][i], purpose(i)
+        x, p = {**plan['calls'][i], **now_calls[i]}, purpose(i)
         if i not in todo:
             r = rows_for(p, runs())[0]
             print(f'{p}: adopted the recorded {r["tx"]} (no new send)')
@@ -371,7 +449,8 @@ def verify_cmd():
          'factoryVerifies': word(VFACTORY, 'verifyContract(address)(address)', ureg, block=b)[0],
          'parentExpiry': u(word(ETH_REGISTRY, 'getExpiry(uint256)(uint64)', pid, block=b)[0])}
     want(post['userRegistryEmancipated'] is True, 'check 1: UserRegistry.isEmancipated() is false')
-    want(int(post['rootRoles'], 16) == ROLE_REGISTRAR, f"roles(0, deployer) = {post['rootRoles']}, not ROLE_REGISTRAR")
+    for e in root_counts_errs(int(post['rootRoles'], 16), int(post['rootRoleCount'], 16)):
+        want(False, e)
     want(int(post['parentSixCounts'], 16) == 0, f"check 2: parent six counts {post['parentSixCounts']}")
     want(post['ethRegistryEmancipated'] is True, 'check 2: ETH_REGISTRY.isEmancipated() is false')
     want(int(post['parentTokenRoles'], 16) & PARENT_SIX == 0, f"deployer parent-token roles {post['parentTokenRoles']}")
@@ -465,30 +544,97 @@ def selftest():
     # freshness: PC at 0 and 10 behind; refused at 11 behind and when the head is before the plan
     if not (fresh(100, 100) and fresh(100, 110)) or fresh(100, 111) or fresh(100, 99):
         fails.append('fresh()')
-    # the send gate, on a synthetic plan and runs
-    plan = {'block': 100, 'scriptSha256': 'S', 'pre': {'rootRoles': hex(OUR_ROOT_ROLES), 'parentTokenRoles':
-            hex(live_parent)}, 'calls': [{'preKey': 'rootRoles'}, {'preKey': 'parentTokenRoles'}]}
-    pre = dict(plan['pre'])
+    # the send gate, on synthetic plans built by plan_rules and synthetic runs
+    pre = {'rootRoles': hex(OUR_ROOT_ROLES), 'rootRoleCount': hex(OUR_ROOT_ROLES),
+           'rootUnemancipatedCounts': hex(UNEMANCIPATED & OUR_ROOT_ROLES), 'userRegistryEmancipated': False,
+           'parentResource': '7', 'parentTokenRoles': hex(live_parent), 'parentSixCounts': hex(REVOKE_PARENT),
+           'ethRegistryEmancipated': True, 'parentSubregistry': '0xU', 'parentOwner': '0xD',
+           'names': {'kestrel': {'resolver': '0xR', 'subregistry': '0x0', 'unemancipatedCounts': '0x0'}}}
+    cs = [{'step': 1, 'to': '0xU', 'function': 'revokeRootRoles(uint256,address)', 'calldata': '0xaa'},
+          {'step': 2, 'to': '0xE', 'function': 'revokeRoles(uint256,uint256,address)', 'calldata': '0xbb'}]
     ok1 = {'purpose': purpose(0), 'tx': '0x' + '1' * 64, 'status': 'ok'}
     ok2 = {'purpose': purpose(1), 'tx': '0x' + '2' * 64, 'status': 'ok'}
-    if expect_ok(lambda: check_send(plan, 105, pre, 'S', []), 'fresh plan, nothing recorded') != [0, 1]:
+
+    def mk(p, rs, block):
+        todo, expect, errs = plan_rules(p, rs)
+        if errs:
+            fails.append(f'plan errors on a clean pre-state: {errs}')
+        return {'block': block, 'scriptSha256': 'S', 'pre': p, 'todo': todo, 'expectedPost': expect,
+                'calls': [dict(x) for x in cs]}
+
+    plan = mk(pre, [], 100)
+    if plan['todo'] != [0, 1] or plan['expectedPost']['rootRoleCount'] != hex(ROLE_REGISTRAR):
+        fails.append('PC: a fresh plan sends both steps and leaves one REGISTRAR holder')
+    # the pre-state after step 1 alone landed (what the chain reads then)
+    pre1 = {**pre, **{k: plan['expectedPost'][k] for k in STEP_KEYS[0]}}
+    if expect_ok(lambda: check_send(plan, 105, pre, 'S', [], cs), 'fresh plan, nothing recorded') != [0, 1]:
         fails.append('PC: both steps to send')
-    expect_refuse(lambda: check_send(plan, 111, pre, 'S', []), 'stale plan')
-    expect_refuse(lambda: check_send(plan, 105, {**pre, 'rootRoles': hex(ROLE_REGISTRAR)}, 'S', []), 'pre-state moved')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'T', []), 'script changed')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok1, ok2]), 'already recorded (both)')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'status': 'pending'}]), 'step 1 pending')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok1, {**ok1}]), 'step 1 recorded twice')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'tx': 'unknown:0x0:nonce1', 'status': 'send-error'}]),
-                  'step 1 send error')
-    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok2]), 'step 2 without step 1')
-    # PC: step 1 recorded ok is adopted, step 2 still sent (its own pre-state checked; step 1's moved as expected)
-    if expect_ok(lambda: check_send(plan, 105, {**pre, 'rootRoles': hex(ROLE_REGISTRAR)}, 'S', [ok1]),
-                 'resume after step 1') != [1]:
+    expect_refuse(lambda: check_send(plan, 111, pre, 'S', [], cs), 'stale plan')
+    expect_refuse(lambda: check_send(plan, 105, {**pre, 'rootRoles': hex(ROLE_REGISTRAR)}, 'S', [], cs),
+                  'pre-state moved')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'T', [], cs), 'script changed')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok1, ok2], cs), 'already recorded (both)')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'status': 'pending'}], cs), 'step 1 pending')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok1, {**ok1}], cs), 'step 1 recorded twice')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'tx': 'unknown:0x0:nonce1', 'status': 'send-error'}],
+                                     cs), 'step 1 send error')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [ok2], cs), 'step 2 without step 1')
+    # PC: step 1 recorded ok since a fresh plan is adopted, step 2 still sent (step 1's keys read its expected post)
+    if expect_ok(lambda: check_send(plan, 105, pre1, 'S', [ok1], cs), 'resume after step 1') != [1]:
         fails.append('PC: resume sends step 2 only')
-    # PC: a FAILED or resolved record does not count
-    if expect_ok(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'status': 'FAILED'}]), 'failed record') != [0, 1]:
+    # PC: a FAILED record (a receipt with status 0: settled) does not count
+    if expect_ok(lambda: check_send(plan, 105, pre, 'S', [{**ok1, 'status': 'FAILED'}], cs), 'failed record') != [0, 1]:
         fails.append('PC: a FAILED record does not block')
+    # M1: step 1 lands, the plan goes stale; re-plan adopts step 1 and plans step 2 only; send sends step 2 only
+    expect_refuse(lambda: check_send(plan, 120, pre1, 'S', [ok1], cs), 'M1: the first plan is stale after step 1')
+    plan1 = expect_ok(lambda: mk(pre1, [ok1], 120), 'M1: re-plan after step 1')
+    if not plan1 or plan1['todo'] != [1]:
+        fails.append('M1 PC: the re-plan plans step 2 only')
+    else:
+        if expect_ok(lambda: check_send(plan1, 125, pre1, 'S', [ok1], cs), 'M1: send after re-plan') != [1]:
+            fails.append('M1 PC: send after the re-plan sends step 2 only')
+        # the plan adopted step 1 but its record is now gone (resolved): step 1 is not re-sent on that plan
+        expect_refuse(lambda: check_send(plan1, 125, pre1, 'S', [], cs), 'M1: a step the plan adopted must be sent')
+    # M1: a retry of step 2 after its recorded FAILED re-plans too (PC), a pending step 1 refuses the plan
+    if expect_ok(lambda: plan_rules(pre1, [ok1, {**ok2, 'status': 'FAILED'}])[0], 'M1: retry after FAILED') != [1]:
+        fails.append('M1 PC: re-plan after a FAILED step 2')
+    expect_refuse(lambda: plan_rules(pre1, [{**ok1, 'status': 'pending'}]), 'M1: plan with step 1 pending')
+    expect_refuse(lambda: plan_rules(pre1, [{**ok1, 'tx': 'unknown:0x0:nonce1', 'status': 'send-error'}]),
+                  'M1: plan with step 1 unsettled send error')
+    expect_refuse(lambda: plan_rules(pre1, [ok1, ok2]), 'M1: plan with both steps ok')
+    expect_refuse(lambda: plan_rules(pre, [ok1]), 'M1: step 1 recorded ok but the root roles still read pre-lock')
+    # m1: the root role counts (plan: pre and post; verify: post) show one REGISTRAR holder, the deployer, and none else
+    two_renew = {**pre, 'rootRoleCount': hex(OUR_ROOT_ROLES + ROLE_RENEW)}
+    if not expect_ok(lambda: plan_rules(two_renew, [])[2], 'm1: a second RENEW holder'):
+        fails.append('m1: a second root RENEW holder is not a plan error')
+    other_parent = {**pre1, 'rootRoleCount': hex(ROLE_REGISTRAR | ROLE_SET_PARENT)}
+    if not expect_ok(lambda: plan_rules(other_parent, [ok1])[2], 'm1: a SET_PARENT holder after step 1'):
+        fails.append('m1: a root SET_PARENT holder after step 1 is not a plan error')
+    if root_counts_errs(ROLE_REGISTRAR, ROLE_REGISTRAR):
+        fails.append('m1 PC: verify refuses the clean post-state')
+    if not root_counts_errs(ROLE_REGISTRAR, ROLE_REGISTRAR | (ROLE_RENEW << 128)):
+        fails.append('m1: verify passes a RENEW admin holder')
+    if not root_counts_errs(ROLE_REGISTRAR, ROLE_REGISTRAR * 2):
+        fails.append('m1: verify passes two REGISTRAR holders')
+    if not root_counts_errs(0, ROLE_REGISTRAR):
+        fails.append('m1: verify passes a REGISTRAR held by another account')
+    # m2: every pre-state value is compared (PC above: the unchanged pre-state sends)
+    for k, v in (('parentSubregistry', '0xX'), ('parentOwner', '0xX'), ('rootRoleCount', hex(OUR_ROOT_ROLES * 2)),
+                 ('parentSixCounts', '0x0'), ('ethRegistryEmancipated', False),
+                 ('names', {'kestrel': {**pre['names']['kestrel'], 'resolver': '0xX'}})):
+        expect_refuse(lambda: check_send(plan, 105, {**pre, k: v}, 'S', [], cs), f'm2: {k} moved')
+    expect_refuse(lambda: check_send(plan, 105, {**pre1, 'rootRoleCount': hex(ROLE_REGISTRAR | ROLE_RENEW)}, 'S', [ok1],
+                                     cs), 'm2: an adopted step 1 whose counts are not the expected post-state')
+    expect_refuse(lambda: check_send(plan1, 125, {**pre1, 'parentSubregistry': '0xX'}, 'S', [ok1], cs),
+                  'm2: the re-plan\'s pre-state moved')
+    # m3: the calldata to send is the one the constants give now (PC above: equal calls send)
+    bad = [dict(x) for x in cs]
+    bad[1]['calldata'] = '0xbc'
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [], bad), 'm3: step 2 calldata differs')
+    expect_refuse(lambda: check_send(plan, 105, pre, 'S', [], [{**cs[0], 'to': '0xX'}, cs[1]]), 'm3: step 1 target')
+    if expect_ok(lambda: check_send(plan1, 125, pre1, 'S', [ok1], [{**cs[0], 'calldata': '0xff'}, cs[1]]),
+                 'm3 PC: an adopted step is not compared') != [1]:
+        fails.append('m3 PC: an adopted step\'s calldata is not sent')
     # the real runs.json path is not touched: the record writer on a temp file appends once and is read back
     real = wt.RUNS
     with tempfile.TemporaryDirectory() as d:

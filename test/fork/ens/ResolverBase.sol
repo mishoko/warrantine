@@ -66,6 +66,10 @@ interface IReg is IEAC {
     function isEmancipated() external view returns (bool);
     function getResource(uint256) external view returns (uint256);
     function upgradeToAndCall(address, bytes calldata) external payable;
+    // ERC1155Singleton (PermissionedRegistry, contracts-v2 07e55a05)
+    function getTokenId(uint256) external view returns (uint256);
+    function ownerOf(uint256) external view returns (address);
+    function safeTransferFrom(address, address, uint256, uint256, bytes calldata) external;
 }
 
 interface IPermissionedResolver is IEAC {

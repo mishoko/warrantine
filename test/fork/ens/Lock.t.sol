@@ -245,6 +245,58 @@ contract LockTest is ResolverBase {
         assertEq(fureg.getResolver(FA), address(res));
     }
 
+    /// @notice The parent-token bit the lock keeps (CAN_TRANSFER_ADMIN) is no overrule: after the lock `fo` transfers
+    ///         the warrantine.eth-like parent token to a fresh account, which receives only CAN_TRANSFER_ADMIN (the
+    ///         transfer moves the holder's bitmap, PermissionedRegistry._update); its grantRoles, setSubregistry and
+    ///         setResolver each revert, and the outcome stays LOCKED. PC: before the lock the same transfer hands the
+    ///         recipient SET_SUBREGISTRY / SET_RESOLVER and their admins, and it repoints the parent.
+    function test_TLOCK_parent_token_transfer_after_lock_no_overrule() public {
+        address rcpt = makeAddr("g2-lock-parent-recipient");
+        address other = address(new Elsewhere());
+        uint256 pRes = ETH_REGISTRY.getResource(fParentId);
+        uint256 kept = _withAdmin(ROLE_SET_SUBREGISTRY | ROLE_SET_RESOLVER) | ROLE_CAN_TRANSFER_ADMIN;
+        assertEq(ETH_REGISTRY.roles(fParentId, fo), kept, "the registrant's parent-token roles");
+        uint256 s = vm.snapshotState();
+        // PC: before the lock the transfer carries every role, and the recipient overrules
+        uint256 tid = ETH_REGISTRY.getTokenId(fParentId);
+        vm.prank(fo);
+        ETH_REGISTRY.safeTransferFrom(fo, rcpt, tid, 1, "");
+        assertEq(ETH_REGISTRY.ownerOf(tid), rcpt, "PC: transferred");
+        assertEq(ETH_REGISTRY.roles(fParentId, rcpt), kept, "PC: the recipient holds the moved bitmap");
+        assertEq(ETH_REGISTRY.roles(fParentId, fo), 0, "PC: the sender holds none");
+        vm.startPrank(rcpt);
+        ETH_REGISTRY.setSubregistry(fParentId, other);
+        ETH_REGISTRY.setResolver(fParentId, other);
+        vm.stopPrank();
+        assertEq(ETH_REGISTRY.getSubregistry(fParent), other, "PC: the recipient repointed the parent");
+        vm.revertToState(s);
+
+        _lockF();
+        assertEq(ETH_REGISTRY.roles(fParentId, fo), ROLE_CAN_TRANSFER_ADMIN, "the lock keeps only CAN_TRANSFER_ADMIN");
+        tid = ETH_REGISTRY.getTokenId(fParentId); // the revoke regenerated the token
+        vm.prank(fo);
+        ETH_REGISTRY.safeTransferFrom(fo, rcpt, tid, 1, "");
+        assertEq(ETH_REGISTRY.ownerOf(tid), rcpt, "transferred after the lock");
+        assertEq(ETH_REGISTRY.roles(fParentId, rcpt), ROLE_CAN_TRANSFER_ADMIN, "the recipient gets CAN_TRANSFER_ADMIN only");
+        assertEq(ETH_REGISTRY.getResource(fParentId), pRes, "same resource");
+        vm.startPrank(rcpt);
+        vm.expectRevert(abi.encodeWithSelector(EACCannotGrantRoles.selector, pRes, ROLE_SET_SUBREGISTRY, rcpt));
+        ETH_REGISTRY.grantRoles(fParentId, ROLE_SET_SUBREGISTRY, rcpt);
+        vm.expectRevert(abi.encodeWithSelector(EACCannotGrantRoles.selector, pRes, ROLE_SET_RESOLVER, rcpt));
+        ETH_REGISTRY.grantRoles(fParentId, ROLE_SET_RESOLVER, rcpt);
+        vm.expectRevert(abi.encodeWithSelector(EACUnauthorizedAccountRoles.selector, pRes, ROLE_SET_SUBREGISTRY, rcpt));
+        ETH_REGISTRY.setSubregistry(fParentId, other);
+        vm.expectRevert(abi.encodeWithSelector(EACUnauthorizedAccountRoles.selector, pRes, ROLE_SET_RESOLVER, rcpt));
+        ETH_REGISTRY.setResolver(fParentId, other);
+        vm.stopPrank();
+        // nor can the old owner, now holding nothing
+        vm.prank(fo);
+        vm.expectRevert(abi.encodeWithSelector(EACUnauthorizedAccountRoles.selector, pRes, ROLE_SET_SUBREGISTRY, fo));
+        ETH_REGISTRY.setSubregistry(fParentId, other);
+        assertEq(ETH_REGISTRY.getSubregistry(fParent), address(fureg), "the parent still points at the registry");
+        _eq(_outcome(_fc()), LockCheck.Outcome.LOCKED, "still locked after the transfer");
+    }
+
     // ------------------------------------------------------------------ lying paths read "not locked"
 
     /// @notice Pre-lock the parent points at a lying registry, then locks: "not locked" against the committed
